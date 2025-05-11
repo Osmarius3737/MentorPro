@@ -7,6 +7,7 @@ import Layout from "@/components/Layout";
 import Home from "@/pages/Home";
 import CourseDiscovery from "@/pages/CourseDiscovery";
 import CourseDetail from "@/pages/CourseDetail";
+import CourseEditor from "@/pages/CourseEditor";
 import LessonView from "@/pages/LessonView";
 import LessonEditor from "@/pages/LessonEditor";
 import Dashboard from "@/pages/Dashboard";
@@ -28,6 +29,8 @@ function App() {
             <Route path="/courses/:id" component={CourseDetail} />
             <Route path="/courses/:courseId/lessons/:lessonId" component={LessonView} />
             <Route path="/dashboard" component={Dashboard} />
+            <Route path="/create-course" component={CourseEditor} />
+            <Route path="/courses/:id/edit" component={CourseEditor} />
             <Route path="/create" component={LessonEditor} />
             <Route path="/courses/:courseId/edit-lesson/:lessonId?" component={LessonEditor} />
             <Route path="/currency" component={CurrencyStore} />
