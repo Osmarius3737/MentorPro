@@ -6,6 +6,7 @@ import {
   InsertUser, InsertCategory, InsertCourse, InsertLesson, InsertEnrollment, InsertLessonProgress
 } from "@shared/schema";
 import { IStorage } from "./storage";
+import { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 
 export class DbStorage implements IStorage {
   // User operations
