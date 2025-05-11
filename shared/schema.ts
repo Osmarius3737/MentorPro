@@ -1,19 +1,43 @@
-import { pgTable, text, serial, integer, boolean, timestamp, json } from "drizzle-orm/pg-core";
+import { 
+  pgTable, 
+  text, 
+  serial, 
+  integer, 
+  boolean, 
+  timestamp, 
+  json, 
+  varchar, 
+  jsonb, 
+  index 
+} from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// Users table
+// Session storage table for Replit Auth
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// Users table - updated for Replit Auth
 export const users = pgTable("users", {
-  id: serial("id").primaryKey(),
-  username: text("username").notNull().unique(),
-  email: text("email").notNull().unique(),
-  password: text("password").notNull(),
-  displayName: text("display_name").notNull(),
-  avatar: text("avatar"),
+  id: varchar("id").primaryKey().notNull(),
+  email: text("email").unique(),
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  profileImageUrl: text("profile_image_url"),
+  displayName: text("display_name"),
   bio: text("bio"),
+  avatar: text("avatar"),
   currency: integer("currency").notNull().default(0),
   isPublic: boolean("is_public").notNull().default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
 // Categories table
@@ -31,7 +55,7 @@ export const courses = pgTable("courses", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
   description: text("description").notNull(),
-  authorId: integer("author_id").notNull().references(() => users.id),
+  authorId: varchar("author_id").notNull().references(() => users.id),
   thumbnail: text("thumbnail"),
   categoryId: integer("category_id").notNull().references(() => categories.id),
   price: integer("price").notNull().default(0),
@@ -57,7 +81,7 @@ export const lessons = pgTable("lessons", {
 // Enrollments table
 export const enrollments = pgTable("enrollments", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
   courseId: integer("course_id").notNull().references(() => courses.id),
   progress: integer("progress").notNull().default(0),
   completed: boolean("completed").notNull().default(false),
@@ -68,7 +92,7 @@ export const enrollments = pgTable("enrollments", {
 // Lesson Progress table
 export const lessonProgress = pgTable("lesson_progress", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
   lessonId: integer("lesson_id").notNull().references(() => lessons.id),
   completed: boolean("completed").notNull().default(false),
   rating: integer("rating"),
@@ -80,6 +104,15 @@ export const lessonProgress = pgTable("lesson_progress", {
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
+  updatedAt: true,
+});
+
+export const upsertUserSchema = z.object({
+  id: z.string(),
+  email: z.string().email().nullable(),
+  firstName: z.string().nullable(),
+  lastName: z.string().nullable(),
+  profileImageUrl: z.string().nullable(),
 });
 
 export const insertCategorySchema = createInsertSchema(categories).omit({
@@ -118,6 +151,7 @@ export const insertLessonProgressSchema = createInsertSchema(lessonProgress).omi
 // Types for exports
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
+export type UpsertUser = z.infer<typeof upsertUserSchema>;
 
 export type Category = typeof categories.$inferSelect;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
