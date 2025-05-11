@@ -31,6 +31,7 @@ export interface User {
   avatar?: string;
   bio?: string;
   currency: number;
+  isPublic?: boolean;
   createdAt: string;
 }
 

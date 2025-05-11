@@ -12,6 +12,7 @@ export const users = pgTable("users", {
   avatar: text("avatar"),
   bio: text("bio"),
   currency: integer("currency").notNull().default(0),
+  isPublic: boolean("is_public").notNull().default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
