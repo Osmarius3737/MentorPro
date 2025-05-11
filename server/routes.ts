@@ -1,6 +1,7 @@
 import express, { type Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { isAuthenticated } from "./replitAuth";
 import { z } from "zod";
 import {
   insertUserSchema,
@@ -16,80 +17,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api", apiRouter);
 
   // USER ROUTES
-  apiRouter.post("/users/register", async (req: Request, res: Response) => {
+  
+  // Auth user endpoint
+  apiRouter.get("/auth/user", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const userData = insertUserSchema.parse(req.body);
-      
-      // Check if username already exists
-      const existingUser = await storage.getUserByUsername(userData.username);
-      if (existingUser) {
-        return res.status(400).json({ message: "Username already taken" });
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ message: "Not authenticated" });
       }
       
-      // Check if email already exists
-      const existingEmail = await storage.getUserByEmail(userData.email);
-      if (existingEmail) {
-        return res.status(400).json({ message: "Email already registered" });
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
       }
       
-      const user = await storage.createUser(userData);
-      
-      // Remove password from response
-      const { password, ...userWithoutPassword } = user;
-      res.status(201).json(userWithoutPassword);
+      // Return user info
+      res.status(200).json(user);
     } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: error.errors });
-      }
-      res.status(500).json({ message: "Error creating user" });
-    }
-  });
-
-  apiRouter.post("/users/login", async (req: Request, res: Response) => {
-    try {
-      const { username, password } = req.body;
-      if (!username || !password) {
-        return res.status(400).json({ message: "Username and password are required" });
-      }
-      
-      const user = await storage.getUserByUsername(username);
-      if (!user || user.password !== password) {
-        return res.status(401).json({ message: "Invalid username or password" });
-      }
-      
-      // Remove password from response
-      const { password: _, ...userWithoutPassword } = user;
-      res.status(200).json(userWithoutPassword);
-    } catch (error) {
-      res.status(500).json({ message: "Error logging in" });
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Error fetching user" });
     }
   });
 
   apiRouter.get("/users/:id", async (req: Request, res: Response) => {
     try {
-      const userId = parseInt(req.params.id);
+      const userId = req.params.id;
       const user = await storage.getUser(userId);
       
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
       
-      // Remove password from response
-      const { password, ...userWithoutPassword } = user;
-      res.status(200).json(userWithoutPassword);
+      res.status(200).json(user);
     } catch (error) {
+      console.error("Error fetching user:", error);
       res.status(500).json({ message: "Error fetching user" });
     }
   });
 
-  apiRouter.put("/users/:id", async (req: Request, res: Response) => {
+  apiRouter.put("/users/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const userId = parseInt(req.params.id);
+      const userId = req.params.id;
       const userData = req.body;
       
-      // Don't allow password update through this endpoint
-      if (userData.password) {
-        delete userData.password;
+      // Verify that the authenticated user is updating their own profile
+      const authenticatedUserId = req.user?.claims?.sub;
+      if (userId !== authenticatedUserId) {
+        return res.status(403).json({ message: "Not authorized to update this user" });
       }
       
       const updatedUser = await storage.updateUser(userId, userData);
@@ -98,10 +72,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
       
-      // Remove password from response
-      const { password, ...userWithoutPassword } = updatedUser;
-      res.status(200).json(userWithoutPassword);
+      res.status(200).json(updatedUser);
     } catch (error) {
+      console.error("Error updating user:", error);
       res.status(500).json({ message: "Error updating user" });
     }
   });
