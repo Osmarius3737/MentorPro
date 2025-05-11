@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator, 
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
-import useAuthStore from '@/store/useAuthStore';
+import { useAuth } from '@/hooks/useAuth';
 import { 
   Menu, 
   School, 
@@ -26,7 +26,7 @@ import {
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [location] = useLocation();
-  const { user, isAuthenticated, logout } = useAuthStore();
+  const { user, isAuthenticated, isLoading } = useAuth();
 
   const navItems = [
     { label: 'Home', path: '/', icon: <School className="w-4 h-4 mr-2" /> },
@@ -109,7 +109,7 @@ const Navbar = () => {
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem 
-                      onClick={logout} 
+                      onClick={() => window.location.href = '/api/logout'} 
                       className="cursor-pointer flex w-full"
                     >
                       <LogOut className="mr-2 h-4 w-4" />
