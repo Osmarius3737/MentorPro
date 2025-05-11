@@ -53,14 +53,13 @@ export interface IStorage {
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<number, User>;
+  private users: Map<string, User>;
   private categories: Map<number, Category>;
   private courses: Map<number, Course>;
   private lessons: Map<number, Lesson>;
   private enrollments: Map<number, Enrollment>;
   private lessonProgress: Map<number, LessonProgress>;
   
-  private userCount: number;
   private categoryCount: number;
   private courseCount: number;
   private lessonCount: number;
@@ -120,14 +119,8 @@ export class MemStorage implements IStorage {
   }
 
   // User operations
-  async getUser(id: number): Promise<User | undefined> {
+  async getUser(id: string): Promise<User | undefined> {
     return this.users.get(id);
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
@@ -136,39 +129,67 @@ export class MemStorage implements IStorage {
     );
   }
 
-  async createUser(userData: InsertUser): Promise<User> {
-    const id = this.userCount++;
-    const timestamp = new Date();
-    const user: User = {
-      ...userData,
-      id,
-      currency: userData.currency || 0,
-      createdAt: timestamp,
-    };
-    this.users.set(id, user);
-    return user;
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const existingUser = await this.getUser(userData.id);
+    
+    if (existingUser) {
+      // Update existing user
+      const updatedUser: User = {
+        ...existingUser,
+        email: userData.email,
+        firstName: userData.firstName,
+        lastName: userData.lastName,
+        profileImageUrl: userData.profileImageUrl,
+        updatedAt: new Date(),
+      };
+      
+      this.users.set(userData.id, updatedUser);
+      return updatedUser;
+    } else {
+      // Create new user
+      const newUser: User = {
+        id: userData.id,
+        email: userData.email,
+        firstName: userData.firstName,
+        lastName: userData.lastName,
+        profileImageUrl: userData.profileImageUrl,
+        displayName: userData.firstName || 'Anonymous User',
+        bio: null,
+        avatar: userData.profileImageUrl,
+        currency: 0,
+        isPublic: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      
+      this.users.set(userData.id, newUser);
+      return newUser;
+    }
   }
 
-  async updateUser(id: number, userData: Partial<User>): Promise<User | undefined> {
+  async updateUser(id: string, userData: Partial<User>): Promise<User | undefined> {
     const user = this.users.get(id);
     if (!user) return undefined;
 
     const updatedUser: User = {
       ...user,
       ...userData,
+      updatedAt: new Date(),
     };
     this.users.set(id, updatedUser);
     return updatedUser;
   }
 
-  async updateUserCurrency(id: number, amount: number): Promise<User | undefined> {
+  async updateUserCurrency(id: string, amount: number): Promise<User | undefined> {
     const user = this.users.get(id);
     if (!user) return undefined;
-
+    
     const updatedUser: User = {
       ...user,
       currency: user.currency + amount,
+      updatedAt: new Date(),
     };
+    
     this.users.set(id, updatedUser);
     return updatedUser;
   }
@@ -414,8 +435,9 @@ export class MemStorage implements IStorage {
 
 import { DbStorage } from "./db-storage";
 
-// Determine which storage implementation to use based on environment
-const useDatabase = !!process.env.DATABASE_URL;
+// Temporarily use in-memory storage for development
+// until we resolve database connection issues
+const useDatabase = false; // !!process.env.DATABASE_URL;
 export const storage = useDatabase 
   ? new DbStorage() 
   : new MemStorage();
