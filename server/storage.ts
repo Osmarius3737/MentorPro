@@ -1,6 +1,6 @@
 import {
   users, categories, courses, lessons, enrollments, lessonProgress,
-  type User, type InsertUser,
+  type User, type InsertUser, type UpsertUser,
   type Category, type InsertCategory,
   type Course, type InsertCourse,
   type Lesson, type InsertLesson,
@@ -11,12 +11,11 @@ import {
 // Storage interface for all CRUD operations
 export interface IStorage {
   // User operations
-  getUser(id: number): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
+  getUser(id: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
-  updateUser(id: number, user: Partial<User>): Promise<User | undefined>;
-  updateUserCurrency(id: number, amount: number): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  updateUser(id: string, user: Partial<User>): Promise<User | undefined>;
+  updateUserCurrency(id: string, amount: number): Promise<User | undefined>;
   
   // Category operations
   getAllCategories(): Promise<Category[]>;
