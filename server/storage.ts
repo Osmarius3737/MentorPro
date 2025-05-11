@@ -413,4 +413,10 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+import { DbStorage } from "./db-storage";
+
+// Determine which storage implementation to use based on environment
+const useDatabase = !!process.env.DATABASE_URL;
+export const storage = useDatabase 
+  ? new DbStorage() 
+  : new MemStorage();
