@@ -1,0 +1,147 @@
+Overview
+
+ This task begins the implementation of the no-code course editor. It focuses on creating the Course Landing Page (what a user sees before starting a course) and the basic interface for creators to define the overall course structure (title, description) and add/arrange lessons.
+
+Goals
+
+
+
+
+
+Create a dynamic Course Landing Page component that displays details for a specific course.
+
+
+
+Implement the ability for authenticated users to create a new course.
+
+
+
+Build the basic Course Editor interface where a creator can set the course title and description.
+
+
+
+Implement the functionality to add new lessons to a course structure within the editor.
+
+
+
+Implement the ability to reorder and delete lessons within the course structure.
+
+
+
+Save the course structure (title, description, lesson order) to the database.
+
+Implementation Steps
+
+
+
+
+
+Create a dynamic route and component for the Course Landing Page (e.g., `/courses/:courseId`).
+
+
+
+On the Course Landing Page, fetch the specific course details and its lessons from the database using the `courseId` from the URL.
+
+
+
+Display the course title, description, creator, and a list of lessons on the Course Landing Page.
+
+
+
+Add a button/link for authenticated users to 'Create New Course'.
+
+
+
+Create the Course Editor page component (e.g., `/create-course` or `/edit-course/:courseId`).
+
+
+
+Implement a form in the Course Editor to input/edit the course title and description.
+
+
+
+Implement a section in the editor to display the list of lessons belonging to the course.
+
+
+
+Add a button to 'Add New Lesson' within the editor.
+
+
+
+Implement drag-and-drop functionality (using a library like `react-beautiful-dnd`) to reorder lessons.
+
+
+
+Add a button to delete lessons.
+
+
+
+Implement the logic to save the course details (title, description) and the ordered list of lessons to the database.
+
+
+
+Ensure only the course creator can access the edit functionality.
+
+
+
+Ensure both the Course Landing Page and Editor are responsive.
+
+Technical Considerations
+
+
+
+
+
+Utilize the Supabase client for fetching, inserting, updating, and deleting course and lesson data.
+
+
+
+Implement RLS policies to ensure only the course creator can modify their course.
+
+
+
+Use a drag-and-drop library for reordering lessons.
+
+
+
+Manage the state of the course structure (lessons list) within the editor component or using Zustand.
+
+Acceptance Criteria
+
+
+
+
+
+A dedicated page exists for viewing details of a specific course.
+
+
+
+Authenticated users can initiate the creation of a new course.
+
+
+
+The Course Editor allows setting the course title and description.
+
+
+
+Creators can add new lessons to a course structure.
+
+
+
+Creators can reorder lessons using drag-and-drop.
+
+
+
+Creators can delete lessons.
+
+
+
+Course structure changes (title, description, lesson order) are saved to the database.
+
+
+
+Only the course creator can access the editor for their course.
+
+
+
+Both pages are responsive.
