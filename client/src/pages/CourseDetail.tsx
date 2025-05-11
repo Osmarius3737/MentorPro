@@ -322,7 +322,7 @@ const CourseDetail = () => {
                 </div>
               </div>
             </CardContent>
-            <CardFooter>
+            <CardFooter className="flex flex-col gap-3">
               {isEnrolled ? (
                 <Button className="w-full" asChild>
                   <Link href={`/courses/${courseId}/lessons/${currentLessons[0]?.id}`}>
@@ -338,6 +338,19 @@ const CourseDetail = () => {
                   disabled={enrolling}
                 >
                   {enrolling ? 'Enrolling...' : 'Enroll Now'}
+                </Button>
+              )}
+              
+              {/* Edit course button - only visible to the course author */}
+              {user && user.id === currentCourse.authorId && (
+                <Button 
+                  variant="outline" 
+                  className="w-full"
+                  asChild
+                >
+                  <Link href={`/courses/${courseId}/edit`}>
+                    Edit Course
+                  </Link>
                 </Button>
               )}
             </CardFooter>

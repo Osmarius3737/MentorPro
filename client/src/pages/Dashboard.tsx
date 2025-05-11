@@ -25,7 +25,8 @@ import {
   ChevronRight, 
   CheckCircle, 
   Circle, 
-  Edit
+  Edit,
+  Eye
 } from 'lucide-react';
 
 const Dashboard = () => {
@@ -93,7 +94,7 @@ const Dashboard = () => {
           </div>
           
           <Button asChild>
-            <Link href="/create">
+            <Link href="/create-course">
               <Plus className="mr-2 h-4 w-4" />
               Create Course
             </Link>
@@ -199,7 +200,7 @@ const Dashboard = () => {
                   Share your knowledge and earn currency by creating your first course
                 </p>
                 <Button asChild>
-                  <Link href="/create">Create Course</Link>
+                  <Link href="/create-course">Create Course</Link>
                 </Button>
               </CardContent>
             </Card>
@@ -208,7 +209,7 @@ const Dashboard = () => {
               <div className="flex justify-between items-center">
                 <h2 className="text-2xl font-bold">My Courses</h2>
                 <Button asChild>
-                  <Link href="/create">
+                  <Link href="/create-course">
                     <Plus className="mr-2 h-4 w-4" />
                     Create Course
                   </Link>
@@ -280,7 +281,7 @@ const Dashboard = () => {
                           </Button>
                           <Separator className="hidden md:block my-2" />
                           <Button variant="ghost" size="sm" asChild>
-                            <Link href={`/courses/${course.id}/edit-lesson`}>
+                            <Link href={`/courses/${course.id}/edit`}>
                               <Edit className="mr-2 h-4 w-4" />
                               Edit
                             </Link>
