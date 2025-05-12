@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -20,31 +20,14 @@ import {
   LogOut,
   Book, 
   PlusCircle, 
-  Compass
+  Compass,
+  Loader2
 } from 'lucide-react';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [location] = useLocation();
-  const { user, isAuthenticated, isLoading, login, logout, refreshAuth } = useAuth();
-  const [previousLocation, setPreviousLocation] = useState(location);
-  
-  // Refresh auth state when location changes or on intervals
-  useEffect(() => {
-    if (previousLocation !== location) {
-      console.log('Navigation detected, refreshing auth state');
-      refreshAuth();
-      setPreviousLocation(location);
-    }
-    
-    // Regularly check auth state to ensure it's consistent
-    const interval = setInterval(() => {
-      console.log('Periodic auth check');
-      refreshAuth();
-    }, 5000); // Check every 5 seconds
-    
-    return () => clearInterval(interval);
-  }, [location, previousLocation, refreshAuth]);
+  const [location, setLocation] = useLocation();
+  const { user, isAuthenticated, isLoading, logoutMutation } = useAuth();
 
   const navItems = [
     { label: 'Home', path: '/', icon: <School className="w-4 h-4 mr-2" /> },
@@ -127,22 +110,32 @@ const Navbar = () => {
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem 
-                      onClick={logout} 
+                      onClick={() => logoutMutation.mutate()} 
                       className="cursor-pointer flex w-full"
+                      disabled={logoutMutation.isPending}
                     >
-                      <LogOut className="mr-2 h-4 w-4" />
-                      <span>Log out</span>
+                      {logoutMutation.isPending ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          <span>Logging out...</span>
+                        </>
+                      ) : (
+                        <>
+                          <LogOut className="mr-2 h-4 w-4" />
+                          <span>Log out</span>
+                        </>
+                      )}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </>
             ) : (
               <div className="flex items-center space-x-4">
-                <Button variant="ghost" onClick={login}>
-                  Log in
+                <Button variant="ghost" asChild>
+                  <Link href="/auth">Log in</Link>
                 </Button>
-                <Button onClick={login}>
-                  Sign up
+                <Button asChild>
+                  <Link href="/auth">Sign up</Link>
                 </Button>
               </div>
             )}
@@ -232,14 +225,24 @@ const Navbar = () => {
                 </Link>
                 <button
                   onClick={() => {
-                    logout();
+                    logoutMutation.mutate();
                     setIsOpen(false);
                   }}
                   className="w-full text-left block px-4 py-2 text-base font-medium text-neutral-500 hover:text-neutral-800 hover:bg-neutral-100"
+                  disabled={logoutMutation.isPending}
                 >
                   <div className="flex items-center">
-                    <LogOut className="w-4 h-4 mr-2" />
-                    Log out
+                    {logoutMutation.isPending ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Logging out...
+                      </>
+                    ) : (
+                      <>
+                        <LogOut className="w-4 h-4 mr-2" />
+                        Log out
+                      </>
+                    )}
                   </div>
                 </button>
               </div>
@@ -248,14 +251,14 @@ const Navbar = () => {
             <div className="pt-4 pb-3 border-t border-neutral-200">
               <div className="flex items-center justify-center space-x-4 px-4">
                 <Button variant="ghost" className="w-full" asChild>
-                  <a href="/api/login" onClick={() => setIsOpen(false)}>
+                  <Link href="/auth" onClick={() => setIsOpen(false)}>
                     Log in
-                  </a>
+                  </Link>
                 </Button>
                 <Button className="w-full" asChild>
-                  <a href="/api/login" onClick={() => setIsOpen(false)}>
+                  <Link href="/auth" onClick={() => setIsOpen(false)}>
                     Sign up
-                  </a>
+                  </Link>
                 </Button>
               </div>
             </div>
