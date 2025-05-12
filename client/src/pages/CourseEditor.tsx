@@ -194,13 +194,13 @@ const CourseEditor = () => {
         description: "You must be logged in to create or edit courses.",
         variant: "destructive",
       });
-      navigate('/login');
+      window.location.href = '/api/login';
     }
   }, [isLoading, isAuthenticated, navigate, toast]);
 
   // Check if user is the course author when editing
   useEffect(() => {
-    if (!isCreating && currentCourse && user && currentCourse.authorId !== user.id) {
+    if (!isCreating && currentCourse && user && currentCourse.authorId !== user.id.toString()) {
       toast({
         title: "Access Denied",
         description: "You can only edit your own courses.",
@@ -282,7 +282,7 @@ const CourseEditor = () => {
         estimatedTime: formData.estimatedTime || null,
         thumbnail: formData.thumbnail || null,
         published: formData.published,
-        authorId: user.id,
+        authorId: user.id.toString(),
       };
       
       let savedCourse: Course;
