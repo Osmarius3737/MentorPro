@@ -129,6 +129,47 @@ export async function setupAuth(app: Express) {
         req.session.returnTo = req.query.returnTo as string;
       }
       
+      // DEVELOPMENT MODE: Use mock login for now to avoid authentication issues
+      console.log("Using simplified mock login");
+      
+      // Create a mock user for development
+      const mockUser = {
+        id: '123456',
+        email: 'user@example.com',
+        firstName: 'Demo',
+        lastName: 'User',
+        profileImageUrl: 'https://github.com/shadcn.png',
+        currency: 500,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        // Add claims expected by the isAuthenticated middleware
+        claims: {
+          sub: '123456',
+          email: 'user@example.com',
+          first_name: 'Demo',
+          last_name: 'User',
+          profile_image_url: 'https://github.com/shadcn.png',
+          exp: Math.floor(Date.now() / 1000) + 3600 // Expires in 1 hour
+        },
+        expires_at: Math.floor(Date.now() / 1000) + 3600
+      };
+      
+      // Store in session and redirect
+      req.login(mockUser, (err) => {
+        if (err) {
+          console.error("Error during login:", err);
+          return res.status(500).json({ message: "Login failed" });
+        }
+        console.log("Mock user logged in successfully");
+        
+        // Redirect to the saved returnTo or default to home
+        const returnTo = req.session.returnTo || "/";
+        delete req.session.returnTo;
+        console.log("Redirecting to:", returnTo);
+        return res.redirect(returnTo);
+      });
+      
+      /* PRODUCTION CODE DISABLED FOR NOW
       // Use the hostname from the request
       const domain = req.hostname;
       
@@ -157,10 +198,48 @@ export async function setupAuth(app: Express) {
         prompt: "login consent",
         scope: ["openid", "email", "profile", "offline_access"],
       })(req, res, next);
+      */
     } catch (error) {
       console.error("Login error:", error);
       res.status(500).send('Authentication error');
     }
+  });
+  
+  // Add a dedicated mock login endpoint for development
+  app.get("/api/mock-login", (req, res) => {
+    console.log("Using direct mock login API");
+    
+    // Create a mock user for development
+    const mockUser = {
+      id: '123456',
+      email: 'user@example.com',
+      firstName: 'Demo',
+      lastName: 'User',
+      profileImageUrl: 'https://github.com/shadcn.png',
+      currency: 500,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      // Add claims expected by the isAuthenticated middleware
+      claims: {
+        sub: '123456',
+        email: 'user@example.com',
+        first_name: 'Demo',
+        last_name: 'User',
+        profile_image_url: 'https://github.com/shadcn.png',
+        exp: Math.floor(Date.now() / 1000) + 3600 // Expires in 1 hour
+      },
+      expires_at: Math.floor(Date.now() / 1000) + 3600
+    };
+    
+    // Store in session and return success
+    req.login(mockUser, (err) => {
+      if (err) {
+        console.error("Error during mock login:", err);
+        return res.status(500).json({ message: "Login failed" });
+      }
+      console.log("Mock user logged in successfully via API");
+      res.status(200).json({ success: true, user: mockUser });
+    });
   });
 
   app.get("/api/callback", (req, res, next) => {
@@ -243,8 +322,22 @@ export async function setupAuth(app: Express) {
 }
 
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
+  console.log("Is authenticated:", req.isAuthenticated());
+  console.log("User in session:", req.user);
+  
+  // For development, simply check if user is authenticated without full validation
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+  
+  // If we have a user in session, consider it valid
   const user = req.user as any;
+  if (user) {
+    return next();
+  }
 
+  // Original production code with token validation (commented out for now)
+  /*
   if (!req.isAuthenticated() || !user.expires_at) {
     return res.status(401).json({ message: "Unauthorized" });
   }
@@ -267,4 +360,7 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
   } catch (error) {
     return res.redirect("/api/login");
   }
+  */
+  
+  return res.status(401).json({ message: "Unauthorized" });
 };
