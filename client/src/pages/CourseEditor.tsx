@@ -194,9 +194,13 @@ const CourseEditor = () => {
         description: "You must be logged in to create or edit courses.",
         variant: "destructive",
       });
-      window.location.href = '/api/login';
+      
+      // Save current path for redirect after login
+      const currentPath = window.location.pathname;
+      localStorage.setItem('redirectAfterLogin', currentPath);
+      window.location.href = `/api/login?returnTo=${encodeURIComponent(currentPath)}`;
     }
-  }, [isLoading, isAuthenticated, navigate, toast]);
+  }, [isLoading, isAuthenticated, toast]);
 
   // Check if user is the course author when editing
   useEffect(() => {

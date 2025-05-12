@@ -26,7 +26,16 @@ import {
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [location] = useLocation();
-  const { user, isAuthenticated, isLoading, login, logout } = useAuth();
+  const { user, isAuthenticated, isLoading, login, logout, refetch } = useAuth();
+  const [previousLocation, setPreviousLocation] = useState(location);
+  
+  // Refetch auth state when location changes
+  useEffect(() => {
+    if (previousLocation !== location) {
+      refetch();
+      setPreviousLocation(location);
+    }
+  }, [location, previousLocation, refetch]);
 
   const navItems = [
     { label: 'Home', path: '/', icon: <School className="w-4 h-4 mr-2" /> },
