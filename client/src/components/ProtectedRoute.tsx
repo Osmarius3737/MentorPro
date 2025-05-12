@@ -32,20 +32,13 @@ export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
     try {
       console.log("Attempting dev login...");
       
-      const response = await fetch('/api/dev-login', {
-        method: 'GET',
-        credentials: 'include',
+      // Login with default test credentials
+      loginMutation.mutate({
+        email: "test@example.com",
+        password: "password123"
       });
       
-      if (response.ok) {
-        console.log("Dev login successful");
-        // Refresh auth state
-        queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
-        return true;
-      } else {
-        console.error("Dev login failed");
-        return false;
-      }
+      return true;
     } catch (error) {
       console.error("Error during dev login:", error);
       return false;
