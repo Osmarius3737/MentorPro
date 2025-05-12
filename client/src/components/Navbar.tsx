@@ -26,25 +26,25 @@ import {
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [location] = useLocation();
-  const { user, isAuthenticated, isLoading, login, logout, refetch } = useAuth();
+  const { user, isAuthenticated, isLoading, login, logout, refreshAuth } = useAuth();
   const [previousLocation, setPreviousLocation] = useState(location);
   
-  // Refetch auth state when location changes or on intervals
+  // Refresh auth state when location changes or on intervals
   useEffect(() => {
     if (previousLocation !== location) {
       console.log('Navigation detected, refreshing auth state');
-      refetch();
+      refreshAuth();
       setPreviousLocation(location);
     }
     
     // Regularly check auth state to ensure it's consistent
     const interval = setInterval(() => {
       console.log('Periodic auth check');
-      refetch();
+      refreshAuth();
     }, 5000); // Check every 5 seconds
     
     return () => clearInterval(interval);
-  }, [location, previousLocation, refetch]);
+  }, [location, previousLocation, refreshAuth]);
 
   const navItems = [
     { label: 'Home', path: '/', icon: <School className="w-4 h-4 mr-2" /> },

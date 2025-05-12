@@ -26,7 +26,7 @@ import {
   ArrowLeft,
   FileEdit
 } from 'lucide-react';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/components/AuthProvider';
 import useCourseStore from '@/store/useCourseStore';
 import { Lesson, Course } from '@/types';
 import { apiRequest } from '@/lib/queryClient';
