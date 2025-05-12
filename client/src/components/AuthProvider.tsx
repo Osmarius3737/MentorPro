@@ -1,7 +1,7 @@
-import { createContext, useState, useContext, ReactNode } from 'react';
+import { createContext, useState, useContext, ReactNode, useEffect } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { User, LoginData, RegisterData } from '@shared/schema';
-import { queryClient, apiRequest } from '@/lib/queryClient';
+import { queryClient, apiRequest, getQueryFn } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 
 // Auth context for global state management
@@ -141,8 +141,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { 
     data: user,
     isLoading,
-  } = useQuery({
+  } = useQuery<User | null>({
     queryKey: ['/api/auth/user'],
+    queryFn: getQueryFn({ on401: 'returnNull' }),
     retry: false,
     refetchOnWindowFocus: true,
     refetchOnMount: true,
@@ -155,7 +156,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const registerMutation = useRegisterMutation();
   
   // Setup cross-tab auth sync
-  useState(() => {
+  useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === AUTH_STATE_KEY || e.key === AUTH_LAST_CHECKED_KEY) {
         // Reload auth data if another tab changes auth status
@@ -165,7 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     
     window.addEventListener('storage', handleStorageChange);
     return () => window.removeEventListener('storage', handleStorageChange);
-  });
+  }, []);
   
   // Context value
   const value: AuthContextType = {

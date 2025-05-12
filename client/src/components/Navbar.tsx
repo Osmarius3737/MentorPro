@@ -26,7 +26,7 @@ import {
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [location, setLocation] = useLocation();
+  const [location] = useLocation();
   const { user, isAuthenticated, isLoading, logoutMutation } = useAuth();
 
   const navItems = [
