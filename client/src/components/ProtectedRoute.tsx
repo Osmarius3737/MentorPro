@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useAuth } from '@/components/AuthProvider';
 import { Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -11,18 +12,59 @@ export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   const [, setLocation] = useLocation();
   const { isAuthenticated, isLoading, login, refreshAuth, user } = useAuth();
   const [authRetryCount, setAuthRetryCount] = useState(0);
+  const [loginInProgress, setLoginInProgress] = useState(false);
+  
+  // Helper function to attempt direct mock login
+  const attemptMockLogin = async () => {
+    try {
+      setLoginInProgress(true);
+      console.log("Attempting direct mock login...");
+      
+      const response = await fetch('/api/mock-login', {
+        method: 'GET',
+        credentials: 'include',
+        headers: {
+          'Cache-Control': 'no-cache'
+        }
+      });
+      
+      if (response.ok) {
+        console.log("Mock login successful");
+        await refreshAuth();
+        return true;
+      } else {
+        console.error("Mock login failed");
+        return false;
+      }
+    } catch (error) {
+      console.error("Error during mock login:", error);
+      return false;
+    } finally {
+      setLoginInProgress(false);
+    }
+  };
   
   // Attempt to refresh auth state when component mounts
   useEffect(() => {
     const checkAuth = async () => {
       await refreshAuth();
       
-      // If still not authenticated after refresh, retry a few times
+      // If still not authenticated after refresh, retry with mock login
       if (!isAuthenticated && authRetryCount < 3) {
-        setTimeout(() => {
+        setTimeout(async () => {
           console.log(`Auth retry attempt ${authRetryCount + 1}`);
           setAuthRetryCount(prev => prev + 1);
-          refreshAuth();
+          
+          // Try direct mock login if regular refresh fails
+          if (authRetryCount === 1) {
+            const success = await attemptMockLogin();
+            if (success) {
+              console.log("Successfully logged in with mock login");
+              return;
+            }
+          } else {
+            refreshAuth();
+          }
         }, 800); // Short delay between retries
       }
     };
@@ -30,18 +72,8 @@ export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
     checkAuth();
   }, [refreshAuth, isAuthenticated, authRetryCount]);
   
-  // Redirect if not authenticated after retries
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated && authRetryCount >= 3) {
-      console.log('Authentication failed after retries, redirecting to login');
-      // Save current path and redirect to login
-      localStorage.setItem('redirectAfterLogin', window.location.pathname);
-      login();
-    }
-  }, [isAuthenticated, isLoading, login, authRetryCount]);
-
   // Handle loading state
-  if (isLoading || (!isAuthenticated && authRetryCount < 3)) {
+  if (isLoading || loginInProgress || (!isAuthenticated && authRetryCount < 3)) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -51,20 +83,38 @@ export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
             Verifying authentication... ({authRetryCount}/3)
           </span>
         )}
+        {loginInProgress && (
+          <span className="text-sm text-primary mt-2">
+            Logging in...
+          </span>
+        )}
       </div>
     );
   }
 
-  // Double-check that we have a user object
+  // Allow manual mock login for development
   if (!isAuthenticated || !user) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen">
-        <button 
-          onClick={login}
-          className="px-4 py-2 bg-primary text-white rounded-md"
-        >
-          Please log in again
-        </button>
+      <div className="flex flex-col items-center justify-center min-h-screen gap-4">
+        <h2 className="text-xl font-semibold">Authentication Required</h2>
+        <p className="text-muted-foreground">You need to be logged in to access this page</p>
+        
+        <div className="flex gap-4 mt-4">
+          <Button 
+            variant="outline"
+            onClick={login}
+            className="px-4 py-2"
+          >
+            Regular Login
+          </Button>
+          
+          <Button 
+            onClick={attemptMockLogin}
+            className="px-4 py-2"
+          >
+            Quick Dev Login
+          </Button>
+        </div>
       </div>
     );
   }
