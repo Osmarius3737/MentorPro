@@ -125,7 +125,7 @@ const CourseEditor = () => {
   const [match, params] = useRoute('/courses/:id/edit');
   const [, navigate] = useLocation();
   const { toast } = useToast();
-  const { user, isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated } = useAuth();
   
   const { 
     currentCourse, 
