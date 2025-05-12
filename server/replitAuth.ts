@@ -34,12 +34,13 @@ export function getSession() {
   return session({
     secret: process.env.SESSION_SECRET || 'keyboard_cat',
     store: memoryStore,
-    resave: false,
-    saveUninitialized: false,
+    resave: true,
+    saveUninitialized: true,
     cookie: {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: false, // Set to false for development
       maxAge: sessionTtl,
+      sameSite: 'lax'
     },
   });
 }
@@ -55,13 +56,18 @@ function updateUserSession(
 }
 
 async function upsertUser(claims: any) {
-  await storage.upsertUser({
-    id: claims["sub"],
-    email: claims["email"],
-    firstName: claims["first_name"],
-    lastName: claims["last_name"],
-    profileImageUrl: claims["profile_image_url"],
-  });
+  try {
+    await storage.upsertUser({
+      id: claims["sub"],
+      email: claims["email"],
+      firstName: claims["first_name"],
+      lastName: claims["last_name"],
+      profileImageUrl: claims["profile_image_url"],
+    });
+    console.log("User upserted successfully:", claims["sub"]);
+  } catch (error) {
+    console.error("Error upserting user:", error);
+  }
 }
 
 export async function setupAuth(app: Express) {

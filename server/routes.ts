@@ -19,15 +19,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // USER ROUTES
   
   // Auth user endpoint
-  apiRouter.get("/auth/user", isAuthenticated, async (req: Request, res: Response) => {
+  apiRouter.get("/auth/user", async (req: Request, res: Response) => {
+    console.log("Auth user endpoint called");
+    console.log("Is authenticated:", req.isAuthenticated());
+    console.log("User in session:", req.user);
+    
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
     try {
       const userId = req.user?.claims?.sub;
+      console.log("User ID from claims:", userId);
+      
       if (!userId) {
         return res.status(401).json({ message: "Not authenticated" });
       }
       
       const user = await storage.getUser(userId);
+      console.log("User from storage:", user);
+      
       if (!user) {
+        // If user doesn't exist in storage but is authenticated, create it
+        if (req.user?.claims) {
+          try {
+            const newUser = await storage.upsertUser({
+              id: req.user.claims.sub,
+              email: req.user.claims.email,
+              firstName: req.user.claims.first_name,
+              lastName: req.user.claims.last_name,
+              profileImageUrl: req.user.claims.profile_image_url,
+            });
+            console.log("Created new user:", newUser);
+            return res.status(200).json(newUser);
+          } catch (err) {
+            console.error("Error creating user:", err);
+            return res.status(500).json({ message: "Error creating user" });
+          }
+        }
         return res.status(404).json({ message: "User not found" });
       }
       
