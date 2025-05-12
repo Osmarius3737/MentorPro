@@ -15,6 +15,7 @@ import LessonEditor from "@/pages/LessonEditor";
 import Dashboard from "@/pages/Dashboard";
 import CurrencyStore from "@/pages/CurrencyStore";
 import Profile from "@/pages/Profile";
+import AuthPage from "@/pages/AuthPage";
 
 import NotFound from "@/pages/not-found";
 
@@ -27,6 +28,7 @@ function App() {
           <Layout>
             <Switch>
               <Route path="/" component={Home} />
+              <Route path="/auth" component={AuthPage} />
               <Route path="/explore" component={CourseDiscovery} />
               <Route path="/courses/:id" component={CourseDetail} />
               <Route path="/courses/:courseId/lessons/:lessonId" component={LessonView} />
