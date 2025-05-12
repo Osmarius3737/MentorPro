@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -32,6 +32,7 @@ const Navbar = () => {
   // Refetch auth state when location changes
   useEffect(() => {
     if (previousLocation !== location) {
+      console.log('Navigation detected, refreshing auth state');
       refetch();
       setPreviousLocation(location);
     }
