@@ -33,8 +33,9 @@ export function useAuth() {
 
   const login = () => {
     // Store current URL to redirect back after login
-    localStorage.setItem('redirectAfterLogin', window.location.pathname);
-    window.location.href = '/api/login';
+    const returnUrl = window.location.pathname;
+    localStorage.setItem('redirectAfterLogin', returnUrl);
+    window.location.href = `/api/login?returnTo=${encodeURIComponent(returnUrl)}`;
   };
 
   const logout = () => {
