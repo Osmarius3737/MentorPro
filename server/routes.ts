@@ -144,10 +144,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   apiRouter.get("/courses/author/:authorId", async (req: Request, res: Response) => {
     try {
-      const authorId = parseInt(req.params.authorId);
+      const authorId = req.params.authorId;
+      console.log("Fetching courses for author:", authorId);
       const courses = await storage.getCoursesByAuthor(authorId);
+      console.log("Found courses:", courses.length);
       res.status(200).json(courses);
     } catch (error) {
+      console.error("Error fetching courses by author:", error);
       res.status(500).json({ message: "Error fetching courses by author" });
     }
   });
