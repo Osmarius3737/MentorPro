@@ -24,10 +24,11 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// Users table - updated for Replit Auth
+// Users table - updated with password field for local auth
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().notNull(),
   email: text("email").unique(),
+  password: text("password"), // Added for username/password auth
   firstName: text("first_name"),
   lastName: text("last_name"),
   profileImageUrl: text("profile_image_url"),
@@ -107,12 +108,47 @@ export const insertUserSchema = createInsertSchema(users).omit({
   updatedAt: true,
 });
 
+// Schema for user updates with password optional
 export const upsertUserSchema = z.object({
   id: z.string(),
   email: z.string().email().nullable(),
+  password: z.string().optional(),
   firstName: z.string().nullable(),
   lastName: z.string().nullable(),
   profileImageUrl: z.string().nullable(),
+  displayName: z.string().nullable().optional(),
+  bio: z.string().nullable().optional(),
+  avatar: z.string().nullable().optional(),
+  currency: z.number().optional(),
+  isPublic: z.boolean().optional(),
+  createdAt: z.string().or(z.date()).optional(),
+  updatedAt: z.string().or(z.date()).optional(),
+});
+
+// Schema for login
+export const loginSchema = z.object({
+  email: z.string().email({
+    message: "Please enter a valid email address",
+  }),
+  password: z.string().min(6, {
+    message: "Password must be at least 6 characters",
+  }),
+});
+
+// Schema for registration
+export const registerSchema = z.object({
+  email: z.string().email({
+    message: "Please enter a valid email address",
+  }),
+  password: z.string().min(6, {
+    message: "Password must be at least 6 characters",
+  }),
+  firstName: z.string().min(1, {
+    message: "First name is required",
+  }),
+  lastName: z.string().min(1, {
+    message: "Last name is required",
+  }),
 });
 
 export const insertCategorySchema = createInsertSchema(categories).omit({
@@ -152,6 +188,8 @@ export const insertLessonProgressSchema = createInsertSchema(lessonProgress).omi
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type UpsertUser = z.infer<typeof upsertUserSchema>;
+export type LoginData = z.infer<typeof loginSchema>;
+export type RegisterData = z.infer<typeof registerSchema>;
 
 export type Category = typeof categories.$inferSelect;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;

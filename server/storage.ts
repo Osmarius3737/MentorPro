@@ -66,6 +66,8 @@ export class MemStorage implements IStorage {
   private enrollmentCount: number;
   private lessonProgressCount: number;
   
+  private userCount: number;
+
   constructor() {
     this.users = new Map();
     this.categories = new Map();
@@ -137,9 +139,15 @@ export class MemStorage implements IStorage {
       const updatedUser: User = {
         ...existingUser,
         email: userData.email,
+        ...(userData.password && { password: userData.password }),
         firstName: userData.firstName,
         lastName: userData.lastName,
         profileImageUrl: userData.profileImageUrl,
+        ...(userData.displayName && { displayName: userData.displayName }),
+        ...(userData.bio !== undefined && { bio: userData.bio }),
+        ...(userData.avatar !== undefined && { avatar: userData.avatar }),
+        ...(userData.currency !== undefined && { currency: userData.currency }),
+        ...(userData.isPublic !== undefined && { isPublic: userData.isPublic }),
         updatedAt: new Date(),
       };
       
@@ -150,14 +158,15 @@ export class MemStorage implements IStorage {
       const newUser: User = {
         id: userData.id,
         email: userData.email,
+        password: userData.password || null,
         firstName: userData.firstName,
         lastName: userData.lastName,
         profileImageUrl: userData.profileImageUrl,
-        displayName: userData.firstName || 'Anonymous User',
-        bio: null,
-        avatar: userData.profileImageUrl,
-        currency: 0,
-        isPublic: true,
+        displayName: userData.displayName || userData.firstName || 'Anonymous User',
+        bio: userData.bio || null,
+        avatar: userData.avatar || userData.profileImageUrl,
+        currency: userData.currency || 0,
+        isPublic: userData.isPublic !== undefined ? userData.isPublic : true,
         createdAt: new Date(),
         updatedAt: new Date(),
       };
@@ -245,7 +254,7 @@ export class MemStorage implements IStorage {
     return filtered;
   }
 
-  async getCoursesByAuthor(authorId: number): Promise<Course[]> {
+  async getCoursesByAuthor(authorId: string): Promise<Course[]> {
     return Array.from(this.courses.values()).filter(
       course => course.authorId === authorId
     );
@@ -333,13 +342,13 @@ export class MemStorage implements IStorage {
   }
 
   // Enrollment operations
-  async getEnrollmentsByUser(userId: number): Promise<Enrollment[]> {
+  async getEnrollmentsByUser(userId: string): Promise<Enrollment[]> {
     return Array.from(this.enrollments.values()).filter(
       enrollment => enrollment.userId === userId
     );
   }
 
-  async getEnrollmentByCourseAndUser(courseId: number, userId: number): Promise<Enrollment | undefined> {
+  async getEnrollmentByCourseAndUser(courseId: number, userId: string): Promise<Enrollment | undefined> {
     return Array.from(this.enrollments.values()).find(
       enrollment => enrollment.courseId === courseId && enrollment.userId === userId
     );
