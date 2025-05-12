@@ -1,0 +1,243 @@
+import passport from "passport";
+import { Strategy as LocalStrategy } from "passport-local";
+import { Express } from "express";
+import session from "express-session";
+import { scrypt, randomBytes, timingSafeEqual } from "crypto";
+import { promisify } from "util";
+import { storage } from "./storage";
+import { User as SelectUser } from "@shared/schema";
+import MemoryStore from "memorystore";
+
+declare global {
+  namespace Express {
+    interface User extends SelectUser {}
+  }
+}
+
+const scryptAsync = promisify(scrypt);
+
+async function hashPassword(password: string) {
+  const salt = randomBytes(16).toString("hex");
+  const buf = (await scryptAsync(password, salt, 64)) as Buffer;
+  return `${buf.toString("hex")}.${salt}`;
+}
+
+async function comparePasswords(supplied: string, stored: string) {
+  const [hashed, salt] = stored.split(".");
+  const hashedBuf = Buffer.from(hashed, "hex");
+  const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
+  return timingSafeEqual(hashedBuf, suppliedBuf);
+}
+
+export function setupAuth(app: Express) {
+  // Use memory store for session
+  const MemoryStoreFactory = MemoryStore(session);
+  const sessionStore = new MemoryStoreFactory({
+    checkPeriod: 86400000 // 24 hours
+  });
+
+  const sessionSettings: session.SessionOptions = {
+    secret: process.env.SESSION_SECRET || 'keyboard_cat',
+    resave: false,
+    saveUninitialized: false,
+    store: sessionStore,
+    cookie: {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 1 week
+    },
+  };
+
+  app.set("trust proxy", 1);
+  app.use(session(sessionSettings));
+  app.use(passport.initialize());
+  app.use(passport.session());
+
+  // Local strategy for username/password auth
+  passport.use(
+    new LocalStrategy(async (username, password, done) => {
+      try {
+        const user = await storage.getUserByEmail(username);
+        
+        // For development: create a default user if none exists
+        if (!user) {
+          // For demo, create a mock user with fixed credentials
+          const mockUser = {
+            id: '123456',
+            email: username,
+            password: await hashPassword(password),
+            firstName: 'Demo',
+            lastName: 'User',
+            profileImageUrl: 'https://github.com/shadcn.png',
+            currency: 500,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          };
+          
+          const createdUser = await storage.upsertUser(mockUser);
+          return done(null, createdUser);
+        }
+        
+        // If user exists but no password is set (for development)
+        if (!user.password) {
+          const updatedUser = await storage.updateUser(user.id, {
+            password: await hashPassword(password)
+          });
+          return done(null, updatedUser);
+        }
+        
+        // Normal flow - validate password
+        if (await comparePasswords(password, user.password)) {
+          return done(null, user);
+        } else {
+          return done(null, false, { message: 'Incorrect password' });
+        }
+      } catch (error) {
+        console.error("Authentication error:", error);
+        return done(error);
+      }
+    }),
+  );
+
+  passport.serializeUser((user, done) => {
+    done(null, user.id);
+  });
+
+  passport.deserializeUser(async (id: string, done) => {
+    try {
+      const user = await storage.getUser(id);
+      done(null, user);
+    } catch (error) {
+      done(error);
+    }
+  });
+
+  // Registration endpoint
+  app.post("/api/register", async (req, res, next) => {
+    try {
+      const { email, password, firstName, lastName } = req.body;
+      
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return res.status(400).json({ message: "User already exists" });
+      }
+      
+      // Create new user
+      const hashedPassword = await hashPassword(password);
+      const user = await storage.upsertUser({
+        id: randomBytes(8).toString('hex'),
+        email,
+        password: hashedPassword,
+        firstName,
+        lastName,
+        profileImageUrl: 'https://github.com/shadcn.png', // Default avatar
+        currency: 100, // Starting currency
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      });
+      
+      // Log in the new user
+      req.login(user, (err) => {
+        if (err) return next(err);
+        return res.status(201).json({ 
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          profileImageUrl: user.profileImageUrl,
+          currency: user.currency
+        });
+      });
+    } catch (error) {
+      console.error("Registration error:", error);
+      res.status(500).json({ message: "Registration failed" });
+    }
+  });
+
+  // Login endpoint
+  app.post("/api/login", (req, res, next) => {
+    passport.authenticate("local", (err, user, info) => {
+      if (err) return next(err);
+      if (!user) return res.status(401).json({ message: info?.message || "Authentication failed" });
+      
+      req.login(user, (loginErr) => {
+        if (loginErr) return next(loginErr);
+        return res.status(200).json({
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          profileImageUrl: user.profileImageUrl,
+          currency: user.currency
+        });
+      });
+    })(req, res, next);
+  });
+
+  // Quick dev login for testing
+  app.get("/api/dev-login", (req, res, next) => {
+    // Create mock user credentials
+    const mockUser = {
+      id: '123456',
+      email: 'user@example.com',
+      firstName: 'Demo',
+      lastName: 'User',
+      profileImageUrl: 'https://github.com/shadcn.png',
+      currency: 500,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    
+    // Store the user if it doesn't exist
+    storage.upsertUser({
+      ...mockUser,
+      password: 'password123', // Simple password for dev
+    }).then(user => {
+      // Log the user in
+      req.login(user, (err) => {
+        if (err) {
+          console.error("Mock login error:", err);
+          return res.status(500).json({ message: "Login failed" });
+        }
+        console.log("Mock user logged in successfully");
+        return res.status(200).json(user);
+      });
+    }).catch(error => {
+      console.error("Mock user creation error:", error);
+      res.status(500).json({ message: "Login failed" });
+    });
+  });
+
+  // Logout endpoint
+  app.post("/api/logout", (req, res) => {
+    req.logout((err) => {
+      if (err) {
+        console.error("Logout error:", err);
+        return res.status(500).json({ message: "Logout failed" });
+      }
+      res.status(200).json({ message: "Logged out successfully" });
+    });
+  });
+
+  // Current user endpoint
+  app.get("/api/user", (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+    
+    // Don't send the password hash to the client
+    const user = req.user as SelectUser;
+    const { password, ...userWithoutPassword } = user;
+    
+    res.status(200).json(userWithoutPassword);
+  });
+}
+
+// Middleware to protect routes
+export const requireAuth = (req: Express.Request, res: Express.Response, next: Express.NextFunction) => {
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({ message: "Authentication required" });
+  }
+  next();
+};
