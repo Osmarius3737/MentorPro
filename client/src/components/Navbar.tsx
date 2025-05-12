@@ -121,10 +121,10 @@ const Navbar = () => {
             ) : (
               <div className="flex items-center space-x-4">
                 <Button variant="ghost" asChild>
-                  <Link href="/login">Log in</Link>
+                  <a href="/api/login">Log in</a>
                 </Button>
                 <Button asChild>
-                  <Link href="/register">Sign up</Link>
+                  <a href="/api/login">Sign up</a>
                 </Button>
               </div>
             )}
@@ -214,7 +214,7 @@ const Navbar = () => {
                 </Link>
                 <button
                   onClick={() => {
-                    logout();
+                    window.location.href = '/api/logout';
                     setIsOpen(false);
                   }}
                   className="w-full text-left block px-4 py-2 text-base font-medium text-neutral-500 hover:text-neutral-800 hover:bg-neutral-100"
@@ -230,14 +230,14 @@ const Navbar = () => {
             <div className="pt-4 pb-3 border-t border-neutral-200">
               <div className="flex items-center justify-center space-x-4 px-4">
                 <Button variant="ghost" className="w-full" asChild>
-                  <Link href="/login" onClick={() => setIsOpen(false)}>
+                  <a href="/api/login" onClick={() => setIsOpen(false)}>
                     Log in
-                  </Link>
+                  </a>
                 </Button>
                 <Button className="w-full" asChild>
-                  <Link href="/register" onClick={() => setIsOpen(false)}>
+                  <a href="/api/login" onClick={() => setIsOpen(false)}>
                     Sign up
-                  </Link>
+                  </a>
                 </Button>
               </div>
             </div>
