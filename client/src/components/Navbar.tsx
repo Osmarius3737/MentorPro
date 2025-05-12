@@ -26,7 +26,7 @@ import {
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [location] = useLocation();
-  const { user, isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading, login, logout } = useAuth();
 
   const navItems = [
     { label: 'Home', path: '/', icon: <School className="w-4 h-4 mr-2" /> },
@@ -109,7 +109,7 @@ const Navbar = () => {
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem 
-                      onClick={() => window.location.href = '/api/logout'} 
+                      onClick={logout} 
                       className="cursor-pointer flex w-full"
                     >
                       <LogOut className="mr-2 h-4 w-4" />
@@ -120,11 +120,11 @@ const Navbar = () => {
               </>
             ) : (
               <div className="flex items-center space-x-4">
-                <Button variant="ghost" asChild>
-                  <a href="/api/login">Log in</a>
+                <Button variant="ghost" onClick={login}>
+                  Log in
                 </Button>
-                <Button asChild>
-                  <a href="/api/login">Sign up</a>
+                <Button onClick={login}>
+                  Sign up
                 </Button>
               </div>
             )}
@@ -214,7 +214,7 @@ const Navbar = () => {
                 </Link>
                 <button
                   onClick={() => {
-                    window.location.href = '/api/logout';
+                    logout();
                     setIsOpen(false);
                   }}
                   className="w-full text-left block px-4 py-2 text-base font-medium text-neutral-500 hover:text-neutral-800 hover:bg-neutral-100"
