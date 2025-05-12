@@ -55,16 +55,21 @@ export function setupAuth(app: Express) {
 
   // Local strategy for username/password auth
   passport.use(
-    new LocalStrategy(async (username, password, done) => {
+    new LocalStrategy({
+      usernameField: 'email',
+      passwordField: 'password'
+    }, async (email, password, done) => {
       try {
-        const user = await storage.getUserByEmail(username);
+        console.log("Login attempt with email:", email);
+        const user = await storage.getUserByEmail(email);
         
         // For development: create a default user if none exists
         if (!user) {
+          console.log("User not found, creating demo user");
           // For demo, create a mock user with fixed credentials
           const mockUser = {
             id: '123456',
-            email: username,
+            email: email,
             password: await hashPassword(password),
             firstName: 'Demo',
             lastName: 'User',
@@ -157,12 +162,27 @@ export function setupAuth(app: Express) {
 
   // Login endpoint
   app.post("/api/login", (req, res, next) => {
+    console.log("Login request received:", req.body);
+    
     passport.authenticate("local", (err, user, info) => {
-      if (err) return next(err);
-      if (!user) return res.status(401).json({ message: info?.message || "Authentication failed" });
+      console.log("Passport authenticate result:", { err, user: user?.id, info });
+      
+      if (err) {
+        console.error("Login error:", err);
+        return next(err);
+      }
+      
+      if (!user) {
+        return res.status(401).json({ message: info?.message || "Authentication failed" });
+      }
       
       req.login(user, (loginErr) => {
-        if (loginErr) return next(loginErr);
+        if (loginErr) {
+          console.error("Login session error:", loginErr);
+          return next(loginErr);
+        }
+        
+        console.log("User logged in successfully:", user.id);
         return res.status(200).json({
           id: user.id,
           email: user.email,
