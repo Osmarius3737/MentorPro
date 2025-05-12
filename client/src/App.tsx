@@ -4,6 +4,7 @@ import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Layout from "@/components/Layout";
+import ProtectedRoute from "@/components/ProtectedRoute";
 import Home from "@/pages/Home";
 import CourseDiscovery from "@/pages/CourseDiscovery";
 import CourseDetail from "@/pages/CourseDetail";
@@ -27,13 +28,55 @@ function App() {
             <Route path="/explore" component={CourseDiscovery} />
             <Route path="/courses/:id" component={CourseDetail} />
             <Route path="/courses/:courseId/lessons/:lessonId" component={LessonView} />
-            <Route path="/dashboard" component={Dashboard} />
-            <Route path="/create-course" component={CourseEditor} />
-            <Route path="/courses/:id/edit" component={CourseEditor} />
-            <Route path="/create" component={LessonEditor} />
-            <Route path="/courses/:courseId/edit-lesson/:lessonId?" component={LessonEditor} />
-            <Route path="/currency" component={CurrencyStore} />
-            <Route path="/profile" component={Profile} />
+            <Route path="/dashboard">
+              {() => (
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              )}
+            </Route>
+            <Route path="/create-course">
+              {() => (
+                <ProtectedRoute>
+                  <CourseEditor />
+                </ProtectedRoute>
+              )}
+            </Route>
+            <Route path="/courses/:id/edit">
+              {({ id }) => (
+                <ProtectedRoute>
+                  <CourseEditor />
+                </ProtectedRoute>
+              )}
+            </Route>
+            <Route path="/create">
+              {() => (
+                <ProtectedRoute>
+                  <LessonEditor />
+                </ProtectedRoute>
+              )}
+            </Route>
+            <Route path="/courses/:courseId/edit-lesson/:lessonId?">
+              {(params) => (
+                <ProtectedRoute>
+                  <LessonEditor />
+                </ProtectedRoute>
+              )}
+            </Route>
+            <Route path="/currency">
+              {() => (
+                <ProtectedRoute>
+                  <CurrencyStore />
+                </ProtectedRoute>
+              )}
+            </Route>
+            <Route path="/profile">
+              {() => (
+                <ProtectedRoute>
+                  <Profile />
+                </ProtectedRoute>
+              )}
+            </Route>
             <Route component={NotFound} />
           </Switch>
         </Layout>
