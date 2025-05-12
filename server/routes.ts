@@ -1,7 +1,7 @@
 import express, { type Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { isAuthenticated } from "./replitAuth-new";
+import { requireAuth } from "./auth";
 import { z } from "zod";
 import {
   insertUserSchema,
@@ -55,13 +55,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  apiRouter.put("/users/:id", isAuthenticated, async (req: Request, res: Response) => {
+  apiRouter.put("/users/:id", requireAuth, async (req: Request, res: Response) => {
     try {
       const userId = req.params.id;
       const userData = req.body;
       
       // Verify that the authenticated user is updating their own profile
-      const authenticatedUserId = req.user?.claims?.sub;
+      const authenticatedUserId = req.user?.id;
       if (userId !== authenticatedUserId) {
         return res.status(403).json({ message: "Not authorized to update this user" });
       }
