@@ -26,7 +26,7 @@ export interface IStorage {
   // Course operations
   getAllCourses(published?: boolean): Promise<Course[]>;
   getCoursesByCategory(categoryId: number, published?: boolean): Promise<Course[]>;
-  getCoursesByAuthor(authorId: number): Promise<Course[]>;
+  getCoursesByAuthor(authorId: string): Promise<Course[]>;
   getCourseById(id: number): Promise<Course | undefined>;
   createCourse(course: InsertCourse): Promise<Course>;
   updateCourse(id: number, course: Partial<Course>): Promise<Course | undefined>;
