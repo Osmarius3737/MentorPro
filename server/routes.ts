@@ -22,16 +22,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.get("/auth/user", async (req: Request, res: Response) => {
     console.log("Auth user endpoint called");
     console.log("Is authenticated:", req.isAuthenticated());
-    console.log("User in session:", req.user);
     
-    if (!req.isAuthenticated()) {
+    if (!req.isAuthenticated() || !req.user) {
       return res.status(401).json({ message: "Unauthorized" });
     }
     
     try {
-      // With our simplified approach, the user object is already in the session
-      // so we can just return it directly
-      console.log("Returning user from session:", req.user);
+      // The user object is already in the session
       return res.status(200).json(req.user);
     } catch (error) {
       console.error("Error in auth/user endpoint:", error);
