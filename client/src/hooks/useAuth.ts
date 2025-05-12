@@ -1,24 +1,45 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { User } from "@shared/schema";
+import { useEffect } from "react";
 
 export function useAuth() {
+  const queryClient = useQueryClient();
+  
   const { 
     data: user, 
     isLoading, 
     error,
-    refetch
+    refetch,
+    isError
   } = useQuery<User>({
     queryKey: ["/api/auth/user"],
-    retry: false,
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    retry: 1,
+    staleTime: 1000 * 60, // 1 minute
     refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
   });
 
+  // Add a listener for storage events to detect login/logout across tabs
+  useEffect(() => {
+    const handleStorageChange = () => {
+      // Refetch auth state when storage changes
+      refetch();
+    };
+    
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, [refetch]);
+
   const login = () => {
+    // Store current URL to redirect back after login
+    localStorage.setItem('redirectAfterLogin', window.location.pathname);
     window.location.href = '/api/login';
   };
 
   const logout = () => {
+    // Clear any cached user data
+    queryClient.invalidateQueries({queryKey: ["/api/auth/user"]});
     window.location.href = '/api/logout';
   };
 
@@ -26,6 +47,7 @@ export function useAuth() {
     user,
     isLoading,
     error,
+    isError,
     isAuthenticated: !!user,
     login,
     logout,

@@ -9,14 +9,15 @@ interface ProtectedRouteProps {
 
 export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   const [, setLocation] = useLocation();
-  const { isAuthenticated, isLoading } = useAuth();
-
+  const { isAuthenticated, isLoading, login } = useAuth();
+  
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      // Redirect to login if not authenticated
-      window.location.href = '/api/login';
+      // Save current path and redirect to login
+      localStorage.setItem('redirectAfterLogin', window.location.pathname);
+      login();
     }
-  }, [isAuthenticated, isLoading, setLocation]);
+  }, [isAuthenticated, isLoading, login]);
 
   if (isLoading) {
     return (
