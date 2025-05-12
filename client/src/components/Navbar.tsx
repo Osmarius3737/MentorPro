@@ -29,13 +29,21 @@ const Navbar = () => {
   const { user, isAuthenticated, isLoading, login, logout, refetch } = useAuth();
   const [previousLocation, setPreviousLocation] = useState(location);
   
-  // Refetch auth state when location changes
+  // Refetch auth state when location changes or on intervals
   useEffect(() => {
     if (previousLocation !== location) {
       console.log('Navigation detected, refreshing auth state');
       refetch();
       setPreviousLocation(location);
     }
+    
+    // Regularly check auth state to ensure it's consistent
+    const interval = setInterval(() => {
+      console.log('Periodic auth check');
+      refetch();
+    }, 5000); // Check every 5 seconds
+    
+    return () => clearInterval(interval);
   }, [location, previousLocation, refetch]);
 
   const navItems = [

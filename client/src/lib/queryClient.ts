@@ -45,13 +45,16 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       queryFn: getQueryFn({ on401: "throw" }),
-      refetchInterval: false,
-      refetchOnWindowFocus: false,
-      staleTime: Infinity,
-      retry: false,
+      refetchInterval: 15000, // Refetch every 15 seconds
+      refetchOnWindowFocus: true, // Refetch when window gets focus
+      refetchOnMount: true, // Refetch when component mounts
+      refetchOnReconnect: true, // Refetch when reconnecting
+      staleTime: 10000, // Data becomes stale after 10 seconds
+      retry: 1, // Retry failed requests once
+      retryDelay: 1000, // Wait 1 second between retries
     },
     mutations: {
-      retry: false,
+      retry: 1, // Retry failed mutations once
     },
   },
 });
