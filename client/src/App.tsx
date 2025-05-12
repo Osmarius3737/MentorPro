@@ -13,8 +13,7 @@ import LessonEditor from "@/pages/LessonEditor";
 import Dashboard from "@/pages/Dashboard";
 import CurrencyStore from "@/pages/CurrencyStore";
 import Profile from "@/pages/Profile";
-import RegisterPage from "@/pages/RegisterPage";
-import LoginPage from "@/pages/LoginPage";
+
 import NotFound from "@/pages/not-found";
 
 function App() {
@@ -35,8 +34,6 @@ function App() {
             <Route path="/courses/:courseId/edit-lesson/:lessonId?" component={LessonEditor} />
             <Route path="/currency" component={CurrencyStore} />
             <Route path="/profile" component={Profile} />
-            <Route path="/register" component={RegisterPage} />
-            <Route path="/login" component={LoginPage} />
             <Route component={NotFound} />
           </Switch>
         </Layout>
