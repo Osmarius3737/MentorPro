@@ -1,7 +1,6 @@
 import { create } from 'zustand';
-import { EnrolledCourseWithDetails, Enrollment, Course } from '@/types';
-import { apiRequest } from '@/lib/queryClient';
-import useAuthStore from './useAuthStore';
+import { EnrolledCourseWithDetails, Enrollment, Course, User } from '@/types';
+import { apiRequest, queryClient } from '@/lib/queryClient';
 
 interface UserState {
   enrolledCourses: EnrolledCourseWithDetails[];
