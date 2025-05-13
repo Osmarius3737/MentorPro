@@ -1,11 +1,19 @@
 import {
   users, categories, courses, lessons, enrollments, lessonProgress,
+  communityPosts, communityComments, communityTags, communityPostTags,
+  communityPostInteractions, communityCommentInteractions,
   type User, type InsertUser, type UpsertUser,
   type Category, type InsertCategory,
   type Course, type InsertCourse,
   type Lesson, type InsertLesson,
   type Enrollment, type InsertEnrollment,
-  type LessonProgress, type InsertLessonProgress
+  type LessonProgress, type InsertLessonProgress,
+  type CommunityPost, type InsertCommunityPost,
+  type CommunityComment, type InsertCommunityComment,
+  type CommunityTag, type InsertCommunityTag,
+  type CommunityPostTag, type InsertCommunityPostTag,
+  type CommunityPostInteraction, type InsertCommunityPostInteraction,
+  type CommunityCommentInteraction, type InsertCommunityCommentInteraction
 } from "@shared/schema";
 
 // Storage interface for all CRUD operations
@@ -40,8 +48,8 @@ export interface IStorage {
   deleteLesson(id: number): Promise<boolean>;
   
   // Enrollment operations
-  getEnrollmentsByUser(userId: number): Promise<Enrollment[]>;
-  getEnrollmentByCourseAndUser(courseId: number, userId: number): Promise<Enrollment | undefined>;
+  getEnrollmentsByUser(userId: string): Promise<Enrollment[]>;
+  getEnrollmentByCourseAndUser(courseId: number, userId: string): Promise<Enrollment | undefined>;
   createEnrollment(enrollment: InsertEnrollment): Promise<Enrollment>;
   updateEnrollmentProgress(id: number, progress: number): Promise<Enrollment | undefined>;
   completeEnrollment(id: number): Promise<Enrollment | undefined>;
@@ -50,6 +58,44 @@ export interface IStorage {
   getLessonProgressByUser(userId: number, lessonId: number): Promise<LessonProgress | undefined>;
   createLessonProgress(progress: InsertLessonProgress): Promise<LessonProgress>;
   updateLessonProgress(id: number, completed: boolean, rating?: number): Promise<LessonProgress | undefined>;
+  
+  // Community posts operations
+  getAllCommunityPosts(limit?: number, offset?: number): Promise<CommunityPost[]>;
+  getCommunityPostsByCategory(categoryId: number, limit?: number, offset?: number): Promise<CommunityPost[]>;
+  getCommunityPostsByCourse(courseId: number, limit?: number, offset?: number): Promise<CommunityPost[]>;
+  getCommunityPostsByUser(userId: string, limit?: number, offset?: number): Promise<CommunityPost[]>;
+  getCommunityPostById(id: number): Promise<CommunityPost | undefined>;
+  createCommunityPost(post: InsertCommunityPost): Promise<CommunityPost>;
+  updateCommunityPost(id: number, post: Partial<CommunityPost>): Promise<CommunityPost | undefined>;
+  deleteCommunityPost(id: number): Promise<boolean>;
+  incrementPostViews(id: number): Promise<CommunityPost | undefined>;
+  
+  // Community comments operations
+  getCommentsByPost(postId: number): Promise<CommunityComment[]>;
+  getCommentById(id: number): Promise<CommunityComment | undefined>;
+  createComment(comment: InsertCommunityComment): Promise<CommunityComment>;
+  updateComment(id: number, comment: Partial<CommunityComment>): Promise<CommunityComment | undefined>;
+  deleteComment(id: number): Promise<boolean>;
+  markCommentAsAccepted(id: number): Promise<CommunityComment | undefined>;
+  
+  // Community tags operations
+  getAllTags(): Promise<CommunityTag[]>;
+  getTagById(id: number): Promise<CommunityTag | undefined>;
+  createTag(tag: InsertCommunityTag): Promise<CommunityTag>;
+  
+  // Post-Tag operations
+  addTagToPost(postId: number, tagId: number): Promise<CommunityPostTag>;
+  removeTagFromPost(postId: number, tagId: number): Promise<boolean>;
+  getTagsByPost(postId: number): Promise<CommunityTag[]>;
+  
+  // Post interactions
+  addPostInteraction(interaction: InsertCommunityPostInteraction): Promise<CommunityPostInteraction>;
+  removePostInteraction(userId: string, postId: number, type: string): Promise<boolean>;
+  getPostInteractions(postId: number, type: string): Promise<CommunityPostInteraction[]>;
+  
+  // Comment interactions
+  addCommentInteraction(interaction: InsertCommunityCommentInteraction): Promise<CommunityCommentInteraction>;
+  removeCommentInteraction(userId: string, commentId: number, type: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -60,11 +106,24 @@ export class MemStorage implements IStorage {
   private enrollments: Map<number, Enrollment>;
   private lessonProgress: Map<number, LessonProgress>;
   
+  // Community data structures
+  private communityPosts: Map<number, CommunityPost>;
+  private communityComments: Map<number, CommunityComment>;
+  private communityTags: Map<number, CommunityTag>;
+  private communityPostTags: Map<string, CommunityPostTag>; // composite key postId-tagId
+  private communityPostInteractions: Map<string, CommunityPostInteraction>; // composite key userId-postId-type
+  private communityCommentInteractions: Map<string, CommunityCommentInteraction>; // composite key userId-commentId-type
+  
   private categoryCount: number;
   private courseCount: number;
   private lessonCount: number;
   private enrollmentCount: number;
   private lessonProgressCount: number;
+  
+  // Community counters
+  private communityPostCount: number;
+  private communityCommentCount: number;
+  private communityTagCount: number;
   
   private userCount: number;
 
@@ -76,12 +135,25 @@ export class MemStorage implements IStorage {
     this.enrollments = new Map();
     this.lessonProgress = new Map();
     
+    // Initialize community data structures
+    this.communityPosts = new Map();
+    this.communityComments = new Map();
+    this.communityTags = new Map();
+    this.communityPostTags = new Map();
+    this.communityPostInteractions = new Map();
+    this.communityCommentInteractions = new Map();
+    
     this.userCount = 1;
     this.categoryCount = 1;
     this.courseCount = 1;
     this.lessonCount = 1;
     this.enrollmentCount = 1;
     this.lessonProgressCount = 1;
+    
+    // Initialize community counters
+    this.communityPostCount = 1;
+    this.communityCommentCount = 1;
+    this.communityTagCount = 1;
 
     // Initialize with some categories
     this.initializeCategories();
