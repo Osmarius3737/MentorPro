@@ -55,7 +55,7 @@ export interface IStorage {
   completeEnrollment(id: number): Promise<Enrollment | undefined>;
   
   // Lesson Progress operations
-  getLessonProgressByUser(userId: number, lessonId: number): Promise<LessonProgress | undefined>;
+  getLessonProgressByUser(userId: string, lessonId: number): Promise<LessonProgress | undefined>;
   createLessonProgress(progress: InsertLessonProgress): Promise<LessonProgress>;
   updateLessonProgress(id: number, completed: boolean, rating?: number): Promise<LessonProgress | undefined>;
   
@@ -480,7 +480,7 @@ export class MemStorage implements IStorage {
   }
 
   // Lesson Progress operations
-  async getLessonProgressByUser(userId: number, lessonId: number): Promise<LessonProgress | undefined> {
+  async getLessonProgressByUser(userId: string, lessonId: number): Promise<LessonProgress | undefined> {
     return Array.from(this.lessonProgress.values()).find(
       progress => progress.userId === userId && progress.lessonId === lessonId
     );
@@ -490,8 +490,11 @@ export class MemStorage implements IStorage {
     const id = this.lessonProgressCount++;
     const timestamp = new Date();
     const progress: LessonProgress = {
-      ...progressData,
       id,
+      userId: progressData.userId,
+      lessonId: progressData.lessonId,
+      completed: progressData.completed || false,
+      rating: progressData.rating || null,
       createdAt: timestamp,
       updatedAt: timestamp,
     };
@@ -511,6 +514,382 @@ export class MemStorage implements IStorage {
     };
     this.lessonProgress.set(id, updatedProgress);
     return updatedProgress;
+  }
+
+  // COMMUNITY POSTS OPERATIONS
+  
+  async getAllCommunityPosts(limit?: number, offset?: number): Promise<CommunityPost[]> {
+    const posts = Array.from(this.communityPosts.values());
+    const sortedPosts = posts.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    
+    if (limit && offset) {
+      return sortedPosts.slice(offset, offset + limit);
+    } else if (limit) {
+      return sortedPosts.slice(0, limit);
+    }
+    
+    return sortedPosts;
+  }
+  
+  async getCommunityPostsByCategory(categoryId: number, limit?: number, offset?: number): Promise<CommunityPost[]> {
+    const posts = Array.from(this.communityPosts.values())
+      .filter(post => post.categoryId === categoryId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    
+    if (limit && offset) {
+      return posts.slice(offset, offset + limit);
+    } else if (limit) {
+      return posts.slice(0, limit);
+    }
+    
+    return posts;
+  }
+  
+  async getCommunityPostsByCourse(courseId: number, limit?: number, offset?: number): Promise<CommunityPost[]> {
+    const posts = Array.from(this.communityPosts.values())
+      .filter(post => post.courseId === courseId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    
+    if (limit && offset) {
+      return posts.slice(offset, offset + limit);
+    } else if (limit) {
+      return posts.slice(0, limit);
+    }
+    
+    return posts;
+  }
+  
+  async getCommunityPostsByUser(userId: string, limit?: number, offset?: number): Promise<CommunityPost[]> {
+    const posts = Array.from(this.communityPosts.values())
+      .filter(post => post.userId === userId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    
+    if (limit && offset) {
+      return posts.slice(offset, offset + limit);
+    } else if (limit) {
+      return posts.slice(0, limit);
+    }
+    
+    return posts;
+  }
+  
+  async getCommunityPostById(id: number): Promise<CommunityPost | undefined> {
+    return this.communityPosts.get(id);
+  }
+  
+  async createCommunityPost(postData: InsertCommunityPost): Promise<CommunityPost> {
+    const id = this.communityPostCount++;
+    const timestamp = new Date();
+    
+    const post: CommunityPost = {
+      id,
+      title: postData.title,
+      content: postData.content,
+      userId: postData.userId,
+      type: postData.type || 'question',
+      categoryId: postData.categoryId || null,
+      courseId: postData.courseId || null,
+      upvotes: 0,
+      views: 0,
+      isPinned: false,
+      createdAt: timestamp,
+      updatedAt: timestamp
+    };
+    
+    this.communityPosts.set(id, post);
+    return post;
+  }
+  
+  async updateCommunityPost(id: number, postData: Partial<CommunityPost>): Promise<CommunityPost | undefined> {
+    const post = this.communityPosts.get(id);
+    if (!post) return undefined;
+    
+    const updatedPost: CommunityPost = {
+      ...post,
+      ...postData,
+      updatedAt: new Date()
+    };
+    
+    this.communityPosts.set(id, updatedPost);
+    return updatedPost;
+  }
+  
+  async deleteCommunityPost(id: number): Promise<boolean> {
+    if (!this.communityPosts.has(id)) return false;
+    
+    // Delete all comments for this post
+    const commentsToDelete = Array.from(this.communityComments.values())
+      .filter(comment => comment.postId === id)
+      .map(comment => comment.id);
+    
+    for (const commentId of commentsToDelete) {
+      this.communityComments.delete(commentId);
+    }
+    
+    // Delete all post tags
+    const postTagsToDelete = Array.from(this.communityPostTags.entries())
+      .filter(([key]) => key.startsWith(`${id}-`))
+      .map(([key]) => key);
+    
+    for (const key of postTagsToDelete) {
+      this.communityPostTags.delete(key);
+    }
+    
+    // Delete all interactions with this post
+    const interactionsToDelete = Array.from(this.communityPostInteractions.entries())
+      .filter(([key]) => key.includes(`-${id}-`))
+      .map(([key]) => key);
+    
+    for (const key of interactionsToDelete) {
+      this.communityPostInteractions.delete(key);
+    }
+    
+    // Finally delete the post
+    this.communityPosts.delete(id);
+    return true;
+  }
+  
+  async incrementPostViews(id: number): Promise<CommunityPost | undefined> {
+    const post = this.communityPosts.get(id);
+    if (!post) return undefined;
+    
+    const updatedPost: CommunityPost = {
+      ...post,
+      views: post.views + 1
+    };
+    
+    this.communityPosts.set(id, updatedPost);
+    return updatedPost;
+  }
+  
+  // COMMUNITY COMMENTS OPERATIONS
+  
+  async getCommentsByPost(postId: number): Promise<CommunityComment[]> {
+    return Array.from(this.communityComments.values())
+      .filter(comment => comment.postId === postId)
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  }
+  
+  async getCommentById(id: number): Promise<CommunityComment | undefined> {
+    return this.communityComments.get(id);
+  }
+  
+  async createComment(commentData: InsertCommunityComment): Promise<CommunityComment> {
+    const id = this.communityCommentCount++;
+    const timestamp = new Date();
+    
+    const comment: CommunityComment = {
+      ...commentData,
+      id,
+      upvotes: 0,
+      isAcceptedAnswer: false,
+      createdAt: timestamp,
+      updatedAt: timestamp
+    };
+    
+    this.communityComments.set(id, comment);
+    return comment;
+  }
+  
+  async updateComment(id: number, commentData: Partial<CommunityComment>): Promise<CommunityComment | undefined> {
+    const comment = this.communityComments.get(id);
+    if (!comment) return undefined;
+    
+    const updatedComment: CommunityComment = {
+      ...comment,
+      ...commentData,
+      updatedAt: new Date()
+    };
+    
+    this.communityComments.set(id, updatedComment);
+    return updatedComment;
+  }
+  
+  async deleteComment(id: number): Promise<boolean> {
+    if (!this.communityComments.has(id)) return false;
+    
+    // Delete all interactions with this comment
+    const interactionsToDelete = Array.from(this.communityCommentInteractions.entries())
+      .filter(([key]) => key.includes(`-${id}-`))
+      .map(([key]) => key);
+    
+    for (const key of interactionsToDelete) {
+      this.communityCommentInteractions.delete(key);
+    }
+    
+    // Delete the comment
+    this.communityComments.delete(id);
+    return true;
+  }
+  
+  async markCommentAsAccepted(id: number): Promise<CommunityComment | undefined> {
+    const comment = this.communityComments.get(id);
+    if (!comment) return undefined;
+    
+    // Reset any previously accepted answer for the post
+    const previouslyAccepted = Array.from(this.communityComments.values())
+      .filter(c => c.postId === comment.postId && c.isAcceptedAnswer);
+    
+    for (const accepted of previouslyAccepted) {
+      this.communityComments.set(accepted.id, {
+        ...accepted,
+        isAcceptedAnswer: false,
+        updatedAt: new Date()
+      });
+    }
+    
+    // Mark this comment as accepted
+    const updatedComment: CommunityComment = {
+      ...comment,
+      isAcceptedAnswer: true,
+      updatedAt: new Date()
+    };
+    
+    this.communityComments.set(id, updatedComment);
+    return updatedComment;
+  }
+  
+  // COMMUNITY TAGS OPERATIONS
+  
+  async getAllTags(): Promise<CommunityTag[]> {
+    return Array.from(this.communityTags.values());
+  }
+  
+  async getTagById(id: number): Promise<CommunityTag | undefined> {
+    return this.communityTags.get(id);
+  }
+  
+  async createTag(tagData: InsertCommunityTag): Promise<CommunityTag> {
+    const id = this.communityTagCount++;
+    const timestamp = new Date();
+    
+    const tag: CommunityTag = {
+      ...tagData,
+      id,
+      createdAt: timestamp
+    };
+    
+    this.communityTags.set(id, tag);
+    return tag;
+  }
+  
+  // POST-TAG OPERATIONS
+  
+  async addTagToPost(postId: number, tagId: number): Promise<CommunityPostTag> {
+    const key = `${postId}-${tagId}`;
+    const postTag: CommunityPostTag = { postId, tagId };
+    this.communityPostTags.set(key, postTag);
+    return postTag;
+  }
+  
+  async removeTagFromPost(postId: number, tagId: number): Promise<boolean> {
+    const key = `${postId}-${tagId}`;
+    return this.communityPostTags.delete(key);
+  }
+  
+  async getTagsByPost(postId: number): Promise<CommunityTag[]> {
+    const tagIds = Array.from(this.communityPostTags.entries())
+      .filter(([key]) => key.startsWith(`${postId}-`))
+      .map(([_, value]) => value.tagId);
+    
+    return tagIds.map(id => this.communityTags.get(id)).filter(Boolean) as CommunityTag[];
+  }
+  
+  // POST INTERACTIONS
+  
+  async addPostInteraction(interaction: InsertCommunityPostInteraction): Promise<CommunityPostInteraction> {
+    const { userId, postId, type } = interaction;
+    const key = `${userId}-${postId}-${type}`;
+    const timestamp = new Date();
+    
+    const newInteraction: CommunityPostInteraction = {
+      ...interaction,
+      createdAt: timestamp
+    };
+    
+    this.communityPostInteractions.set(key, newInteraction);
+    
+    // If this is an upvote, increment the post's upvote count
+    if (type === 'upvote') {
+      const post = this.communityPosts.get(postId);
+      if (post) {
+        this.communityPosts.set(postId, {
+          ...post,
+          upvotes: post.upvotes + 1
+        });
+      }
+    }
+    
+    return newInteraction;
+  }
+  
+  async removePostInteraction(userId: string, postId: number, type: string): Promise<boolean> {
+    const key = `${userId}-${postId}-${type}`;
+    const result = this.communityPostInteractions.delete(key);
+    
+    // If this was an upvote, decrement the post's upvote count
+    if (result && type === 'upvote') {
+      const post = this.communityPosts.get(postId);
+      if (post) {
+        this.communityPosts.set(postId, {
+          ...post,
+          upvotes: Math.max(0, post.upvotes - 1)
+        });
+      }
+    }
+    
+    return result;
+  }
+  
+  async getPostInteractions(postId: number, type: string): Promise<CommunityPostInteraction[]> {
+    return Array.from(this.communityPostInteractions.values())
+      .filter(interaction => interaction.postId === postId && interaction.type === type);
+  }
+  
+  // COMMENT INTERACTIONS
+  
+  async addCommentInteraction(interaction: InsertCommunityCommentInteraction): Promise<CommunityCommentInteraction> {
+    const { userId, commentId, type } = interaction;
+    const key = `${userId}-${commentId}-${type}`;
+    const timestamp = new Date();
+    
+    const newInteraction: CommunityCommentInteraction = {
+      ...interaction,
+      createdAt: timestamp
+    };
+    
+    this.communityCommentInteractions.set(key, newInteraction);
+    
+    // If this is an upvote, increment the comment's upvote count
+    if (type === 'upvote') {
+      const comment = this.communityComments.get(commentId);
+      if (comment) {
+        this.communityComments.set(commentId, {
+          ...comment,
+          upvotes: comment.upvotes + 1
+        });
+      }
+    }
+    
+    return newInteraction;
+  }
+  
+  async removeCommentInteraction(userId: string, commentId: number, type: string): Promise<boolean> {
+    const key = `${userId}-${commentId}-${type}`;
+    const result = this.communityCommentInteractions.delete(key);
+    
+    // If this was an upvote, decrement the comment's upvote count
+    if (result && type === 'upvote') {
+      const comment = this.communityComments.get(commentId);
+      if (comment) {
+        this.communityComments.set(commentId, {
+          ...comment,
+          upvotes: Math.max(0, comment.upvotes - 1)
+        });
+      }
+    }
+    
+    return result;
   }
 }
 
