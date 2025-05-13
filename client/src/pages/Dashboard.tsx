@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
-import useAuthStore from '@/store/useAuthStore';
+import { useAuth } from '@/components/AuthProvider';
 import useUserStore from '@/store/useUserStore';
 import useCourseStore from '@/store/useCourseStore';
 import { 
@@ -30,7 +30,7 @@ import {
 } from 'lucide-react';
 
 const Dashboard = () => {
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated, user } = useAuth();
   const { 
     enrolledCourses, 
     createdCourses, 
