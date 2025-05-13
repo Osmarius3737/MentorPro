@@ -8,7 +8,8 @@ import {
   json, 
   varchar, 
   jsonb, 
-  index 
+  index,
+  primaryKey
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -101,6 +102,73 @@ export const lessonProgress = pgTable("lesson_progress", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+// Community posts table for social learning
+export const communityPosts = pgTable("community_posts", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  courseId: integer("course_id").references(() => courses.id),
+  categoryId: integer("category_id").references(() => categories.id),
+  type: text("type").notNull().default("question"), // question, resource, discussion
+  upvotes: integer("upvotes").notNull().default(0),
+  views: integer("views").notNull().default(0),
+  isPinned: boolean("is_pinned").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Community comments table
+export const communityComments = pgTable("community_comments", {
+  id: serial("id").primaryKey(),
+  postId: integer("post_id").notNull().references(() => communityPosts.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  content: text("content").notNull(),
+  upvotes: integer("upvotes").notNull().default(0),
+  isAcceptedAnswer: boolean("is_accepted_answer").notNull().default(false),
+  // This needs to be added after table creation to avoid circular dependency
+  parentId: integer("parent_id"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Post tags for better categorization
+export const communityTags = pgTable("community_tags", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  description: text("description"),
+  color: text("color").notNull().default("gray"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Junction table for post-tag relationships
+export const communityPostTags = pgTable("community_post_tags", {
+  postId: integer("post_id").notNull().references(() => communityPosts.id),
+  tagId: integer("tag_id").notNull().references(() => communityTags.id),
+}, (t) => ({
+  pk: primaryKey(t.postId, t.tagId),
+}));
+
+// User interactions with posts (upvotes, saves, etc.)
+export const communityPostInteractions = pgTable("community_post_interactions", {
+  userId: varchar("user_id").notNull().references(() => users.id),
+  postId: integer("post_id").notNull().references(() => communityPosts.id),
+  type: text("type").notNull(), // upvote, save, report
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (t) => ({
+  pk: primaryKey(t.userId, t.postId, t.type),
+}));
+
+// User interactions with comments
+export const communityCommentInteractions = pgTable("community_comment_interactions", {
+  userId: varchar("user_id").notNull().references(() => users.id),
+  commentId: integer("comment_id").notNull().references(() => communityComments.id),
+  type: text("type").notNull(), // upvote, report
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (t) => ({
+  pk: primaryKey(t.userId, t.commentId, t.type),
+}));
+
 // Zod schemas for insertions
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -184,6 +252,39 @@ export const insertLessonProgressSchema = createInsertSchema(lessonProgress).omi
   updatedAt: true,
 });
 
+// Community schemas
+export const insertCommunityPostSchema = createInsertSchema(communityPosts).omit({
+  id: true,
+  upvotes: true,
+  views: true,
+  isPinned: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCommunityCommentSchema = createInsertSchema(communityComments).omit({
+  id: true,
+  upvotes: true,
+  isAcceptedAnswer: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCommunityTagSchema = createInsertSchema(communityTags).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertCommunityPostTagSchema = createInsertSchema(communityPostTags);
+
+export const insertCommunityPostInteractionSchema = createInsertSchema(communityPostInteractions).omit({
+  createdAt: true,
+});
+
+export const insertCommunityCommentInteractionSchema = createInsertSchema(communityCommentInteractions).omit({
+  createdAt: true,
+});
+
 // Types for exports
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -205,3 +306,21 @@ export type InsertEnrollment = z.infer<typeof insertEnrollmentSchema>;
 
 export type LessonProgress = typeof lessonProgress.$inferSelect;
 export type InsertLessonProgress = z.infer<typeof insertLessonProgressSchema>;
+
+export type CommunityPost = typeof communityPosts.$inferSelect;
+export type InsertCommunityPost = z.infer<typeof insertCommunityPostSchema>;
+
+export type CommunityComment = typeof communityComments.$inferSelect;
+export type InsertCommunityComment = z.infer<typeof insertCommunityCommentSchema>;
+
+export type CommunityTag = typeof communityTags.$inferSelect;
+export type InsertCommunityTag = z.infer<typeof insertCommunityTagSchema>;
+
+export type CommunityPostTag = typeof communityPostTags.$inferSelect;
+export type InsertCommunityPostTag = z.infer<typeof insertCommunityPostTagSchema>;
+
+export type CommunityPostInteraction = typeof communityPostInteractions.$inferSelect;
+export type InsertCommunityPostInteraction = z.infer<typeof insertCommunityPostInteractionSchema>;
+
+export type CommunityCommentInteraction = typeof communityCommentInteractions.$inferSelect;
+export type InsertCommunityCommentInteraction = z.infer<typeof insertCommunityCommentInteractionSchema>;
