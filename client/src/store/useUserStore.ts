@@ -23,7 +23,8 @@ const useUserStore = create<UserState>((set, get) => ({
   error: null,
   
   fetchEnrolledCourses: async () => {
-    const user = useAuthStore.getState().user;
+    // Get current user from query client
+    const user = queryClient.getQueryData<User>(['/api/auth/user']);
     if (!user) {
       set({ error: 'User not authenticated' });
       return;
@@ -31,6 +32,7 @@ const useUserStore = create<UserState>((set, get) => ({
     
     set({ isLoading: true, error: null });
     try {
+      console.log('Fetching enrollments for user:', user.id);
       // Fetch enrollments
       const enrollmentsResponse = await fetch(`/api/users/${user.id}/enrollments`);
       if (!enrollmentsResponse.ok) throw new Error('Failed to fetch enrollments');
@@ -63,6 +65,7 @@ const useUserStore = create<UserState>((set, get) => ({
       
       set({ enrolledCourses: enrolledCoursesWithDetails, isLoading: false });
     } catch (error) {
+      console.error('Error fetching enrolled courses:', error);
       set({ 
         error: error instanceof Error ? error.message : 'Failed to fetch enrolled courses', 
         isLoading: false
@@ -71,7 +74,8 @@ const useUserStore = create<UserState>((set, get) => ({
   },
   
   fetchCreatedCourses: async () => {
-    const user = useAuthStore.getState().user;
+    // Get current user from query client
+    const user = queryClient.getQueryData<User>(['/api/auth/user']);
     if (!user) {
       set({ error: 'User not authenticated' });
       return;
@@ -79,12 +83,15 @@ const useUserStore = create<UserState>((set, get) => ({
     
     set({ isLoading: true, error: null });
     try {
+      console.log('Fetching created courses for user:', user.id);
       const response = await fetch(`/api/courses/author/${user.id}`);
       if (!response.ok) throw new Error('Failed to fetch created courses');
       
       const courses = await response.json();
+      console.log('Found created courses:', courses.length);
       set({ createdCourses: courses, isLoading: false });
     } catch (error) {
+      console.error('Error fetching created courses:', error);
       set({ 
         error: error instanceof Error ? error.message : 'Failed to fetch created courses', 
         isLoading: false
@@ -93,7 +100,8 @@ const useUserStore = create<UserState>((set, get) => ({
   },
   
   enrollInCourse: async (courseId) => {
-    const user = useAuthStore.getState().user;
+    // Get current user from query client
+    const user = queryClient.getQueryData<User>(['/api/auth/user']);
     if (!user) {
       set({ error: 'User not authenticated' });
       return false;
@@ -107,13 +115,17 @@ const useUserStore = create<UserState>((set, get) => ({
       });
       
       // If the enrollment is successful, update the user's currency in auth store
-      const course = (await fetch(`/api/courses/${courseId}`)).json();
-      if ((await course).price > 0) {
-        const updatedUser = {
-          ...user,
-          currency: user.currency - (await course).price
-        };
-        useAuthStore.setState({ user: updatedUser });
+      const courseResponse = await fetch(`/api/courses/${courseId}`);
+      const course = await courseResponse.json();
+      
+      if (course.price > 0) {
+        // Update user currency through API
+        await apiRequest('PUT', `/api/users/${user.id}`, {
+          currency: user.currency - course.price
+        });
+        
+        // Invalidate user query to refresh data
+        queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
       }
       
       // Refresh enrolled courses
@@ -122,6 +134,7 @@ const useUserStore = create<UserState>((set, get) => ({
       set({ isLoading: false });
       return true;
     } catch (error) {
+      console.error('Error enrolling in course:', error);
       set({ 
         error: error instanceof Error ? error.message : 'Failed to enroll in course', 
         isLoading: false
@@ -156,12 +169,16 @@ const useUserStore = create<UserState>((set, get) => ({
       const response = await apiRequest('PUT', `/api/enrollments/${enrollmentId}/complete`, {});
       const updatedEnrollment = await response.json();
       
-      // Update auth store with new currency amount (awarded 100 for completion)
-      const user = useAuthStore.getState().user;
+      // Update user currency through API
+      const user = queryClient.getQueryData<User>(['/api/auth/user']);
       if (user) {
-        useAuthStore.setState({ 
-          user: { ...user, currency: user.currency + 100 }
+        // Update user currency - award 100 for completion
+        await apiRequest('PUT', `/api/users/${user.id}`, {
+          currency: user.currency + 100
         });
+        
+        // Invalidate user query to refresh data
+        queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
       }
       
       // Update local state
@@ -172,6 +189,7 @@ const useUserStore = create<UserState>((set, get) => ({
         isLoading: false
       }));
     } catch (error) {
+      console.error('Error completing enrollment:', error);
       set({ 
         error: error instanceof Error ? error.message : 'Failed to complete enrollment', 
         isLoading: false
