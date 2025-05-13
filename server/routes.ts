@@ -9,7 +9,13 @@ import {
   insertCourseSchema,
   insertLessonSchema,
   insertEnrollmentSchema,
-  insertLessonProgressSchema
+  insertLessonProgressSchema,
+  insertCommunityPostSchema,
+  insertCommunityCommentSchema,
+  insertCommunityTagSchema,
+  insertCommunityPostTagSchema,
+  insertCommunityPostInteractionSchema,
+  insertCommunityCommentInteractionSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -287,7 +293,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ENROLLMENT ROUTES
   apiRouter.get("/users/:userId/enrollments", async (req: Request, res: Response) => {
     try {
-      const userId = parseInt(req.params.userId);
+      const userId = req.params.userId;
       const enrollments = await storage.getEnrollmentsByUser(userId);
       res.status(200).json(enrollments);
     } catch (error) {
@@ -297,7 +303,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   apiRouter.get("/users/:userId/courses/:courseId/enrollment", async (req: Request, res: Response) => {
     try {
-      const userId = parseInt(req.params.userId);
+      const userId = req.params.userId;
       const courseId = parseInt(req.params.courseId);
       const enrollment = await storage.getEnrollmentByCourseAndUser(courseId, userId);
       
@@ -402,7 +408,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // LESSON PROGRESS ROUTES
   apiRouter.get("/users/:userId/lessons/:lessonId/progress", async (req: Request, res: Response) => {
     try {
-      const userId = parseInt(req.params.userId);
+      const userId = req.params.userId;
       const lessonId = parseInt(req.params.lessonId);
       const progress = await storage.getLessonProgressByUser(userId, lessonId);
       
@@ -422,7 +428,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Check if progress already exists
       const existingProgress = await storage.getLessonProgressByUser(
-        progressData.userId, 
+        progressData.userId as string, 
         progressData.lessonId
       );
       
@@ -461,15 +467,475 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Award currency when completing a lesson
       if (completed && !updatedProgress.completed) {
-        const user = await storage.getUser(updatedProgress.userId);
+        const userId = updatedProgress.userId;
+        const user = await storage.getUser(userId);
         if (user) {
-          await storage.updateUserCurrency(user.id, 10); // Award 10 currency for completing a lesson
+          await storage.updateUserCurrency(userId, 10); // Award 10 currency for completing a lesson
         }
       }
       
       res.status(200).json(updatedProgress);
     } catch (error) {
       res.status(500).json({ message: "Error updating lesson progress" });
+    }
+  });
+
+  // COMMUNITY POST ROUTES
+  
+  // Get all community posts with optional pagination
+  apiRouter.get("/community/posts", async (req: Request, res: Response) => {
+    try {
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
+      const offset = req.query.offset ? parseInt(req.query.offset as string) : undefined;
+      
+      const posts = await storage.getAllCommunityPosts(limit, offset);
+      res.status(200).json(posts);
+    } catch (error) {
+      console.error("Error fetching community posts:", error);
+      res.status(500).json({ message: "Error fetching community posts" });
+    }
+  });
+  
+  // Get posts by category
+  apiRouter.get("/community/posts/category/:categoryId", async (req: Request, res: Response) => {
+    try {
+      const categoryId = parseInt(req.params.categoryId);
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
+      const offset = req.query.offset ? parseInt(req.query.offset as string) : undefined;
+      
+      const posts = await storage.getCommunityPostsByCategory(categoryId, limit, offset);
+      res.status(200).json(posts);
+    } catch (error) {
+      console.error("Error fetching posts by category:", error);
+      res.status(500).json({ message: "Error fetching posts by category" });
+    }
+  });
+  
+  // Get posts by course
+  apiRouter.get("/community/posts/course/:courseId", async (req: Request, res: Response) => {
+    try {
+      const courseId = parseInt(req.params.courseId);
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
+      const offset = req.query.offset ? parseInt(req.query.offset as string) : undefined;
+      
+      const posts = await storage.getCommunityPostsByCourse(courseId, limit, offset);
+      res.status(200).json(posts);
+    } catch (error) {
+      console.error("Error fetching posts by course:", error);
+      res.status(500).json({ message: "Error fetching posts by course" });
+    }
+  });
+  
+  // Get posts by user
+  apiRouter.get("/community/posts/user/:userId", async (req: Request, res: Response) => {
+    try {
+      const userId = req.params.userId;
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
+      const offset = req.query.offset ? parseInt(req.query.offset as string) : undefined;
+      
+      const posts = await storage.getCommunityPostsByUser(userId, limit, offset);
+      res.status(200).json(posts);
+    } catch (error) {
+      console.error("Error fetching posts by user:", error);
+      res.status(500).json({ message: "Error fetching posts by user" });
+    }
+  });
+  
+  // Get a specific post by ID
+  apiRouter.get("/community/posts/:id", async (req: Request, res: Response) => {
+    try {
+      const postId = parseInt(req.params.id);
+      const post = await storage.getCommunityPostById(postId);
+      
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      
+      // Increment view count
+      await storage.incrementPostViews(postId);
+      
+      // Get tags for this post
+      const tags = await storage.getTagsByPost(postId);
+      
+      // Get comments for this post
+      const comments = await storage.getCommentsByPost(postId);
+      
+      res.status(200).json({
+        ...post,
+        tags,
+        comments
+      });
+    } catch (error) {
+      console.error("Error fetching post:", error);
+      res.status(500).json({ message: "Error fetching post" });
+    }
+  });
+  
+  // Create a new post
+  apiRouter.post("/community/posts", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const postData = insertCommunityPostSchema.parse(req.body);
+      const post = await storage.createCommunityPost(postData);
+      
+      // Handle tags if provided
+      if (req.body.tags && Array.isArray(req.body.tags)) {
+        for (const tagName of req.body.tags) {
+          // Find or create the tag
+          let tag = (await storage.getAllTags()).find(t => t.name.toLowerCase() === tagName.toLowerCase());
+          
+          if (!tag) {
+            tag = await storage.createTag({ name: tagName });
+          }
+          
+          // Add tag to post
+          await storage.addTagToPost(post.id, tag.id);
+        }
+      }
+      
+      // Award currency for creating a post
+      await storage.updateUserCurrency(postData.userId, 5);
+      
+      res.status(201).json(post);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: error.errors });
+      }
+      console.error("Error creating post:", error);
+      res.status(500).json({ message: "Error creating post" });
+    }
+  });
+  
+  // Update a post
+  apiRouter.put("/community/posts/:id", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const postId = parseInt(req.params.id);
+      const post = await storage.getCommunityPostById(postId);
+      
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      
+      // Check if user is the author
+      if (req.user?.id !== post.userId) {
+        return res.status(403).json({ message: "Not authorized to update this post" });
+      }
+      
+      const updatedPost = await storage.updateCommunityPost(postId, req.body);
+      res.status(200).json(updatedPost);
+    } catch (error) {
+      console.error("Error updating post:", error);
+      res.status(500).json({ message: "Error updating post" });
+    }
+  });
+  
+  // Delete a post
+  apiRouter.delete("/community/posts/:id", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const postId = parseInt(req.params.id);
+      const post = await storage.getCommunityPostById(postId);
+      
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      
+      // Check if user is the author or an admin
+      if (req.user?.id !== post.userId && req.user?.role !== 'admin') {
+        return res.status(403).json({ message: "Not authorized to delete this post" });
+      }
+      
+      await storage.deleteCommunityPost(postId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting post:", error);
+      res.status(500).json({ message: "Error deleting post" });
+    }
+  });
+  
+  // COMMENT ROUTES
+  
+  // Create a new comment
+  apiRouter.post("/community/comments", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const commentData = insertCommunityCommentSchema.parse(req.body);
+      const comment = await storage.createComment(commentData);
+      
+      // Award currency for commenting
+      await storage.updateUserCurrency(commentData.userId, 2);
+      
+      res.status(201).json(comment);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: error.errors });
+      }
+      console.error("Error creating comment:", error);
+      res.status(500).json({ message: "Error creating comment" });
+    }
+  });
+  
+  // Update a comment
+  apiRouter.put("/community/comments/:id", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const commentId = parseInt(req.params.id);
+      const comment = await storage.getCommentById(commentId);
+      
+      if (!comment) {
+        return res.status(404).json({ message: "Comment not found" });
+      }
+      
+      // Check if user is the author
+      if (req.user?.id !== comment.userId) {
+        return res.status(403).json({ message: "Not authorized to update this comment" });
+      }
+      
+      const updatedComment = await storage.updateComment(commentId, req.body);
+      res.status(200).json(updatedComment);
+    } catch (error) {
+      console.error("Error updating comment:", error);
+      res.status(500).json({ message: "Error updating comment" });
+    }
+  });
+  
+  // Delete a comment
+  apiRouter.delete("/community/comments/:id", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const commentId = parseInt(req.params.id);
+      const comment = await storage.getCommentById(commentId);
+      
+      if (!comment) {
+        return res.status(404).json({ message: "Comment not found" });
+      }
+      
+      // Check if user is the author or an admin
+      if (req.user?.id !== comment.userId && req.user?.role !== 'admin') {
+        return res.status(403).json({ message: "Not authorized to delete this comment" });
+      }
+      
+      await storage.deleteComment(commentId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting comment:", error);
+      res.status(500).json({ message: "Error deleting comment" });
+    }
+  });
+  
+  // Mark comment as accepted answer
+  apiRouter.put("/community/comments/:id/accept", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const commentId = parseInt(req.params.id);
+      const comment = await storage.getCommentById(commentId);
+      
+      if (!comment) {
+        return res.status(404).json({ message: "Comment not found" });
+      }
+      
+      // Get the post to check if user is the author
+      const post = await storage.getCommunityPostById(comment.postId);
+      
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      
+      // Only post author or admin can mark a comment as accepted
+      if (req.user?.id !== post.userId && req.user?.role !== 'admin') {
+        return res.status(403).json({ message: "Not authorized to accept this answer" });
+      }
+      
+      const updatedComment = await storage.markCommentAsAccepted(commentId);
+      
+      // Award currency to comment author for accepted answer
+      await storage.updateUserCurrency(comment.userId, 10);
+      
+      res.status(200).json(updatedComment);
+    } catch (error) {
+      console.error("Error accepting comment:", error);
+      res.status(500).json({ message: "Error accepting comment" });
+    }
+  });
+  
+  // TAG ROUTES
+  
+  // Get all tags
+  apiRouter.get("/community/tags", async (_req: Request, res: Response) => {
+    try {
+      const tags = await storage.getAllTags();
+      res.status(200).json(tags);
+    } catch (error) {
+      console.error("Error fetching tags:", error);
+      res.status(500).json({ message: "Error fetching tags" });
+    }
+  });
+  
+  // Create a new tag (admin only)
+  apiRouter.post("/community/tags", requireAuth, async (req: Request, res: Response) => {
+    try {
+      // Only admins can create official tags
+      if (req.user?.role !== 'admin') {
+        return res.status(403).json({ message: "Only administrators can create tags" });
+      }
+      
+      const tagData = insertCommunityTagSchema.parse(req.body);
+      const tag = await storage.createTag(tagData);
+      res.status(201).json(tag);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: error.errors });
+      }
+      console.error("Error creating tag:", error);
+      res.status(500).json({ message: "Error creating tag" });
+    }
+  });
+  
+  // Add tag to post
+  apiRouter.post("/community/posts/:postId/tags/:tagId", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const postId = parseInt(req.params.postId);
+      const tagId = parseInt(req.params.tagId);
+      
+      const post = await storage.getCommunityPostById(postId);
+      
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      
+      // Only post author can add tags
+      if (req.user?.id !== post.userId) {
+        return res.status(403).json({ message: "Not authorized to add tags to this post" });
+      }
+      
+      const postTag = await storage.addTagToPost(postId, tagId);
+      res.status(201).json(postTag);
+    } catch (error) {
+      console.error("Error adding tag to post:", error);
+      res.status(500).json({ message: "Error adding tag to post" });
+    }
+  });
+  
+  // Remove tag from post
+  apiRouter.delete("/community/posts/:postId/tags/:tagId", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const postId = parseInt(req.params.postId);
+      const tagId = parseInt(req.params.tagId);
+      
+      const post = await storage.getCommunityPostById(postId);
+      
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      
+      // Only post author or admin can remove tags
+      if (req.user?.id !== post.userId && req.user?.role !== 'admin') {
+        return res.status(403).json({ message: "Not authorized to remove tags from this post" });
+      }
+      
+      await storage.removeTagFromPost(postId, tagId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error removing tag from post:", error);
+      res.status(500).json({ message: "Error removing tag from post" });
+    }
+  });
+  
+  // INTERACTION ROUTES
+  
+  // Add post interaction (upvote, bookmark, etc.)
+  apiRouter.post("/community/posts/:postId/interactions", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const postId = parseInt(req.params.postId);
+      const userId = req.user?.id as string;
+      const { type } = req.body;
+      
+      if (!type || typeof type !== 'string') {
+        return res.status(400).json({ message: "Interaction type is required" });
+      }
+      
+      // Check if interaction already exists
+      const existingInteractions = await storage.getPostInteractions(postId, type);
+      const hasInteraction = existingInteractions.some(interaction => interaction.userId === userId);
+      
+      if (hasInteraction) {
+        return res.status(400).json({ message: `You have already ${type}d this post` });
+      }
+      
+      const interaction = await storage.addPostInteraction({
+        userId,
+        postId,
+        type
+      });
+      
+      // If upvoting, award currency to post author
+      if (type === 'upvote') {
+        const post = await storage.getCommunityPostById(postId);
+        if (post && post.userId !== userId) {
+          await storage.updateUserCurrency(post.userId, 1);
+        }
+      }
+      
+      res.status(201).json(interaction);
+    } catch (error) {
+      console.error("Error adding post interaction:", error);
+      res.status(500).json({ message: "Error adding post interaction" });
+    }
+  });
+  
+  // Remove post interaction
+  apiRouter.delete("/community/posts/:postId/interactions/:type", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const postId = parseInt(req.params.postId);
+      const userId = req.user?.id as string;
+      const { type } = req.params;
+      
+      await storage.removePostInteraction(userId, postId, type);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error removing post interaction:", error);
+      res.status(500).json({ message: "Error removing post interaction" });
+    }
+  });
+  
+  // Add comment interaction (upvote)
+  apiRouter.post("/community/comments/:commentId/interactions", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const commentId = parseInt(req.params.commentId);
+      const userId = req.user?.id as string;
+      const { type } = req.body;
+      
+      if (!type || typeof type !== 'string') {
+        return res.status(400).json({ message: "Interaction type is required" });
+      }
+      
+      const interaction = await storage.addCommentInteraction({
+        userId,
+        commentId,
+        type
+      });
+      
+      // If upvoting, award currency to comment author
+      if (type === 'upvote') {
+        const comment = await storage.getCommentById(commentId);
+        if (comment && comment.userId !== userId) {
+          await storage.updateUserCurrency(comment.userId, 1);
+        }
+      }
+      
+      res.status(201).json(interaction);
+    } catch (error) {
+      console.error("Error adding comment interaction:", error);
+      res.status(500).json({ message: "Error adding comment interaction" });
+    }
+  });
+  
+  // Remove comment interaction
+  apiRouter.delete("/community/comments/:commentId/interactions/:type", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const commentId = parseInt(req.params.commentId);
+      const userId = req.user?.id as string;
+      const { type } = req.params;
+      
+      await storage.removeCommentInteraction(userId, commentId, type);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error removing comment interaction:", error);
+      res.status(500).json({ message: "Error removing comment interaction" });
     }
   });
 
