@@ -347,9 +347,9 @@ const CourseDetail = () => {
                 className="w-full"
                 asChild
               >
-                <Link href={`/courses/${courseId}/learning-path`}>
+                <Link href={`/courses/${courseId}/path`}>
                   <Map className="mr-2 h-4 w-4" />
-                  View Learning Path
+                  View Lesson Path
                 </Link>
               </Button>
               
