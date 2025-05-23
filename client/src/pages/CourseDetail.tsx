@@ -23,8 +23,7 @@ import {
   Star, 
   Calendar, 
   ChevronRight,
-  AlertCircle,
-  Map
+  AlertCircle
 } from 'lucide-react';
 
 const CourseDetail = () => {
@@ -341,17 +340,6 @@ const CourseDetail = () => {
                   {enrolling ? 'Enrolling...' : 'Enroll Now'}
                 </Button>
               )}
-              
-              <Button 
-                variant="outline" 
-                className="w-full"
-                asChild
-              >
-                <Link href={`/courses/${courseId}/path`}>
-                  <Map className="mr-2 h-4 w-4" />
-                  View Lesson Path
-                </Link>
-              </Button>
               
               {/* Edit course button - only visible to the course author */}
               {user && user.id === currentCourse.authorId && (
