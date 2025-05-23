@@ -215,7 +215,7 @@ const ContentGenerator = ({
       toast({
         title: "Using Local Generation",
         description: "There was an error connecting to the AI service. Using locally generated content instead.",
-        variant: "warning",
+        variant: "destructive",
       });
     } finally {
       setGenerating(false);
