@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useRoute, useLocation, Link } from 'wouter';
 import '../styles/editor.css';
-import DifficultyAdjuster from '@/components/ai-tools/DifficultyAdjuster';
 import { useToast } from '@/hooks/use-toast';
 import {
   Card,
@@ -381,6 +380,19 @@ const NewLessonEditor = () => {
         description: "AI has created content based on your prompt.",
       });
     }, 2000);
+  };
+
+  // Function to navigate to AI difficulty adjuster
+  const handleNavigateToAIAdjuster = () => {
+    if (courseId && lessonId) {
+      navigate(`/courses/${courseId}/lessons/${lessonId}/ai-adjuster`);
+    } else {
+      toast({
+        title: "Save Required",
+        description: "Please save the lesson first before using the AI Difficulty Adjuster.",
+        variant: "destructive",
+      });
+    }
   };
 
   // Render content blocks based on type
@@ -978,60 +990,7 @@ const NewLessonEditor = () => {
   };
 
   // Render block settings panel
-  // Add AI Difficulty Adjuster - This analyzes and helps adjust content difficulty
-const renderAITools = () => {
-  // Get all text content from blocks for analysis
-  const getAllTextContent = () => {
-    return blocks
-      .filter(block => block.type === 'text' || block.type === 'quiz' || block.type === 'flashcards')
-      .map(block => {
-        if (block.type === 'text') return block.content.text;
-        if (block.type === 'quiz') return `Question: ${block.content.question}\nOptions: ${block.content.options.map((o: any) => o.text).join(', ')}\nExplanation: ${block.content.explanation}`;
-        if (block.type === 'flashcards') return block.content.cards.map((c: any) => `${c.front} - ${c.back}`).join('\n');
-        return '';
-      })
-      .join('\n\n');
-  };
-
-  // Handler for when AI adjusts content difficulty
-  const handleContentChange = (newContent: string) => {
-    // Simple logic to distribute adjusted content - in a real app, 
-    // you'd want more sophisticated logic to map back to specific blocks
-    const textBlocks = blocks.filter(block => block.type === 'text');
-    if (textBlocks.length > 0) {
-      // Update the first text block with the new content
-      const firstTextBlock = textBlocks[0];
-      updateBlockContent(firstTextBlock.id, { ...firstTextBlock.content, text: newContent });
-      
-      toast({
-        title: "Content Updated",
-        description: "The difficulty level of your content has been adjusted.",
-      });
-    }
-  };
-
-  return (
-    <div className="ai-tools-container space-y-6">
-      <h3 className="text-lg font-semibold mb-4">AI-Powered Content Tools</h3>
-      
-      <div className="space-y-2 mb-4">
-        <h4 className="font-medium">Difficulty Analyzer & Adjuster</h4>
-        <p className="text-sm text-gray-500">
-          Analyze your lesson content to determine its difficulty level, and adjust it to better match your target audience.
-        </p>
-      </div>
-      
-      <DifficultyAdjuster 
-        content={getAllTextContent()} 
-        contentType="mixed"
-        onContentChange={handleContentChange}
-        currentDifficulty={course?.level || 'intermediate'}
-      />
-    </div>
-  );
-};
-
-const renderBlockSettings = () => {
+  const renderBlockSettings = () => {
     if (!selectedBlock) return null;
     
     switch (selectedBlock.type) {
@@ -1314,6 +1273,87 @@ const renderBlockSettings = () => {
     }
   };
 
+  // Render AI tools section - button to navigate to AI difficulty adjuster
+  const renderAITools = () => {
+    return (
+      <Card className="w-full">
+        <CardHeader>
+          <CardTitle className="flex items-center">
+            <Sparkles className="mr-2 h-5 w-5 text-purple-500" />
+            AI-Powered Content Tools
+          </CardTitle>
+          <CardDescription>
+            Use artificial intelligence to enhance and optimize your lesson content
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-8">
+          <div className="border rounded-lg p-6 bg-purple-50">
+            <h3 className="text-lg font-medium mb-2 flex items-center">
+              <Sparkles className="h-5 w-5 mr-2 text-purple-500" />
+              Content Difficulty Adjuster
+            </h3>
+            <p className="text-sm text-gray-600 mb-4">
+              Analyze your lesson content to determine its difficulty level, then adjust it to better match
+              your target audience. Perfect for ensuring your content is at the right level for your students.
+            </p>
+            <div className="space-y-2">
+              <div className="flex items-center">
+                <Check className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" />
+                <span className="text-sm">Analyze content complexity and readability</span>
+              </div>
+              <div className="flex items-center">
+                <Check className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" />
+                <span className="text-sm">Get specific recommendations for improvement</span>
+              </div>
+              <div className="flex items-center">
+                <Check className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" />
+                <span className="text-sm">Automatically adjust content to target difficulty level</span>
+              </div>
+            </div>
+            <Button 
+              variant="default" 
+              className="mt-6 bg-purple-600 hover:bg-purple-700"
+              onClick={handleNavigateToAIAdjuster}
+              disabled={!lessonId}
+            >
+              <Sparkles className="mr-2 h-4 w-4" />
+              Use Content Difficulty Adjuster
+            </Button>
+            {!lessonId && (
+              <p className="text-sm text-amber-600 mt-2">
+                Save your lesson first to use this feature
+              </p>
+            )}
+          </div>
+          
+          <div className="border rounded-lg p-6 bg-blue-50">
+            <h3 className="text-lg font-medium mb-2 flex items-center">
+              <FileText className="h-5 w-5 mr-2 text-blue-500" />
+              Coming Soon: More AI Tools
+            </h3>
+            <p className="text-sm text-gray-600 mb-4">
+              We're working on adding more AI-powered tools to help you create even better content!
+            </p>
+            <div className="space-y-2">
+              <div className="flex items-center">
+                <ArrowRight className="h-4 w-4 text-blue-500 mr-2 flex-shrink-0" />
+                <span className="text-sm">Automatic quiz generator from lesson content</span>
+              </div>
+              <div className="flex items-center">
+                <ArrowRight className="h-4 w-4 text-blue-500 mr-2 flex-shrink-0" />
+                <span className="text-sm">Content summarizer for quick reviews</span>
+              </div>
+              <div className="flex items-center">
+                <ArrowRight className="h-4 w-4 text-blue-500 mr-2 flex-shrink-0" />
+                <span className="text-sm">Language translation for multilingual courses</span>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  };
+
   if (isLoading) {
     return (
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -1408,7 +1448,7 @@ const renderBlockSettings = () => {
           </div>
         </div>
         
-        {!previewMode && (
+        {!previewMode && activeTab === 'editor' && (
           <div className="mt-6">
             <div className="mb-4">
               <Label htmlFor="lesson-title" className="text-base font-medium">Lesson Title</Label>
@@ -1512,87 +1552,89 @@ const renderBlockSettings = () => {
                   <Separator className="my-4" />
                 </div>
               )}
-          
-          <DragDropContext onDragEnd={handleDragEnd}>
-            <Droppable droppableId="lesson-blocks" isDropDisabled={previewMode}>
-              {(provided) => (
-                <div
-                  {...provided.droppableProps}
-                  ref={provided.innerRef}
-                  className="blocks-container space-y-4"
-                >
-                  {blocks.map((block, index) => (
-                    <Draggable
-                      key={block.id}
-                      draggableId={block.id}
-                      index={index}
-                      isDragDisabled={previewMode}
+              
+              <DragDropContext onDragEnd={handleDragEnd}>
+                <Droppable droppableId="lesson-blocks" isDropDisabled={previewMode}>
+                  {(provided) => (
+                    <div
+                      {...provided.droppableProps}
+                      ref={provided.innerRef}
+                      className="blocks-container space-y-4"
                     >
-                      {(provided) => (
-                        <div
-                          ref={provided.innerRef}
-                          {...provided.draggableProps}
-                          className="relative"
+                      {blocks.map((block, index) => (
+                        <Draggable
+                          key={block.id}
+                          draggableId={block.id}
+                          index={index}
+                          isDragDisabled={previewMode}
                         >
-                          {!previewMode && (
-                            <div 
-                              {...provided.dragHandleProps}
-                              className="drag-handle absolute left-0 top-1/2 transform -translate-y-1/2 -translate-x-8 p-1 bg-gray-100 rounded opacity-50 hover:opacity-100"
+                          {(provided) => (
+                            <div
+                              ref={provided.innerRef}
+                              {...provided.draggableProps}
+                              className="relative"
                             >
-                              <GripVertical size={16} />
+                              {!previewMode && (
+                                <div 
+                                  {...provided.dragHandleProps}
+                                  className="drag-handle absolute left-0 top-1/2 transform -translate-y-1/2 -translate-x-8 p-1 bg-gray-100 rounded opacity-50 hover:opacity-100"
+                                >
+                                  <GripVertical size={16} />
+                                </div>
+                              )}
+                              {renderBlock(block)}
                             </div>
                           )}
-                          {renderBlock(block)}
-                        </div>
-                      )}
-                    </Draggable>
-                  ))}
-                  {provided.placeholder}
+                        </Draggable>
+                      ))}
+                      {provided.placeholder}
+                    </div>
+                  )}
+                </Droppable>
+              </DragDropContext>
+              
+              {!previewMode && blocks.length === 0 && (
+                <div className="text-center py-12 border-2 border-dashed rounded-md">
+                  <p className="text-gray-500">
+                    No content blocks yet. Use the panel on the left to add content.
+                  </p>
                 </div>
               )}
-            </Droppable>
-          </DragDropContext>
-          
-          {!previewMode && blocks.length === 0 && (
-            <div className="text-center py-12 border-2 border-dashed rounded-md">
-              <p className="text-gray-500">
-                No content blocks yet. Use the panel on the left to add content.
-              </p>
-            </div>
-          )}
-          
-          {!previewMode && (
-            <div className="mt-6 text-center">
-              <Button 
-                variant="outline" 
-                onClick={() => addBlock('text')}
-              >
-                <Plus className="mr-2 h-4 w-4" />
-                Add Content Block
-              </Button>
-            </div>
-          )}
-        </main>
-        
-        {/* Right Sidebar - Block Settings */}
-        {!previewMode && (
-          <aside className="settings-panel lg:col-span-3 border rounded-md p-4 bg-gray-50 h-fit sticky top-4">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-medium text-sm">BLOCK SETTINGS</h3>
-              <Button variant="ghost" size="icon">
-                <SlidersHorizontal size={14} />
-              </Button>
-            </div>
+              
+              {!previewMode && (
+                <div className="mt-6 text-center">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => addBlock('text')}
+                  >
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add Content Block
+                  </Button>
+                </div>
+              )}
+            </main>
             
-            {selectedBlock ? (
-              renderBlockSettings()
-            ) : (
-              <div className="text-center py-8 text-gray-500">
-                <Settings className="h-8 w-8 mx-auto mb-2 opacity-40" />
-                <p className="text-sm">Select a content block to view its settings</p>
-              </div>
+            {/* Right Sidebar - Block Settings */}
+            {!previewMode && (
+              <aside className="settings-panel lg:col-span-3 border rounded-md p-4 bg-gray-50 h-fit sticky top-4">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-medium text-sm">BLOCK SETTINGS</h3>
+                  <Button variant="ghost" size="icon">
+                    <SlidersHorizontal size={14} />
+                  </Button>
+                </div>
+                
+                {selectedBlock ? (
+                  renderBlockSettings()
+                ) : (
+                  <div className="text-center py-8 text-gray-500">
+                    <Settings className="h-8 w-8 mx-auto mb-2 opacity-40" />
+                    <p className="text-sm">Select a content block to view its settings</p>
+                  </div>
+                )}
+              </aside>
             )}
-          </aside>
+          </>
         )}
       </div>
       
@@ -1621,8 +1663,6 @@ const renderBlockSettings = () => {
           )}
         </Button>
       </div>
-      
-      {/* Editor styles are applied using className properties */}
     </div>
   );
 };

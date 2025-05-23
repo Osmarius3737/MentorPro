@@ -17,6 +17,7 @@ import MyCourses from "@/pages/MyCourses";
 import CurrencyStore from "@/pages/CurrencyStore";
 import Profile from "@/pages/Profile";
 import AuthPage from "@/pages/AuthPage";
+import AIDifficultyAdjuster from "@/pages/AIDifficultyAdjuster";
 
 import NotFound from "@/pages/not-found";
 
@@ -86,6 +87,13 @@ function App() {
                 {() => (
                   <ProtectedRoute>
                     <Profile />
+                  </ProtectedRoute>
+                )}
+              </Route>
+              <Route path="/courses/:courseId/lessons/:lessonId/ai-adjuster">
+                {(params) => (
+                  <ProtectedRoute>
+                    <AIDifficultyAdjuster />
                   </ProtectedRoute>
                 )}
               </Route>
