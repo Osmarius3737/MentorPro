@@ -97,6 +97,16 @@ export async function generateContent(req: Request, res: Response) {
       completion = await openai.chat.completions.create(requestParams);
     } catch (error: any) {
       console.error('OpenAI API error:', error);
+      
+      // Check if it's a quota exceeded error
+      if (error.code === 'insufficient_quota') {
+        return res.status(402).json({
+          error: 'OpenAI API quota exceeded',
+          message: 'The OpenAI API quota has been exceeded. The application will use local content generation instead.',
+          details: error.message
+        });
+      }
+      
       return res.status(500).json({ 
         error: 'Error calling OpenAI API', 
         details: error.message 
