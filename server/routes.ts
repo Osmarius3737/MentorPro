@@ -946,7 +946,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Generate content with AI
   apiRouter.post("/ai/generate-content", async (req: Request, res: Response) => {
     try {
-      const { generateContent } = require('./ai-content');
+      // Import using ES modules syntax for TypeScript
+      const { generateContent } = await import('./ai-content');
       return generateContent(req, res);
     } catch (error) {
       console.error("Error in generate-content endpoint:", error);
