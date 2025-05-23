@@ -20,6 +20,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { queryClient } from '@/lib/queryClient';
+import ContentGenerator from '@/components/ai-tools/ContentGenerator';
 import {
   AlertCircle,
   ArrowLeft,
@@ -53,6 +54,7 @@ import {
   CheckCircle,
   ArrowRight
 } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 // Define content block types
 type BlockType = 'text' | 'image' | 'video' | 'quiz' | 'flashcards' | 'ai';
@@ -397,85 +399,576 @@ const NewLessonEditor = () => {
     }
   };
 
-  // Render AI tools section - button to navigate to AI difficulty adjuster
+  // Render AI tools section - button to navigate to AI difficulty adjuster and content generator
   const renderAITools = () => {
+    // Function to handle inserting generated content into the lesson
+    const handleInsertGeneratedContent = (content: any, type: string) => {
+      if (type === 'text') {
+        // Insert text content as a new text block
+        const newBlock: ContentBlock = {
+          id: generateId(),
+          type: 'text',
+          content: { text: content },
+          order: blocks.length
+        };
+        setBlocks([...blocks, newBlock]);
+      } else if (type === 'quiz') {
+        // Insert quiz questions as quiz blocks
+        const newBlocks = content.map((question: any, index: number) => {
+          return {
+            id: generateId(),
+            type: 'quiz',
+            content: question,
+            order: blocks.length + index
+          } as ContentBlock;
+        });
+        setBlocks([...blocks, ...newBlocks]);
+      } else if (type === 'code') {
+        // Insert code as a text block with proper formatting
+        const newBlock: ContentBlock = {
+          id: generateId(),
+          type: 'text',
+          content: { text: `\`\`\`\n${content}\n\`\`\`` },
+          order: blocks.length
+        };
+        setBlocks([...blocks, newBlock]);
+      } else if (type === 'flashcards') {
+        // Insert flashcards as a flashcards block
+        const newBlock: ContentBlock = {
+          id: generateId(),
+          type: 'flashcards',
+          content: content,
+          order: blocks.length
+        };
+        setBlocks([...blocks, newBlock]);
+      }
+      
+      // Show success toast
+      toast({
+        title: "Content Added",
+        description: `AI-generated ${type} content has been added to your lesson.`,
+      });
+    };
+
     return (
-      <Card className="w-full">
-        <CardHeader>
-          <CardTitle className="flex items-center">
-            <Sparkles className="mr-2 h-5 w-5 text-purple-500" />
-            AI-Powered Content Tools
-          </CardTitle>
-          <CardDescription>
-            Use artificial intelligence to enhance and optimize your lesson content
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-8">
-          <div className="border rounded-lg p-6 bg-purple-50">
-            <h3 className="text-lg font-medium mb-2 flex items-center">
-              <Sparkles className="h-5 w-5 mr-2 text-purple-500" />
-              Content Difficulty Adjuster
-            </h3>
-            <p className="text-sm text-gray-600 mb-4">
-              Analyze your lesson content to determine its difficulty level, then adjust it to better match
-              your target audience. Perfect for ensuring your content is at the right level for your students.
-            </p>
-            <div className="space-y-2">
-              <div className="flex items-center">
-                <CheckCircle className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" />
-                <span className="text-sm">Analyze content complexity and readability</span>
-              </div>
-              <div className="flex items-center">
-                <CheckCircle className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" />
-                <span className="text-sm">Get specific recommendations for improvement</span>
-              </div>
-              <div className="flex items-center">
-                <CheckCircle className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" />
-                <span className="text-sm">Automatically adjust content to target difficulty level</span>
-              </div>
-            </div>
-            <Button 
-              variant="default" 
-              className="mt-6 bg-purple-600 hover:bg-purple-700"
-              onClick={handleNavigateToAIAdjuster}
-              disabled={!lessonId}
-            >
-              <Sparkles className="mr-2 h-4 w-4" />
-              Use Content Difficulty Adjuster
-            </Button>
-            {!lessonId && (
-              <p className="text-sm text-amber-600 mt-2">
-                Save your lesson first to use this feature
+      <div className="space-y-8">
+        <Card className="w-full">
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Sparkles className="mr-2 h-5 w-5 text-purple-500" />
+              AI-Powered Content Tools
+            </CardTitle>
+            <CardDescription>
+              Use artificial intelligence to enhance and optimize your lesson content
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-8">
+            <div className="border rounded-lg p-6 bg-purple-50">
+              <h3 className="text-lg font-medium mb-2 flex items-center">
+                <Sparkles className="h-5 w-5 mr-2 text-purple-500" />
+                Content Difficulty Adjuster
+              </h3>
+              <p className="text-sm text-gray-600 mb-4">
+                Analyze your lesson content to determine its difficulty level, then adjust it to better match
+                your target audience. Perfect for ensuring your content is at the right level for your students.
               </p>
-            )}
+              <div className="space-y-2">
+                <div className="flex items-center">
+                  <CheckCircle className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" />
+                  <span className="text-sm">Analyze content complexity and readability</span>
+                </div>
+                <div className="flex items-center">
+                  <CheckCircle className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" />
+                  <span className="text-sm">Get specific recommendations for improvement</span>
+                </div>
+                <div className="flex items-center">
+                  <CheckCircle className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" />
+                  <span className="text-sm">Automatically adjust content to target difficulty level</span>
+                </div>
+              </div>
+              <Button 
+                variant="default" 
+                className="mt-6 bg-purple-600 hover:bg-purple-700"
+                onClick={handleNavigateToAIAdjuster}
+                disabled={!lessonId}
+              >
+                <Sparkles className="mr-2 h-4 w-4" />
+                Use Content Difficulty Adjuster
+              </Button>
+              {!lessonId && (
+                <p className="text-sm text-amber-600 mt-2">
+                  Save your lesson first to use this feature
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+        
+        {/* Content Generator Component */}
+        <ContentGenerator 
+          courseTitle={course?.title || ''}
+          lessonTitle={lessonTitle || ''}
+          difficulty={course?.level || 'intermediate'}
+          onInsertContent={handleInsertGeneratedContent}
+        />
+      </div>
+    );
+  };
+
+  // Render a single content block
+  const renderBlock = (block: ContentBlock) => {
+    const isSelected = selectedBlockId === block.id;
+    
+    return (
+      <div 
+        className={`content-block p-4 border rounded-md ${isSelected ? 'border-primary ring-2 ring-primary-100' : 'border-gray-200'}`}
+        onClick={() => setSelectedBlockId(block.id)}
+      >
+        <div className="flex justify-between items-center mb-2">
+          <div className="flex items-center">
+            {block.type === 'text' && <Type size={16} className="text-gray-500 mr-2" />}
+            {block.type === 'image' && <ImageIcon size={16} className="text-gray-500 mr-2" />}
+            {block.type === 'video' && <Video size={16} className="text-gray-500 mr-2" />}
+            {block.type === 'quiz' && <HelpCircle size={16} className="text-gray-500 mr-2" />}
+            {block.type === 'flashcards' && <Layers size={16} className="text-gray-500 mr-2" />}
+            {block.type === 'ai' && <Sparkles size={16} className="text-gray-500 mr-2" />}
+            <span className="text-xs font-medium uppercase text-gray-500">
+              {block.type.charAt(0).toUpperCase() + block.type.slice(1)}
+            </span>
           </div>
           
-          <div className="border rounded-lg p-6 bg-blue-50">
-            <h3 className="text-lg font-medium mb-2 flex items-center">
-              <FileText className="h-5 w-5 mr-2 text-blue-500" />
-              Coming Soon: More AI Tools
-            </h3>
-            <p className="text-sm text-gray-600 mb-4">
-              We're working on adding more AI-powered tools to help you create even better content!
-            </p>
-            <div className="space-y-2">
-              <div className="flex items-center">
-                <ArrowRight className="h-4 w-4 text-blue-500 mr-2 flex-shrink-0" />
-                <span className="text-sm">Automatic quiz generator from lesson content</span>
+          {!previewMode && (
+            <Button 
+              variant="ghost" 
+              size="icon"
+              className="h-6 w-6 text-gray-400 hover:text-red-500"
+              onClick={(e) => {
+                e.stopPropagation();
+                removeBlock(block.id);
+              }}
+            >
+              <X size={14} />
+            </Button>
+          )}
+        </div>
+        
+        <div className="block-content">
+          {renderBlockContent(block)}
+        </div>
+      </div>
+    );
+  };
+  
+  // Render block content based on type
+  const renderBlockContent = (block: ContentBlock) => {
+    switch (block.type) {
+      case 'text':
+        return previewMode ? (
+          <div className="prose max-w-none">
+            {block.content.text}
+          </div>
+        ) : (
+          <textarea
+            value={block.content.text}
+            onChange={(e) => updateBlockContent(block.id, { ...block.content, text: e.target.value })}
+            className="w-full min-h-[100px] p-2 border rounded-md"
+            placeholder="Enter text content here..."
+          />
+        );
+        
+      case 'image':
+        return (
+          <div className="text-center">
+            {block.content.src ? (
+              <div className="space-y-2">
+                <img 
+                  src={block.content.src} 
+                  alt={block.content.alt || ""} 
+                  className="max-w-full mx-auto rounded-md"
+                />
+                {block.content.caption && (
+                  <p className="text-sm text-gray-500 italic">{block.content.caption}</p>
+                )}
               </div>
-              <div className="flex items-center">
-                <ArrowRight className="h-4 w-4 text-blue-500 mr-2 flex-shrink-0" />
-                <span className="text-sm">Content summarizer for quick reviews</span>
+            ) : !previewMode ? (
+              <div className="border-2 border-dashed rounded-md p-8 text-center">
+                <div className="space-y-2">
+                  <Upload size={24} className="mx-auto text-gray-400" />
+                  <p className="text-sm text-gray-500">Click to upload an image or enter URL</p>
+                  <Input
+                    type="text"
+                    placeholder="Enter image URL..."
+                    value={block.content.src || ""}
+                    onChange={(e) => updateBlockContent(block.id, { ...block.content, src: e.target.value })}
+                    className="max-w-xs mx-auto mt-2"
+                  />
+                </div>
               </div>
-              <div className="flex items-center">
-                <ArrowRight className="h-4 w-4 text-blue-500 mr-2 flex-shrink-0" />
-                <span className="text-sm">Language translation for multilingual courses</span>
+            ) : (
+              <div className="border rounded-md p-4 text-center text-gray-400">
+                <ImageIcon size={32} className="mx-auto mb-2" />
+                <p>Image placeholder</p>
+              </div>
+            )}
+          </div>
+        );
+        
+      case 'video':
+        return (
+          <div className="text-center">
+            {block.content.src ? (
+              <div className="space-y-2">
+                <div className="aspect-w-16 aspect-h-9 bg-gray-100 rounded-md">
+                  {/* Video embed would go here */}
+                  <div className="flex items-center justify-center">
+                    <Play size={48} className="text-gray-400" />
+                  </div>
+                </div>
+                {block.content.caption && (
+                  <p className="text-sm text-gray-500 italic">{block.content.caption}</p>
+                )}
+              </div>
+            ) : !previewMode ? (
+              <div className="border-2 border-dashed rounded-md p-8 text-center">
+                <div className="space-y-2">
+                  <Video size={24} className="mx-auto text-gray-400" />
+                  <p className="text-sm text-gray-500">Enter video URL (YouTube, Vimeo, etc.)</p>
+                  <Input
+                    type="text"
+                    placeholder="Enter video URL..."
+                    value={block.content.src || ""}
+                    onChange={(e) => updateBlockContent(block.id, { ...block.content, src: e.target.value })}
+                    className="max-w-xs mx-auto mt-2"
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="border rounded-md p-4 text-center text-gray-400">
+                <Video size={32} className="mx-auto mb-2" />
+                <p>Video placeholder</p>
+              </div>
+            )}
+          </div>
+        );
+        
+      case 'quiz':
+        if (previewMode) {
+          return (
+            <div className="border rounded-md p-4 bg-gray-50">
+              <h3 className="font-medium mb-3">{block.content.question}</h3>
+              <div className="space-y-2">
+                {block.content.options.map((option: any) => (
+                  <div key={option.id} className="flex items-center space-x-2">
+                    <input 
+                      type="radio"
+                      id={option.id}
+                      name={`quiz-${block.id}`}
+                      disabled
+                    />
+                    <label htmlFor={option.id}>{option.text}</label>
+                    {option.isCorrect && <CheckCircle size={14} className="text-green-500 ml-1" />}
+                  </div>
+                ))}
+              </div>
+              {block.content.explanation && (
+                <div className="mt-3 p-2 bg-blue-50 text-blue-800 text-sm rounded-md">
+                  <strong>Explanation:</strong> {block.content.explanation}
+                </div>
+              )}
+            </div>
+          );
+        } else {
+          return (
+            <div className="space-y-4 border rounded-md p-4">
+              <div>
+                <Label htmlFor={`question-${block.id}`}>Question</Label>
+                <Input
+                  id={`question-${block.id}`}
+                  value={block.content.question}
+                  onChange={(e) => updateBlockContent(block.id, { 
+                    ...block.content, 
+                    question: e.target.value 
+                  })}
+                  placeholder="Enter your question..."
+                  className="mt-1"
+                />
+              </div>
+              
+              <div>
+                <Label>Options</Label>
+                <div className="space-y-2 mt-1">
+                  {block.content.options.map((option: any, index: number) => (
+                    <div key={option.id} className="flex items-center space-x-2">
+                      <input 
+                        type="radio"
+                        checked={option.isCorrect}
+                        onChange={() => {
+                          const updatedOptions = block.content.options.map((opt: any) => ({
+                            ...opt,
+                            isCorrect: opt.id === option.id
+                          }));
+                          updateBlockContent(block.id, { 
+                            ...block.content, 
+                            options: updatedOptions 
+                          });
+                        }}
+                      />
+                      <Input
+                        value={option.text}
+                        onChange={(e) => {
+                          const updatedOptions = [...block.content.options];
+                          updatedOptions[index] = { ...option, text: e.target.value };
+                          updateBlockContent(block.id, { 
+                            ...block.content, 
+                            options: updatedOptions 
+                          });
+                        }}
+                        placeholder={`Option ${index + 1}`}
+                        className="flex-grow"
+                      />
+                      <Button 
+                        variant="ghost" 
+                        size="icon"
+                        className="h-6 w-6 text-gray-400 hover:text-red-500"
+                        onClick={() => {
+                          const updatedOptions = block.content.options.filter(
+                            (opt: any) => opt.id !== option.id
+                          );
+                          updateBlockContent(block.id, { 
+                            ...block.content, 
+                            options: updatedOptions 
+                          });
+                        }}
+                      >
+                        <X size={14} />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+                
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  className="mt-2"
+                  onClick={() => {
+                    const newOption = {
+                      id: `opt_${Date.now()}`,
+                      text: '',
+                      isCorrect: false
+                    };
+                    updateBlockContent(block.id, { 
+                      ...block.content, 
+                      options: [...block.content.options, newOption] 
+                    });
+                  }}
+                >
+                  <Plus size={14} className="mr-1" />
+                  Add Option
+                </Button>
+              </div>
+              
+              <div>
+                <Label htmlFor={`explanation-${block.id}`}>Explanation (Optional)</Label>
+                <textarea
+                  id={`explanation-${block.id}`}
+                  value={block.content.explanation || ''}
+                  onChange={(e) => updateBlockContent(block.id, { 
+                    ...block.content, 
+                    explanation: e.target.value 
+                  })}
+                  placeholder="Provide an explanation for the correct answer..."
+                  className="w-full h-20 p-2 border rounded-md mt-1"
+                />
               </div>
             </div>
+          );
+        }
+        
+      case 'flashcards':
+        if (previewMode) {
+          return (
+            <div className="border rounded-md p-4 bg-gray-50">
+              <h3 className="font-medium mb-3">Flashcards</h3>
+              <div className="grid gap-2 grid-cols-1 sm:grid-cols-2">
+                {block.content.cards.map((card: any) => (
+                  <div key={card.id} className="border rounded-md bg-white p-3 h-24 overflow-hidden">
+                    <div className="text-sm font-medium mb-1">Front:</div>
+                    <div className="text-gray-700 mb-2 line-clamp-1">{card.front}</div>
+                    <div className="text-sm font-medium mb-1">Back:</div>
+                    <div className="text-gray-700 line-clamp-1">{card.back}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        } else {
+          return (
+            <div className="space-y-4 border rounded-md p-4">
+              <h3 className="font-medium">Flashcards</h3>
+              
+              {block.content.cards.map((card: any, index: number) => (
+                <div key={card.id} className="border rounded-md p-3 space-y-2">
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm font-medium">Card {index + 1}</span>
+                    <Button 
+                      variant="ghost" 
+                      size="icon"
+                      className="h-6 w-6 text-gray-400 hover:text-red-500"
+                      onClick={() => {
+                        const updatedCards = block.content.cards.filter(
+                          (c: any) => c.id !== card.id
+                        );
+                        updateBlockContent(block.id, { 
+                          ...block.content, 
+                          cards: updatedCards 
+                        });
+                      }}
+                    >
+                      <X size={14} />
+                    </Button>
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor={`front-${card.id}`}>Front</Label>
+                    <Input
+                      id={`front-${card.id}`}
+                      value={card.front}
+                      onChange={(e) => {
+                        const updatedCards = [...block.content.cards];
+                        updatedCards[index] = { ...card, front: e.target.value };
+                        updateBlockContent(block.id, { 
+                          ...block.content, 
+                          cards: updatedCards 
+                        });
+                      }}
+                      placeholder="Front side content..."
+                      className="mt-1"
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor={`back-${card.id}`}>Back</Label>
+                    <Input
+                      id={`back-${card.id}`}
+                      value={card.back}
+                      onChange={(e) => {
+                        const updatedCards = [...block.content.cards];
+                        updatedCards[index] = { ...card, back: e.target.value };
+                        updateBlockContent(block.id, { 
+                          ...block.content, 
+                          cards: updatedCards 
+                        });
+                      }}
+                      placeholder="Back side content..."
+                      className="mt-1"
+                    />
+                  </div>
+                </div>
+              ))}
+              
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => {
+                  const newCard = {
+                    id: `card_${Date.now()}`,
+                    front: '',
+                    back: ''
+                  };
+                  updateBlockContent(block.id, { 
+                    ...block.content, 
+                    cards: [...block.content.cards, newCard] 
+                  });
+                }}
+              >
+                <Plus size={14} className="mr-1" />
+                Add Card
+              </Button>
+            </div>
+          );
+        }
+        
+      case 'ai':
+        return (
+          <div className="space-y-4 border rounded-md p-4">
+            <div className="flex items-center text-purple-600 mb-2">
+              <Sparkles size={16} className="mr-2" />
+              <span className="text-sm font-medium">AI-Generated Content</span>
+            </div>
+            
+            {!previewMode && (
+              <div>
+                <Label htmlFor={`prompt-${block.id}`}>Prompt</Label>
+                <textarea
+                  id={`prompt-${block.id}`}
+                  value={block.content.prompt}
+                  onChange={(e) => updateBlockContent(block.id, { 
+                    ...block.content, 
+                    prompt: e.target.value 
+                  })}
+                  placeholder="Enter prompt for AI to generate content..."
+                  className="w-full h-20 p-2 border rounded-md mt-1"
+                />
+                
+                <div className="flex space-x-2 mt-2">
+                  <Button 
+                    variant="secondary" 
+                    size="sm"
+                    onClick={() => generateAIContent(block.content.prompt, block.id, block.content.type)}
+                    disabled={!block.content.prompt}
+                    className="flex-1"
+                  >
+                    {block.content.generating ? (
+                      <>
+                        <Loader2 size={14} className="mr-1 animate-spin" />
+                        Generating...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles size={14} className="mr-1" />
+                        Generate
+                      </>
+                    )}
+                  </Button>
+                  
+                  <Select 
+                    value={block.content.type}
+                    onValueChange={(value) => updateBlockContent(block.id, { 
+                      ...block.content, 
+                      type: value 
+                    })}
+                  >
+                    <SelectTrigger className="w-[120px]">
+                      <SelectValue placeholder="Type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="text">Text</SelectItem>
+                      <SelectItem value="quiz">Quiz</SelectItem>
+                      <SelectItem value="flashcards">Flashcards</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            )}
+            
+            {block.content.generated && (
+              <div className="border-t pt-3 mt-3">
+                <Label className="text-sm text-gray-500 mb-2">Generated Content</Label>
+                <div className="bg-gray-50 p-3 rounded-md whitespace-pre-wrap">
+                  {block.content.generated}
+                </div>
+              </div>
+            )}
           </div>
-        </CardContent>
-      </Card>
-    );
+        );
+        
+      default:
+        return (
+          <div className="p-4 text-gray-500 text-center">
+            Unknown block type: {block.type}
+          </div>
+        );
+    }
   };
 
   // Render block settings panel
