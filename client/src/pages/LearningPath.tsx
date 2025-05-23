@@ -19,7 +19,6 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/components/AuthProvider';
 import LearningPathVisualizer from '@/components/LearningPathVisualizer';
-import SkillTree from '@/components/SkillTree';
 import { 
   ArrowLeft,
   Loader2, 
@@ -140,56 +139,25 @@ const LearningPathPage = () => {
 
         <TabsContent value="view">
           <div className="space-y-6">
-            <Tabs defaultValue="skill-tree">
-              <TabsList className="mb-4">
-                <TabsTrigger value="skill-tree">Skill Tree</TabsTrigger>
-                <TabsTrigger value="path-view">Path View</TabsTrigger>
-              </TabsList>
-              
-              <TabsContent value="skill-tree">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Course Skill Tree</CardTitle>
-                    <CardDescription>
-                      Interactive visualization of skills and learning objectives
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <SkillTree 
-                      courseId={courseId || 0}
-                      onNodeClick={handleNodeClick}
-                    />
-                  </CardContent>
-                  <CardFooter>
-                    <p className="text-sm text-gray-500">
-                      Click on any unlocked node to navigate to that content
-                    </p>
-                  </CardFooter>
-                </Card>
-              </TabsContent>
-              
-              <TabsContent value="path-view">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Course Learning Path</CardTitle>
-                    <CardDescription>
-                      Visualize your learning journey through this course
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <LearningPathVisualizer 
-                      courseId={courseId || 0}
-                      onNodeClick={handleNodeClick}
-                    />
-                  </CardContent>
-                  <CardFooter>
-                    <p className="text-sm text-gray-500">
-                      Click on any unlocked node to navigate to that content
-                    </p>
-                  </CardFooter>
-                </Card>
-              </TabsContent>
-            </Tabs>
+            <Card>
+              <CardHeader>
+                <CardTitle>Course Learning Path</CardTitle>
+                <CardDescription>
+                  Visualize your learning journey through this course
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <LearningPathVisualizer 
+                  courseId={courseId || 0}
+                  onNodeClick={handleNodeClick}
+                />
+              </CardContent>
+              <CardFooter>
+                <p className="text-sm text-gray-500">
+                  Click on any unlocked node to navigate to that content
+                </p>
+              </CardFooter>
+            </Card>
 
             <Card>
               <CardHeader>
