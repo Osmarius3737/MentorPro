@@ -188,7 +188,7 @@ const ContentGenerator = ({
       setGeneratedContent(data);
       */
       
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error generating content:', error);
       
       // Fallback to simulated content in case of error
@@ -220,7 +220,7 @@ const ContentGenerator = ({
       setGeneratedContent(fallbackResponse);
       
       // Customize message based on error type
-      const isQuotaError = error.message === "API quota exceeded";
+      const isQuotaError = error instanceof Error && error.message === "API quota exceeded";
       
       toast({
         title: isQuotaError ? "Using Local Generation" : "Connection Issue",
