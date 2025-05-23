@@ -1,0 +1,50 @@
+/* Lesson Editor Styles */
+.lesson-editor {
+  display: flex;
+  flex-direction: column;
+}
+
+.content-block {
+  position: relative;
+  padding: 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.375rem;
+  background: white;
+}
+
+.content-block.selected {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.block-controls {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.block-controls button {
+  padding: 0.25rem;
+  background: #f3f4f6;
+  border-radius: 0.25rem;
+  color: #6b7280;
+}
+
+.block-controls button:hover {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.preview-mode .block-content {
+  padding: 0.5rem;
+}
+
+.drag-handle {
+  cursor: grab;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
