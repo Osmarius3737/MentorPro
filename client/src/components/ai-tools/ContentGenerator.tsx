@@ -111,32 +111,33 @@ const ContentGenerator = ({
     setGenerating(true);
 
     try {
-      // Simulating API call since backend may not be fully implemented yet
+      // Generate content immediately rather than using setTimeout which can cause issues
+      let simulatedResponse;
+      
+      if (activeTab === 'text') {
+        simulatedResponse = {
+          content: getSimulatedTextContent(textStyle, difficulty),
+          type: 'text'
+        };
+      } else if (activeTab === 'quiz') {
+        simulatedResponse = {
+          content: getSimulatedQuizContent(quizType, parseInt(numQuestions)),
+          type: 'quiz'
+        };
+      } else if (activeTab === 'code') {
+        simulatedResponse = {
+          content: getSimulatedCodeContent(programmingLanguage, codeComplexity),
+          type: 'code'
+        };
+      } else if (activeTab === 'flashcards') {
+        simulatedResponse = {
+          content: getSimulatedFlashcardContent(parseInt(numFlashcards)),
+          type: 'flashcards'
+        };
+      }
+      
+      // Short timeout just for visual feedback that something is happening
       setTimeout(() => {
-        let simulatedResponse;
-        
-        if (activeTab === 'text') {
-          simulatedResponse = {
-            content: getSimulatedTextContent(textStyle, difficulty),
-            type: 'text'
-          };
-        } else if (activeTab === 'quiz') {
-          simulatedResponse = {
-            content: getSimulatedQuizContent(quizType, parseInt(numQuestions)),
-            type: 'quiz'
-          };
-        } else if (activeTab === 'code') {
-          simulatedResponse = {
-            content: getSimulatedCodeContent(programmingLanguage, codeComplexity),
-            type: 'code'
-          };
-        } else if (activeTab === 'flashcards') {
-          simulatedResponse = {
-            content: getSimulatedFlashcardContent(parseInt(numFlashcards)),
-            type: 'flashcards'
-          };
-        }
-        
         setGeneratedContent(simulatedResponse);
         setGenerating(false);
         
@@ -144,7 +145,7 @@ const ContentGenerator = ({
           title: "Content Generated",
           description: `Your ${activeTab} content has been generated successfully.`,
         });
-      }, 2000);
+      }, 800);
       
       // Real API call would be something like this:
       /*
