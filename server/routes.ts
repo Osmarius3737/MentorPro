@@ -943,6 +943,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // AI TOOLS ROUTES
   
+  // Generate content with AI
+  apiRouter.post("/ai/generate-content", async (req: Request, res: Response) => {
+    try {
+      const { generateContent } = require('./ai-content');
+      return generateContent(req, res);
+    } catch (error) {
+      console.error("Error in generate-content endpoint:", error);
+      return res.status(500).json({ error: "Failed to generate content" });
+    }
+  });
+  
   // Analyze content difficulty
   apiRouter.post("/ai/analyze-difficulty", async (req: Request, res: Response) => {
     try {
