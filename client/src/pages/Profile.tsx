@@ -1,621 +1,645 @@
 import { useState, useEffect } from 'react';
+import { useAuth } from '@/components/AuthProvider';
 import { useToast } from '@/hooks/use-toast';
-import { Link } from 'wouter';
-import { 
-  Card, 
-  CardContent, 
-  CardDescription, 
-  CardFooter, 
-  CardHeader, 
-  CardTitle 
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
 } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
-import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
-import { Switch } from '@/components/ui/switch';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import useAuthStore from '@/store/useAuthStore';
-import useUserStore from '@/store/useUserStore';
-import { apiRequest } from '@/lib/queryClient';
 import { 
-  Loader2, Star, BookOpen, Award, Edit, Eye, EyeOff, 
-  User, Pencil, Bookmark, GraduationCap, Trophy, 
-  Medal, TrendingUp, Clock, Scroll 
+  Avatar, 
+  AvatarFallback, 
+  AvatarImage 
+} from '@/components/ui/avatar';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  User,
+  Shield,
+  Edit3,
+  CheckSquare,
+  BookOpen,
+  Clock,
+  Award,
+  Star,
+  Settings,
+  UserX,
+  Save,
+  Book,
+  Loader2
 } from 'lucide-react';
+import { UpsertUser } from '@shared/schema';
+
+// Create profile schema based on UpsertUser schema
+const profileSchema = z.object({
+  firstName: z.string().nullable().optional(),
+  lastName: z.string().nullable().optional(),
+  displayName: z.string().nullable().optional(),
+  email: z.string().email().nullable().optional(),
+  bio: z.string().nullable().optional(),
+  avatar: z.string().nullable().optional(),
+});
+
+type ProfileFormValues = z.infer<typeof profileSchema>;
 
 const Profile = () => {
-  const { user, isAuthenticated } = useAuthStore();
-  const { enrolledCourses, createdCourses, fetchEnrolledCourses, fetchCreatedCourses } = useUserStore();
   const [isEditing, setIsEditing] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isPublic, setIsPublic] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
+  const { user, updateUserInfo } = useAuth();
   const { toast } = useToast();
-  
-  const [formData, setFormData] = useState({
-    displayName: '',
-    email: '',
-    bio: '',
-    avatar: '',
-    isPublic: true
+  const [enrolledCourses, setEnrolledCourses] = useState<any[]>([]);
+  const [achievements, setAchievements] = useState<any[]>([]);
+  const [stats, setStats] = useState({
+    coursesCompleted: 0,
+    hoursLearned: 0,
+    totalEnrollments: 0,
   });
-  
+
+  // Create form with react-hook-form and zod validation
+  const form = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      firstName: user?.firstName || '',
+      lastName: user?.lastName || '',
+      displayName: user?.displayName || '',
+      email: user?.email || '',
+      bio: user?.bio || '',
+      avatar: user?.avatar || '',
+    },
+  });
+
+  // Update form when user data changes
   useEffect(() => {
-    if (isAuthenticated) {
-      fetchEnrolledCourses();
-      fetchCreatedCourses();
-      
-      if (user) {
-        setFormData({
-          displayName: user.displayName || '',
-          email: user.email || '',
-          bio: user.bio || '',
-          avatar: user.avatar || '',
-          isPublic: user.isPublic !== undefined ? user.isPublic : true
-        });
-        setIsPublic(user.isPublic !== undefined ? user.isPublic : true);
-      }
+    if (user) {
+      form.reset({
+        firstName: user.firstName || '',
+        lastName: user.lastName || '',
+        displayName: user.displayName || '',
+        email: user.email || '',
+        bio: user.bio || '',
+        avatar: user.avatar || '',
+      });
     }
-  }, [isAuthenticated, user, fetchEnrolledCourses, fetchCreatedCourses]);
-  
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
-  
-  const handleSwitchChange = () => {
-    setFormData(prev => ({
-      ...prev,
-      isPublic: !prev.isPublic
-    }));
-  };
-  
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  }, [user, form]);
+
+  // Fetch user's enrolled courses
+  useEffect(() => {
+    const fetchEnrolledCourses = async () => {
+      if (!user) return;
+      
+      try {
+        const response = await fetch(`/api/users/${user.id}/enrollments`);
+        if (response.ok) {
+          const data = await response.json();
+          setEnrolledCourses(data);
+          
+          // Calculate stats
+          const completed = data.filter((course: any) => course.completed).length;
+          setStats({
+            coursesCompleted: completed,
+            hoursLearned: Math.floor(data.length * 5), // Estimating 5 hours per course
+            totalEnrollments: data.length,
+          });
+        }
+      } catch (error) {
+        console.error('Error fetching enrolled courses:', error);
+      }
+    };
+    
+    fetchEnrolledCourses();
+    
+    // Mock achievements for now
+    setAchievements([
+      { id: 1, title: 'First Course Completed', icon: <Award className="h-6 w-6 text-purple-500" />, date: '2023-05-15' },
+      { id: 2, title: 'Perfect Score', icon: <Star className="h-6 w-6 text-yellow-500" />, date: '2023-06-22' },
+      { id: 3, title: 'Consistent Learner', icon: <Clock className="h-6 w-6 text-blue-500" />, date: '2023-07-10' },
+    ]);
+  }, [user]);
+
+  const onSubmit = async (data: ProfileFormValues) => {
     if (!user) return;
     
-    setIsSubmitting(true);
-    
+    setIsLoading(true);
     try {
-      await apiRequest('PUT', `/api/users/${user.id}`, formData);
-      
-      toast({
-        title: "Profile Updated",
-        description: "Your profile has been successfully updated.",
-      });
-      
-      // Update the user in the auth store
-      const updatedUser = {
-        ...user,
-        displayName: formData.displayName,
-        email: formData.email,
-        bio: formData.bio,
-        avatar: formData.avatar,
-        isPublic: formData.isPublic
+      // Prepare the data for the API
+      const updateData: Partial<UpsertUser> = {
+        id: user.id,
+        ...data
       };
       
-      useAuthStore.setState({ user: updatedUser });
-      setIsPublic(formData.isPublic);
-      setIsEditing(false);
+      const response = await fetch(`/api/users/${user.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(updateData),
+      });
+      
+      if (response.ok) {
+        const updatedUser = await response.json();
+        updateUserInfo(updatedUser);
+        
+        toast({
+          title: 'Profile updated',
+          description: 'Your profile has been updated successfully.',
+        });
+        
+        setIsEditing(false);
+      } else {
+        throw new Error('Failed to update profile');
+      }
     } catch (error) {
+      console.error('Error updating profile:', error);
       toast({
-        title: "Update Failed",
-        description: "There was an error updating your profile. Please try again.",
-        variant: "destructive",
+        title: 'Error',
+        description: 'Failed to update your profile. Please try again.',
+        variant: 'destructive',
       });
     } finally {
-      setIsSubmitting(false);
+      setIsLoading(false);
     }
   };
-  
-  if (!isAuthenticated || !user) {
+
+  if (!user) {
     return (
-      <div className="flex justify-center items-center min-h-[60vh]">
-        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <CardTitle>Sign in Required</CardTitle>
+            <CardDescription>
+              Please sign in to view your profile
+            </CardDescription>
+          </CardHeader>
+          <CardFooter className="flex justify-center">
+            <Button asChild>
+              <a href="/auth">Sign In</a>
+            </Button>
+          </CardFooter>
+        </Card>
       </div>
     );
   }
 
-  // Calculate stats
-  const completedCourses = enrolledCourses.filter(c => c.completed).length;
-  const totalLessons = enrolledCourses.reduce((total, course) => total + 5, 0); // Estimate 5 lessons per course
-  const completedLessons = enrolledCourses.reduce((total, course) => {
-    // Estimate completed lessons based on progress percentage
-    return total + Math.floor((course.progress / 100) * 5);
-  }, 0);
-  const inProgressCourses = enrolledCourses.length - completedCourses;
-  
-  // Calculate achievements
-  const achievements = [
-    {
-      id: 'profile_created',
-      name: 'Profile Created',
-      description: 'Created your profile on Mentor',
-      icon: <User className="h-8 w-8 text-primary mb-2" />,
-      unlocked: true
-    },
-    {
-      id: 'course_starter',
-      name: 'Course Starter',
-      description: 'Enrolled in your first course',
-      icon: <BookOpen className="h-8 w-8 text-emerald-500 mb-2" />,
-      unlocked: enrolledCourses.length > 0
-    },
-    {
-      id: 'eager_learner',
-      name: 'Eager Learner',
-      description: 'Enrolled in 5 or more courses',
-      icon: <TrendingUp className="h-8 w-8 text-sky-500 mb-2" />,
-      unlocked: enrolledCourses.length >= 5
-    },
-    {
-      id: 'course_completer',
-      name: 'Course Completer',
-      description: 'Completed your first course',
-      icon: <Award className="h-8 w-8 text-violet-500 mb-2" />,
-      unlocked: completedCourses > 0
-    },
-    {
-      id: 'dedicated_student',
-      name: 'Dedicated Student',
-      description: 'Completed 5 or more courses',
-      icon: <GraduationCap className="h-8 w-8 text-amber-500 mb-2" />,
-      unlocked: completedCourses >= 5
-    },
-    {
-      id: 'course_creator',
-      name: 'Course Creator',
-      description: 'Created your first course',
-      icon: <Pencil className="h-8 w-8 text-rose-500 mb-2" />,
-      unlocked: createdCourses.length > 0
-    },
-    {
-      id: 'master_educator',
-      name: 'Master Educator',
-      description: 'Created 5 or more courses',
-      icon: <Trophy className="h-8 w-8 text-amber-600 mb-2" />,
-      unlocked: createdCourses.length >= 5
-    },
-    {
-      id: 'curriculum_expert',
-      name: 'Curriculum Expert',
-      description: 'Created courses in 3 different categories',
-      icon: <Scroll className="h-8 w-8 text-cyan-500 mb-2" />,
-      unlocked: new Set(createdCourses.map(c => c.categoryId)).size >= 3
-    }
-  ];
-  
-  const unlockedAchievements = achievements.filter(a => a.unlocked);
-  const achievementProgress = Math.round((unlockedAchievements.length / achievements.length) * 100);
-
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {/* Sidebar */}
-        <div>
-          <Card className="mb-6">
-            <CardContent className="pt-6 flex flex-col items-center">
-              <Avatar className="h-24 w-24 mb-4">
-                <AvatarImage src={user.avatar || "https://github.com/shadcn.png"} alt={user.displayName} />
-                <AvatarFallback>{user.displayName.charAt(0)}</AvatarFallback>
-              </Avatar>
-              <h2 className="text-2xl font-bold text-center">{user.displayName}</h2>
-              <p className="text-neutral-500 text-center mb-4">{user.email}</p>
-              
-              <div className="flex items-center bg-accent-50 text-accent-700 px-4 py-2 rounded-lg mb-4 w-full justify-center">
-                <Star className="h-5 w-5 mr-2 text-accent-500" />
-                <div>
-                  <span className="font-semibold">{user.currency || 0}</span>
-                  <span className="ml-2">currency</span>
-                </div>
-              </div>
-              
-              <div className="flex items-center bg-muted px-4 py-2 rounded-lg mb-4 w-full justify-between">
-                {isPublic ? (
-                  <Eye className="h-5 w-5 mr-2 text-green-500" />
-                ) : (
-                  <EyeOff className="h-5 w-5 mr-2 text-gray-500" />
-                )}
-                <span className="text-sm mr-auto">
-                  {isPublic ? 'Public Profile' : 'Private Profile'}
-                </span>
-                {!isEditing && (
-                  <Switch 
-                    checked={isPublic} 
-                    onCheckedChange={() => {
-                      setIsEditing(true);
-                      setFormData(prev => ({ ...prev, isPublic: !prev.isPublic }));
-                    }}
-                    aria-label="Toggle profile visibility"
-                  />
-                )}
-              </div>
-              
-              {!isEditing && (
-                <Button 
-                  variant="outline"
-                  className="w-full"
-                  onClick={() => setIsEditing(true)}
-                >
-                  <Edit className="mr-2 h-4 w-4" />
-                  Edit Profile
-                </Button>
-              )}
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardHeader>
-              <CardTitle>Learning Stats</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-neutral-500">Enrolled Courses</span>
-                  <span className="font-medium">{enrolledCourses.length}</span>
-                </div>
-                <Separator className="my-2" />
-              </div>
-              <div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-neutral-500">Completed Courses</span>
-                  <span className="font-medium">{completedCourses}</span>
-                </div>
-                <Separator className="my-2" />
-              </div>
-              <div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-neutral-500">In Progress</span>
-                  <span className="font-medium">{inProgressCourses}</span>
-                </div>
-                <Separator className="my-2" />
-              </div>
-              <div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-neutral-500">Completed Lessons</span>
-                  <span className="font-medium">{completedLessons} / {totalLessons}</span>
-                </div>
-                <Progress value={(completedLessons / totalLessons) * 100} className="h-2 mt-2" />
-                <Separator className="my-2" />
-              </div>
-              <div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-neutral-500">Created Courses</span>
-                  <span className="font-medium">{createdCourses.length}</span>
-                </div>
-                <Separator className="my-2" />
-              </div>
-              <div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-neutral-500">Achievements</span>
-                  <span className="font-medium">{unlockedAchievements.length} / {achievements.length}</span>
-                </div>
-                <Progress value={achievementProgress} className="h-2 mt-2" />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+    <div className="container mx-auto py-10 px-4 max-w-6xl">
+      <Tabs defaultValue="profile" className="w-full">
+        <TabsList className="mb-8">
+          <TabsTrigger value="profile" className="flex items-center">
+            <User className="mr-2 h-4 w-4" />
+            Profile
+          </TabsTrigger>
+          <TabsTrigger value="learning" className="flex items-center">
+            <BookOpen className="mr-2 h-4 w-4" />
+            My Learning
+          </TabsTrigger>
+          <TabsTrigger value="achievements" className="flex items-center">
+            <Award className="mr-2 h-4 w-4" />
+            Achievements
+          </TabsTrigger>
+          <TabsTrigger value="settings" className="flex items-center">
+            <Settings className="mr-2 h-4 w-4" />
+            Settings
+          </TabsTrigger>
+        </TabsList>
         
-        {/* Main Content */}
-        <div className="md:col-span-2">
-          {isEditing ? (
-            <Card>
-              <CardHeader>
-                <CardTitle>Edit Profile</CardTitle>
-                <CardDescription>
-                  Update your profile information and privacy settings
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="displayName">Display Name</Label>
-                    <Input
-                      id="displayName"
-                      name="displayName"
-                      value={formData.displayName}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="bio">Bio</Label>
-                    <Textarea
-                      id="bio"
-                      name="bio"
-                      value={formData.bio}
-                      onChange={handleInputChange}
-                      placeholder="Tell us about yourself..."
-                      rows={4}
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="avatar">Avatar URL</Label>
-                    <Input
-                      id="avatar"
-                      name="avatar"
-                      value={formData.avatar}
-                      onChange={handleInputChange}
-                      placeholder="https://example.com/avatar.jpg"
-                    />
-                  </div>
-                  
-                  <div className="flex items-center space-x-2 pt-2">
-                    <Switch 
-                      id="isPublic" 
-                      checked={formData.isPublic}
-                      onCheckedChange={handleSwitchChange}
-                    />
-                    <Label htmlFor="isPublic" className="font-normal">
-                      Make my profile public
-                    </Label>
-                  </div>
-                  
-                  <div className="text-sm text-neutral-500">
-                    {formData.isPublic ? (
-                      <p className="flex items-center">
-                        <Eye className="h-4 w-4 mr-2 text-green-500" />
-                        Your profile will be visible to other users
-                      </p>
-                    ) : (
-                      <p className="flex items-center">
-                        <EyeOff className="h-4 w-4 mr-2 text-gray-500" />
-                        Your profile will be private
-                      </p>
-                    )}
-                  </div>
-                </form>
-              </CardContent>
-              <CardFooter className="flex justify-between">
-                <Button 
-                  variant="outline" 
-                  onClick={() => {
-                    setIsEditing(false);
-                    if (user) {
-                      setFormData({
-                        displayName: user.displayName || '',
-                        email: user.email || '',
-                        bio: user.bio || '',
-                        avatar: user.avatar || '',
-                        isPublic: user.isPublic !== undefined ? user.isPublic : true
-                      });
-                    }
-                  }}
-                  disabled={isSubmitting}
-                >
-                  Cancel
-                </Button>
-                <Button 
-                  onClick={handleSubmit}
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Saving...
-                    </>
-                  ) : (
-                    'Save Changes'
-                  )}
-                </Button>
-              </CardFooter>
-            </Card>
-          ) : (
-            <>
-              <Card className="mb-8">
+        <TabsContent value="profile">
+          <div className="grid gap-8 grid-cols-1 md:grid-cols-3">
+            <div className="md:col-span-1">
+              <Card>
                 <CardHeader>
-                  <CardTitle>About Me</CardTitle>
+                  <div className="flex justify-center">
+                    <Avatar className="h-36 w-36">
+                      <AvatarImage 
+                        src={user.avatar || "https://github.com/shadcn.png"} 
+                        alt={user.displayName || "User"} 
+                      />
+                      <AvatarFallback className="text-4xl">
+                        {user.displayName?.charAt(0) || user.firstName?.charAt(0) || "U"}
+                      </AvatarFallback>
+                    </Avatar>
+                  </div>
+                  <CardTitle className="text-center mt-4">
+                    {user.displayName || `${user.firstName} ${user.lastName}`}
+                  </CardTitle>
+                  <div className="flex items-center justify-center mt-2 text-muted-foreground">
+                    <Star className="mr-1 h-4 w-4 text-accent-500" />
+                    <span>{user.currency || 0} credits</span>
+                  </div>
                 </CardHeader>
                 <CardContent>
-                  {user.bio ? (
-                    <p className="whitespace-pre-line">{user.bio}</p>
-                  ) : (
-                    <p className="text-neutral-500 italic">No bio provided. Click "Edit Profile" to add your bio.</p>
-                  )}
+                  <div className="space-y-4">
+                    <div>
+                      <h3 className="font-medium text-sm text-muted-foreground">Email</h3>
+                      <p>{user.email}</p>
+                    </div>
+                    <div>
+                      <h3 className="font-medium text-sm text-muted-foreground">Member since</h3>
+                      <p>{new Date(user.createdAt).toLocaleDateString()}</p>
+                    </div>
+                    <Separator />
+                    <div className="grid grid-cols-3 gap-4 py-2">
+                      <div className="text-center">
+                        <div className="text-2xl font-bold">{stats.coursesCompleted}</div>
+                        <div className="text-xs text-muted-foreground">Completed</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-2xl font-bold">{stats.hoursLearned}</div>
+                        <div className="text-xs text-muted-foreground">Hours</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-2xl font-bold">{stats.totalEnrollments}</div>
+                        <div className="text-xs text-muted-foreground">Courses</div>
+                      </div>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
-              
-              <Tabs defaultValue="learning" className="mb-8">
-                <TabsList className="grid grid-cols-2 mb-4">
-                  <TabsTrigger value="learning">My Learning</TabsTrigger>
-                  <TabsTrigger value="teaching">My Teaching</TabsTrigger>
-                </TabsList>
-                
-                <TabsContent value="learning">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center">
-                        <BookOpen className="mr-2 h-5 w-5" />
-                        Learning Journey
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      {enrolledCourses.length === 0 ? (
-                        <div className="text-center py-6">
-                          <p className="text-neutral-500">You haven't enrolled in any courses yet.</p>
-                          <Button className="mt-4" variant="outline" asChild>
-                            <Link href="/courses">Explore Courses</Link>
-                          </Button>
-                        </div>
-                      ) : (
-                        <div className="space-y-6">
-                          {enrolledCourses.map(enrollment => (
-                            <div key={enrollment.id} className="flex flex-col">
-                              <div className="flex items-center">
-                                {enrollment.completed ? (
-                                  <Badge className="mr-3 bg-green-100 text-green-800">Completed</Badge>
-                                ) : (
-                                  <Badge className="mr-3" variant="outline">In Progress</Badge>
-                                )}
-                                <div className="flex-1">
-                                  <Link href={`/courses/${enrollment.courseId}`} className="hover:underline">
-                                    <h3 className="font-medium">{enrollment.course.title}</h3>
-                                  </Link>
-                                  <p className="text-sm text-neutral-500">
-                                    By {enrollment.author.displayName}
-                                  </p>
-                                </div>
-                                <div className="text-sm font-medium">
-                                  {enrollment.progress}%
-                                </div>
-                              </div>
-                              <Progress value={enrollment.progress} className="h-2 mt-2" />
-                              
-                              <div className="flex justify-between text-xs text-neutral-500 mt-1">
-                                <span>Started {new Date(enrollment.createdAt).toLocaleDateString()}</span>
-                                {enrollment.completed && (
-                                  <span className="flex items-center">
-                                    <Medal className="h-3 w-3 mr-1 text-amber-500" />
-                                    Completed
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          ))}
-                          
-                          {enrolledCourses.length > 0 && (
-                            <div className="flex justify-center mt-4">
-                              <Button variant="outline" asChild>
-                                <Link href="/dashboard">
-                                  Go to Dashboard
-                                </Link>
-                              </Button>
+            </div>
+            
+            <div className="md:col-span-2">
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <div>
+                    <CardTitle>Profile Information</CardTitle>
+                    <CardDescription>
+                      Update your profile information
+                    </CardDescription>
+                  </div>
+                  <Button 
+                    variant={isEditing ? "outline" : "secondary"} 
+                    size="sm"
+                    onClick={() => setIsEditing(!isEditing)}
+                  >
+                    {isEditing ? (
+                      <>
+                        <UserX className="mr-2 h-4 w-4" />
+                        Cancel
+                      </>
+                    ) : (
+                      <>
+                        <Edit3 className="mr-2 h-4 w-4" />
+                        Edit Profile
+                      </>
+                    )}
+                  </Button>
+                </CardHeader>
+                <CardContent>
+                  <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                        <FormField
+                          control={form.control}
+                          name="firstName"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>First Name</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  placeholder="John" 
+                                  {...field} 
+                                  value={field.value || ''}
+                                  disabled={!isEditing}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={form.control}
+                          name="lastName"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Last Name</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  placeholder="Doe" 
+                                  {...field} 
+                                  value={field.value || ''}
+                                  disabled={!isEditing}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                      
+                      <FormField
+                        control={form.control}
+                        name="displayName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Display Name</FormLabel>
+                            <FormControl>
+                              <Input 
+                                placeholder="johndoe" 
+                                {...field} 
+                                value={field.value || ''}
+                                disabled={!isEditing}
+                              />
+                            </FormControl>
+                            <FormDescription>
+                              This is your public display name.
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Email</FormLabel>
+                            <FormControl>
+                              <Input 
+                                placeholder="john.doe@example.com" 
+                                {...field} 
+                                value={field.value || ''}
+                                disabled={!isEditing}
+                                type="email"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="bio"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Bio</FormLabel>
+                            <FormControl>
+                              <Textarea 
+                                placeholder="Tell us a little bit about yourself" 
+                                className="resize-none"
+                                {...field} 
+                                value={field.value || ''}
+                                disabled={!isEditing}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="avatar"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Avatar URL</FormLabel>
+                            <FormControl>
+                              <Input 
+                                placeholder="https://example.com/avatar.jpg" 
+                                {...field} 
+                                value={field.value || ''}
+                                disabled={!isEditing}
+                              />
+                            </FormControl>
+                            <FormDescription>
+                              Enter a URL for your profile picture
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      {isEditing && (
+                        <Button type="submit" disabled={isLoading} className="w-full">
+                          {isLoading ? (
+                            <>
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              Saving...
+                            </>
+                          ) : (
+                            <>
+                              <Save className="mr-2 h-4 w-4" />
+                              Save Changes
+                            </>
+                          )}
+                        </Button>
+                      )}
+                    </form>
+                  </Form>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </TabsContent>
+        
+        <TabsContent value="learning">
+          <Card className="border-none shadow-none">
+            <CardHeader>
+              <CardTitle>My Learning Journey</CardTitle>
+              <CardDescription>
+                Track your progress across all enrolled courses
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {enrolledCourses.length === 0 ? (
+                <div className="text-center py-12">
+                  <Book className="mx-auto h-12 w-12 text-muted-foreground opacity-50" />
+                  <h3 className="mt-4 text-lg font-semibold">No courses yet</h3>
+                  <p className="text-muted-foreground mt-2">
+                    You haven't enrolled in any courses yet
+                  </p>
+                  <Button className="mt-6" asChild>
+                    <a href="/explore">Browse Courses</a>
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-8">
+                  {enrolledCourses.map((enrollment: any) => (
+                    <div key={enrollment.id} className="flex flex-col border rounded-lg overflow-hidden">
+                      <div className="flex items-center p-4 bg-background">
+                        <div className="mr-4">
+                          {enrollment.course.thumbnail ? (
+                            <img 
+                              src={enrollment.course.thumbnail} 
+                              alt={enrollment.course.title}
+                              className="h-16 w-16 object-cover rounded"
+                            />
+                          ) : (
+                            <div className="h-16 w-16 rounded bg-muted flex items-center justify-center">
+                              <BookOpen className="h-6 w-6 text-muted-foreground" />
                             </div>
                           )}
                         </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-                
-                <TabsContent value="teaching">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center justify-between">
-                        <div className="flex items-center">
-                          <Pencil className="mr-2 h-5 w-5" />
-                          Created Courses
+                        <div className="flex-1">
+                          <h3 className="font-semibold">{enrollment.course.title}</h3>
+                          <div className="text-sm text-muted-foreground mt-1">
+                            {enrollment.course.categoryName}
+                          </div>
                         </div>
-                        <Button variant="outline" size="sm" asChild>
-                          <Link href="/courses/new">
-                            Create New Course
-                          </Link>
-                        </Button>
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      {createdCourses.length === 0 ? (
-                        <div className="text-center py-6">
-                          <p className="text-neutral-500">You haven't created any courses yet.</p>
-                          <Button className="mt-4" asChild>
-                            <Link href="/courses/new">Create Your First Course</Link>
+                        <div className="flex items-center">
+                          {enrollment.completed ? (
+                            <div className="flex items-center text-green-600 mr-4">
+                              <CheckSquare className="mr-1 h-4 w-4" />
+                              <span>Completed</span>
+                            </div>
+                          ) : (
+                            <div className="flex items-center mr-4">
+                              <Clock className="mr-1 h-4 w-4" />
+                              <span>{enrollment.progress}% completed</span>
+                            </div>
+                          )}
+                          <Button size="sm" variant="outline" asChild>
+                            <a href={`/courses/${enrollment.courseId}`}>Resume</a>
                           </Button>
                         </div>
-                      ) : (
-                        <div className="space-y-6">
-                          {createdCourses.map(course => (
-                            <div key={course.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
-                              <div className="flex justify-between items-start mb-2">
-                                <Link href={`/courses/${course.id}`} className="hover:underline">
-                                  <h3 className="font-medium">{course.title}</h3>
-                                </Link>
-                                <Badge variant={course.published ? "default" : "outline"}>
-                                  {course.published ? "Published" : "Draft"}
-                                </Badge>
-                              </div>
-                              
-                              <p className="text-sm text-neutral-500 line-clamp-2 mb-3">{course.description}</p>
-                              
-                              <div className="flex justify-between text-xs text-neutral-500">
-                                <span className="flex items-center">
-                                  <Clock className="h-3 w-3 mr-1" />
-                                  Created {new Date(course.createdAt).toLocaleDateString()}
-                                </span>
-                                <span className="flex items-center">
-                                  <Bookmark className="h-3 w-3 mr-1" />
-                                  {course.enrollmentCount} students
-                                </span>
-                              </div>
-                              
-                              <div className="flex gap-2 mt-4">
-                                <Button variant="outline" size="sm" asChild>
-                                  <Link href={`/courses/${course.id}`}>
-                                    View
-                                  </Link>
-                                </Button>
-                                <Button variant="outline" size="sm" asChild>
-                                  <Link href={`/courses/${course.id}/edit`}>
-                                    Edit
-                                  </Link>
-                                </Button>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-              </Tabs>
-              
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <Award className="mr-2 h-5 w-5" />
-                    Achievements
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                    {achievements.map(achievement => (
-                      <div 
-                        key={achievement.id} 
-                        className={`flex flex-col items-center p-4 border rounded-lg ${
-                          achievement.unlocked 
-                            ? 'border-primary/20 bg-primary/5' 
-                            : 'border-neutral-200 bg-neutral-50 opacity-60'
-                        }`}
-                        title={achievement.description}
-                      >
-                        {achievement.icon}
-                        <span className="text-sm font-medium text-center">{achievement.name}</span>
-                        {!achievement.unlocked && (
-                          <span className="text-xs text-neutral-500 mt-1">Locked</span>
-                        )}
                       </div>
-                    ))}
+                      <div className="bg-muted h-2">
+                        <div 
+                          className={`h-full ${enrollment.completed ? 'bg-green-500' : 'bg-primary'}`}
+                          style={{ width: `${enrollment.progress}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+        
+        <TabsContent value="achievements">
+          <Card className="border-none shadow-none">
+            <CardHeader>
+              <CardTitle>Achievements</CardTitle>
+              <CardDescription>
+                Your learning milestones and badges
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {achievements.length === 0 ? (
+                <div className="text-center py-12">
+                  <Award className="mx-auto h-12 w-12 text-muted-foreground opacity-50" />
+                  <h3 className="mt-4 text-lg font-semibold">No achievements yet</h3>
+                  <p className="text-muted-foreground mt-2">
+                    Complete courses to unlock achievements
+                  </p>
+                  <Button className="mt-6" asChild>
+                    <a href="/explore">Find Courses</a>
+                  </Button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {achievements.map((achievement) => (
+                    <Card key={achievement.id} className="overflow-hidden">
+                      <div className="bg-muted py-6 flex justify-center">
+                        {achievement.icon}
+                      </div>
+                      <CardContent className="pt-6">
+                        <h3 className="font-semibold text-center mb-2">{achievement.title}</h3>
+                        <p className="text-xs text-center text-muted-foreground">
+                          Earned on {new Date(achievement.date).toLocaleDateString()}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+        
+        <TabsContent value="settings">
+          <Card>
+            <CardHeader>
+              <CardTitle>Account Settings</CardTitle>
+              <CardDescription>
+                Manage your account settings and preferences
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-2">
+                <h3 className="font-medium">Privacy</h3>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p>Public Profile</p>
+                    <p className="text-sm text-muted-foreground">
+                      Make your profile visible to other users
+                    </p>
                   </div>
-                  
-                  <div className="mt-6 text-center text-sm text-neutral-500">
-                    <p>You've unlocked {unlockedAchievements.length} out of {achievements.length} achievements</p>
-                    <Progress value={achievementProgress} className="h-2 mt-2 mb-4 max-w-md mx-auto" />
-                    <p>Keep learning to unlock more achievements!</p>
+                  <Button variant="outline" disabled>
+                    <Shield className="mr-2 h-4 w-4" />
+                    {user.isPublic ? 'Public' : 'Private'}
+                  </Button>
+                </div>
+              </div>
+              
+              <Separator />
+              
+              <div className="space-y-2">
+                <h3 className="font-medium">Notifications</h3>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p>Email Notifications</p>
+                    <p className="text-sm text-muted-foreground">
+                      Receive updates about courses and platform news
+                    </p>
                   </div>
-                </CardContent>
-              </Card>
-            </>
-          )}
-        </div>
-      </div>
+                  <Button variant="outline" disabled>
+                    Currently Enabled
+                  </Button>
+                </div>
+              </div>
+              
+              <Separator />
+              
+              <div className="space-y-2">
+                <h3 className="font-medium">Account Management</h3>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p>Change Password</p>
+                    <p className="text-sm text-muted-foreground">
+                      Update your account password
+                    </p>
+                  </div>
+                  <Button variant="outline" disabled>
+                    Change Password
+                  </Button>
+                </div>
+                <div className="flex items-center justify-between pt-4">
+                  <div>
+                    <p className="text-red-600">Delete Account</p>
+                    <p className="text-sm text-muted-foreground">
+                      Permanently delete your account and all data
+                    </p>
+                  </div>
+                  <Button variant="destructive" disabled>
+                    Delete Account
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
