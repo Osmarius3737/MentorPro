@@ -24,7 +24,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // USER ROUTES
   
-  // Auth user endpoint
+  // Auth user endpoint (keeping for backward compatibility)
   apiRouter.get("/auth/user", async (req: Request, res: Response) => {
     console.log("Auth user endpoint called");
     console.log("Is authenticated:", req.isAuthenticated());
@@ -41,6 +41,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(500).json({ message: "Internal server error" });
     }
   });
+  
+  // Note: The /api/user endpoint is defined in auth.ts
 
   apiRouter.get("/users/:id", async (req: Request, res: Response) => {
     try {
