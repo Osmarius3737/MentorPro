@@ -341,6 +341,18 @@ const CourseDetail = () => {
                 </Button>
               )}
               
+              {/* Learning Path button */}
+              <Button 
+                variant="outline" 
+                className="w-full"
+                asChild
+              >
+                <Link href={`/courses/${courseId}/learning-path`}>
+                  <Map className="mr-2 h-4 w-4" />
+                  View Learning Path
+                </Link>
+              </Button>
+              
               {/* Edit course button - only visible to the course author */}
               {user && user.id === currentCourse.authorId && (
                 <Button 
@@ -349,6 +361,7 @@ const CourseDetail = () => {
                   asChild
                 >
                   <Link href={`/courses/${courseId}/edit`}>
+                    <Edit className="mr-2 h-4 w-4" />
                     Edit Course
                   </Link>
                 </Button>
