@@ -49,7 +49,9 @@ import {
   Underline,
   List,
   ListOrdered,
-  SlidersHorizontal
+  SlidersHorizontal,
+  CheckCircle,
+  ArrowRight
 } from 'lucide-react';
 
 // Define content block types
@@ -395,598 +397,85 @@ const NewLessonEditor = () => {
     }
   };
 
-  // Render content blocks based on type
-  const renderBlock = (block: ContentBlock) => {
-    const isSelected = block.id === selectedBlockId;
-    const blockClassName = `content-block ${isSelected ? 'selected' : ''} ${previewMode ? 'preview-mode' : ''}`;
-    
-    switch (block.type) {
-      case 'text':
-        return (
-          <div className={blockClassName}>
-            {!previewMode && (
-              <div className="block-controls">
-                <button 
-                  className="block-select" 
-                  onClick={() => setSelectedBlockId(block.id)}
-                >
-                  <Type size={16} />
-                </button>
-                <button 
-                  className="block-delete"
-                  onClick={() => removeBlock(block.id)}
-                >
-                  <X size={16} />
-                </button>
+  // Render AI tools section - button to navigate to AI difficulty adjuster
+  const renderAITools = () => {
+    return (
+      <Card className="w-full">
+        <CardHeader>
+          <CardTitle className="flex items-center">
+            <Sparkles className="mr-2 h-5 w-5 text-purple-500" />
+            AI-Powered Content Tools
+          </CardTitle>
+          <CardDescription>
+            Use artificial intelligence to enhance and optimize your lesson content
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-8">
+          <div className="border rounded-lg p-6 bg-purple-50">
+            <h3 className="text-lg font-medium mb-2 flex items-center">
+              <Sparkles className="h-5 w-5 mr-2 text-purple-500" />
+              Content Difficulty Adjuster
+            </h3>
+            <p className="text-sm text-gray-600 mb-4">
+              Analyze your lesson content to determine its difficulty level, then adjust it to better match
+              your target audience. Perfect for ensuring your content is at the right level for your students.
+            </p>
+            <div className="space-y-2">
+              <div className="flex items-center">
+                <CheckCircle className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" />
+                <span className="text-sm">Analyze content complexity and readability</span>
               </div>
+              <div className="flex items-center">
+                <CheckCircle className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" />
+                <span className="text-sm">Get specific recommendations for improvement</span>
+              </div>
+              <div className="flex items-center">
+                <CheckCircle className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" />
+                <span className="text-sm">Automatically adjust content to target difficulty level</span>
+              </div>
+            </div>
+            <Button 
+              variant="default" 
+              className="mt-6 bg-purple-600 hover:bg-purple-700"
+              onClick={handleNavigateToAIAdjuster}
+              disabled={!lessonId}
+            >
+              <Sparkles className="mr-2 h-4 w-4" />
+              Use Content Difficulty Adjuster
+            </Button>
+            {!lessonId && (
+              <p className="text-sm text-amber-600 mt-2">
+                Save your lesson first to use this feature
+              </p>
             )}
-            <div className="block-content">
-              {previewMode ? (
-                <div className="text-content">{block.content.text}</div>
-              ) : (
-                <textarea
-                  value={block.content.text}
-                  onChange={(e) => updateBlockContent(block.id, { ...block.content, text: e.target.value })}
-                  placeholder="Enter your text here..."
-                  rows={4}
-                  className="w-full p-2 border rounded"
-                />
-              )}
+          </div>
+          
+          <div className="border rounded-lg p-6 bg-blue-50">
+            <h3 className="text-lg font-medium mb-2 flex items-center">
+              <FileText className="h-5 w-5 mr-2 text-blue-500" />
+              Coming Soon: More AI Tools
+            </h3>
+            <p className="text-sm text-gray-600 mb-4">
+              We're working on adding more AI-powered tools to help you create even better content!
+            </p>
+            <div className="space-y-2">
+              <div className="flex items-center">
+                <ArrowRight className="h-4 w-4 text-blue-500 mr-2 flex-shrink-0" />
+                <span className="text-sm">Automatic quiz generator from lesson content</span>
+              </div>
+              <div className="flex items-center">
+                <ArrowRight className="h-4 w-4 text-blue-500 mr-2 flex-shrink-0" />
+                <span className="text-sm">Content summarizer for quick reviews</span>
+              </div>
+              <div className="flex items-center">
+                <ArrowRight className="h-4 w-4 text-blue-500 mr-2 flex-shrink-0" />
+                <span className="text-sm">Language translation for multilingual courses</span>
+              </div>
             </div>
           </div>
-        );
-        
-      case 'image':
-        return (
-          <div className={blockClassName}>
-            {!previewMode && (
-              <div className="block-controls">
-                <button 
-                  className="block-select" 
-                  onClick={() => setSelectedBlockId(block.id)}
-                >
-                  <ImageIcon size={16} />
-                </button>
-                <button 
-                  className="block-delete"
-                  onClick={() => removeBlock(block.id)}
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            )}
-            <div className="block-content">
-              {previewMode ? (
-                <div className="image-content">
-                  {block.content.src ? (
-                    <>
-                      <img 
-                        src={block.content.src} 
-                        alt={block.content.alt || 'Lesson image'} 
-                        className="max-w-full h-auto mx-auto"
-                      />
-                      {block.content.caption && (
-                        <p className="text-center text-sm text-gray-500 mt-1">{block.content.caption}</p>
-                      )}
-                    </>
-                  ) : (
-                    <div className="flex items-center justify-center h-40 bg-gray-100 text-gray-400">
-                      No image provided
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="p-2 border rounded">
-                  <div className="mb-2">
-                    <Label htmlFor={`image-src-${block.id}`}>Image URL</Label>
-                    <Input
-                      id={`image-src-${block.id}`}
-                      value={block.content.src || ''}
-                      onChange={(e) => updateBlockContent(block.id, { ...block.content, src: e.target.value })}
-                      placeholder="https://example.com/image.jpg"
-                    />
-                  </div>
-                  <div className="mb-2">
-                    <Label htmlFor={`image-alt-${block.id}`}>Alt Text</Label>
-                    <Input
-                      id={`image-alt-${block.id}`}
-                      value={block.content.alt || ''}
-                      onChange={(e) => updateBlockContent(block.id, { ...block.content, alt: e.target.value })}
-                      placeholder="Image description"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor={`image-caption-${block.id}`}>Caption</Label>
-                    <Input
-                      id={`image-caption-${block.id}`}
-                      value={block.content.caption || ''}
-                      onChange={(e) => updateBlockContent(block.id, { ...block.content, caption: e.target.value })}
-                      placeholder="Image caption"
-                    />
-                  </div>
-                  {block.content.src && (
-                    <div className="mt-4 border p-2 rounded">
-                      <img 
-                        src={block.content.src} 
-                        alt={block.content.alt || 'Preview'} 
-                        className="max-w-full h-auto mx-auto"
-                      />
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        );
-        
-      case 'video':
-        return (
-          <div className={blockClassName}>
-            {!previewMode && (
-              <div className="block-controls">
-                <button 
-                  className="block-select" 
-                  onClick={() => setSelectedBlockId(block.id)}
-                >
-                  <Video size={16} />
-                </button>
-                <button 
-                  className="block-delete"
-                  onClick={() => removeBlock(block.id)}
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            )}
-            <div className="block-content">
-              {previewMode ? (
-                <div className="video-content">
-                  {block.content.src ? (
-                    <>
-                      <iframe
-                        src={block.content.src}
-                        width="100%"
-                        height="315"
-                        frameBorder="0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      ></iframe>
-                      {block.content.caption && (
-                        <p className="text-center text-sm text-gray-500 mt-1">{block.content.caption}</p>
-                      )}
-                    </>
-                  ) : (
-                    <div className="flex items-center justify-center h-40 bg-gray-100 text-gray-400">
-                      No video provided
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="p-2 border rounded">
-                  <div className="mb-2">
-                    <Label htmlFor={`video-src-${block.id}`}>Video URL (YouTube, Vimeo)</Label>
-                    <Input
-                      id={`video-src-${block.id}`}
-                      value={block.content.src || ''}
-                      onChange={(e) => updateBlockContent(block.id, { ...block.content, src: e.target.value })}
-                      placeholder="https://www.youtube.com/embed/VIDEO_ID"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor={`video-caption-${block.id}`}>Caption</Label>
-                    <Input
-                      id={`video-caption-${block.id}`}
-                      value={block.content.caption || ''}
-                      onChange={(e) => updateBlockContent(block.id, { ...block.content, caption: e.target.value })}
-                      placeholder="Video caption"
-                    />
-                  </div>
-                  {block.content.src && (
-                    <div className="mt-4 border p-2 rounded">
-                      <iframe
-                        src={block.content.src}
-                        width="100%"
-                        height="200"
-                        frameBorder="0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      ></iframe>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        );
-        
-      case 'quiz':
-        return (
-          <div className={blockClassName}>
-            {!previewMode && (
-              <div className="block-controls">
-                <button 
-                  className="block-select" 
-                  onClick={() => setSelectedBlockId(block.id)}
-                >
-                  <HelpCircle size={16} />
-                </button>
-                <button 
-                  className="block-delete"
-                  onClick={() => removeBlock(block.id)}
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            )}
-            <div className="block-content">
-              {previewMode ? (
-                <div className="quiz-content p-4 border rounded bg-gray-50">
-                  <h3 className="font-bold text-lg mb-3">{block.content.question}</h3>
-                  <div className="space-y-2">
-                    {block.content.options.map((option: any, index: number) => (
-                      <div key={option.id || index} className="flex items-center space-x-2">
-                        <input 
-                          type="radio" 
-                          id={`quiz-${block.id}-option-${index}`} 
-                          name={`quiz-${block.id}`} 
-                          disabled={previewMode} 
-                        />
-                        <label htmlFor={`quiz-${block.id}-option-${index}`}>{option.text}</label>
-                      </div>
-                    ))}
-                  </div>
-                  {block.content.explanation && (
-                    <div className="mt-4 p-2 bg-blue-50 rounded">
-                      <p className="text-sm font-semibold">Explanation:</p>
-                      <p className="text-sm">{block.content.explanation}</p>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="p-2 border rounded">
-                  <div className="mb-3">
-                    <Label htmlFor={`quiz-question-${block.id}`}>Question</Label>
-                    <Input
-                      id={`quiz-question-${block.id}`}
-                      value={block.content.question || ''}
-                      onChange={(e) => updateBlockContent(block.id, { 
-                        ...block.content, 
-                        question: e.target.value 
-                      })}
-                      placeholder="Enter your question"
-                    />
-                  </div>
-                  
-                  <div className="mb-3">
-                    <Label>Answer Options</Label>
-                    <div className="space-y-2 mt-1">
-                      {block.content.options.map((option: any, index: number) => (
-                        <div key={option.id || index} className="flex items-center space-x-2">
-                          <input 
-                            type="radio"
-                            checked={option.isCorrect}
-                            onChange={() => {
-                              const newOptions = block.content.options.map((opt: any) => ({
-                                ...opt,
-                                isCorrect: opt.id === option.id
-                              }));
-                              updateBlockContent(block.id, { 
-                                ...block.content, 
-                                options: newOptions
-                              });
-                            }}
-                          />
-                          <Input
-                            value={option.text}
-                            onChange={(e) => {
-                              const newOptions = [...block.content.options];
-                              newOptions[index] = {
-                                ...newOptions[index],
-                                text: e.target.value
-                              };
-                              updateBlockContent(block.id, { 
-                                ...block.content, 
-                                options: newOptions
-                              });
-                            }}
-                            placeholder={`Option ${index + 1}`}
-                            className="flex-1"
-                          />
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => {
-                              const newOptions = block.content.options.filter((_: any, i: number) => i !== index);
-                              updateBlockContent(block.id, { 
-                                ...block.content, 
-                                options: newOptions
-                              });
-                            }}
-                          >
-                            <X size={16} />
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="mt-2"
-                      onClick={() => {
-                        const newOptions = [...block.content.options, {
-                          id: `opt_${Date.now()}_${block.content.options.length + 1}`,
-                          text: `Option ${block.content.options.length + 1}`,
-                          isCorrect: false
-                        }];
-                        updateBlockContent(block.id, { 
-                          ...block.content, 
-                          options: newOptions
-                        });
-                      }}
-                    >
-                      <Plus size={16} className="mr-1" />
-                      Add Option
-                    </Button>
-                  </div>
-                  
-                  <div>
-                    <Label htmlFor={`quiz-explanation-${block.id}`}>Explanation (Optional)</Label>
-                    <textarea
-                      id={`quiz-explanation-${block.id}`}
-                      value={block.content.explanation || ''}
-                      onChange={(e) => updateBlockContent(block.id, { 
-                        ...block.content, 
-                        explanation: e.target.value 
-                      })}
-                      placeholder="Explanation for the correct answer"
-                      rows={3}
-                      className="w-full p-2 border rounded"
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        );
-        
-      case 'flashcards':
-        return (
-          <div className={blockClassName}>
-            {!previewMode && (
-              <div className="block-controls">
-                <button 
-                  className="block-select" 
-                  onClick={() => setSelectedBlockId(block.id)}
-                >
-                  <Layers size={16} />
-                </button>
-                <button 
-                  className="block-delete"
-                  onClick={() => removeBlock(block.id)}
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            )}
-            <div className="block-content">
-              {previewMode ? (
-                <div className="flashcards-content p-4 border rounded bg-gray-50">
-                  <h3 className="font-bold text-lg mb-3">Flashcards</h3>
-                  <div className="space-y-4">
-                    {block.content.cards.map((card: any, index: number) => (
-                      <div key={card.id || index} className="border rounded p-3 bg-white shadow-sm">
-                        <div className="font-medium">Front: {card.front}</div>
-                        <div className="mt-2 text-gray-700">Back: {card.back}</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <div className="p-2 border rounded">
-                  <Label className="mb-2 block">Flashcards</Label>
-                  <div className="space-y-4">
-                    {block.content.cards.map((card: any, index: number) => (
-                      <div key={card.id || index} className="p-3 border rounded">
-                        <div className="flex justify-between items-center mb-2">
-                          <span className="font-medium">Card {index + 1}</span>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => {
-                              const newCards = block.content.cards.filter((_: any, i: number) => i !== index);
-                              updateBlockContent(block.id, { 
-                                ...block.content, 
-                                cards: newCards
-                              });
-                            }}
-                          >
-                            <X size={16} />
-                          </Button>
-                        </div>
-                        <div className="space-y-3">
-                          <div>
-                            <Label htmlFor={`flashcard-front-${block.id}-${index}`}>Front</Label>
-                            <Input
-                              id={`flashcard-front-${block.id}-${index}`}
-                              value={card.front || ''}
-                              onChange={(e) => {
-                                const newCards = [...block.content.cards];
-                                newCards[index] = {
-                                  ...newCards[index],
-                                  front: e.target.value
-                                };
-                                updateBlockContent(block.id, { 
-                                  ...block.content, 
-                                  cards: newCards
-                                });
-                              }}
-                              placeholder="Front side text"
-                            />
-                          </div>
-                          <div>
-                            <Label htmlFor={`flashcard-back-${block.id}-${index}`}>Back</Label>
-                            <Input
-                              id={`flashcard-back-${block.id}-${index}`}
-                              value={card.back || ''}
-                              onChange={(e) => {
-                                const newCards = [...block.content.cards];
-                                newCards[index] = {
-                                  ...newCards[index],
-                                  back: e.target.value
-                                };
-                                updateBlockContent(block.id, { 
-                                  ...block.content, 
-                                  cards: newCards
-                                });
-                              }}
-                              placeholder="Back side text"
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="mt-3"
-                    onClick={() => {
-                      const newCards = [...block.content.cards, {
-                        id: `card_${Date.now()}_${block.content.cards.length + 1}`,
-                        front: '',
-                        back: ''
-                      }];
-                      updateBlockContent(block.id, { 
-                        ...block.content, 
-                        cards: newCards
-                      });
-                    }}
-                  >
-                    <Plus size={16} className="mr-1" />
-                    Add Card
-                  </Button>
-                </div>
-              )}
-            </div>
-          </div>
-        );
-        
-      case 'ai':
-        return (
-          <div className={blockClassName}>
-            {!previewMode && (
-              <div className="block-controls">
-                <button 
-                  className="block-select" 
-                  onClick={() => setSelectedBlockId(block.id)}
-                >
-                  <Sparkles size={16} />
-                </button>
-                <button 
-                  className="block-delete"
-                  onClick={() => removeBlock(block.id)}
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            )}
-            <div className="block-content">
-              {previewMode ? (
-                <div className="ai-content">
-                  {block.content.generated ? (
-                    <div className="p-4 border rounded bg-purple-50">
-                      <h3 className="font-medium mb-2">AI Generated Content</h3>
-                      <div>{block.content.generated}</div>
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-center h-40 bg-gray-100 text-gray-400">
-                      No AI content generated
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="p-2 border rounded">
-                  <div className="mb-3">
-                    <Label htmlFor={`ai-prompt-${block.id}`}>AI Prompt</Label>
-                    <textarea
-                      id={`ai-prompt-${block.id}`}
-                      value={block.content.prompt || ''}
-                      onChange={(e) => updateBlockContent(block.id, { 
-                        ...block.content, 
-                        prompt: e.target.value 
-                      })}
-                      placeholder="What would you like the AI to generate?"
-                      rows={3}
-                      className="w-full p-2 border rounded"
-                    />
-                  </div>
-                  
-                  <div className="mb-3">
-                    <Label htmlFor={`ai-type-${block.id}`}>Content Type</Label>
-                    <select
-                      id={`ai-type-${block.id}`}
-                      value={block.content.type || 'text'}
-                      onChange={(e) => updateBlockContent(block.id, { 
-                        ...block.content, 
-                        type: e.target.value 
-                      })}
-                      className="w-full p-2 border rounded"
-                    >
-                      <option value="text">Text Content</option>
-                      <option value="quiz">Quiz Question</option>
-                      <option value="flashcards">Flashcards</option>
-                    </select>
-                  </div>
-                  
-                  <Button
-                    variant="secondary"
-                    className="w-full"
-                    disabled={!block.content.prompt || block.content.generating}
-                    onClick={() => generateAIContent(block.content.prompt, block.id, block.content.type)}
-                  >
-                    {block.content.generating ? (
-                      <>
-                        <Loader2 size={16} className="mr-2 animate-spin" />
-                        Generating...
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles size={16} className="mr-2" />
-                        Generate Content
-                      </>
-                    )}
-                  </Button>
-                  
-                  {block.content.generated && (
-                    <div className="mt-4 p-3 border rounded bg-gray-50">
-                      <div className="flex justify-between items-center mb-2">
-                        <Label className="text-sm font-medium">Generated Result</Label>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => updateBlockContent(block.id, { 
-                            ...block.content, 
-                            generated: '' 
-                          })}
-                        >
-                          <X size={14} className="mr-1" />
-                          Clear
-                        </Button>
-                      </div>
-                      <div className="p-2 bg-white border rounded text-sm">
-                        {block.content.generated}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        );
-        
-      default:
-        return null;
-    }
+        </CardContent>
+      </Card>
+    );
   };
 
   // Render block settings panel
@@ -1273,87 +762,6 @@ const NewLessonEditor = () => {
     }
   };
 
-  // Render AI tools section - button to navigate to AI difficulty adjuster
-  const renderAITools = () => {
-    return (
-      <Card className="w-full">
-        <CardHeader>
-          <CardTitle className="flex items-center">
-            <Sparkles className="mr-2 h-5 w-5 text-purple-500" />
-            AI-Powered Content Tools
-          </CardTitle>
-          <CardDescription>
-            Use artificial intelligence to enhance and optimize your lesson content
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-8">
-          <div className="border rounded-lg p-6 bg-purple-50">
-            <h3 className="text-lg font-medium mb-2 flex items-center">
-              <Sparkles className="h-5 w-5 mr-2 text-purple-500" />
-              Content Difficulty Adjuster
-            </h3>
-            <p className="text-sm text-gray-600 mb-4">
-              Analyze your lesson content to determine its difficulty level, then adjust it to better match
-              your target audience. Perfect for ensuring your content is at the right level for your students.
-            </p>
-            <div className="space-y-2">
-              <div className="flex items-center">
-                <Check className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" />
-                <span className="text-sm">Analyze content complexity and readability</span>
-              </div>
-              <div className="flex items-center">
-                <Check className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" />
-                <span className="text-sm">Get specific recommendations for improvement</span>
-              </div>
-              <div className="flex items-center">
-                <Check className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" />
-                <span className="text-sm">Automatically adjust content to target difficulty level</span>
-              </div>
-            </div>
-            <Button 
-              variant="default" 
-              className="mt-6 bg-purple-600 hover:bg-purple-700"
-              onClick={handleNavigateToAIAdjuster}
-              disabled={!lessonId}
-            >
-              <Sparkles className="mr-2 h-4 w-4" />
-              Use Content Difficulty Adjuster
-            </Button>
-            {!lessonId && (
-              <p className="text-sm text-amber-600 mt-2">
-                Save your lesson first to use this feature
-              </p>
-            )}
-          </div>
-          
-          <div className="border rounded-lg p-6 bg-blue-50">
-            <h3 className="text-lg font-medium mb-2 flex items-center">
-              <FileText className="h-5 w-5 mr-2 text-blue-500" />
-              Coming Soon: More AI Tools
-            </h3>
-            <p className="text-sm text-gray-600 mb-4">
-              We're working on adding more AI-powered tools to help you create even better content!
-            </p>
-            <div className="space-y-2">
-              <div className="flex items-center">
-                <ArrowRight className="h-4 w-4 text-blue-500 mr-2 flex-shrink-0" />
-                <span className="text-sm">Automatic quiz generator from lesson content</span>
-              </div>
-              <div className="flex items-center">
-                <ArrowRight className="h-4 w-4 text-blue-500 mr-2 flex-shrink-0" />
-                <span className="text-sm">Content summarizer for quick reviews</span>
-              </div>
-              <div className="flex items-center">
-                <ArrowRight className="h-4 w-4 text-blue-500 mr-2 flex-shrink-0" />
-                <span className="text-sm">Language translation for multilingual courses</span>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  };
-
   if (isLoading) {
     return (
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -1376,7 +784,7 @@ const NewLessonEditor = () => {
               There was an error loading the course details. Please try again later.
             </p>
             <Button asChild>
-              <a href="/courses">Return to Courses</a>
+              <Link href="/courses">Return to Courses</Link>
             </Button>
           </CardContent>
         </Card>
