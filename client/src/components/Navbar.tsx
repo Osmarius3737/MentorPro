@@ -32,7 +32,8 @@ const Navbar = () => {
   const navItems = [
     { label: 'Home', path: '/', icon: <School className="w-4 h-4 mr-2" /> },
     { label: 'Explore', path: '/explore', icon: <Compass className="w-4 h-4 mr-2" /> },
-    { label: 'My Courses', path: '/dashboard', icon: <Book className="w-4 h-4 mr-2" /> },
+    { label: 'Dashboard', path: '/dashboard', icon: <Book className="w-4 h-4 mr-2" /> },
+    { label: 'My Courses', path: '/my-courses', icon: <Book className="w-4 h-4 mr-2" /> },
     { label: 'Create', path: '/create-course', icon: <PlusCircle className="w-4 h-4 mr-2" /> },
   ];
 

@@ -13,6 +13,7 @@ import CourseEditor from "@/pages/CourseEditor";
 import LessonView from "@/pages/LessonView";
 import LessonEditor from "@/pages/LessonEditor";
 import Dashboard from "@/pages/Dashboard";
+import MyCourses from "@/pages/MyCourses";
 import CurrencyStore from "@/pages/CurrencyStore";
 import Profile from "@/pages/Profile";
 import AuthPage from "@/pages/AuthPage";
@@ -71,6 +72,13 @@ function App() {
                 {() => (
                   <ProtectedRoute>
                     <CurrencyStore />
+                  </ProtectedRoute>
+                )}
+              </Route>
+              <Route path="/my-courses">
+                {() => (
+                  <ProtectedRoute>
+                    <MyCourses />
                   </ProtectedRoute>
                 )}
               </Route>
