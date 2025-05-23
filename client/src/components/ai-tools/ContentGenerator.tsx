@@ -135,6 +135,13 @@ const ContentGenerator = ({
       
       if (!response.ok) {
         const errorData = await response.json();
+        
+        // Handle the quota exceeded case specifically
+        if (response.status === 402 && errorData.error === 'OpenAI API quota exceeded') {
+          console.log("OpenAI quota exceeded, using local generation instead");
+          throw new Error("API quota exceeded");
+        }
+        
         throw new Error(errorData.error || 'Failed to generate content');
       }
       
@@ -212,9 +219,14 @@ const ContentGenerator = ({
       // Use the fallback content
       setGeneratedContent(fallbackResponse);
       
+      // Customize message based on error type
+      const isQuotaError = error.message === "API quota exceeded";
+      
       toast({
-        title: "Using Local Generation",
-        description: "There was an error connecting to the AI service. Using locally generated content instead.",
+        title: isQuotaError ? "Using Local Generation" : "Connection Issue",
+        description: isQuotaError 
+          ? "The OpenAI API quota has been reached. Using locally generated content instead."
+          : "There was an error connecting to the AI service. Using locally generated content instead.",
         variant: "destructive",
       });
     } finally {
