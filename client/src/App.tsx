@@ -18,6 +18,7 @@ import CurrencyStore from "@/pages/CurrencyStore";
 import Profile from "@/pages/Profile";
 import AuthPage from "@/pages/AuthPage";
 import LearningPath from "@/pages/LearningPath";
+import CourseLessonPath from "@/pages/CourseLessonPath";
 
 import NotFound from "@/pages/not-found";
 
@@ -94,6 +95,14 @@ function App() {
                 {(params) => (
                   <ProtectedRoute>
                     <LearningPath />
+                  </ProtectedRoute>
+                )}
+              </Route>
+              
+              <Route path="/courses/:courseId/path">
+                {(params) => (
+                  <ProtectedRoute>
+                    <CourseLessonPath />
                   </ProtectedRoute>
                 )}
               </Route>
