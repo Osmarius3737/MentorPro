@@ -35,10 +35,10 @@ function useLoginMutation() {
       localStorage.setItem(AUTH_LAST_CHECKED_KEY, Date.now().toString());
       
       // Update the cache with the user data
-      queryClient.setQueryData(['/api/auth/user'], user);
+      queryClient.setQueryData(['/api/user'], user);
       
       // Invalidate any queries that might be affected by login
-      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/user'] });
       
       toast({
         title: 'Login successful',
@@ -79,10 +79,10 @@ function useRegisterMutation() {
       localStorage.setItem(AUTH_LAST_CHECKED_KEY, Date.now().toString());
       
       // Update the cache with the user data
-      queryClient.setQueryData(['/api/auth/user'], user);
+      queryClient.setQueryData(['/api/user'], user);
       
       // Invalidate any queries that might be affected by registration
-      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/user'] });
       
       toast({
         title: 'Registration successful',
@@ -116,10 +116,10 @@ function useLogoutMutation() {
       localStorage.removeItem('redirectAfterLogin');
       
       // Clear user data from cache
-      queryClient.setQueryData(['/api/auth/user'], null);
+      queryClient.setQueryData(['/api/user'], null);
       
       // Invalidate any queries that might be affected by logout
-      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/user'] });
       
       toast({
         title: 'Logged out',
@@ -142,7 +142,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     data: user,
     isLoading,
   } = useQuery<User | null>({
-    queryKey: ['/api/auth/user'],
+    queryKey: ['/api/user'],
     queryFn: getQueryFn({ on401: 'returnNull' }),
     retry: false,
     refetchOnWindowFocus: true,
