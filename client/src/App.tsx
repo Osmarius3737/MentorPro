@@ -9,7 +9,7 @@ import { AuthProvider } from "@/components/AuthProvider";
 import Home from "@/pages/Home";
 import CourseDiscovery from "@/pages/CourseDiscovery";
 import CourseDetail from "@/pages/CourseDetail";
-import CourseEditor from "@/pages/CourseEditor";
+import CourseEditor from "@/pages/CourseEditorFixed";
 import LessonView from "@/pages/LessonView";
 import LessonEditor from "@/pages/LessonEditor";
 import Dashboard from "@/pages/Dashboard";
