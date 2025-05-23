@@ -91,6 +91,7 @@ const NewLessonEditor = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [previewMode, setPreviewMode] = useState(false);
   const [isPublished, setIsPublished] = useState(false);
+  const [activeTab, setActiveTab] = useState('editor'); // Added for tabbed interface
 
   // Fetch course data
   const { data: course, isLoading: isCourseLoading, error: courseError } = useQuery({
@@ -977,7 +978,60 @@ const NewLessonEditor = () => {
   };
 
   // Render block settings panel
-  const renderBlockSettings = () => {
+  // Add AI Difficulty Adjuster - This analyzes and helps adjust content difficulty
+const renderAITools = () => {
+  // Get all text content from blocks for analysis
+  const getAllTextContent = () => {
+    return blocks
+      .filter(block => block.type === 'text' || block.type === 'quiz' || block.type === 'flashcards')
+      .map(block => {
+        if (block.type === 'text') return block.content.text;
+        if (block.type === 'quiz') return `Question: ${block.content.question}\nOptions: ${block.content.options.map((o: any) => o.text).join(', ')}\nExplanation: ${block.content.explanation}`;
+        if (block.type === 'flashcards') return block.content.cards.map((c: any) => `${c.front} - ${c.back}`).join('\n');
+        return '';
+      })
+      .join('\n\n');
+  };
+
+  // Handler for when AI adjusts content difficulty
+  const handleContentChange = (newContent: string) => {
+    // Simple logic to distribute adjusted content - in a real app, 
+    // you'd want more sophisticated logic to map back to specific blocks
+    const textBlocks = blocks.filter(block => block.type === 'text');
+    if (textBlocks.length > 0) {
+      // Update the first text block with the new content
+      const firstTextBlock = textBlocks[0];
+      updateBlockContent(firstTextBlock.id, { ...firstTextBlock.content, text: newContent });
+      
+      toast({
+        title: "Content Updated",
+        description: "The difficulty level of your content has been adjusted.",
+      });
+    }
+  };
+
+  return (
+    <div className="ai-tools-container space-y-6">
+      <h3 className="text-lg font-semibold mb-4">AI-Powered Content Tools</h3>
+      
+      <div className="space-y-2 mb-4">
+        <h4 className="font-medium">Difficulty Analyzer & Adjuster</h4>
+        <p className="text-sm text-gray-500">
+          Analyze your lesson content to determine its difficulty level, and adjust it to better match your target audience.
+        </p>
+      </div>
+      
+      <DifficultyAdjuster 
+        content={getAllTextContent()} 
+        contentType="mixed"
+        onContentChange={handleContentChange}
+        currentDifficulty={course?.level || 'intermediate'}
+      />
+    </div>
+  );
+};
+
+const renderBlockSettings = () => {
     if (!selectedBlock) return null;
     
     switch (selectedBlock.type) {
@@ -1303,9 +1357,28 @@ const NewLessonEditor = () => {
             <span>{lessonTitle || 'New Lesson'}</span>
           </div>
           <div className="flex space-x-2">
+            <div className="flex mr-2 rounded-md overflow-hidden border">
+              <Button 
+                variant={activeTab === 'editor' ? "default" : "ghost"}
+                className="rounded-none"
+                onClick={() => setActiveTab('editor')}
+              >
+                <FileText className="mr-2 h-4 w-4" />
+                Editor
+              </Button>
+              <Button 
+                variant={activeTab === 'ai-tools' ? "default" : "ghost"}
+                className="rounded-none border-l"
+                onClick={() => setActiveTab('ai-tools')}
+              >
+                <Sparkles className="mr-2 h-4 w-4" />
+                AI Tools
+              </Button>
+            </div>
             <Button 
               variant={previewMode ? "default" : "outline"} 
               onClick={() => setPreviewMode(!previewMode)}
+              disabled={activeTab === 'ai-tools'}
             >
               <Eye className="mr-2 h-4 w-4" />
               {previewMode ? "Exit Preview" : "Preview"}
@@ -1364,75 +1437,81 @@ const NewLessonEditor = () => {
       
       {/* Main Content */}
       <div className="editor-grid grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Sidebar - Block Palette */}
-        {!previewMode && (
-          <aside className="block-palette lg:col-span-2 space-y-2">
-            <h3 className="font-medium text-sm mb-3">ADD CONTENT</h3>
-            <Button 
-              variant="outline" 
-              className="w-full justify-start" 
-              onClick={() => addBlock('text')}
-            >
-              <Type className="mr-2 h-4 w-4" />
-              Text
-            </Button>
-            <Button 
-              variant="outline" 
-              className="w-full justify-start"
-              onClick={() => addBlock('image')}
-            >
-              <ImageIcon className="mr-2 h-4 w-4" />
-              Image
-            </Button>
-            <Button 
-              variant="outline" 
-              className="w-full justify-start"
-              onClick={() => addBlock('video')}
-            >
-              <Video className="mr-2 h-4 w-4" />
-              Video
-            </Button>
-            <Button 
-              variant="outline" 
-              className="w-full justify-start"
-              onClick={() => addBlock('quiz')}
-            >
-              <HelpCircle className="mr-2 h-4 w-4" />
-              Quiz
-            </Button>
-            <Button 
-              variant="outline" 
-              className="w-full justify-start"
-              onClick={() => addBlock('flashcards')}
-            >
-              <Layers className="mr-2 h-4 w-4" />
-              Flashcards
-            </Button>
+        {activeTab === 'ai-tools' ? (
+          <main className="lg:col-span-12">
+            {renderAITools()}
+          </main>
+        ) : (
+          <>
+            {/* Left Sidebar - Block Palette */}
+            {!previewMode && (
+              <aside className="block-palette lg:col-span-2 space-y-2">
+                <h3 className="font-medium text-sm mb-3">ADD CONTENT</h3>
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start" 
+                  onClick={() => addBlock('text')}
+                >
+                  <Type className="mr-2 h-4 w-4" />
+                  Text
+                </Button>
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start"
+                  onClick={() => addBlock('image')}
+                >
+                  <ImageIcon className="mr-2 h-4 w-4" />
+                  Image
+                </Button>
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start"
+                  onClick={() => addBlock('video')}
+                >
+                  <Video className="mr-2 h-4 w-4" />
+                  Video
+                </Button>
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start"
+                  onClick={() => addBlock('quiz')}
+                >
+                  <HelpCircle className="mr-2 h-4 w-4" />
+                  Quiz
+                </Button>
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start"
+                  onClick={() => addBlock('flashcards')}
+                >
+                  <Layers className="mr-2 h-4 w-4" />
+                  Flashcards
+                </Button>
+                
+                <Separator className="my-4" />
+                
+                <Button 
+                  variant="secondary" 
+                  className="w-full"
+                  onClick={() => addBlock('ai')}
+                >
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  AI Assistant
+                </Button>
+              </aside>
+            )}
             
-            <Separator className="my-4" />
-            
-            <Button 
-              variant="secondary" 
-              className="w-full"
-              onClick={() => addBlock('ai')}
-            >
-              <Sparkles className="mr-2 h-4 w-4" />
-              AI Assistant
-            </Button>
-          </aside>
-        )}
-        
-        {/* Main Content Editor */}
-        <main className={`content-area ${previewMode ? 'lg:col-span-12' : 'lg:col-span-7'}`}>
-          {previewMode && (
-            <div className="mb-6">
-              <h1 className="text-2xl font-bold mb-2">{lessonTitle}</h1>
-              {lessonDescription && (
-                <p className="text-gray-600">{lessonDescription}</p>
+            {/* Main Content Editor */}
+            <main className={`content-area ${previewMode ? 'lg:col-span-12' : 'lg:col-span-7'}`}>
+              {previewMode && (
+                <div className="mb-6">
+                  <h1 className="text-2xl font-bold mb-2">{lessonTitle}</h1>
+                  {lessonDescription && (
+                    <p className="text-gray-600">{lessonDescription}</p>
+                  )}
+                  <Separator className="my-4" />
+                </div>
               )}
-              <Separator className="my-4" />
-            </div>
-          )}
           
           <DragDropContext onDragEnd={handleDragEnd}>
             <Droppable droppableId="lesson-blocks" isDropDisabled={previewMode}>
