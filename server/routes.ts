@@ -941,6 +941,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI TOOLS ROUTES
+  
+  // Analyze content difficulty
+  apiRouter.post("/ai/analyze-difficulty", async (req: Request, res: Response) => {
+    try {
+      const { content, contentType = 'mixed' } = req.body;
+
+      if (!content) {
+        return res.status(400).json({ error: 'Content is required' });
+      }
+
+      // Simple validation - if OpenAI key is not set
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(500).json({ 
+          error: 'OpenAI API key is not configured',
+          simulatedResponse: {
+            difficulty: 'intermediate',
+            confidenceScore: 0.75,
+            analysis: 'This is simulated analysis since OpenAI API key is not configured. In a real scenario, this would analyze the actual content complexity, readability, and technical terms used.',
+            recommendations: [
+              'Consider adding more concrete examples to illustrate concepts',
+              'Break down complex paragraphs into smaller, more digestible sections',
+              'Add a glossary for technical terms to help beginners'
+            ]
+          }
+        });
+      }
+
+      // Import dynamically to avoid issues when API key is not set
+      const { analyzeContentDifficulty } = await import('./ai');
+      return analyzeContentDifficulty(req, res);
+    } catch (error) {
+      console.error("Error in analyze-difficulty endpoint:", error);
+      res.status(500).json({ error: 'Server error analyzing content difficulty' });
+    }
+  });
+  
+  // Adjust content difficulty
+  apiRouter.post("/ai/adjust-difficulty", async (req: Request, res: Response) => {
+    try {
+      const { content, currentDifficulty, targetDifficulty, contentType = 'mixed' } = req.body;
+
+      if (!content) {
+        return res.status(400).json({ error: 'Content is required' });
+      }
+      if (!currentDifficulty) {
+        return res.status(400).json({ error: 'Current difficulty is required' });
+      }
+      if (!targetDifficulty) {
+        return res.status(400).json({ error: 'Target difficulty is required' });
+      }
+
+      // Simple validation - if OpenAI key is not set
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(500).json({ 
+          error: 'OpenAI API key is not configured',
+          simulatedResponse: {
+            adjustedContent: content,
+            changesSummary: 'This is a simulated response since OpenAI API key is not configured. In a real scenario, the content would be adjusted based on the target difficulty level.'
+          }
+        });
+      }
+
+      // Import dynamically to avoid issues when API key is not set
+      const { adjustContentDifficulty } = await import('./ai');
+      return adjustContentDifficulty(req, res);
+    } catch (error) {
+      console.error("Error in adjust-difficulty endpoint:", error);
+      res.status(500).json({ error: 'Server error adjusting content difficulty' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
