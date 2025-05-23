@@ -473,53 +473,61 @@ const Profile = () => {
                 </div>
               ) : (
                 <div className="space-y-8">
-                  {enrolledCourses.map((enrollment: any) => (
-                    <div key={enrollment.id} className="flex flex-col border rounded-lg overflow-hidden">
-                      <div className="flex items-center p-4 bg-background">
-                        <div className="mr-4">
-                          {enrollment.course.thumbnail ? (
-                            <img 
-                              src={enrollment.course.thumbnail} 
-                              alt={enrollment.course.title}
-                              className="h-16 w-16 object-cover rounded"
-                            />
-                          ) : (
-                            <div className="h-16 w-16 rounded bg-muted flex items-center justify-center">
-                              <BookOpen className="h-6 w-6 text-muted-foreground" />
+                  {enrolledCourses.map((enrollment: any) => {
+                    // Safely handle enrollment structure in case course field is missing
+                    const courseTitle = enrollment.course?.title || 'Untitled Course';
+                    const courseCategoryName = enrollment.course?.categoryName || '';
+                    const courseId = enrollment.courseId || enrollment.course?.id;
+                    const hasThumbnail = enrollment.course && enrollment.course.thumbnail;
+                    
+                    return (
+                      <div key={enrollment.id} className="flex flex-col border rounded-lg overflow-hidden">
+                        <div className="flex items-center p-4 bg-background">
+                          <div className="mr-4">
+                            {hasThumbnail ? (
+                              <img 
+                                src={enrollment.course.thumbnail} 
+                                alt={courseTitle}
+                                className="h-16 w-16 object-cover rounded"
+                              />
+                            ) : (
+                              <div className="h-16 w-16 rounded bg-muted flex items-center justify-center">
+                                <BookOpen className="h-6 w-6 text-muted-foreground" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex-1">
+                            <h3 className="font-semibold">{courseTitle}</h3>
+                            <div className="text-sm text-muted-foreground mt-1">
+                              {courseCategoryName}
                             </div>
-                          )}
-                        </div>
-                        <div className="flex-1">
-                          <h3 className="font-semibold">{enrollment.course.title}</h3>
-                          <div className="text-sm text-muted-foreground mt-1">
-                            {enrollment.course.categoryName}
+                          </div>
+                          <div className="flex items-center">
+                            {enrollment.completed ? (
+                              <div className="flex items-center text-green-600 mr-4">
+                                <CheckSquare className="mr-1 h-4 w-4" />
+                                <span>Completed</span>
+                              </div>
+                            ) : (
+                              <div className="flex items-center mr-4">
+                                <Clock className="mr-1 h-4 w-4" />
+                                <span>{enrollment.progress}% completed</span>
+                              </div>
+                            )}
+                            <Button size="sm" variant="outline" asChild>
+                              <a href={`/courses/${courseId}`}>Resume</a>
+                            </Button>
                           </div>
                         </div>
-                        <div className="flex items-center">
-                          {enrollment.completed ? (
-                            <div className="flex items-center text-green-600 mr-4">
-                              <CheckSquare className="mr-1 h-4 w-4" />
-                              <span>Completed</span>
-                            </div>
-                          ) : (
-                            <div className="flex items-center mr-4">
-                              <Clock className="mr-1 h-4 w-4" />
-                              <span>{enrollment.progress}% completed</span>
-                            </div>
-                          )}
-                          <Button size="sm" variant="outline" asChild>
-                            <a href={`/courses/${enrollment.courseId}`}>Resume</a>
-                          </Button>
+                        <div className="bg-muted h-2">
+                          <div 
+                            className={`h-full ${enrollment.completed ? 'bg-green-500' : 'bg-primary'}`}
+                            style={{ width: `${enrollment.progress}%` }}
+                          ></div>
                         </div>
                       </div>
-                      <div className="bg-muted h-2">
-                        <div 
-                          className={`h-full ${enrollment.completed ? 'bg-green-500' : 'bg-primary'}`}
-                          style={{ width: `${enrollment.progress}%` }}
-                        ></div>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </CardContent>
