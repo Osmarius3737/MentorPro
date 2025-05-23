@@ -11,7 +11,7 @@ import CourseDiscovery from "@/pages/CourseDiscovery";
 import CourseDetail from "@/pages/CourseDetail";
 import CourseEditor from "@/pages/CourseEditorFixed";
 import LessonView from "@/pages/LessonView";
-import LessonEditor from "@/pages/LessonEditorFixed";
+import LessonEditor from "@/pages/NewLessonEditor";
 import Dashboard from "@/pages/Dashboard";
 import MyCourses from "@/pages/MyCourses";
 import CurrencyStore from "@/pages/CurrencyStore";
