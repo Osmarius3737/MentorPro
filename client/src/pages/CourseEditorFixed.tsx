@@ -207,7 +207,7 @@ const CourseEditor = () => {
 
   // Check if user is the course author when editing
   useEffect(() => {
-    if (!isCreating && currentCourse && user && currentCourse.authorId !== user.id) {
+    if (!isCreating && currentCourse && user && currentCourse.authorId !== user.id.toString()) {
       toast({
         title: "Access Denied",
         description: "You can only edit your own courses.",
@@ -249,6 +249,7 @@ const CourseEditor = () => {
 
   const handleEditLesson = (lessonId: number) => {
     if (courseIdParam) {
+      // Use the correct route format for lesson editing
       navigate(`/courses/${courseIdParam}/edit-lesson/${lessonId}`);
     } else {
       toast({
