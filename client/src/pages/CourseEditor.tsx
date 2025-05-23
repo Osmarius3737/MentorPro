@@ -122,7 +122,10 @@ const NewLessonForm = ({ onAddLesson, onCancel }: NewLessonFormProps) => {
 };
 
 const CourseEditor = () => {
-  const [match, params] = useRoute('/courses/:id/edit');
+  // Check if we're editing an existing course or creating a new one
+  const [matchEditRoute, paramsEditRoute] = useRoute('/courses/:id/edit');
+  const courseId = matchEditRoute ? parseInt(paramsEditRoute.id) : null;
+  const isEditing = !!courseId;
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { user, isAuthenticated } = useAuth();
@@ -136,7 +139,7 @@ const CourseEditor = () => {
     error
   } = useCourseStore();
 
-  const [isCreating, setIsCreating] = useState(!match);
+  const [isCreating, setIsCreating] = useState(!courseId);
   const [isSaving, setIsSaving] = useState(false);
   const [showAddLesson, setShowAddLesson] = useState(false);
   
@@ -156,13 +159,11 @@ const CourseEditor = () => {
 
   useEffect(() => {
     // If editing an existing course, load its data
-    if (match && params.id) {
-      const courseId = parseInt(params.id);
-      
+    if (isEditing && courseId) {
       fetchCourseWithDetails(courseId);
       fetchLessonsForCourse(courseId);
     }
-  }, [match, params, fetchCourseWithDetails, fetchLessonsForCourse]);
+  }, [isEditing, courseId, fetchCourseWithDetails, fetchLessonsForCourse]);
 
   useEffect(() => {
     // Populate form with current course data if available
