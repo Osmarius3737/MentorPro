@@ -111,41 +111,45 @@ const ContentGenerator = ({
     setGenerating(true);
 
     try {
-      // Generate content immediately rather than using setTimeout which can cause issues
-      let simulatedResponse;
+      // Call our new API endpoint for AI content generation
+      const response = await fetch('/api/ai/generate-content', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          prompt,
+          contentType: activeTab,
+          options: {
+            style: textStyle,
+            length: textLength,
+            quizType,
+            numQuestions: parseInt(numQuestions),
+            programmingLanguage,
+            complexity: codeComplexity,
+            numFlashcards: parseInt(numFlashcards),
+            difficulty
+          }
+        }),
+      });
       
-      if (activeTab === 'text') {
-        simulatedResponse = {
-          content: getSimulatedTextContent(textStyle, difficulty),
-          type: 'text'
-        };
-      } else if (activeTab === 'quiz') {
-        simulatedResponse = {
-          content: getSimulatedQuizContent(quizType, parseInt(numQuestions)),
-          type: 'quiz'
-        };
-      } else if (activeTab === 'code') {
-        simulatedResponse = {
-          content: getSimulatedCodeContent(programmingLanguage, codeComplexity),
-          type: 'code'
-        };
-      } else if (activeTab === 'flashcards') {
-        simulatedResponse = {
-          content: getSimulatedFlashcardContent(parseInt(numFlashcards)),
-          type: 'flashcards'
-        };
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to generate content');
       }
       
-      // Short timeout just for visual feedback that something is happening
-      setTimeout(() => {
-        setGeneratedContent(simulatedResponse);
-        setGenerating(false);
+      const data = await response.json();
+      setGeneratedContent(data);
+      
+      toast({
+        title: "Content Generated",
+        description: `Your ${activeTab} content has been generated successfully.`,
+      });
         
-        toast({
-          title: "Content Generated",
-          description: `Your ${activeTab} content has been generated successfully.`,
-        });
-      }, 800);
+      // Fallback logic in case API fails
+      if (!data || !data.content) {
+        throw new Error('Invalid response from API');
+      }
       
       // Real API call would be something like this:
       /*
@@ -179,10 +183,39 @@ const ContentGenerator = ({
       
     } catch (error) {
       console.error('Error generating content:', error);
+      
+      // Fallback to simulated content in case of error
+      let fallbackResponse;
+      
+      if (activeTab === 'text') {
+        fallbackResponse = {
+          content: getSimulatedTextContent(textStyle, difficulty),
+          type: 'text'
+        };
+      } else if (activeTab === 'quiz') {
+        fallbackResponse = {
+          content: getSimulatedQuizContent(quizType, parseInt(numQuestions)),
+          type: 'quiz'
+        };
+      } else if (activeTab === 'code') {
+        fallbackResponse = {
+          content: getSimulatedCodeContent(programmingLanguage, codeComplexity),
+          type: 'code'
+        };
+      } else if (activeTab === 'flashcards') {
+        fallbackResponse = {
+          content: getSimulatedFlashcardContent(parseInt(numFlashcards)),
+          type: 'flashcards'
+        };
+      }
+      
+      // Use the fallback content
+      setGeneratedContent(fallbackResponse);
+      
       toast({
-        title: "Generation Failed",
-        description: "There was an error generating content. Please try again.",
-        variant: "destructive",
+        title: "Using Local Generation",
+        description: "There was an error connecting to the AI service. Using locally generated content instead.",
+        variant: "warning",
       });
     } finally {
       setGenerating(false);

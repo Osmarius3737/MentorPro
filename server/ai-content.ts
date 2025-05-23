@@ -70,7 +70,7 @@ export async function generateContent(req: Request, res: Response) {
         2. Back side (answer/definition)
         
         Format your response as a JSON object with a 'cards' array.`;
-        response_format = { type: "json_object" };
+        responseFormat = true;
         break;
 
       default:
@@ -80,17 +80,21 @@ export async function generateContent(req: Request, res: Response) {
     // Call OpenAI API with appropriate prompts and formats
     let completion;
     try {
-      completion = await openai.chat.completions.create({
+      const requestParams: any = {
         model: MODEL,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: prompt }
         ],
-        temperature: 0.7,
-        response_format: contentType === 'quiz' || contentType === 'flashcards' 
-        ? { type: "json_object" } 
-        : undefined,
-      });
+        temperature: 0.7
+      };
+      
+      // Add response_format only for JSON responses
+      if (responseFormat) {
+        requestParams.response_format = { type: "json_object" };
+      }
+      
+      completion = await openai.chat.completions.create(requestParams);
     } catch (error: any) {
       console.error('OpenAI API error:', error);
       return res.status(500).json({ 
