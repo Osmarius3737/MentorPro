@@ -84,10 +84,27 @@ const useUserStore = create<UserState>((set, get) => ({
     set({ isLoading: true, error: null });
     try {
       console.log('Fetching created courses for user:', user.id);
-      const response = await fetch(`/api/courses/author/${user.id}`);
-      if (!response.ok) throw new Error('Failed to fetch created courses');
       
-      const courses = await response.json();
+      // First try to get the courses directly
+      let courses = [];
+      try {
+        const response = await fetch(`/api/courses/author/${user.id}`);
+        if (response.ok) {
+          courses = await response.json();
+        }
+      } catch (e) {
+        console.log('Error fetching courses by author, trying alternative method');
+      }
+      
+      // If no courses found or error occurred, get all courses and filter by author
+      if (courses.length === 0) {
+        const allCoursesResponse = await fetch('/api/courses');
+        if (allCoursesResponse.ok) {
+          const allCourses = await allCoursesResponse.json();
+          courses = allCourses.filter(course => course.authorId === user.id);
+        }
+      }
+      
       console.log('Found created courses:', courses.length);
       set({ createdCourses: courses, isLoading: false });
     } catch (error) {
