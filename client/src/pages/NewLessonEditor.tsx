@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRoute, useLocation, Link } from 'wouter';
 import '../styles/editor.css';
+import DifficultyAdjuster from '@/components/ai-tools/DifficultyAdjuster';
 import { useToast } from '@/hooks/use-toast';
 import {
   Card,
