@@ -895,9 +895,8 @@ export class MemStorage implements IStorage {
 
 import { DbStorage } from "./db-storage";
 
-// Temporarily use in-memory storage for development
-// until we resolve database connection issues
-const useDatabase = false; // !!process.env.DATABASE_URL;
+// Use the database since it's now provisioned
+const useDatabase = !!process.env.DATABASE_URL;
 export const storage = useDatabase 
   ? new DbStorage() 
   : new MemStorage();

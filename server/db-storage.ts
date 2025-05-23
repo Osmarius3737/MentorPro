@@ -2,21 +2,21 @@ import { eq, and } from "drizzle-orm";
 import { db } from "./db";
 import { 
   users, categories, courses, lessons, enrollments, lessonProgress,
+  communityPosts, communityComments, communityTags, communityPostTags,
+  communityPostInteractions, communityCommentInteractions,
   User, Category, Course, Lesson, Enrollment, LessonProgress,
-  InsertUser, InsertCategory, InsertCourse, InsertLesson, InsertEnrollment, InsertLessonProgress
+  InsertUser, InsertCategory, InsertCourse, InsertLesson, InsertEnrollment, InsertLessonProgress,
+  UpsertUser, CommunityPost, InsertCommunityPost, CommunityComment, InsertCommunityComment,
+  CommunityTag, InsertCommunityTag, CommunityPostTag, InsertCommunityPostTag,
+  CommunityPostInteraction, InsertCommunityPostInteraction,
+  CommunityCommentInteraction, InsertCommunityCommentInteraction
 } from "@shared/schema";
 import { IStorage } from "./storage";
-import { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 
 export class DbStorage implements IStorage {
   // User operations
-  async getUser(id: number): Promise<User | undefined> {
+  async getUser(id: string): Promise<User | undefined> {
     const result = await db.select().from(users).where(eq(users.id, id));
-    return result[0];
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    const result = await db.select().from(users).where(eq(users.username, username));
     return result[0];
   }
 
@@ -25,20 +25,66 @@ export class DbStorage implements IStorage {
     return result[0];
   }
 
-  async createUser(user: InsertUser): Promise<User> {
-    const result = await db.insert(users).values(user).returning();
-    return result[0];
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const existingUser = await this.getUser(userData.id);
+    
+    if (existingUser) {
+      // Update existing user
+      const updatedUser = {
+        ...existingUser,
+        email: userData.email,
+        ...(userData.password && { password: userData.password }),
+        firstName: userData.firstName,
+        lastName: userData.lastName,
+        profileImageUrl: userData.profileImageUrl,
+        ...(userData.displayName && { displayName: userData.displayName }),
+        ...(userData.bio !== undefined && { bio: userData.bio }),
+        ...(userData.avatar !== undefined && { avatar: userData.avatar }),
+        ...(userData.currency !== undefined && { currency: userData.currency }),
+        ...(userData.isPublic !== undefined && { isPublic: userData.isPublic }),
+        updatedAt: new Date(),
+      };
+      
+      const result = await db.update(users)
+        .set(updatedUser)
+        .where(eq(users.id, userData.id))
+        .returning();
+      return result[0];
+    } else {
+      // Create new user
+      const newUser = {
+        id: userData.id,
+        email: userData.email,
+        password: userData.password || null,
+        firstName: userData.firstName,
+        lastName: userData.lastName,
+        profileImageUrl: userData.profileImageUrl,
+        displayName: userData.displayName || userData.firstName || 'Anonymous User',
+        bio: userData.bio || null,
+        avatar: userData.avatar || userData.profileImageUrl,
+        currency: userData.currency || 0,
+        isPublic: userData.isPublic !== undefined ? userData.isPublic : true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      
+      const result = await db.insert(users).values(newUser).returning();
+      return result[0];
+    }
   }
 
-  async updateUser(id: number, user: Partial<User>): Promise<User | undefined> {
+  async updateUser(id: string, user: Partial<User>): Promise<User | undefined> {
     const result = await db.update(users)
-      .set(user)
+      .set({
+        ...user,
+        updatedAt: new Date()
+      })
       .where(eq(users.id, id))
       .returning();
     return result[0];
   }
 
-  async updateUserCurrency(id: number, amount: number): Promise<User | undefined> {
+  async updateUserCurrency(id: string, amount: number): Promise<User | undefined> {
     const user = await this.getUser(id);
     if (!user) return undefined;
     
@@ -92,7 +138,7 @@ export class DbStorage implements IStorage {
     return db.select().from(courses).where(eq(courses.categoryId, categoryId));
   }
 
-  async getCoursesByAuthor(authorId: number): Promise<Course[]> {
+  async getCoursesByAuthor(authorId: string): Promise<Course[]> {
     return db.select().from(courses).where(eq(courses.authorId, authorId));
   }
 
@@ -112,7 +158,10 @@ export class DbStorage implements IStorage {
 
   async updateCourse(id: number, course: Partial<Course>): Promise<Course | undefined> {
     const result = await db.update(courses)
-      .set(course)
+      .set({
+        ...course,
+        updatedAt: new Date()
+      })
       .where(eq(courses.id, id))
       .returning();
     return result[0];
@@ -140,7 +189,10 @@ export class DbStorage implements IStorage {
 
   async updateLesson(id: number, lesson: Partial<Lesson>): Promise<Lesson | undefined> {
     const result = await db.update(lessons)
-      .set(lesson)
+      .set({
+        ...lesson,
+        updatedAt: new Date()
+      })
       .where(eq(lessons.id, id))
       .returning();
     return result[0];
@@ -152,11 +204,11 @@ export class DbStorage implements IStorage {
   }
 
   // Enrollment operations
-  async getEnrollmentsByUser(userId: number): Promise<Enrollment[]> {
+  async getEnrollmentsByUser(userId: string): Promise<Enrollment[]> {
     return db.select().from(enrollments).where(eq(enrollments.userId, userId));
   }
 
-  async getEnrollmentByCourseAndUser(courseId: number, userId: number): Promise<Enrollment | undefined> {
+  async getEnrollmentByCourseAndUser(courseId: number, userId: string): Promise<Enrollment | undefined> {
     const result = await db.select()
       .from(enrollments)
       .where(
@@ -206,7 +258,7 @@ export class DbStorage implements IStorage {
   }
 
   // Lesson Progress operations
-  async getLessonProgressByUser(userId: number, lessonId: number): Promise<LessonProgress | undefined> {
+  async getLessonProgressByUser(userId: string, lessonId: number): Promise<LessonProgress | undefined> {
     const result = await db.select()
       .from(lessonProgress)
       .where(
@@ -238,5 +290,283 @@ export class DbStorage implements IStorage {
       .where(eq(lessonProgress.id, id))
       .returning();
     return result[0];
+  }
+  
+  // Community posts operations
+  async getAllCommunityPosts(limit?: number, offset?: number): Promise<CommunityPost[]> {
+    let query = db.select().from(communityPosts).orderBy(communityPosts.createdAt);
+    
+    if (limit !== undefined) {
+      query = query.limit(limit);
+    }
+    
+    if (offset !== undefined) {
+      query = query.offset(offset);
+    }
+    
+    return await query;
+  }
+  
+  async getCommunityPostsByCategory(categoryId: number, limit?: number, offset?: number): Promise<CommunityPost[]> {
+    let query = db.select()
+      .from(communityPosts)
+      .where(eq(communityPosts.categoryId, categoryId))
+      .orderBy(communityPosts.createdAt);
+    
+    if (limit !== undefined) {
+      query = query.limit(limit);
+    }
+    
+    if (offset !== undefined) {
+      query = query.offset(offset);
+    }
+    
+    return await query;
+  }
+  
+  async getCommunityPostsByCourse(courseId: number, limit?: number, offset?: number): Promise<CommunityPost[]> {
+    let query = db.select()
+      .from(communityPosts)
+      .where(eq(communityPosts.courseId, courseId))
+      .orderBy(communityPosts.createdAt);
+    
+    if (limit !== undefined) {
+      query = query.limit(limit);
+    }
+    
+    if (offset !== undefined) {
+      query = query.offset(offset);
+    }
+    
+    return await query;
+  }
+  
+  async getCommunityPostsByUser(userId: string, limit?: number, offset?: number): Promise<CommunityPost[]> {
+    let query = db.select()
+      .from(communityPosts)
+      .where(eq(communityPosts.userId, userId))
+      .orderBy(communityPosts.createdAt);
+    
+    if (limit !== undefined) {
+      query = query.limit(limit);
+    }
+    
+    if (offset !== undefined) {
+      query = query.offset(offset);
+    }
+    
+    return await query;
+  }
+  
+  async getCommunityPostById(id: number): Promise<CommunityPost | undefined> {
+    const result = await db.select().from(communityPosts).where(eq(communityPosts.id, id));
+    return result[0];
+  }
+  
+  async createCommunityPost(post: InsertCommunityPost): Promise<CommunityPost> {
+    const result = await db.insert(communityPosts).values(post).returning();
+    return result[0];
+  }
+  
+  async updateCommunityPost(id: number, post: Partial<CommunityPost>): Promise<CommunityPost | undefined> {
+    const result = await db.update(communityPosts)
+      .set({
+        ...post,
+        updatedAt: new Date()
+      })
+      .where(eq(communityPosts.id, id))
+      .returning();
+    return result[0];
+  }
+  
+  async deleteCommunityPost(id: number): Promise<boolean> {
+    await db.delete(communityPosts).where(eq(communityPosts.id, id));
+    return true;
+  }
+  
+  async incrementPostViews(id: number): Promise<CommunityPost | undefined> {
+    const post = await this.getCommunityPostById(id);
+    if (!post) return undefined;
+    
+    const result = await db.update(communityPosts)
+      .set({ views: post.views + 1 })
+      .where(eq(communityPosts.id, id))
+      .returning();
+    return result[0];
+  }
+  
+  // Community comments operations
+  async getCommentsByPost(postId: number): Promise<CommunityComment[]> {
+    return db.select().from(communityComments).where(eq(communityComments.postId, postId));
+  }
+  
+  async getCommentById(id: number): Promise<CommunityComment | undefined> {
+    const result = await db.select().from(communityComments).where(eq(communityComments.id, id));
+    return result[0];
+  }
+  
+  async createComment(comment: InsertCommunityComment): Promise<CommunityComment> {
+    const result = await db.insert(communityComments).values(comment).returning();
+    return result[0];
+  }
+  
+  async updateComment(id: number, comment: Partial<CommunityComment>): Promise<CommunityComment | undefined> {
+    const result = await db.update(communityComments)
+      .set({
+        ...comment,
+        updatedAt: new Date()
+      })
+      .where(eq(communityComments.id, id))
+      .returning();
+    return result[0];
+  }
+  
+  async deleteComment(id: number): Promise<boolean> {
+    await db.delete(communityComments).where(eq(communityComments.id, id));
+    return true;
+  }
+  
+  async markCommentAsAccepted(id: number): Promise<CommunityComment | undefined> {
+    const result = await db.update(communityComments)
+      .set({ isAcceptedAnswer: true })
+      .where(eq(communityComments.id, id))
+      .returning();
+    return result[0];
+  }
+  
+  // Community tags operations
+  async getAllTags(): Promise<CommunityTag[]> {
+    return db.select().from(communityTags);
+  }
+  
+  async getTagById(id: number): Promise<CommunityTag | undefined> {
+    const result = await db.select().from(communityTags).where(eq(communityTags.id, id));
+    return result[0];
+  }
+  
+  async createTag(tag: InsertCommunityTag): Promise<CommunityTag> {
+    const result = await db.insert(communityTags).values(tag).returning();
+    return result[0];
+  }
+  
+  // Post-Tag operations
+  async addTagToPost(postId: number, tagId: number): Promise<CommunityPostTag> {
+    const postTag = { postId, tagId };
+    const result = await db.insert(communityPostTags).values(postTag).returning();
+    return result[0];
+  }
+  
+  async removeTagFromPost(postId: number, tagId: number): Promise<boolean> {
+    await db.delete(communityPostTags)
+      .where(
+        and(
+          eq(communityPostTags.postId, postId),
+          eq(communityPostTags.tagId, tagId)
+        )
+      );
+    return true;
+  }
+  
+  async getTagsByPost(postId: number): Promise<CommunityTag[]> {
+    const query = db.select({
+      tag: communityTags
+    })
+    .from(communityPostTags)
+    .innerJoin(communityTags, eq(communityPostTags.tagId, communityTags.id))
+    .where(eq(communityPostTags.postId, postId));
+    
+    const results = await query;
+    return results.map(r => r.tag);
+  }
+  
+  // Post interactions
+  async addPostInteraction(interaction: InsertCommunityPostInteraction): Promise<CommunityPostInteraction> {
+    const result = await db.insert(communityPostInteractions).values(interaction).returning();
+    
+    // Update post upvotes if this is an upvote interaction
+    if (interaction.type === 'upvote') {
+      const post = await this.getCommunityPostById(interaction.postId);
+      if (post) {
+        await this.updateCommunityPost(post.id, {
+          upvotes: post.upvotes + 1
+        });
+      }
+    }
+    
+    return result[0];
+  }
+  
+  async removePostInteraction(userId: string, postId: number, type: string): Promise<boolean> {
+    await db.delete(communityPostInteractions)
+      .where(
+        and(
+          eq(communityPostInteractions.userId, userId),
+          eq(communityPostInteractions.postId, postId),
+          eq(communityPostInteractions.type, type)
+        )
+      );
+    
+    // Update post upvotes if this was an upvote interaction
+    if (type === 'upvote') {
+      const post = await this.getCommunityPostById(postId);
+      if (post && post.upvotes > 0) {
+        await this.updateCommunityPost(post.id, {
+          upvotes: post.upvotes - 1
+        });
+      }
+    }
+    
+    return true;
+  }
+  
+  async getPostInteractions(postId: number, type: string): Promise<CommunityPostInteraction[]> {
+    return db.select()
+      .from(communityPostInteractions)
+      .where(
+        and(
+          eq(communityPostInteractions.postId, postId),
+          eq(communityPostInteractions.type, type)
+        )
+      );
+  }
+  
+  // Comment interactions
+  async addCommentInteraction(interaction: InsertCommunityCommentInteraction): Promise<CommunityCommentInteraction> {
+    const result = await db.insert(communityCommentInteractions).values(interaction).returning();
+    
+    // Update comment upvotes if this is an upvote interaction
+    if (interaction.type === 'upvote') {
+      const comment = await this.getCommentById(interaction.commentId);
+      if (comment) {
+        await this.updateComment(comment.id, {
+          upvotes: comment.upvotes + 1
+        });
+      }
+    }
+    
+    return result[0];
+  }
+  
+  async removeCommentInteraction(userId: string, commentId: number, type: string): Promise<boolean> {
+    await db.delete(communityCommentInteractions)
+      .where(
+        and(
+          eq(communityCommentInteractions.userId, userId),
+          eq(communityCommentInteractions.commentId, commentId),
+          eq(communityCommentInteractions.type, type)
+        )
+      );
+    
+    // Update comment upvotes if this was an upvote interaction
+    if (type === 'upvote') {
+      const comment = await this.getCommentById(commentId);
+      if (comment && comment.upvotes > 0) {
+        await this.updateComment(comment.id, {
+          upvotes: comment.upvotes - 1
+        });
+      }
+    }
+    
+    return true;
   }
 }
