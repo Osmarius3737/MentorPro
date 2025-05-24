@@ -7,11 +7,9 @@ const gameRouter = Router();
 /**
  * Generate an educational game based on the provided prompt and options
  */
-gameRouter.post('/generate', async (req: Request, res: Response) => {
+gameRouter.post('/generate', requireAuth, async (req: Request, res: Response) => {
   try {
-    console.log('Game generation request body:', req.body);
-    
-    let { prompt, gameType, difficulty, numItems } = req.body;
+    const { prompt, gameType, difficulty, numItems } = req.body;
     
     if (!prompt) {
       return res.status(400).json({ 
@@ -20,33 +18,17 @@ gameRouter.post('/generate', async (req: Request, res: Response) => {
       });
     }
     
-    // Make sure we have a valid game type
-    const validGameType = Object.values(GameType).find(type => 
-      type === gameType || type.toLowerCase() === gameType.toLowerCase()
-    ) || GameType.MEMORY_MATCH;
+    if (!Object.values(GameType).includes(gameType as GameType)) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Invalid game type' 
+      });
+    }
     
-    // Make sure we have a valid difficulty
-    const validDifficulty = ['beginner', 'intermediate', 'advanced'].includes(difficulty) 
-      ? difficulty 
-      : 'intermediate';
-    
-    // Make sure numItems is a valid number
-    const validNumItems = typeof numItems === 'number' && numItems > 0 && numItems <= 20 
-      ? numItems 
-      : 8;
-    
-    console.log('Validated game generation request:', { 
-      prompt, 
-      gameType: validGameType, 
-      difficulty: validDifficulty, 
-      numItems: validNumItems 
-    });
-    
-    // Use the game generator with validated inputs
     const game = await gameGenerator.generateGame(prompt, {
-      gameType: validGameType as GameType,
-      difficulty: validDifficulty as 'beginner' | 'intermediate' | 'advanced',
-      numItems: validNumItems
+      gameType: gameType as GameType,
+      difficulty: difficulty || 'intermediate',
+      numItems: numItems || 8
     });
     
     return res.status(200).json({
