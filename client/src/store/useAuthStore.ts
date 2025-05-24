@@ -43,12 +43,12 @@ const useAuthStore = create<AuthState>((set) => ({
     set({ isLoading: true, error: null });
     try {
       // Changed endpoint to match server implementation
-      const response = await apiRequest('POST', '/api/login', {
+      const user = await apiRequest('POST', '/api/login', {
         email: username, // Using email field since server expects it
         password,
       });
       
-      const user = await response.json();
+      // apiRequest already parses the JSON response
       set({ user, isAuthenticated: true, isLoading: false });
     } catch (error) {
       set({ 
