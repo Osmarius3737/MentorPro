@@ -21,7 +21,8 @@ import {
   Book, 
   PlusCircle, 
   Compass,
-  Loader2
+  Loader2,
+  Gamepad
 } from 'lucide-react';
 
 const Navbar = () => {
@@ -35,6 +36,7 @@ const Navbar = () => {
     { label: 'Dashboard', path: '/dashboard', icon: <Book className="w-4 h-4 mr-2" /> },
     { label: 'My Courses', path: '/my-courses', icon: <Book className="w-4 h-4 mr-2" /> },
     { label: 'Create', path: '/create-course', icon: <PlusCircle className="w-4 h-4 mr-2" /> },
+    { label: 'Games', path: '/games', icon: <Gamepad className="w-4 h-4 mr-2" /> },
     { label: 'AI Settings', path: '/ai-settings', icon: <Star className="w-4 h-4 mr-2" /> },
   ];
 

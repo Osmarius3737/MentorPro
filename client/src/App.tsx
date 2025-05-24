@@ -106,6 +106,13 @@ function App() {
                   </ProtectedRoute>
                 )}
               </Route>
+              <Route path="/games">
+                {() => (
+                  <ProtectedRoute>
+                    <GameGenerator />
+                  </ProtectedRoute>
+                )}
+              </Route>
               <Route component={NotFound} />
             </Switch>
           </Layout>

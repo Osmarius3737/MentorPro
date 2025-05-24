@@ -11,7 +11,7 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Gamepad2, BookOpen, HelpCircle, Star } from 'lucide-react';
+import { Loader2, Gamepad, BookOpen, HelpCircle, Star } from 'lucide-react';
 import { GamePreview } from './games/GamePreview';
 
 // Define game type interfaces
@@ -122,7 +122,7 @@ export function GameGenerator() {
     <Card className="w-full shadow-md">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Gamepad2 className="h-5 w-5 text-primary" />
+          <Gamepad className="h-5 w-5 text-primary" />
           Educational Game Generator
         </CardTitle>
         <CardDescription>
@@ -242,7 +242,7 @@ export function GameGenerator() {
                 </>
               ) : (
                 <>
-                  <Gamepad2 className="mr-2 h-4 w-4" />
+                  <Gamepad className="mr-2 h-4 w-4" />
                   Generate Educational Game
                 </>
               )}
