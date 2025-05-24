@@ -766,6 +766,242 @@ const NewCourseEditor = () => {
         <TabsContent value="settings" className="space-y-6">
           <Card>
             <CardHeader>
+              <CardTitle>Course Visualization</CardTitle>
+              <CardDescription>
+                Choose how your lessons and course content will be visually represented to learners.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <FormField
+                control={form.control}
+                name="theme"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Theme Style</FormLabel>
+                    <Select 
+                      onValueChange={field.onChange} 
+                      defaultValue={field.value}
+                      value={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a visualization style" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="galaxy">Cosmic Learning Map</SelectItem>
+                        <SelectItem value="livingcircles">Living Circles</SelectItem>
+                        <SelectItem value="riverofcircles">River of Circles</SelectItem>
+                        <SelectItem value="garden">AI Gardener</SelectItem>
+                        <SelectItem value="pixelrpg">Pixel RPG</SelectItem>
+                        <SelectItem value="dna">DNA Helix</SelectItem>
+                        <SelectItem value="standard">Standard List</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>
+                      Each visualization style offers a unique metaphor for the learning journey.
+                    </FormDescription>
+                  </FormItem>
+                )}
+              />
+
+              {/* Theme Preview */}
+              <div className="mt-4">
+                <Label>Preview</Label>
+                <div className="aspect-video rounded-lg bg-muted relative overflow-hidden border mt-2">
+                  {form.watch("theme") === 'galaxy' && (
+                    <div className="w-full h-full bg-gradient-to-br from-indigo-950 via-purple-900 to-blue-950 p-6 flex items-center justify-center">
+                      <div className="relative w-full max-w-md">
+                        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-40 h-40 rounded-full bg-indigo-600/20 blur-xl"></div>
+                        <div className="relative z-10 grid grid-cols-3 gap-4">
+                          {[1, 2, 3, 4, 5, 6].map((i) => (
+                            <div key={i} className={`flex items-center justify-center rounded-full ${i <= 3 ? 'bg-indigo-700' : 'bg-indigo-950 border border-indigo-700/50'} transition-all duration-300 w-16 h-16 mx-auto`}>
+                              <span className="text-indigo-200 font-medium">{i}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {form.watch("theme") === 'livingcircles' && (
+                    <div className="w-full h-full bg-gradient-to-br from-slate-100 to-slate-200 p-6 flex items-center justify-center">
+                      <div className="grid grid-cols-3 gap-5 mx-auto">
+                        {[1, 2, 3, 4, 5, 6].map((i) => {
+                          const emotions = ["😊", "🧐", "🤯", "👀", "🤔", "😎"];
+                          const colors = [
+                            "bg-green-500", "bg-yellow-500", "bg-purple-500", 
+                            "bg-blue-400", "bg-indigo-500", "bg-gray-500"
+                          ];
+                          return (
+                            <div key={i} className="relative group">
+                              <div className={`w-16 h-16 ${colors[i-1]} rounded-full flex items-center justify-center text-white font-bold transition-all duration-300`}>
+                                <span>{i}</span>
+                              </div>
+                              <div className="w-16 text-center mt-1 text-xs font-medium">Lesson {i}</div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  
+                  {form.watch("theme") === 'riverofcircles' && (
+                    <div className="w-full h-full bg-gradient-to-b from-cyan-100 to-blue-300 p-6 flex items-center justify-center overflow-hidden">
+                      <div className="relative w-full">
+                        <div className="absolute inset-x-0 h-32 bg-blue-500/40 top-1/2 -translate-y-1/2 rounded-full"></div>
+                        <div className="relative z-10 flex flex-wrap justify-center items-center gap-4">
+                          {[1, 2, 3, 4, 5, 6].map((i) => {
+                            const isKey = i % 3 === 0;
+                            const colors = [
+                              "bg-gradient-to-br from-slate-300 to-slate-400",
+                              "bg-gradient-to-br from-amber-200 to-amber-300",
+                              "bg-gradient-to-br from-slate-100 to-slate-200"
+                            ];
+                            const colorIndex = i <= 2 ? 0 : (i <= 4 ? 1 : 2);
+                            return (
+                              <div key={i}>
+                                <div 
+                                  className={`${colors[colorIndex]} rounded-full flex items-center justify-center font-bold shadow-md`}
+                                  style={{
+                                    width: isKey ? '60px' : '46px',
+                                    height: isKey ? '60px' : '46px'
+                                  }}
+                                >
+                                  {i}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {form.watch("theme") === 'garden' && (
+                    <div className="w-full h-full bg-gradient-to-b from-green-100 to-green-200 p-6 flex items-center justify-center">
+                      <div className="relative w-full">
+                        <div className="absolute top-4 right-4 w-12 h-12 rounded-full bg-yellow-300 opacity-80"></div>
+                        <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-amber-800 via-amber-700 to-transparent"></div>
+                        <div className="relative z-10 flex justify-center items-end gap-8 pt-12">
+                          {[1, 2, 3, 4, 5, 6].map((i) => {
+                            const plants = ["🌱", "🌿", "🌸", "🌱", "🌿", "🥀"];
+                            return (
+                              <div key={i} className="flex flex-col items-center mb-6">
+                                <div className="mt-auto">
+                                  <div className="text-2xl mb-1">{plants[i-1]}</div>
+                                  <div className="w-10 h-6 bg-gradient-to-r from-orange-600 to-orange-400 mx-auto rounded-t-xl"></div>
+                                </div>
+                                <div className="mt-2 text-xs font-medium">Lesson {i}</div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {form.watch("theme") === 'pixelrpg' && (
+                    <div className="w-full h-full bg-blue-500 p-6 flex items-center justify-center" style={{ backgroundImage: 'linear-gradient(rgba(91, 110, 225, 1) 80%, rgba(83, 201, 74, 1) 80%)' }}>
+                      <div className="w-full max-w-md space-y-4">
+                        {[1, 2, 3].map((i) => (
+                          <div 
+                            key={i} 
+                            className={`
+                              p-3 bg-white border-2 border-black border-b-4 border-r-4 
+                              shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]
+                              ${i === 1 ? 'ml-auto w-4/5' : 'mr-auto w-4/5'}
+                            `}
+                          >
+                            <div className="flex items-center">
+                              <span className="mr-2">{i === 1 ? '✓' : (i === 2 ? '▶' : '!')}</span>
+                              <div className="font-bold text-sm">Lesson {i}</div>
+                            </div>
+                            <div className="text-xs mt-1 opacity-70">Description for lesson {i}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  
+                  {form.watch("theme") === 'dna' && (
+                    <div className="w-full h-full bg-gradient-to-br from-slate-100 to-slate-200 p-6 flex items-center justify-center">
+                      <div className="relative w-full max-w-md min-h-[150px]">
+                        <svg 
+                          width="100%" 
+                          height="100%" 
+                          viewBox="0 0 100 100" 
+                          preserveAspectRatio="none" 
+                          className="absolute inset-0"
+                        >
+                          <path 
+                            d="M30,0 Q10,25 30,50 Q50,75 30,100" 
+                            fill="none" 
+                            stroke="#3b82f6" 
+                            strokeWidth="2"
+                          />
+                          <path 
+                            d="M70,0 Q90,25 70,50 Q50,75 70,100" 
+                            fill="none" 
+                            stroke="#3b82f6" 
+                            strokeWidth="2"
+                          />
+                        </svg>
+                        
+                        <div className="relative z-10">
+                          <div className="flex justify-start mb-8">
+                            <div className="w-48 p-3 bg-green-100 border-2 border-green-400 rounded-lg shadow-sm">
+                              <div className="flex items-center">
+                                <div className="w-6 h-6 rounded-full bg-white flex items-center justify-center mr-2">
+                                  <span className="font-bold">1</span>
+                                </div>
+                                <span className="font-medium text-sm">Lesson 1</span>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="flex justify-end mb-8">
+                            <div className="w-48 p-3 bg-blue-100 border-2 border-blue-400 rounded-lg shadow-sm">
+                              <div className="flex items-center">
+                                <div className="w-6 h-6 rounded-full bg-white flex items-center justify-center mr-2">
+                                  <span className="font-bold">2</span>
+                                </div>
+                                <span className="font-medium text-sm">Lesson 2</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {form.watch("theme") === 'standard' && (
+                    <div className="w-full h-full bg-background p-6 flex items-center justify-center">
+                      <div className="w-full max-w-md space-y-2">
+                        {[1, 2, 3, 4, 5, 6].map((i) => (
+                          <div key={i} className={`p-3 rounded-md ${i <= 3 ? 'bg-primary/10 border-l-4 border-primary' : 'bg-muted border-l-4 border-muted-foreground/20'} flex items-center`}>
+                            <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center mr-3">
+                              <span className="text-primary font-medium">{i}</span>
+                            </div>
+                            <div>
+                              <div className="h-2.5 w-24 bg-primary/20 rounded"></div>
+                              <div className="h-2 w-16 bg-muted-foreground/20 rounded mt-1"></div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <p className="text-sm text-muted-foreground mt-2">
+                  This visualization will be used when displaying your course's lessons to learners.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
               <CardTitle>Publication Settings</CardTitle>
               <CardDescription>
                 Control the visibility and pricing of your course.

@@ -27,7 +27,7 @@ const ThemeRenderer: React.FC<ThemeRendererProps> = ({
   userProgress,
   unlockAllLessons = false
 }) => {
-  const { theme } = useTheme();
+  const { theme: userTheme } = useTheme();
   
   // Don't render if no lessons or course
   if (!lessons?.length || !course?.id) {
@@ -43,9 +43,12 @@ const ThemeRenderer: React.FC<ThemeRendererProps> = ({
   const completedLessons = userProgress?.completedLessons || [];
   const currentLesson = currentLessonId || userProgress?.currentLessonId;
   
+  // Use the course's theme if available, otherwise fall back to user's theme preference
+  const activeTheme = course.theme || userTheme;
+  
   // Choose theme implementation based on selected theme
   const renderThemeView = () => {
-    switch (theme) {
+    switch (activeTheme) {
       case 'galaxy':
         return (
           <GalaxyView
