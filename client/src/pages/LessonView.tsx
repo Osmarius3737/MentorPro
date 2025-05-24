@@ -204,7 +204,7 @@ const LessonView = () => {
       </div>
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {!isEnrolled && (
+        {!isAuthenticated && (
           <div className="mb-6 bg-gradient-to-r from-amber-50 to-amber-100/50 border border-amber-200/50 rounded-xl overflow-hidden shadow-sm">
             <div className="p-4 flex items-center text-amber-800">
               <div className="flex-shrink-0 bg-amber-100 rounded-full p-2 mr-4">
@@ -217,11 +217,35 @@ const LessonView = () => {
               <div>
                 <h3 className="font-semibold text-amber-900 mb-1">Preview Mode</h3>
                 <p className="text-sm">
-                  You're viewing this lesson in preview mode. Join this course to track your progress and earn completion rewards.
+                  You're viewing this lesson in preview mode. Sign in to track your progress and earn completion rewards.
                 </p>
               </div>
               <Button className="ml-auto" size="sm" asChild>
-                <Link href={`/courses/${courseId}`}>Join Course</Link>
+                <Link href="/login">Sign In</Link>
+              </Button>
+            </div>
+          </div>
+        )}
+        
+        {isAuthenticated && !isEnrolled && (
+          <div className="mb-6 bg-gradient-to-r from-blue-50 to-blue-100/50 border border-blue-200/50 rounded-xl overflow-hidden shadow-sm">
+            <div className="p-4 flex items-center text-blue-800">
+              <div className="flex-shrink-0 bg-blue-100 rounded-full p-2 mr-4">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"></path>
+                  <circle cx="8.5" cy="7" r="4"></circle>
+                  <line x1="20" y1="8" x2="20" y2="14"></line>
+                  <line x1="23" y1="11" x2="17" y2="11"></line>
+                </svg>
+              </div>
+              <div>
+                <h3 className="font-semibold text-blue-900 mb-1">Join This Course</h3>
+                <p className="text-sm">
+                  Enroll in this course to track your progress, earn rewards, and unlock all features.
+                </p>
+              </div>
+              <Button className="ml-auto" size="sm" asChild>
+                <Link href={`/courses/${courseId}`}>Enroll Now</Link>
               </Button>
             </div>
           </div>
