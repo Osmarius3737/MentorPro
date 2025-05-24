@@ -33,6 +33,7 @@ export function MemoryMatchGame({ gameData }: MemoryMatchGameProps) {
 
   useEffect(() => {
     if (gameData?.content?.pairs) {
+      console.log("Memory Match received game data:", gameData);
       initializeGame();
     }
   }, [gameData]);
@@ -83,7 +84,13 @@ export function MemoryMatchGame({ gameData }: MemoryMatchGameProps) {
   }, [gameStarted, gameCompleted]);
 
   const initializeGame = () => {
+    if (!gameData?.content?.pairs || gameData.content.pairs.length === 0) {
+      console.error("No pairs found in game data", gameData);
+      return;
+    }
+    
     const { pairs } = gameData.content;
+    console.log("Initializing memory match game with pairs:", pairs);
     
     // Create cards from pairs
     const newCards: MemoryCard[] = [];
@@ -112,8 +119,21 @@ export function MemoryMatchGame({ gameData }: MemoryMatchGameProps) {
       });
     });
     
-    // Shuffle cards
-    shuffleCards(newCards);
+    console.log("Created cards:", newCards);
+    
+    // Shuffle cards and set them
+    setCards(shuffleArray([...newCards]));
+    resetGame();
+  };
+  
+  // Shuffle array using Fisher-Yates algorithm
+  const shuffleArray = (array: any[]) => {
+    const shuffled = [...array];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
   };
 
   const shuffleCards = (cardsToShuffle: MemoryCard[] = cards) => {

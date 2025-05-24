@@ -14,6 +14,8 @@ import {
 import { MemoryMatchGame } from './MemoryMatch';
 import { DragDropGame } from './DragDrop';
 import { TrueFalseGame } from './TrueFalse';
+import { WordBuilderGame } from './WordBuilder';
+import { QuizDuelGame } from './QuizDuel';
 import { GameData } from '../GameGenerator';
 
 interface GamePreviewProps {
@@ -32,13 +34,18 @@ export function GamePreview({ gameData }: GamePreviewProps) {
         return <DragDropGame gameData={gameData} />;
       case 'true-false':
         return <TrueFalseGame gameData={gameData} />;
-      default:
+      case 'word-builder':
+        return <WordBuilderGame gameData={gameData} />;
+      case 'quiz-duel':
+        return <QuizDuelGame gameData={gameData} />;
+      case 'flashcard-blitz':
+        // For now show data until we implement this game type
         return (
           <div className="flex flex-col items-center justify-center p-8 text-center">
             <Gamepad className="h-12 w-12 text-primary mb-4" />
-            <h3 className="text-lg font-medium">Game Preview</h3>
+            <h3 className="text-lg font-medium">Flashcard Blitz</h3>
             <p className="mt-2 text-sm text-muted-foreground">
-              This game type ({gameData.type}) is coming soon! Try another game type.
+              This educational flashcard game is coming soon!
             </p>
             <pre className="mt-4 p-4 bg-muted rounded-md text-xs text-left w-full overflow-auto">
               {JSON.stringify(gameData.content, null, 2)}
