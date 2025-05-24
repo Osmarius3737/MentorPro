@@ -852,20 +852,22 @@ const NewCourseEditor = () => {
                         <div className="absolute inset-x-0 h-32 bg-blue-500/40 top-1/2 -translate-y-1/2 rounded-full"></div>
                         <div className="relative z-10 flex flex-wrap justify-center items-center gap-4">
                           {[1, 2, 3, 4, 5, 6].map((i) => {
-                            const isKey = i % 3 === 0;
-                            const colors = [
+                            // Simplified - avoid destructuring patterns
+                            const circleSize = i % 3 === 0 ? '60px' : '46px';
+                            const colorStyles = [
                               "bg-gradient-to-br from-slate-300 to-slate-400",
-                              "bg-gradient-to-br from-amber-200 to-amber-300",
+                              "bg-gradient-to-br from-amber-200 to-amber-300", 
                               "bg-gradient-to-br from-slate-100 to-slate-200"
                             ];
-                            const colorIndex = i <= 2 ? 0 : (i <= 4 ? 1 : 2);
+                            const colorClass = i <= 2 ? colorStyles[0] : (i <= 4 ? colorStyles[1] : colorStyles[2]);
+                            
                             return (
                               <div key={i}>
                                 <div 
-                                  className={`${colors[colorIndex]} rounded-full flex items-center justify-center font-bold shadow-md`}
+                                  className={`${colorClass} rounded-full flex items-center justify-center font-bold shadow-md`}
                                   style={{
-                                    width: isKey ? '60px' : '46px',
-                                    height: isKey ? '60px' : '46px'
+                                    width: circleSize,
+                                    height: circleSize
                                   }}
                                 >
                                   {i}
@@ -905,22 +907,28 @@ const NewCourseEditor = () => {
                   {form.watch("theme") === 'pixelrpg' && (
                     <div className="w-full h-full bg-blue-500 p-6 flex items-center justify-center" style={{ backgroundImage: 'linear-gradient(rgba(91, 110, 225, 1) 80%, rgba(83, 201, 74, 1) 80%)' }}>
                       <div className="w-full max-w-md space-y-4">
-                        {[1, 2, 3].map((i) => (
-                          <div 
-                            key={i} 
-                            className={`
-                              p-3 bg-white border-2 border-black border-b-4 border-r-4 
-                              shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]
-                              ${i === 1 ? 'ml-auto w-4/5' : 'mr-auto w-4/5'}
-                            `}
-                          >
-                            <div className="flex items-center">
-                              <span className="mr-2">{i === 1 ? '✓' : (i === 2 ? '▶' : '!')}</span>
-                              <div className="font-bold text-sm">Lesson {i}</div>
+                        {[1, 2, 3].map((i) => {
+                          // Compute style and icon directly
+                          const alignment = i === 1 ? 'ml-auto w-4/5' : 'mr-auto w-4/5';
+                          const icon = i === 1 ? '✓' : (i === 2 ? '▶' : '!');
+                          
+                          return (
+                            <div 
+                              key={i} 
+                              className={`
+                                p-3 bg-white border-2 border-black border-b-4 border-r-4 
+                                shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]
+                                ${alignment}
+                              `}
+                            >
+                              <div className="flex items-center">
+                                <span className="mr-2">{icon}</span>
+                                <div className="font-bold text-sm">Lesson {i}</div>
+                              </div>
+                              <div className="text-xs mt-1 opacity-70">Description for lesson {i}</div>
                             </div>
-                            <div className="text-xs mt-1 opacity-70">Description for lesson {i}</div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -979,17 +987,24 @@ const NewCourseEditor = () => {
                   {form.watch("theme") === 'standard' && (
                     <div className="w-full h-full bg-background p-6 flex items-center justify-center">
                       <div className="w-full max-w-md space-y-2">
-                        {[1, 2, 3, 4, 5, 6].map((i) => (
-                          <div key={i} className={`p-3 rounded-md ${i <= 3 ? 'bg-primary/10 border-l-4 border-primary' : 'bg-muted border-l-4 border-muted-foreground/20'} flex items-center`}>
-                            <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center mr-3">
-                              <span className="text-primary font-medium">{i}</span>
+                        {[1, 2, 3, 4, 5, 6].map((i) => {
+                          // Directly compute classes
+                          const itemClass = i <= 3 ? 
+                            'bg-primary/10 border-l-4 border-primary' : 
+                            'bg-muted border-l-4 border-muted-foreground/20';
+                          
+                          return (
+                            <div key={i} className={`p-3 rounded-md ${itemClass} flex items-center`}>
+                              <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center mr-3">
+                                <span className="text-primary font-medium">{i}</span>
+                              </div>
+                              <div>
+                                <div className="h-2.5 w-24 bg-primary/20 rounded"></div>
+                                <div className="h-2 w-16 bg-muted-foreground/20 rounded mt-1"></div>
+                              </div>
                             </div>
-                            <div>
-                              <div className="h-2.5 w-24 bg-primary/20 rounded"></div>
-                              <div className="h-2 w-16 bg-muted-foreground/20 rounded mt-1"></div>
-                            </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
                   )}
