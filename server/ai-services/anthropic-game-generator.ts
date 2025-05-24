@@ -37,7 +37,13 @@ export class AnthropicGameGenerator {
     try {
       console.log(`Generating ${gameType} game with Claude about: ${prompt}`);
       
-      let systemPrompt = `You are an educational game designer with expertise in creating engaging educational content. Create a ${difficulty} level ${gameType.replace('-', ' ')} game based on the topic: "${prompt}".
+      let systemPrompt = `You are an educational game designer with expertise in creating engaging, accurate educational content. Create a ${difficulty} level ${gameType.replace('-', ' ')} game based on the topic: "${prompt}".
+
+IMPORTANT: Educational accuracy is crucial. For topics like geography, history, science, or any factual domain:
+1. Only include information that is objectively accurate and verified
+2. For capitals, dates, scientific facts, and other factual content, ensure complete accuracy
+3. If uncertain about any fact, use widely accepted information only or omit it
+4. Check for logical consistency in all content
 
 Your response must be valid JSON without markdown formatting, comments, or explanations.
 
@@ -52,7 +58,11 @@ Structure your response as follows:
       // Add game-specific instructions
       switch (gameType) {
         case GameType.MEMORY_MATCH:
-          systemPrompt += `\nFor memory match games, the content should be an object with a "pairs" array containing ${numItems} objects, each with "term" and "definition" fields. Ensure terms are educational concepts and definitions are clear, accurate explanations.`;
+          systemPrompt += `\nFor memory match games, the content should be an object with a "pairs" array containing ${numItems} objects, each with "term" and "definition" fields. Ensure terms are educational concepts and definitions are factually accurate explanations.
+          
+For geographical topics like capitals, landmarks, or regions, double-check all facts.
+For historical topics, verify dates, names, and sequences of events.
+For scientific topics, ensure definitions align with current scientific consensus.`;
           break;
           
         case GameType.DRAG_DROP:
