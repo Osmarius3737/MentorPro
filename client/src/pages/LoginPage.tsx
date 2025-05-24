@@ -35,7 +35,10 @@ const LoginPage = () => {
     const errors = { ...formErrors };
     
     if (!formData.username.trim()) {
-      errors.username = 'Username is required';
+      errors.username = 'Email is required';
+      isValid = false;
+    } else if (!/\S+@\S+\.\S+/.test(formData.username)) {
+      errors.username = 'Please enter a valid email address';
       isValid = false;
     }
     
@@ -86,11 +89,12 @@ const LoginPage = () => {
           
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
+              <Label htmlFor="username">Email</Label>
               <Input
                 id="username"
                 name="username"
-                placeholder="johndoe"
+                placeholder="john@example.com"
+                type="email"
                 value={formData.username}
                 onChange={handleChange}
                 disabled={isLoading}
