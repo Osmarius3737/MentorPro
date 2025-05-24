@@ -101,19 +101,26 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="grid md:grid-cols-2 gap-8 items-center max-w-6xl mx-auto">
+    <div className="container mx-auto px-4 py-12 relative">
+      {/* Decorative background elements */}
+      <div className="absolute -top-40 -left-40 w-96 h-96 bg-primary/5 rounded-full blur-3xl -z-10"></div>
+      <div className="absolute top-1/3 -right-40 w-96 h-96 bg-accent/5 rounded-full blur-3xl -z-10"></div>
+      
+      <div className="grid md:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
         {/* Hero Section */}
-        <div className="space-y-6">
-          <h1 className="text-4xl font-bold tracking-tight">
-            Welcome to Mentor
-          </h1>
-          <p className="text-xl text-muted-foreground">
-            Your platform for creating and consuming educational content. Learn new skills, share your knowledge, and earn rewards.
-          </p>
-          <div className="space-y-4">
-            <div className="flex items-center">
-              <div className="mr-4 p-2 bg-primary/10 rounded-full">
+        <div className="space-y-8">
+          <div>
+            <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
+              Welcome to <span className="text-primary bg-clip-text bg-gradient-to-r from-primary to-accent">Mentor</span>
+            </h1>
+            <p className="mt-4 text-xl text-foreground/70">
+              Your platform for creating and consuming educational content. Learn new skills, share your knowledge, and earn rewards.
+            </p>
+          </div>
+          
+          <div className="space-y-6">
+            <div className="flex items-start">
+              <div className="mr-5 p-3 bg-primary/10 rounded-full">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
                   <circle cx="12" cy="12" r="10"></circle>
                   <path d="M12 16v-4"></path>
@@ -121,24 +128,26 @@ export default function AuthPage() {
                 </svg>
               </div>
               <div>
-                <h3 className="font-medium">Learn at your own pace</h3>
-                <p className="text-muted-foreground">Access courses anytime, anywhere</p>
+                <h3 className="text-lg font-medium mb-1">Learn at your own pace</h3>
+                <p className="text-foreground/60">Access courses anytime, anywhere with our flexible learning platform that adapts to your schedule</p>
               </div>
             </div>
-            <div className="flex items-center">
-              <div className="mr-4 p-2 bg-primary/10 rounded-full">
+            
+            <div className="flex items-start">
+              <div className="mr-5 p-3 bg-primary/10 rounded-full">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
                   <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path>
                   <path d="m9 12 2 2 4-4"></path>
                 </svg>
               </div>
               <div>
-                <h3 className="font-medium">Earn by learning and teaching</h3>
-                <p className="text-muted-foreground">Get rewarded for your progress</p>
+                <h3 className="text-lg font-medium mb-1">Earn while you learn</h3>
+                <p className="text-foreground/60">Get rewarded for your progress and share your knowledge to earn even more through our unique currency system</p>
               </div>
             </div>
-            <div className="flex items-center">
-              <div className="mr-4 p-2 bg-primary/10 rounded-full">
+            
+            <div className="flex items-start">
+              <div className="mr-5 p-3 bg-primary/10 rounded-full">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
                   <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
                   <circle cx="9" cy="7" r="4"></circle>
@@ -147,94 +156,108 @@ export default function AuthPage() {
                 </svg>
               </div>
               <div>
-                <h3 className="font-medium">Join a community of learners</h3>
-                <p className="text-muted-foreground">Connect with others who share your interests</p>
+                <h3 className="text-lg font-medium mb-1">Join a community of learners</h3>
+                <p className="text-foreground/60">Connect with others who share your interests and collaborate on projects in our vibrant learning community</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Auth Form */}
-        <Card className="w-full max-w-md mx-auto">
-          <Tabs defaultValue={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="login">Login</TabsTrigger>
-              <TabsTrigger value="register">Register</TabsTrigger>
-            </TabsList>
-
-            {/* Login Tab */}
-            <TabsContent value="login">
-              <CardHeader>
-                <CardTitle>Login to your account</CardTitle>
-                <CardDescription>
-                  Enter your email and password to access your account
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Form {...loginForm}>
-                  <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
-                    <FormField
-                      control={loginForm.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Email</FormLabel>
-                          <FormControl>
-                            <Input placeholder="you@example.com" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={loginForm.control}
-                      name="password"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Password</FormLabel>
-                          <FormControl>
-                            <Input type="password" placeholder="••••••" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <Button 
-                      type="submit" 
-                      className="w-full" 
-                      disabled={loginMutation.isPending}
+        <div className="w-full max-w-md mx-auto relative">
+          <div className="absolute -top-10 -right-10 w-40 h-40 bg-primary/5 rounded-full blur-2xl -z-10"></div>
+          <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-accent/5 rounded-full blur-2xl -z-10"></div>
+          
+          <Card className="backdrop-blur-sm border border-border/50 shadow-xl">
+            <Tabs defaultValue={activeTab} onValueChange={setActiveTab}>
+              <TabsList className="grid w-full grid-cols-2 p-1">
+                <TabsTrigger value="login" className="text-base">Login</TabsTrigger>
+                <TabsTrigger value="register" className="text-base">Sign Up</TabsTrigger>
+              </TabsList>
+  
+              {/* Login Tab */}
+              <TabsContent value="login">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-2xl font-bold tracking-tight">Welcome back</CardTitle>
+                  <CardDescription className="text-foreground/60">
+                    Enter your credentials to access your account
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Form {...loginForm}>
+                    <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
+                      <FormField
+                        control={loginForm.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-foreground/80">Email</FormLabel>
+                            <FormControl>
+                              <Input 
+                                placeholder="you@example.com" 
+                                className="input-clean"
+                                {...field} 
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={loginForm.control}
+                        name="password"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-foreground/80">Password</FormLabel>
+                            <FormControl>
+                              <Input 
+                                type="password" 
+                                placeholder="••••••" 
+                                className="input-clean"
+                                {...field} 
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <Button 
+                        type="submit" 
+                        className="w-full btn-pulse shadow-md mt-6" 
+                        size="lg"
+                        disabled={loginMutation.isPending}
+                      >
+                        {loginMutation.isPending ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Logging in...
+                          </>
+                        ) : (
+                          "Login"
+                        )}
+                      </Button>
+                    </form>
+                  </Form>
+                </CardContent>
+                <CardFooter className="flex flex-col space-y-4 pt-0">
+                  <div className="text-sm text-center text-foreground/70">
+                    Don't have an account?{' '}
+                    <button 
+                      className="text-primary font-medium hover:underline cursor-pointer transition-all duration-200" 
+                      onClick={() => setActiveTab('register')}
                     >
-                      {loginMutation.isPending ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Logging in...
-                        </>
-                      ) : (
-                        "Login"
-                      )}
-                    </Button>
-                  </form>
-                </Form>
-              </CardContent>
-              <CardFooter className="flex flex-col space-y-4">
-                <div className="text-sm text-center text-muted-foreground">
-                  Don't have an account?{' '}
-                  <button 
-                    className="text-primary underline cursor-pointer" 
-                    onClick={() => setActiveTab('register')}
-                  >
-                    Register
-                  </button>
-                </div>
-              </CardFooter>
-            </TabsContent>
+                      Sign up now
+                    </button>
+                  </div>
+                </CardFooter>
+              </TabsContent>
 
             {/* Register Tab */}
             <TabsContent value="register">
-              <CardHeader>
-                <CardTitle>Create an account</CardTitle>
-                <CardDescription>
-                  Enter your details to create a new account
+              <CardHeader className="pb-3">
+                <CardTitle className="text-2xl font-bold tracking-tight">Create your account</CardTitle>
+                <CardDescription className="text-foreground/60">
+                  Join our learning community today
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -246,9 +269,9 @@ export default function AuthPage() {
                         name="firstName"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>First Name</FormLabel>
+                            <FormLabel className="text-foreground/80">First Name</FormLabel>
                             <FormControl>
-                              <Input placeholder="John" {...field} />
+                              <Input placeholder="John" className="input-clean" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -259,9 +282,9 @@ export default function AuthPage() {
                         name="lastName"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Last Name</FormLabel>
+                            <FormLabel className="text-foreground/80">Last Name</FormLabel>
                             <FormControl>
-                              <Input placeholder="Doe" {...field} />
+                              <Input placeholder="Doe" className="input-clean" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -273,9 +296,9 @@ export default function AuthPage() {
                       name="email"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Email</FormLabel>
+                          <FormLabel className="text-foreground/80">Email</FormLabel>
                           <FormControl>
-                            <Input placeholder="you@example.com" {...field} />
+                            <Input placeholder="you@example.com" className="input-clean" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -286,9 +309,9 @@ export default function AuthPage() {
                       name="password"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Password</FormLabel>
+                          <FormLabel className="text-foreground/80">Password</FormLabel>
                           <FormControl>
-                            <Input type="password" placeholder="••••••" {...field} />
+                            <Input type="password" placeholder="••••••" className="input-clean" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -299,9 +322,9 @@ export default function AuthPage() {
                       name="confirmPassword"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Confirm Password</FormLabel>
+                          <FormLabel className="text-foreground/80">Confirm Password</FormLabel>
                           <FormControl>
-                            <Input type="password" placeholder="••••••" {...field} />
+                            <Input type="password" placeholder="••••••" className="input-clean" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -309,7 +332,8 @@ export default function AuthPage() {
                     />
                     <Button 
                       type="submit" 
-                      className="w-full" 
+                      className="w-full btn-pulse shadow-md mt-6" 
+                      size="lg"
                       disabled={registerMutation.isPending}
                     >
                       {registerMutation.isPending ? (
@@ -324,14 +348,14 @@ export default function AuthPage() {
                   </form>
                 </Form>
               </CardContent>
-              <CardFooter className="flex flex-col space-y-4">
-                <div className="text-sm text-center text-muted-foreground">
+              <CardFooter className="flex flex-col space-y-4 pt-0">
+                <div className="text-sm text-center text-foreground/70">
                   Already have an account?{' '}
                   <button 
-                    className="text-primary underline cursor-pointer" 
+                    className="text-primary font-medium hover:underline cursor-pointer transition-all duration-200" 
                     onClick={() => setActiveTab('login')}
                   >
-                    Login
+                    Log in instead
                   </button>
                 </div>
               </CardFooter>
