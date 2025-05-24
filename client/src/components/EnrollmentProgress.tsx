@@ -1,136 +1,115 @@
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Progress } from '@/components/ui/progress';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Link } from 'wouter';
-import { CheckCircle2, PlayCircle, Clock, Award } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import useEnrollmentStore from '@/store/useEnrollmentStore';
 import { useAuth } from '@/components/AuthProvider';
+import { CheckCircle, AlertCircle } from 'lucide-react';
 
 interface EnrollmentProgressProps {
   courseId: number;
-  lessonCount: number;
-  firstLessonId?: number;
-  nextLessonId?: number;
   className?: string;
+  showCompletionStatus?: boolean;
 }
 
-const EnrollmentProgress = ({
-  courseId,
-  lessonCount,
-  firstLessonId,
-  nextLessonId,
-  className = ''
-}: EnrollmentProgressProps) => {
-  const { isAuthenticated } = useAuth();
+export function EnrollmentProgress({ 
+  courseId, 
+  className = '',
+  showCompletionStatus = true
+}: EnrollmentProgressProps) {
+  const { user, isAuthenticated } = useAuth();
+  const [progress, setProgress] = useState(0);
+  const [isCompleted, setIsCompleted] = useState(false);
+  const [loading, setLoading] = useState(true);
+
   const { 
-    currentEnrollment, 
     fetchEnrollmentForCourse, 
-    calculateCourseProgress 
+    calculateCourseProgress,
+    currentEnrollment
   } = useEnrollmentStore();
 
   useEffect(() => {
-    if (isAuthenticated && courseId) {
-      fetchEnrollmentForCourse(courseId);
-    }
-  }, [isAuthenticated, courseId, fetchEnrollmentForCourse]);
+    async function loadEnrollmentStatus() {
+      if (!isAuthenticated || !user) {
+        setLoading(false);
+        return;
+      }
 
-  // If user is not authenticated or not enrolled, don't show anything
+      try {
+        setLoading(true);
+        // First check if user is enrolled
+        const enrollment = await fetchEnrollmentForCourse(courseId);
+        
+        if (!enrollment) {
+          setProgress(0);
+          setIsCompleted(false);
+          setLoading(false);
+          return;
+        }
+
+        // If enrollment exists, set progress
+        setProgress(enrollment.progress);
+        setIsCompleted(enrollment.completed);
+        
+        // If progress is low, calculate it based on completed lessons
+        if (enrollment.progress < 10) {
+          const calculatedProgress = await calculateCourseProgress(courseId);
+          setProgress(calculatedProgress);
+        }
+      } catch (error) {
+        console.error("Error loading enrollment progress:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadEnrollmentStatus();
+  }, [courseId, fetchEnrollmentForCourse, calculateCourseProgress, isAuthenticated, user]);
+
+  // Also update when currentEnrollment changes
+  useEffect(() => {
+    if (currentEnrollment && currentEnrollment.courseId === courseId) {
+      setProgress(currentEnrollment.progress);
+      setIsCompleted(currentEnrollment.completed);
+    }
+  }, [currentEnrollment, courseId]);
+
+  if (loading) {
+    return (
+      <div className={`flex flex-col space-y-2 ${className}`}>
+        <div className="flex justify-between items-center">
+          <span className="text-sm text-muted-foreground">Loading progress...</span>
+          <span className="text-sm font-medium">-</span>
+        </div>
+        <Progress value={0} className="h-2" />
+      </div>
+    );
+  }
+
   if (!isAuthenticated || !currentEnrollment) {
     return null;
   }
 
-  const { progress, completed } = currentEnrollment;
-  const completedLessons = Math.round((progress / 100) * lessonCount);
-  const remainingLessons = lessonCount - completedLessons;
-
   return (
-    <Card className={`overflow-hidden ${className}`}>
-      <div className="bg-gradient-to-r from-primary/10 to-accent/10 h-2"></div>
-      <CardHeader className="bg-gradient-to-r from-primary/5 to-accent/5 pb-3">
-        <CardTitle className="text-lg flex items-center">
-          <Clock className="h-5 w-5 mr-2 text-primary/80" />
-          Your Learning Progress
-        </CardTitle>
-      </CardHeader>
-      
-      <CardContent className="pt-6">
-        <div className="space-y-4">
-          <div className="flex justify-between items-center">
-            <span className="font-medium">Course Completion</span>
-            <span className="text-sm font-medium text-primary">{progress}%</span>
-          </div>
-          
-          <Progress 
-            value={progress} 
-            className="h-2.5 bg-primary/10" 
-          />
-          
-          <div className="flex justify-between mt-4">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-primary">
-                {completedLessons}
-              </div>
-              <div className="text-sm text-muted-foreground">Lessons Completed</div>
-            </div>
-            
-            <div className="text-center">
-              <div className="text-3xl font-bold">{lessonCount}</div>
-              <div className="text-sm text-muted-foreground">Total Lessons</div>
-            </div>
-            
-            <div className="text-center">
-              <div className="text-3xl font-bold text-accent">
-                {remainingLessons}
-              </div>
-              <div className="text-sm text-muted-foreground">Remaining</div>
-            </div>
-          </div>
-          
-          {completed ? (
-            <div className="text-center bg-green-50 p-4 rounded-lg border border-green-100 text-green-700 font-medium mt-4">
-              <CheckCircle2 className="h-6 w-6 mx-auto mb-2" />
-              Course Completed! Well done!
-            </div>
-          ) : (
-            <Button 
-              className="w-full mt-4 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-md" 
-              asChild
-            >
-              <Link href={
-                progress > 0 && nextLessonId
-                  ? `/courses/${courseId}/lessons/${nextLessonId}`
-                  : `/courses/${courseId}/lessons/${firstLessonId}`
-              }>
-                <PlayCircle className="mr-2 h-5 w-5" />
-                {progress > 0 ? 'Continue Learning' : 'Start Learning'}
-              </Link>
-            </Button>
+    <div className={`flex flex-col space-y-2 ${className}`}>
+      <div className="flex justify-between items-center">
+        <span className="text-sm text-muted-foreground">Your progress</span>
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium">{progress}%</span>
+          {showCompletionStatus && isCompleted && (
+            <Badge variant="default" className="bg-green-600 hover:bg-green-700">
+              <CheckCircle className="h-3 w-3 mr-1" /> Completed
+            </Badge>
           )}
-          
-          {!completed && progress >= 90 && (
-            <div className="mt-4 p-3 bg-accent/10 rounded-lg border border-accent/20 text-sm">
-              <div className="flex items-center text-accent font-medium mb-1">
-                <Award className="h-4 w-4 mr-1" /> Almost there!
-              </div>
-              <p className="text-muted-foreground">
-                You're nearly finished! Complete the remaining lessons to earn your certificate and course rewards.
-              </p>
-            </div>
+          {showCompletionStatus && progress > 0 && !isCompleted && (
+            <Badge variant="outline">
+              <AlertCircle className="h-3 w-3 mr-1" /> In Progress
+            </Badge>
           )}
-          
-          <Button 
-            variant="outline" 
-            size="sm" 
-            className="w-full mt-2"
-            onClick={() => calculateCourseProgress(courseId)}
-          >
-            Refresh Progress
-          </Button>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+      <Progress value={progress} className="h-2" />
+    </div>
   );
-};
+}
 
 export default EnrollmentProgress;

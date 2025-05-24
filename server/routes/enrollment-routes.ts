@@ -1,9 +1,10 @@
-import { Router, Request, Response } from 'express';
-import { enrollmentService } from '../enrollment-service';
-import { insertEnrollmentSchema } from '@shared/schema';
+import express, { Request, Response } from 'express';
 import { requireAuth } from '../auth';
+import { enrollmentService } from '../enrollment-service';
+import { z } from 'zod';
+import { insertEnrollmentSchema } from '@shared/schema';
 
-const enrollmentRouter = Router();
+const enrollmentRouter = express.Router();
 
 /**
  * Get all enrollments for the current user
@@ -57,13 +58,9 @@ enrollmentRouter.get('/course/:courseId', requireAuth, async (req: Request, res:
  */
 enrollmentRouter.post('/', requireAuth, async (req: Request, res: Response) => {
   try {
-    // Validate request body
-    const validationResult = insertEnrollmentSchema.safeParse(req.body);
-    if (!validationResult.success) {
-      return res.status(400).json({ 
-        message: 'Invalid enrollment data', 
-        errors: validationResult.error.errors 
-      });
+    const { courseId } = req.body;
+    if (!courseId || typeof courseId !== 'number') {
+      return res.status(400).json({ message: 'Course ID is required' });
     }
     
     // @ts-ignore - user is added by requireAuth middleware
@@ -72,21 +69,16 @@ enrollmentRouter.post('/', requireAuth, async (req: Request, res: Response) => {
       return res.status(401).json({ message: 'Authentication required' });
     }
     
-    // Make sure the user is enrolling themselves, not someone else
-    if (userId !== req.body.userId) {
-      return res.status(403).json({ message: 'You can only enroll yourself in courses' });
-    }
-    
-    const result = await enrollmentService.enrollUserInCourse(userId, req.body.courseId);
+    const result = await enrollmentService.enrollUserInCourse(userId, courseId);
     
     if (!result.success) {
-      return res.status(400).json({ message: result.error });
+      return res.status(400).json({ message: result.error || 'Failed to enroll in course' });
     }
     
     return res.status(201).json(result.enrollment);
   } catch (error) {
     console.error('Error creating enrollment:', error);
-    return res.status(500).json({ message: 'Failed to create enrollment' });
+    return res.status(500).json({ message: 'Failed to enroll in course' });
   }
 });
 
