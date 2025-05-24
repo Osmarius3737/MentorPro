@@ -56,20 +56,15 @@ const LessonView = () => {
   } = useUserStore();
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      toast({
-        title: "Authentication Required",
-        description: "Please log in to view lesson content.",
-        variant: "destructive",
-      });
-      setLocation('/login');
-      return;
-    }
-
+    // Allow viewing lesson content even if not authenticated
     if (courseId) {
       fetchCourseWithDetails(courseId);
       fetchLessonsForCourse(courseId);
-      fetchEnrolledCourses();
+      
+      // Only fetch enrolled courses if authenticated
+      if (isAuthenticated) {
+        fetchEnrolledCourses();
+      }
     }
   }, [courseId, isAuthenticated, fetchCourseWithDetails, fetchLessonsForCourse, fetchEnrolledCourses, toast, setLocation]);
 
@@ -140,24 +135,8 @@ const LessonView = () => {
     );
   }
 
-  if (!isEnrolled) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <Card>
-          <CardContent className="pt-6 flex flex-col items-center">
-            <AlertCircle className="h-16 w-16 text-red-500 mb-4" />
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">Not Enrolled</h1>
-            <p className="text-gray-600 mb-6">
-              You need to enroll in this course to access the lesson content.
-            </p>
-            <Button asChild>
-              <Link href={`/courses/${courseId}`}>Go to Course Page</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  // Allow preview access even if not enrolled
+  // We'll render a notice for non-enrolled users but still show content
 
   const currentLesson = currentLessons[currentLessonIndex];
   
@@ -200,11 +179,33 @@ const LessonView = () => {
           </BreadcrumbItem>
         </Breadcrumb>
         
-        <div className="flex justify-between items-center mb-2">
-          <h3 className="font-medium">Your Progress</h3>
-          <span className="text-sm text-gray-500">{enrollment.progress}% Complete</span>
-        </div>
-        <Progress value={enrollment.progress} className="h-2" />
+        {!isEnrolled && (
+          <Card className="mb-4 border-amber-200 bg-amber-50">
+            <CardContent className="py-3 px-4 flex items-center text-amber-800">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <div>
+                <span className="font-medium">Preview Mode:</span> Enroll in this course to track progress and unlock all features.
+                <Button variant="link" className="text-amber-900 px-1 py-0 h-auto" asChild>
+                  <Link href={`/courses/${courseId}`}>Enroll Now</Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+        
+        {isEnrolled && (
+          <>
+            <div className="flex justify-between items-center mb-2">
+              <h3 className="font-medium">Your Progress</h3>
+              <span className="text-sm text-gray-500">{enrollment.progress}% Complete</span>
+            </div>
+            <Progress value={enrollment.progress} className="h-2" />
+          </>
+        )}
       </div>
       
       {/* Lesson Navigation */}
@@ -281,9 +282,15 @@ const LessonView = () => {
             ) : (
               <Button 
                 onClick={async () => {
-                  if (enrollment.completed) {
+                  if (!isEnrolled) {
+                    // If not enrolled, go back to course page to enroll
                     setLocation(`/courses/${courseId}`);
-                  } else {
+                    return;
+                  }
+                  
+                  if (enrollment?.completed) {
+                    setLocation(`/courses/${courseId}`);
+                  } else if (enrollment) {
                     await completeEnrollment(enrollment.id);
                     toast({
                       title: "Course Completed!",
@@ -298,6 +305,11 @@ const LessonView = () => {
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Processing...
+                  </>
+                ) : !isEnrolled ? (
+                  <>
+                    Back to Course
+                    <ChevronRight className="ml-2 h-4 w-4" />
                   </>
                 ) : (
                   <>
