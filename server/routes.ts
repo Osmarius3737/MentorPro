@@ -948,6 +948,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register AI routes
   apiRouter.use('/ai', aiRoutes);
   
+  // Register Educational Games routes
+  apiRouter.use('/games', gameRoutes);
+  
   // Analyze content difficulty
   apiRouter.post("/ai/analyze-difficulty", async (req: Request, res: Response) => {
     try {
