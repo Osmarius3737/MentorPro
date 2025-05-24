@@ -4,7 +4,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Award, PlayCircle } from 'lucide-react';
 import { Link } from 'wouter';
 import useEnrollmentStore from '@/store/useEnrollmentStore';
-import useAuthStore from '@/store/useAuthStore';
+import { useAuth } from '@/components/AuthProvider';
 
 interface EnrollmentButtonProps {
   courseId: number;
@@ -28,7 +28,7 @@ const EnrollmentButton = ({
   firstLessonId
 }: EnrollmentButtonProps) => {
   const { toast } = useToast();
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated, user } = useAuth();
   const { 
     currentEnrollment, 
     isLoading, 

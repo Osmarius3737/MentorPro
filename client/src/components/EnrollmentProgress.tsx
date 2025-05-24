@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Link } from 'wouter';
 import { CheckCircle2, PlayCircle, Clock, Award } from 'lucide-react';
 import useEnrollmentStore from '@/store/useEnrollmentStore';
-import useAuthStore from '@/store/useAuthStore';
+import { useAuth } from '@/components/AuthProvider';
 
 interface EnrollmentProgressProps {
   courseId: number;
@@ -22,7 +22,7 @@ const EnrollmentProgress = ({
   nextLessonId,
   className = ''
 }: EnrollmentProgressProps) => {
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated } = useAuth();
   const { 
     currentEnrollment, 
     fetchEnrollmentForCourse, 
