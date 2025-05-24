@@ -11,7 +11,6 @@ import {
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/components/AuthProvider';
-import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { 
   Menu, 
   School, 
@@ -23,7 +22,8 @@ import {
   PlusCircle, 
   Compass,
   Loader2,
-  Gamepad
+  Gamepad,
+  Palette
 } from 'lucide-react';
 
 const Navbar = () => {
@@ -71,8 +71,6 @@ const Navbar = () => {
           </div>
           
           <div className="hidden sm:ml-6 sm:flex sm:items-center space-x-4">
-            <ThemeSwitcher />
-            
             {isAuthenticated ? (
               <>
                 <button className="rounded-full p-2 text-foreground/70 hover:bg-secondary hover:text-foreground transition-colors duration-200">
@@ -112,6 +110,12 @@ const Navbar = () => {
                       <Link href="/profile" className="cursor-pointer flex w-full">
                         <User className="mr-2 h-4 w-4 text-primary" />
                         <span>Profile</span>
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/theme-settings" className="cursor-pointer flex w-full">
+                        <Palette className="mr-2 h-4 w-4 text-primary" />
+                        <span>Visualization Themes</span>
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>

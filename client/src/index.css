@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Galaxy Theme Star Animation */
+@keyframes twinkle {
+  0% { opacity: 0.2; }
+  50% { opacity: 0.8; }
+  100% { opacity: 0.2; }
+}
+
 :root {
   /* Modern, vibrant palette with cleaner colors */
   --background: 220 33% 98%; /* Slightly blue-tinted white */
