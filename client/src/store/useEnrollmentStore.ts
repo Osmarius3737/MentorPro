@@ -86,6 +86,26 @@ const useEnrollmentStore = create<EnrollmentState>((set, get) => ({
     try {
       set({ isLoading: true, error: null });
       
+      // First, check if the user is already enrolled in this course
+      try {
+        const existingEnrollment = await get().fetchEnrollmentForCourse(courseId);
+        if (existingEnrollment) {
+          console.log('User is already enrolled in this course:', existingEnrollment);
+          
+          // If already enrolled, just update the state and return the existing enrollment
+          set({ 
+            isLoading: false,
+            currentEnrollment: existingEnrollment,
+            error: null
+          });
+          
+          return existingEnrollment;
+        }
+      } catch (checkError) {
+        console.log('Error checking enrollment status:', checkError);
+        // Continue with enrollment attempt if check fails
+      }
+      
       // Get the current user ID from context
       const user = queryClient.getQueryData(['/api/user']);
       console.log('Current user data:', user);
@@ -100,24 +120,41 @@ const useEnrollmentStore = create<EnrollmentState>((set, get) => ({
             // Update the user data in the query cache
             queryClient.setQueryData(['/api/user'], freshUserResponse);
             
-            // Proceed with the fresh user data
-            const response = await apiRequest('POST', '/api/enrollments', {
-              userId: freshUserResponse.id,
-              courseId
-            });
-            
-            // Rest of the function
-            const { enrollments } = get();
-            set({ 
-              enrollments: [...enrollments, response],
-              currentEnrollment: response,
-              isLoading: false 
-            });
-            
-            // Invalidate courses to update enrollment count
-            queryClient.invalidateQueries({ queryKey: [`/api/courses/${courseId}`] });
-            
-            return response;
+            try {
+              // Proceed with the fresh user data
+              const response = await apiRequest('POST', '/api/enrollments', {
+                userId: freshUserResponse.id,
+                courseId
+              });
+              
+              // Rest of the function
+              const { enrollments } = get();
+              set({ 
+                enrollments: [...enrollments, response],
+                currentEnrollment: response,
+                isLoading: false 
+              });
+              
+              // Invalidate courses to update enrollment count
+              queryClient.invalidateQueries({ queryKey: [`/api/courses/${courseId}`] });
+              
+              return response;
+            } catch (enrollError: any) {
+              // If error contains "already enrolled" message
+              if (enrollError.message && enrollError.message.includes('already enrolled')) {
+                // Try to fetch the enrollment again
+                const enrollment = await get().fetchEnrollmentForCourse(courseId);
+                if (enrollment) {
+                  set({ 
+                    isLoading: false,
+                    currentEnrollment: enrollment,
+                    error: null
+                  });
+                  return enrollment;
+                }
+              }
+              throw enrollError; // Re-throw other errors
+            }
           }
         } catch (fetchError) {
           console.error('Failed to fetch fresh user data:', fetchError);
@@ -130,29 +167,52 @@ const useEnrollmentStore = create<EnrollmentState>((set, get) => ({
         return null;
       }
       
-      const response = await apiRequest('POST', '/api/enrollments', {
-        userId: user.id,
-        courseId
-      });
-      
-      // Update state with the new enrollment
-      const { enrollments } = get();
-      set({ 
-        enrollments: [...enrollments, response],
-        currentEnrollment: response,
-        isLoading: false 
-      });
-      
-      // Invalidate courses to update enrollment count
-      queryClient.invalidateQueries({ queryKey: [`/api/courses/${courseId}`] });
-      
-      return response;
-    } catch (error) {
+      try {
+        // Try to enroll the user
+        const response = await apiRequest('POST', '/api/enrollments', {
+          userId: user.id,
+          courseId
+        });
+        
+        // Update state with the new enrollment
+        const { enrollments } = get();
+        set({ 
+          enrollments: [...enrollments, response],
+          currentEnrollment: response,
+          isLoading: false 
+        });
+        
+        // Invalidate courses to update enrollment count
+        queryClient.invalidateQueries({ queryKey: [`/api/courses/${courseId}`] });
+        
+        return response;
+      } catch (enrollError: any) {
+        // Check specifically for "already enrolled" message
+        if (enrollError.message && enrollError.message.includes('already enrolled')) {
+          console.log('User is already enrolled (caught in error handler)');
+          
+          // Try to fetch the enrollment again
+          const enrollment = await get().fetchEnrollmentForCourse(courseId);
+          if (enrollment) {
+            set({ 
+              isLoading: false,
+              currentEnrollment: enrollment,
+              error: null
+            });
+            return enrollment;
+          }
+        }
+        throw enrollError; // Re-throw other errors
+      }
+    } catch (error: any) {
       console.error('Failed to enroll in course:', error);
+      
+      // Generic error handling
       set({ 
         isLoading: false, 
-        error: error instanceof Error ? error.message : 'Failed to enroll in course' 
+        error: error.message || 'Failed to enroll in course' 
       });
+      
       return null;
     }
   },
