@@ -120,95 +120,147 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
     }
   };
 
-  // Render a content block based on its type
+  // Render a content block based on its type with enhanced styling
   const renderBlock = (block: LessonBlock, index: number) => {
     switch (block.type) {
       case 'text':
         return (
-          <Card key={index} className="mb-6">
-            <CardContent className="prose prose-neutral max-w-none p-6">
+          <div className="bg-background border border-border/50 rounded-xl shadow-sm overflow-hidden">
+            <div className="prose prose-neutral max-w-none p-6">
               <div dangerouslySetInnerHTML={{ __html: block.content }} />
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         );
         
       case 'image':
         return (
-          <Card key={index} className="mb-6 overflow-hidden">
-            <CardContent className="p-0">
+          <div className="bg-background border border-border/50 rounded-xl shadow-sm overflow-hidden">
+            <div className="overflow-hidden">
               <img 
                 src={block.url} 
-                alt={block.alt} 
-                className="w-full h-auto" 
+                alt={block.alt || 'Lesson image'} 
+                className="w-full h-auto object-cover hover:scale-[1.02] transition-transform duration-700" 
               />
               {block.alt && (
-                <p className="text-sm text-neutral-500 p-4">{block.alt}</p>
+                <div className="p-4 bg-muted/20 text-sm text-muted-foreground italic">
+                  {block.alt}
+                </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         );
         
       case 'video':
         return (
-          <Card key={index} className="mb-6 overflow-hidden">
-            <CardContent className="p-0">
-              <div className="aspect-w-16 aspect-h-9">
-                <iframe 
-                  src={block.url} 
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                  allowFullScreen
-                  className="w-full h-full"
-                ></iframe>
-              </div>
-            </CardContent>
-          </Card>
+          <div className="bg-background border border-border/50 rounded-xl shadow-sm overflow-hidden">
+            <div className="aspect-video relative">
+              <iframe 
+                src={block.url} 
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                allowFullScreen
+                className="absolute inset-0 w-full h-full"
+              ></iframe>
+            </div>
+          </div>
         );
         
       case 'audio':
         return (
-          <Card key={index} className="mb-6">
-            <CardContent className="p-6">
-              <audio controls className="w-full">
-                <source src={block.url} />
-                Your browser does not support the audio element.
-              </audio>
-            </CardContent>
-          </Card>
+          <div className="bg-background border border-border/50 rounded-xl shadow-sm overflow-hidden">
+            <div className="p-6">
+              <div className="flex items-center space-x-4">
+                <div className="bg-primary/10 rounded-full p-3">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15.536a5 5 0 01.001-7.072m8.485-8.485L20.9 3.808M3.1 20.2l3.828-3.829" />
+                  </svg>
+                </div>
+                <div className="flex-1">
+                  <audio controls className="w-full">
+                    <source src={block.url} />
+                    Your browser does not support the audio element.
+                  </audio>
+                </div>
+              </div>
+            </div>
+          </div>
         );
         
       case 'quiz':
         return (
-          <Card key={index} className="mb-6">
-            <CardContent className="p-6">
-              <h3 className="text-xl font-semibold mb-4">Quiz</h3>
-              {block.questions.map((question: QuizQuestion, qIndex: number) => (
-                <div key={qIndex} className="mb-6">
-                  <h4 className="text-md font-medium mb-2">{qIndex + 1}. {question.question}</h4>
-                  <RadioGroup 
-                    value={quizAnswers[qIndex]?.toString()} 
-                    onValueChange={(value) => handleAnswerSelect(qIndex, parseInt(value))}
-                    disabled={!!quizResults[qIndex]}
-                  >
-                    {question.options.map((option, oIndex) => (
-                      <div key={oIndex} className={`flex items-center space-x-2 p-2 rounded ${
-                        quizResults[qIndex] !== undefined ? 
-                          (oIndex === question.correctOptionIndex ? 'bg-green-50' : 
-                           quizAnswers[qIndex] === oIndex && oIndex !== question.correctOptionIndex ? 'bg-red-50' : '')
-                          : ''
-                      }`}>
-                        <RadioGroupItem value={oIndex.toString()} id={`q${qIndex}-o${oIndex}`} />
-                        <Label htmlFor={`q${qIndex}-o${oIndex}`}>{option}</Label>
-                        {quizResults[qIndex] !== undefined && oIndex === question.correctOptionIndex && (
-                          <span className="ml-2 text-green-600 text-sm">✓ Correct</span>
-                        )}
-                        {quizResults[qIndex] !== undefined && quizAnswers[qIndex] === oIndex && oIndex !== question.correctOptionIndex && (
-                          <span className="ml-2 text-red-600 text-sm">✗ Incorrect</span>
-                        )}
-                      </div>
-                    ))}
-                  </RadioGroup>
+          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/50 rounded-xl shadow-sm overflow-hidden">
+            <div className="p-6">
+              <div className="flex items-center mb-6">
+                <div className="bg-blue-100 rounded-full p-2 mr-3">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
                 </div>
-              ))}
+                <h3 className="text-xl font-semibold text-blue-900">Knowledge Check</h3>
+              </div>
+              
+              <div className="space-y-6">
+                {block.questions.map((question: QuizQuestion, qIndex: number) => (
+                  <div key={qIndex} className="bg-white/80 rounded-lg p-4 shadow-sm">
+                    <h4 className="text-md font-medium mb-3 text-blue-900">
+                      {qIndex + 1}. {question.question}
+                    </h4>
+                    <RadioGroup 
+                      value={quizAnswers[qIndex]?.toString()} 
+                      onValueChange={(value) => handleAnswerSelect(qIndex, parseInt(value))}
+                      disabled={!!quizResults[qIndex]}
+                      className="space-y-2"
+                    >
+                      {question.options.map((option, oIndex) => (
+                        <div 
+                          key={oIndex} 
+                          className={`flex items-center p-3 rounded-md transition-colors ${
+                            quizResults[qIndex] !== undefined 
+                              ? oIndex === question.correctOptionIndex 
+                                ? 'bg-green-50 border border-green-200' 
+                                : quizAnswers[qIndex] === oIndex && oIndex !== question.correctOptionIndex 
+                                  ? 'bg-red-50 border border-red-200' 
+                                  : 'border border-transparent'
+                              : 'hover:bg-blue-50 border border-transparent'
+                          }`}
+                        >
+                          <RadioGroupItem 
+                            value={oIndex.toString()} 
+                            id={`q${qIndex}-o${oIndex}`}
+                            className={
+                              quizResults[qIndex] !== undefined && oIndex === question.correctOptionIndex
+                                ? 'text-green-600 border-green-600'
+                                : ''
+                            }
+                          />
+                          <Label 
+                            htmlFor={`q${qIndex}-o${oIndex}`}
+                            className="ml-2 text-sm font-medium flex-1"
+                          >
+                            {option}
+                          </Label>
+                          {quizResults[qIndex] !== undefined && oIndex === question.correctOptionIndex && (
+                            <span className="ml-2 text-green-600 text-sm flex items-center">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                              </svg>
+                              Correct
+                            </span>
+                          )}
+                          {quizResults[qIndex] !== undefined && quizAnswers[qIndex] === oIndex && oIndex !== question.correctOptionIndex && (
+                            <span className="ml-2 text-red-600 text-sm flex items-center">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                              </svg>
+                              Incorrect
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </RadioGroup>
+                  </div>
+                ))}
+              </div>
+              
               <Button
                 onClick={() => handleQuizSubmit(block, index)}
                 disabled={
@@ -216,19 +268,32 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
                   Object.keys(quizResults).length > 0 ||
                   isSubmitting
                 }
-                className="mt-2"
+                className="mt-6 bg-blue-600 hover:bg-blue-700"
               >
                 {isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Submitting...
+                    Checking answers...
                   </>
                 ) : (
-                  'Submit Answers'
+                  <>
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Submit Answers
+                  </>
                 )}
               </Button>
-            </CardContent>
-          </Card>
+              
+              {Object.keys(quizResults).length > 0 && (
+                <div className="mt-4 text-sm text-blue-800">
+                  <p>
+                    {Object.values(quizResults).filter(v => v).length} out of {block.questions.length} correct
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
         );
         
       default:
@@ -255,32 +320,75 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <h2 className="text-2xl font-bold mb-6">{lesson.title}</h2>
+      {/* No need for the title since it's already in the parent component */}
       
-      {lesson.content.blocks.map((block, index) => renderBlock(block, index))}
+      {/* Animated lesson content with improved spacing and transitions */}
+      <div className="space-y-8">
+        {lesson.content.blocks.map((block, index) => (
+          <div 
+            key={index}
+            className="animate-in fade-in slide-in-from-bottom-3 duration-700" 
+            style={{ animationDelay: `${index * 100}ms` }}
+          >
+            {renderBlock(block, index)}
+          </div>
+        ))}
+      </div>
       
-      <div className="mt-8 mb-12 flex justify-between">
-        <Button
-          onClick={markLessonAsCompleted}
-          disabled={isSubmitting || lessonProgress?.completed}
-          variant="default"
-          size="lg"
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Processing...
-            </>
-          ) : lessonProgress?.completed ? (
-            "Lesson Completed ✓"
-          ) : (
-            "Mark as Completed"
-          )}
-        </Button>
-        
-        {lessonProgress?.completed && (
-          <div className="flex items-center text-green-600">
-            <span className="text-sm font-medium">You've completed this lesson</span>
+      {/* Enhanced completion button with animation and better feedback */}
+      <div className="mt-12 mb-8">
+        {lessonProgress?.completed ? (
+          <div className="bg-green-50 border border-green-200 rounded-xl p-4 flex items-center justify-between shadow-sm">
+            <div className="flex items-center">
+              <div className="bg-green-100 rounded-full p-2 mr-4">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <h3 className="font-semibold text-green-800">Lesson Completed!</h3>
+                <p className="text-sm text-green-700">You've earned 10 currency points for this lesson.</p>
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-green-700 hover:text-green-800 hover:bg-green-100"
+              disabled
+            >
+              Completed
+            </Button>
+          </div>
+        ) : (
+          <div className="relative">
+            <Button
+              onClick={markLessonAsCompleted}
+              disabled={isSubmitting}
+              variant="default"
+              size="lg"
+              className="w-full sm:w-auto shadow-md hover:shadow-lg transition-all duration-300 font-medium py-6 px-8"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  Processing...
+                </>
+              ) : (
+                <>
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  Mark Lesson as Complete
+                </>
+              )}
+            </Button>
+            {!isSubmitting && (
+              <div className="absolute -right-1 -top-1">
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary-foreground border-2 border-primary text-primary text-xs font-bold animate-pulse">
+                  +10
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
