@@ -3,11 +3,13 @@ import { EnrolledCourseWithDetails, Enrollment, Course, User } from '@/types';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 
 interface UserState {
+  currentUser: User | null;
   enrolledCourses: EnrolledCourseWithDetails[];
   createdCourses: Course[];
   isLoading: boolean;
   error: string | null;
   
+  fetchCurrentUser: () => Promise<User | null>;
   fetchEnrolledCourses: () => Promise<void>;
   fetchCreatedCourses: () => Promise<void>;
   enrollInCourse: (courseId: number) => Promise<boolean>;
@@ -17,14 +19,49 @@ interface UserState {
 }
 
 const useUserStore = create<UserState>((set, get) => ({
+  currentUser: null,
   enrolledCourses: [],
   createdCourses: [],
   isLoading: false,
   error: null,
   
+  fetchCurrentUser: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      const response = await fetch('/api/user');
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch user');
+      }
+      
+      const userData = await response.json();
+      set({ currentUser: userData, isLoading: false });
+      return userData;
+    } catch (error) {
+      console.error('Error fetching current user:', error);
+      set({ 
+        error: error instanceof Error ? error.message : 'Failed to fetch user', 
+        isLoading: false 
+      });
+      return null;
+    }
+  },
+  
   fetchEnrolledCourses: async () => {
-    // Get current user from query client
-    const user = queryClient.getQueryData<User>(['/api/auth/user']);
+    // Try to get current user from our store first
+    const { currentUser } = get();
+    let user = currentUser;
+    
+    // If not in store, try to fetch it
+    if (!user) {
+      user = await get().fetchCurrentUser();
+    }
+    
+    // If still no user, try to get from query client as last resort
+    if (!user) {
+      user = queryClient.getQueryData<User>(['/api/auth/user']) || queryClient.getQueryData<User>(['/api/user']);
+    }
+    
     if (!user) {
       set({ error: 'User not authenticated' });
       return;
@@ -74,8 +111,20 @@ const useUserStore = create<UserState>((set, get) => ({
   },
   
   fetchCreatedCourses: async () => {
-    // Get current user from query client
-    const user = queryClient.getQueryData<User>(['/api/auth/user']);
+    // Try to get current user from our store first
+    const { currentUser } = get();
+    let user = currentUser;
+    
+    // If not in store, try to fetch it
+    if (!user) {
+      user = await get().fetchCurrentUser();
+    }
+    
+    // If still no user, try to get from query client as last resort
+    if (!user) {
+      user = queryClient.getQueryData<User>(['/api/auth/user']) || queryClient.getQueryData<User>(['/api/user']);
+    }
+    
     if (!user) {
       set({ error: 'User not authenticated' });
       return;
@@ -117,9 +166,21 @@ const useUserStore = create<UserState>((set, get) => ({
   },
   
   enrollInCourse: async (courseId) => {
-    // Get current user from query client
-    const user = queryClient.getQueryData<User>(['/api/auth/user']);
-    if (!user) {
+    // First check if we already have the user in our store
+    const { currentUser } = get();
+    
+    // If not in store, try to fetch it
+    let authUser = currentUser;
+    if (!authUser) {
+      authUser = await get().fetchCurrentUser();
+    }
+    
+    // If still no user, try to get from query client as last resort
+    if (!authUser) {
+      authUser = queryClient.getQueryData<User>(['/api/auth/user']) || queryClient.getQueryData<User>(['/api/user']);
+    }
+    
+    if (!authUser) {
       set({ error: 'User not authenticated' });
       return false;
     }
@@ -127,7 +188,7 @@ const useUserStore = create<UserState>((set, get) => ({
     set({ isLoading: true, error: null });
     try {
       const response = await apiRequest('POST', '/api/enrollments', {
-        userId: user.id,
+        userId: authUser.id,
         courseId
       });
       
@@ -137,8 +198,8 @@ const useUserStore = create<UserState>((set, get) => ({
       
       if (course.price > 0) {
         // Update user currency through API
-        await apiRequest('PUT', `/api/users/${user.id}`, {
-          currency: user.currency - course.price
+        await apiRequest('PUT', `/api/users/${authUser.id}`, {
+          currency: authUser.currency - course.price
         });
         
         // Invalidate user query to refresh data
