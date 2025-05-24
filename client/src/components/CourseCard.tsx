@@ -5,7 +5,7 @@ import {
   CardHeader,
   CardFooter 
 } from '@/components/ui/card';
-import { User, Clock, Star } from 'lucide-react';
+import { User, Clock, Star, PlayCircle } from 'lucide-react';
 import { Course } from '@/types';
 
 interface CourseCardProps {
@@ -17,48 +17,72 @@ interface CourseCardProps {
 const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) => {
   return (
     <Link href={`/courses/${course.id}`}>
-      <Card className="course-card flex flex-col overflow-hidden border border-neutral-200 transition-all duration-300 h-full hover:-translate-y-1 hover:shadow-md cursor-pointer">
-        <div className="flex-shrink-0 h-48 w-full relative">
+      <Card className="card-hover flex flex-col overflow-hidden border border-border/40 shadow-sm transition-all duration-300 h-full cursor-pointer bg-background/80 backdrop-blur-sm">
+        <div className="flex-shrink-0 h-48 w-full relative group">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"></div>
           <img 
-            className="h-full w-full object-cover" 
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" 
             src={course.thumbnail || "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=600&h=300"} 
             alt={course.title} 
           />
+          
+          {/* Play button that appears on hover */}
+          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20">
+            <div className="bg-background/80 p-3 rounded-full backdrop-blur-sm shadow-md transform group-hover:scale-110 transition-transform">
+              <PlayCircle className="h-8 w-8 text-primary" />
+            </div>
+          </div>
+          
+          {/* Rating badge */}
           {course.rating > 0 && (
-            <div className="absolute top-2 right-2 bg-white px-2 py-1 rounded text-xs font-medium text-primary-700">
-              {course.rating.toFixed(1)} ★
+            <div className="absolute top-3 right-3 bg-background/80 backdrop-blur-sm px-2 py-1 rounded-md text-xs font-medium flex items-center z-20">
+              <Star className="h-3 w-3 text-yellow-500 fill-yellow-500 mr-1" />
+              {course.rating.toFixed(1)}
             </div>
           )}
+          
+          {/* Price tag */}
+          <div className="absolute bottom-3 left-3 z-20">
+            {course.price > 0 ? (
+              <div className="bg-background/80 backdrop-blur-sm px-3 py-1.5 rounded-md text-sm font-semibold flex items-center">
+                {course.price}
+                <Star className="h-3.5 w-3.5 text-accent ml-1" />
+              </div>
+            ) : (
+              <div className="bg-green-500/90 backdrop-blur-sm px-3 py-1.5 rounded-md text-xs font-semibold text-white">
+                Free
+              </div>
+            )}
+          </div>
         </div>
         
-        <CardContent className="flex-1 bg-white p-6 flex flex-col justify-between">
+        <CardContent className="flex-1 p-5 flex flex-col justify-between">
           <div className="flex-1">
-            <div className="flex items-center space-x-1 text-sm text-neutral-500 mb-2">
-              <User className="text-secondary-500 h-3 w-3" />
+            <div className="flex items-center space-x-1 text-sm text-muted-foreground mb-2">
+              <User className="h-3.5 w-3.5 mr-1" />
               <p>{authorName}</p>
             </div>
-            <div className="block mt-2">
-              <p className="text-xl font-semibold text-neutral-900">{course.title}</p>
-              <p className="mt-3 text-base text-neutral-500 line-clamp-2">
+            <div className="mt-2">
+              <h3 className="text-lg font-semibold line-clamp-1 group-hover:text-primary transition-colors">
+                {course.title}
+              </h3>
+              <p className="mt-2 text-sm text-muted-foreground line-clamp-2">
                 {course.description}
               </p>
             </div>
           </div>
           
-          <div className="mt-6 flex items-center justify-between">
-            <div className="flex items-center space-x-1 text-sm text-neutral-500">
-              <Clock className="h-3 w-3" />
+          <div className="flex items-center justify-between mt-4 pt-4 border-t border-border/50">
+            <div className="flex items-center text-sm text-muted-foreground">
+              <Clock className="h-3.5 w-3.5 mr-1.5 text-primary/70" />
               <p>{lessonCount} lessons</p>
             </div>
-            {course.price > 0 && (
-              <div className="flex items-center space-x-1">
-                <span className="text-sm font-medium text-accent-600">{course.price}</span>
-                <Star className="text-accent-500 h-4 w-4" />
-              </div>
-            )}
-            {course.price === 0 && (
-              <div className="text-sm font-medium text-secondary-600">Free</div>
-            )}
+            
+            <div className="text-sm font-medium flex items-center">
+              <span className="bg-primary/10 text-primary text-xs px-2 py-0.5 rounded-full">
+                {course.category?.name || "Course"}
+              </span>
+            </div>
           </div>
         </CardContent>
       </Card>
