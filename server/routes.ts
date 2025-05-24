@@ -228,10 +228,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.get("/courses/:courseId/lessons", async (req: Request, res: Response) => {
     try {
       const courseId = parseInt(req.params.courseId);
+      console.log(`Fetching lessons for course ID: ${courseId}`);
       const lessons = await storage.getLessonsByCourse(courseId);
+      console.log(`Found ${lessons.length} lessons for course ${courseId}`);
       res.status(200).json(lessons);
     } catch (error) {
-      res.status(500).json({ message: "Error fetching lessons" });
+      console.error("Error fetching lessons:", error);
+      res.status(500).json({ message: "Error fetching lessons", error: String(error) });
     }
   });
 
