@@ -7,7 +7,7 @@ const gameRouter = Router();
 /**
  * Generate an educational game based on the provided prompt and options
  */
-gameRouter.post('/generate', requireAuth, async (req: Request, res: Response) => {
+gameRouter.post('/generate', async (req: Request, res: Response) => {
   try {
     const { prompt, gameType, difficulty, numItems } = req.body;
     
