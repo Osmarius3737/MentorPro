@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import { EnrolledCourseWithDetails, Enrollment, Course, User } from '@/types';
-import { apiRequest, queryClient } from '@/lib/queryClient';
+import { apiRequest, queryClient } from '@lib/queryClient';
+import type { User, Course, EnrolledCourseWithDetails } from '@shared/schema';
 
 interface UserState {
   currentUser: User | null;
@@ -28,74 +28,53 @@ const useUserStore = create<UserState>((set, get) => ({
   fetchCurrentUser: async () => {
     set({ isLoading: true, error: null });
     try {
-      const response = await fetch('/api/user');
+      // Try from api/auth/user first for backward compatibility
+      let userResponse = await fetch('/api/auth/user');
       
-      if (!response.ok) {
-        throw new Error('Failed to fetch user');
+      // If that fails, try from api/user
+      if (!userResponse.ok) {
+        userResponse = await fetch('/api/user');
       }
       
-      const userData = await response.json();
-      set({ currentUser: userData, isLoading: false });
-      return userData;
+      if (userResponse.ok) {
+        const userData = await userResponse.json();
+        set({ currentUser: userData, isLoading: false });
+        return userData;
+      } else {
+        // If no auth endpoint works, clear the user
+        set({ currentUser: null, isLoading: false });
+        return null;
+      }
     } catch (error) {
-      console.error('Error fetching current user:', error);
+      console.error('Error fetching user:', error);
       set({ 
-        error: error instanceof Error ? error.message : 'Failed to fetch user', 
-        isLoading: false 
+        error: error instanceof Error ? error.message : 'Failed to fetch user data', 
+        isLoading: false,
+        currentUser: null
       });
       return null;
     }
   },
   
   fetchEnrolledCourses: async () => {
-    // Try to get current user from our store first
     const { currentUser } = get();
-    let user = currentUser;
     
-    // If not in store, try to fetch it
-    if (!user) {
-      user = await get().fetchCurrentUser();
-    }
-    
-    // If still no user, try to get from query client as last resort
-    if (!user) {
-      user = queryClient.getQueryData<User>(['/api/auth/user']) || queryClient.getQueryData<User>(['/api/user']);
-    }
-    
-    if (!user) {
-      set({ error: 'User not authenticated' });
+    if (!currentUser) {
+      console.warn('No user found when fetching enrolled courses');
       return;
     }
     
     set({ isLoading: true, error: null });
     try {
-      console.log('Fetching enrollments for user:', user.id);
-      // Fetch enrollments
-      const enrollmentsResponse = await fetch(`/api/users/${user.id}/enrollments`);
-      if (!enrollmentsResponse.ok) throw new Error('Failed to fetch enrollments');
-      const enrollments: Enrollment[] = await enrollmentsResponse.json();
+      const enrollments = await apiRequest('GET', `/api/users/${currentUser.id}/enrollments`);
       
-      // Fetch course and author details for each enrollment
+      // Fetch course details for each enrollment
       const enrolledCoursesWithDetails = await Promise.all(
-        enrollments.map(async (enrollment) => {
-          // Fetch course
-          const courseResponse = await fetch(`/api/courses/${enrollment.courseId}`);
-          if (!courseResponse.ok) throw new Error(`Failed to fetch course ${enrollment.courseId}`);
-          const course = await courseResponse.json();
-          
-          // Fetch author
-          const authorResponse = await fetch(`/api/users/${course.authorId}`);
-          if (!authorResponse.ok) throw new Error(`Failed to fetch author ${course.authorId}`);
-          const author = await authorResponse.json();
-          
+        enrollments.map(async (enrollment: any) => {
+          const course = await apiRequest('GET', `/api/courses/${enrollment.courseId}`);
           return {
             ...enrollment,
-            course,
-            author: {
-              id: author.id,
-              displayName: author.displayName,
-              avatar: author.avatar
-            }
+            course
           };
         })
       );
@@ -105,67 +84,33 @@ const useUserStore = create<UserState>((set, get) => ({
       console.error('Error fetching enrolled courses:', error);
       set({ 
         error: error instanceof Error ? error.message : 'Failed to fetch enrolled courses', 
-        isLoading: false
+        isLoading: false 
       });
     }
   },
   
   fetchCreatedCourses: async () => {
-    // Try to get current user from our store first
     const { currentUser } = get();
-    let user = currentUser;
     
-    // If not in store, try to fetch it
-    if (!user) {
-      user = await get().fetchCurrentUser();
-    }
-    
-    // If still no user, try to get from query client as last resort
-    if (!user) {
-      user = queryClient.getQueryData<User>(['/api/auth/user']) || queryClient.getQueryData<User>(['/api/user']);
-    }
-    
-    if (!user) {
-      set({ error: 'User not authenticated' });
+    if (!currentUser) {
+      console.warn('No user found when fetching created courses');
       return;
     }
     
     set({ isLoading: true, error: null });
     try {
-      console.log('Fetching created courses for user:', user.id);
-      
-      // First try to get the courses directly
-      let courses = [];
-      try {
-        const response = await fetch(`/api/courses/author/${user.id}`);
-        if (response.ok) {
-          courses = await response.json();
-        }
-      } catch (e) {
-        console.log('Error fetching courses by author, trying alternative method');
-      }
-      
-      // If no courses found or error occurred, get all courses and filter by author
-      if (courses.length === 0) {
-        const allCoursesResponse = await fetch('/api/courses');
-        if (allCoursesResponse.ok) {
-          const allCourses = await allCoursesResponse.json();
-          courses = allCourses.filter(course => course.authorId === user.id);
-        }
-      }
-      
-      console.log('Found created courses:', courses.length);
+      const courses = await apiRequest('GET', `/api/courses/author/${currentUser.id}`);
       set({ createdCourses: courses, isLoading: false });
     } catch (error) {
       console.error('Error fetching created courses:', error);
       set({ 
         error: error instanceof Error ? error.message : 'Failed to fetch created courses', 
-        isLoading: false
+        isLoading: false 
       });
     }
   },
   
-  enrollInCourse: async (courseId) => {
+  enrollInCourse: async (courseId: number) => {
     // Get user from API first
     let currentUser;
     try {
@@ -256,14 +201,24 @@ const useUserStore = create<UserState>((set, get) => ({
       };
       
       // Add the enrollment to our state with course details
-      set(state => ({
-        enrolledCourses: [...state.enrolledCourses, 
-          { 
-            ...newEnrollment,
-            course: courseData,
-            courseId: courseId // Ensure courseId is explicitly set 
-          } as EnrolledCourseWithDetails
-        ]
+      const enrollmentWithDetails = {
+        ...newEnrollment,
+        course: courseData,
+        // Add required fields for EnrolledCourseWithDetails
+        author: {
+          id: courseData.authorId,
+          username: "Author", // Fallback username
+          email: "",
+          name: "",
+          avatar: "",
+          currency: 0,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+      };
+      
+      set((state) => ({
+        enrolledCourses: [...state.enrolledCourses, enrollmentWithDetails as EnrolledCourseWithDetails]
       }));
       
       // If there's a price for the course, update the user's currency
@@ -300,17 +255,16 @@ const useUserStore = create<UserState>((set, get) => ({
       });
       return false;
     }
-  }
   },
   
-  updateEnrollmentProgress: async (enrollmentId, progress) => {
+  updateEnrollmentProgress: async (enrollmentId: number, progress: number) => {
     set({ isLoading: true, error: null });
     try {
       await apiRequest('PUT', `/api/enrollments/${enrollmentId}/progress`, { progress });
       
       // Update local state
-      set(state => ({
-        enrolledCourses: state.enrolledCourses.map(ec => 
+      set((state) => ({
+        enrolledCourses: state.enrolledCourses.map((ec) => 
           ec.id === enrollmentId ? { ...ec, progress } : ec
         ),
         isLoading: false
@@ -318,41 +272,36 @@ const useUserStore = create<UserState>((set, get) => ({
     } catch (error) {
       set({ 
         error: error instanceof Error ? error.message : 'Failed to update progress', 
-        isLoading: false
+        isLoading: false 
       });
     }
   },
   
-  completeEnrollment: async (enrollmentId) => {
+  completeEnrollment: async (enrollmentId: number) => {
     set({ isLoading: true, error: null });
     try {
-      const response = await apiRequest('PUT', `/api/enrollments/${enrollmentId}/complete`, {});
-      const updatedEnrollment = await response.json();
+      await apiRequest('PUT', `/api/enrollments/${enrollmentId}/complete`);
       
-      // Update user currency through API
-      const user = queryClient.getQueryData<User>(['/api/auth/user']);
-      if (user) {
-        // Update user currency - award 100 for completion
-        await apiRequest('PUT', `/api/users/${user.id}`, {
-          currency: user.currency + 100
-        });
-        
-        // Invalidate user query to refresh data
-        queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+      // Get the course for the completed enrollment to award bonus currency
+      // This is handled server-side, but we want to reflect it in our UI
+      const { currentUser } = get();
+      
+      if (currentUser) {
+        // Force refresh user to get updated currency
+        await get().fetchCurrentUser();
       }
       
       // Update local state
-      set(state => ({
-        enrolledCourses: state.enrolledCourses.map(ec => 
+      set((state) => ({
+        enrolledCourses: state.enrolledCourses.map((ec) => 
           ec.id === enrollmentId ? { ...ec, completed: true, progress: 100 } : ec
         ),
         isLoading: false
       }));
     } catch (error) {
-      console.error('Error completing enrollment:', error);
       set({ 
-        error: error instanceof Error ? error.message : 'Failed to complete enrollment', 
-        isLoading: false
+        error: error instanceof Error ? error.message : 'Failed to complete course', 
+        isLoading: false 
       });
     }
   },
