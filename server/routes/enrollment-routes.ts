@@ -1,19 +1,23 @@
-import express, { Request, Response } from 'express';
-import { requireAuth } from '../auth';
+import { Router, Request, Response } from 'express';
 import { enrollmentService } from '../enrollment-service';
-import { z } from 'zod';
 import { insertEnrollmentSchema } from '@shared/schema';
+import { requireAuth } from '../auth';
 
-const router = express.Router();
+const enrollmentRouter = Router();
 
 /**
  * Get all enrollments for the current user
  */
-router.get('/enrollments', requireAuth, async (req: Request, res: Response) => {
+enrollmentRouter.get('/', requireAuth, async (req: Request, res: Response) => {
   try {
-    const userId = req.user?.id as string;
+    // @ts-ignore - user is added by requireAuth middleware
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ message: 'Authentication required' });
+    }
+    
     const enrollments = await enrollmentService.getEnrollmentsByUser(userId);
-    return res.status(200).json(enrollments);
+    return res.json(enrollments);
   } catch (error) {
     console.error('Error fetching enrollments:', error);
     return res.status(500).json({ message: 'Failed to fetch enrollments' });
@@ -21,24 +25,27 @@ router.get('/enrollments', requireAuth, async (req: Request, res: Response) => {
 });
 
 /**
- * Get enrollment by course for the current user
+ * Get enrollment status for a specific course
  */
-router.get('/courses/:courseId/enrollment', requireAuth, async (req: Request, res: Response) => {
+enrollmentRouter.get('/course/:courseId', requireAuth, async (req: Request, res: Response) => {
   try {
-    const userId = req.user?.id as string;
     const courseId = parseInt(req.params.courseId);
-    
     if (isNaN(courseId)) {
       return res.status(400).json({ message: 'Invalid course ID' });
     }
     
-    const enrollment = await enrollmentService.getEnrollmentByCourseAndUser(courseId, userId);
+    // @ts-ignore - user is added by requireAuth middleware
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ message: 'Authentication required' });
+    }
     
+    const enrollment = await enrollmentService.getEnrollmentByCourseAndUser(courseId, userId);
     if (!enrollment) {
       return res.status(404).json({ message: 'Enrollment not found' });
     }
     
-    return res.status(200).json(enrollment);
+    return res.json(enrollment);
   } catch (error) {
     console.error('Error fetching enrollment:', error);
     return res.status(500).json({ message: 'Failed to fetch enrollment' });
@@ -46,34 +53,31 @@ router.get('/courses/:courseId/enrollment', requireAuth, async (req: Request, re
 });
 
 /**
- * Enroll current user in a course
+ * Create a new enrollment
  */
-router.post('/enroll', requireAuth, async (req: Request, res: Response) => {
+enrollmentRouter.post('/', requireAuth, async (req: Request, res: Response) => {
   try {
-    const enrollmentSchema = z.object({
-      courseId: z.number()
-    });
-    
-    const validated = enrollmentSchema.safeParse(req.body);
-    
-    if (!validated.success) {
+    // Validate request body
+    const validationResult = insertEnrollmentSchema.safeParse(req.body);
+    if (!validationResult.success) {
       return res.status(400).json({ 
-        message: 'Invalid enrollment data',
-        errors: validated.error.format() 
+        message: 'Invalid enrollment data', 
+        errors: validationResult.error.errors 
       });
     }
     
-    const { courseId } = validated.data;
-    const userId = req.user?.id as string;
-    
-    // Check if user is already enrolled
-    const existingEnrollment = await enrollmentService.getEnrollmentByCourseAndUser(courseId, userId);
-    
-    if (existingEnrollment) {
-      return res.status(400).json({ message: 'User is already enrolled in this course' });
+    // @ts-ignore - user is added by requireAuth middleware
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ message: 'Authentication required' });
     }
     
-    const result = await enrollmentService.enrollUserInCourse(userId, courseId);
+    // Make sure the user is enrolling themselves, not someone else
+    if (userId !== req.body.userId) {
+      return res.status(403).json({ message: 'You can only enroll yourself in courses' });
+    }
+    
+    const result = await enrollmentService.enrollUserInCourse(userId, req.body.courseId);
     
     if (!result.success) {
       return res.status(400).json({ message: result.error });
@@ -81,39 +85,32 @@ router.post('/enroll', requireAuth, async (req: Request, res: Response) => {
     
     return res.status(201).json(result.enrollment);
   } catch (error) {
-    console.error('Error enrolling in course:', error);
-    return res.status(500).json({ message: 'Failed to enroll in course' });
+    console.error('Error creating enrollment:', error);
+    return res.status(500).json({ message: 'Failed to create enrollment' });
   }
 });
 
 /**
  * Update enrollment progress
  */
-router.put('/enrollments/:id/progress', requireAuth, async (req: Request, res: Response) => {
+enrollmentRouter.put('/:id/progress', requireAuth, async (req: Request, res: Response) => {
   try {
-    const enrollmentId = parseInt(req.params.id);
-    const progressSchema = z.object({
-      progress: z.number().min(0).max(100)
-    });
-    
-    const validated = progressSchema.safeParse(req.body);
-    
-    if (!validated.success || isNaN(enrollmentId)) {
-      return res.status(400).json({ 
-        message: 'Invalid data',
-        errors: validated.success ? 'Invalid enrollment ID' : validated.error.format() 
-      });
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: 'Invalid enrollment ID' });
     }
     
-    const { progress } = validated.data;
+    const { progress } = req.body;
+    if (typeof progress !== 'number' || progress < 0 || progress > 100) {
+      return res.status(400).json({ message: 'Progress must be a number between 0 and 100' });
+    }
     
-    const updatedEnrollment = await enrollmentService.updateEnrollmentProgress(enrollmentId, progress);
-    
+    const updatedEnrollment = await enrollmentService.updateEnrollmentProgress(id, progress);
     if (!updatedEnrollment) {
       return res.status(404).json({ message: 'Enrollment not found' });
     }
     
-    return res.status(200).json(updatedEnrollment);
+    return res.json(updatedEnrollment);
   } catch (error) {
     console.error('Error updating enrollment progress:', error);
     return res.status(500).json({ message: 'Failed to update enrollment progress' });
@@ -121,23 +118,21 @@ router.put('/enrollments/:id/progress', requireAuth, async (req: Request, res: R
 });
 
 /**
- * Complete an enrollment
+ * Mark enrollment as complete
  */
-router.put('/enrollments/:id/complete', requireAuth, async (req: Request, res: Response) => {
+enrollmentRouter.put('/:id/complete', requireAuth, async (req: Request, res: Response) => {
   try {
-    const enrollmentId = parseInt(req.params.id);
-    
-    if (isNaN(enrollmentId)) {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) {
       return res.status(400).json({ message: 'Invalid enrollment ID' });
     }
     
-    const completedEnrollment = await enrollmentService.completeEnrollment(enrollmentId);
-    
+    const completedEnrollment = await enrollmentService.completeEnrollment(id);
     if (!completedEnrollment) {
       return res.status(404).json({ message: 'Enrollment not found' });
     }
     
-    return res.status(200).json(completedEnrollment);
+    return res.json(completedEnrollment);
   } catch (error) {
     console.error('Error completing enrollment:', error);
     return res.status(500).json({ message: 'Failed to complete enrollment' });
@@ -147,22 +142,25 @@ router.put('/enrollments/:id/complete', requireAuth, async (req: Request, res: R
 /**
  * Calculate and update enrollment progress
  */
-router.post('/courses/:courseId/calculate-progress', requireAuth, async (req: Request, res: Response) => {
+enrollmentRouter.post('/calculate-progress', requireAuth, async (req: Request, res: Response) => {
   try {
-    const courseId = parseInt(req.params.courseId);
-    const userId = req.user?.id as string;
+    const { courseId } = req.body;
+    if (!courseId || typeof courseId !== 'number') {
+      return res.status(400).json({ message: 'Course ID is required' });
+    }
     
-    if (isNaN(courseId)) {
-      return res.status(400).json({ message: 'Invalid course ID' });
+    // @ts-ignore - user is added by requireAuth middleware
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ message: 'Authentication required' });
     }
     
     const progress = await enrollmentService.calculateEnrollmentProgress(userId, courseId);
-    
-    return res.status(200).json({ progress });
+    return res.json({ progress });
   } catch (error) {
     console.error('Error calculating enrollment progress:', error);
     return res.status(500).json({ message: 'Failed to calculate enrollment progress' });
   }
 });
 
-export default router;
+export default enrollmentRouter;

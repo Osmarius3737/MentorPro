@@ -1,7 +1,14 @@
 import { db } from './db';
-import { enrollments, courses, lessons, lessonProgress, users } from '@shared/schema';
-import { eq, and, sql } from 'drizzle-orm';
-import type { Enrollment, InsertEnrollment, User } from '@shared/schema';
+import { storage } from './storage';
+import { eq, and } from 'drizzle-orm';
+import { 
+  enrollments, 
+  courses, 
+  lessonProgress, 
+  lessons, 
+  type Enrollment,
+  type InsertEnrollment
+} from '@shared/schema';
 
 /**
  * EnrollmentService handles all operations related to course enrollments
@@ -13,32 +20,30 @@ export class EnrollmentService {
   async enrollUserInCourse(userId: string, courseId: number): Promise<{ success: boolean; enrollment?: Enrollment; error?: string }> {
     try {
       // Check if user is already enrolled
-      const existingEnrollment = await this.getEnrollmentByCourseAndUser(courseId, userId);
+      const existingEnrollment = await storage.getEnrollmentByCourseAndUser(courseId, userId);
       
       if (existingEnrollment) {
         return { 
           success: false, 
-          error: 'User is already enrolled in this course' 
+          error: 'User is already enrolled in this course'
         };
       }
       
-      // Get the course to verify it exists and check price
-      const [course] = await db.select().from(courses).where(eq(courses.id, courseId));
-      
+      // Get course to check details (like price)
+      const course = await storage.getCourseById(courseId);
       if (!course) {
         return { 
           success: false, 
-          error: 'Course not found' 
+          error: 'Course not found'
         };
       }
       
-      // Get user to check their currency
-      const [user] = await db.select().from(users).where(eq(users.id, userId));
-      
+      // Get user to check currency
+      const user = await storage.getUser(userId);
       if (!user) {
         return { 
           success: false, 
-          error: 'User not found' 
+          error: 'User not found'
         };
       }
       
@@ -46,48 +51,22 @@ export class EnrollmentService {
       if (user.currency < course.price) {
         return { 
           success: false, 
-          error: `Insufficient currency. Required: ${course.price}, Available: ${user.currency}` 
+          error: `Insufficient currency. You need ${course.price} but have ${user.currency}`
         };
       }
       
-      // Begin a transaction
-      // First create the enrollment
-      const [enrollment] = await db.insert(enrollments)
-        .values({
-          userId,
-          courseId,
-          progress: 0,
-          completed: false
-        })
-        .returning();
-      
-      // Update the course enrollment count
-      await db.update(courses)
-        .set({ 
-          enrollmentCount: course.enrollmentCount + 1
-        })
-        .where(eq(courses.id, courseId));
-      
+      // Create transaction for enrollment and currency deduction
+      // This would be a proper transaction in a real-world scenario
       // Deduct currency from user
-      await db.update(users)
-        .set({ 
-          currency: user.currency - course.price 
-        })
-        .where(eq(users.id, userId));
+      await storage.updateUserCurrency(userId, -course.price);
       
-      // Get all lessons for the course to create initial progress records
-      const courseLessons = await db.select().from(lessons).where(eq(lessons.courseId, courseId));
+      // Create enrollment
+      const enrollmentData: InsertEnrollment = {
+        userId,
+        courseId
+      };
       
-      // Create initial lesson progress records for all lessons
-      if (courseLessons.length > 0) {
-        const lessonProgressValues = courseLessons.map(lesson => ({
-          userId,
-          lessonId: lesson.id,
-          completed: false
-        }));
-        
-        await db.insert(lessonProgress).values(lessonProgressValues);
-      }
+      const enrollment = await storage.createEnrollment(enrollmentData);
       
       return { 
         success: true, 
@@ -97,7 +76,7 @@ export class EnrollmentService {
       console.error('Error enrolling user in course:', error);
       return { 
         success: false, 
-        error: 'Failed to enroll in course' 
+        error: 'Failed to enroll in course'
       };
     }
   }
@@ -106,89 +85,56 @@ export class EnrollmentService {
    * Gets enrollment by course and user IDs
    */
   async getEnrollmentByCourseAndUser(courseId: number, userId: string): Promise<Enrollment | undefined> {
-    const [enrollment] = await db.select()
-      .from(enrollments)
-      .where(and(
-        eq(enrollments.courseId, courseId),
-        eq(enrollments.userId, userId)
-      ));
-    
-    return enrollment;
+    return storage.getEnrollmentByCourseAndUser(courseId, userId);
   }
   
   /**
    * Gets all enrollments for a specific user
    */
   async getEnrollmentsByUser(userId: string): Promise<Enrollment[]> {
-    return db.select()
-      .from(enrollments)
-      .where(eq(enrollments.userId, userId));
+    return storage.getEnrollmentsByUser(userId);
   }
   
   /**
    * Updates the progress of an enrollment
    */
   async updateEnrollmentProgress(id: number, progress: number): Promise<Enrollment | undefined> {
-    try {
-      const [updatedEnrollment] = await db.update(enrollments)
-        .set({ 
-          progress,
-          updatedAt: new Date()
-        })
-        .where(eq(enrollments.id, id))
-        .returning();
-      
-      return updatedEnrollment;
-    } catch (error) {
-      console.error('Error updating enrollment progress:', error);
-      return undefined;
-    }
+    return storage.updateEnrollmentProgress(id, progress);
   }
   
   /**
    * Marks an enrollment as completed and rewards the user
    */
   async completeEnrollment(id: number): Promise<Enrollment | undefined> {
-    try {
-      // First get the enrollment to verify it exists and to get the userId
-      const [enrollment] = await db.select()
-        .from(enrollments)
-        .where(eq(enrollments.id, id));
-      
-      if (!enrollment) {
-        return undefined;
-      }
-      
-      // If already completed, just return it
-      if (enrollment.completed) {
-        return enrollment;
-      }
-      
-      // Mark as completed
-      const [updatedEnrollment] = await db.update(enrollments)
-        .set({ 
-          completed: true,
-          progress: 100,
-          updatedAt: new Date()
-        })
-        .where(eq(enrollments.id, id))
-        .returning();
-      
-      // Reward the user with currency for completing the course
-      // Reward amount could be based on course difficulty or other factors
-      const rewardAmount = 100; // Default reward
-      
-      await db.update(users)
-        .set({ 
-          currency: sql`${users.currency} + ${rewardAmount}` 
-        })
-        .where(eq(users.id, enrollment.userId));
-      
-      return updatedEnrollment;
-    } catch (error) {
-      console.error('Error completing enrollment:', error);
+    // First get the enrollment
+    const enrollment = await db.query.enrollments.findFirst({
+      where: eq(enrollments.id, id)
+    });
+    
+    if (!enrollment) {
       return undefined;
     }
+    
+    // Only update if not already completed
+    if (enrollment.completed) {
+      return enrollment;
+    }
+    
+    // Mark as completed
+    const updatedEnrollment = await storage.completeEnrollment(id);
+    
+    if (updatedEnrollment) {
+      // Reward user with some currency for completing course
+      // Get course details to determine reward amount
+      const course = await storage.getCourseById(enrollment.courseId);
+      if (course) {
+        // Give the user 25% of the course cost as reward
+        const rewardAmount = Math.round(course.price * 0.25);
+        await storage.updateUserCurrency(enrollment.userId, rewardAmount);
+      }
+    }
+    
+    return updatedEnrollment;
   }
   
   /**
@@ -196,51 +142,32 @@ export class EnrollmentService {
    */
   async calculateEnrollmentProgress(userId: string, courseId: number): Promise<number> {
     try {
-      // Get all lessons for the course
-      const courseLessons = await db.select()
-        .from(lessons)
-        .where(eq(lessons.courseId, courseId));
-      
+      // Get all lessons for this course
+      const courseLessons = await storage.getLessonsByCourse(courseId);
       if (courseLessons.length === 0) {
         return 0;
       }
       
-      // Get progress for all lessons in this course for this user
-      const lessonIds = courseLessons.map(lesson => lesson.id);
-      
-      // We need to do individual queries if we can't use "in" clause
+      // Count how many lessons the user has completed
       let completedCount = 0;
       
-      for (const lessonId of lessonIds) {
-        const [progress] = await db.select()
-          .from(lessonProgress)
-          .where(and(
-            eq(lessonProgress.lessonId, lessonId),
-            eq(lessonProgress.userId, userId),
-            eq(lessonProgress.completed, true)
-          ));
-        
-        if (progress) {
+      for (const lesson of courseLessons) {
+        const progress = await storage.getLessonProgressByUser(userId, lesson.id);
+        if (progress && progress.completed) {
           completedCount++;
         }
       }
       
-      // Calculate percentage
-      const progressPercentage = Math.round((completedCount / courseLessons.length) * 100);
+      // Calculate percentage completion
+      const progressPercentage = Math.floor((completedCount / courseLessons.length) * 100);
       
-      // Update the enrollment progress
-      const [enrollment] = await db.select()
-        .from(enrollments)
-        .where(and(
-          eq(enrollments.courseId, courseId),
-          eq(enrollments.userId, userId)
-        ));
-      
-      if (enrollment) {
-        await this.updateEnrollmentProgress(enrollment.id, progressPercentage);
+      // Update enrollment progress
+      const enrollment = await storage.getEnrollmentByCourseAndUser(courseId, userId);
+      if (enrollment && enrollment.progress !== progressPercentage) {
+        await storage.updateEnrollmentProgress(enrollment.id, progressPercentage);
         
-        // If all lessons are completed, mark the enrollment as completed
-        if (progressPercentage === 100 && !enrollment.completed) {
+        // If progress is 100%, mark enrollment as completed
+        if (progressPercentage === 100) {
           await this.completeEnrollment(enrollment.id);
         }
       }
@@ -253,5 +180,4 @@ export class EnrollmentService {
   }
 }
 
-// Export a singleton instance
 export const enrollmentService = new EnrollmentService();

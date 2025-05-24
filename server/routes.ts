@@ -953,7 +953,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.use('/games', gameRoutes);
   
   // Register Enrollment routes
-  apiRouter.use(enrollmentRoutes);
+  apiRouter.use('/enrollments', enrollmentRoutes);
   
   // Analyze content difficulty
   apiRouter.post("/ai/analyze-difficulty", async (req: Request, res: Response) => {
