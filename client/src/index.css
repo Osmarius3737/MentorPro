@@ -100,32 +100,50 @@
 @layer components {
   /* Modern, minimalist form inputs */
   .input-clean {
-    @apply bg-background border-border focus:border-primary focus:ring-1 focus:ring-primary;
+    @apply bg-background/50 border-border/50 focus:border-primary focus:ring-1 focus:ring-primary focus:ring-opacity-50 shadow-sm transition-all;
     transition: all 0.2s ease;
+  }
+  
+  .input-clean:hover {
+    @apply border-primary/30;
   }
   
   /* Fresh card design */
   .card-hover {
-    @apply relative overflow-hidden rounded-lg;
+    @apply relative overflow-hidden rounded-lg transition-all duration-300;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
   }
+  
   .card-hover::after {
     content: '';
     @apply absolute inset-0 opacity-0 transition-opacity duration-300;
     background: linear-gradient(to top, hsl(var(--primary)/10%), transparent 50%);
   }
+  
+  .card-hover:hover {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    transform: translateY(-3px);
+  }
+  
   .card-hover:hover::after {
     @apply opacity-100;
   }
   
   /* Modern badges */
   .badge-fresh {
-    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium transition-all;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  }
+  
+  .badge-fresh:hover {
+    transform: scale(1.05);
   }
   
   /* Cool animated buttons */
   .btn-pulse {
-    @apply relative overflow-hidden;
+    @apply relative overflow-hidden transition-all;
   }
+  
   .btn-pulse::after {
     content: '';
     @apply absolute inset-0 rounded-md opacity-0;
@@ -133,14 +151,33 @@
     transform: scale(0.7);
     transition: opacity 0.5s, transform 0.5s;
   }
+  
+  .btn-pulse:hover {
+    @apply shadow-lg;
+    transform: translateY(-1px);
+  }
+  
   .btn-pulse:hover::after {
     @apply opacity-100;
     transform: scale(1.5);
+  }
+  
+  .btn-pulse:active {
+    transform: translateY(1px);
   }
   
   /* Clean dividers */
   .divider {
     @apply my-8 h-px w-full;
     background: linear-gradient(to right, transparent, hsl(var(--border)), transparent);
+  }
+  
+  /* Auth page specific styles */
+  .auth-hero-icon {
+    @apply text-primary bg-primary/10 p-3 rounded-full transition-transform duration-300;
+  }
+  
+  .auth-container:hover .auth-hero-icon {
+    transform: scale(1.05);
   }
 }
