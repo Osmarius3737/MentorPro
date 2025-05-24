@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import useEnrollmentStore from '@/store/useEnrollmentStore';
 import { useAuth } from '@/components/AuthProvider';
+import { queryClient } from '@/lib/queryClient';
 import { Loader2 } from 'lucide-react';
 
 interface EnrollmentButtonProps {
@@ -55,7 +56,7 @@ export function EnrollmentButton({ courseId, className = '' }: EnrollmentButtonP
   }, [error, toast]);
 
   const handleEnroll = async () => {
-    if (!isAuthenticated) {
+    if (!isAuthenticated || !user) {
       toast({
         title: 'Authentication Required',
         description: 'Please sign in to enroll in courses.',
@@ -66,6 +67,7 @@ export function EnrollmentButton({ courseId, className = '' }: EnrollmentButtonP
     
     setIsLoading(true);
     try {
+      // Pass the user ID directly to ensure it's available
       const result = await enrollInCourse(courseId);
       if (result) {
         setIsEnrolled(true);

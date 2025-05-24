@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { queryClient, apiRequest } from '@/lib/queryClient';
 import { type Enrollment } from '@shared/schema';
-import { useAuth } from '@/components/AuthProvider';
+// import { useAuth } from '@/components/AuthProvider';
 
 interface EnrollmentState {
   enrollments: Enrollment[];
@@ -88,7 +88,41 @@ const useEnrollmentStore = create<EnrollmentState>((set, get) => ({
       
       // Get the current user ID from context
       const user = queryClient.getQueryData(['/api/user']);
+      console.log('Current user data:', user);
+      
       if (!user || !user.id) {
+        // Attempt to fetch fresh user data
+        try {
+          const freshUserResponse = await apiRequest('GET', '/api/user');
+          console.log('Fresh user data:', freshUserResponse);
+          
+          if (freshUserResponse && freshUserResponse.id) {
+            // Update the user data in the query cache
+            queryClient.setQueryData(['/api/user'], freshUserResponse);
+            
+            // Proceed with the fresh user data
+            const response = await apiRequest('POST', '/api/enrollments', {
+              userId: freshUserResponse.id,
+              courseId
+            });
+            
+            // Rest of the function
+            const { enrollments } = get();
+            set({ 
+              enrollments: [...enrollments, response],
+              currentEnrollment: response,
+              isLoading: false 
+            });
+            
+            // Invalidate courses to update enrollment count
+            queryClient.invalidateQueries({ queryKey: [`/api/courses/${courseId}`] });
+            
+            return response;
+          }
+        } catch (fetchError) {
+          console.error('Failed to fetch fresh user data:', fetchError);
+        }
+        
         set({ 
           isLoading: false, 
           error: 'You must be logged in to enroll in a course' 
