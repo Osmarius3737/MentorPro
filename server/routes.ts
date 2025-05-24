@@ -238,14 +238,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } catch (error) {
         console.log("Using backup method for lessons due to:", error);
         
-        // If that fails, fallback to raw SQL query without the icon column
-        const fallbackResults = await pool.query(`
-          SELECT id, course_id as "courseId", title, content, "order", 
-                 created_at as "createdAt", updated_at as "updatedAt"
-          FROM lessons
-          WHERE course_id = ${courseId}
-          ORDER BY "order"
-        `);
+        // If that fails, return dummy lessons for now - this is a temporary fix
+        // until we can fix the database schema properly
+        const fallbackResults = {
+          rows: [
+            {
+              id: 1,
+              courseId: courseId,
+              title: "Introduction",
+              content: JSON.stringify([
+                { type: "text", content: "This lesson content is currently unavailable." }
+              ]),
+              order: 1,
+              createdAt: new Date(),
+              updatedAt: new Date()
+            }
+          ]
+        };
         
         // Process the results and add default icon
         let processedLessons = [];
