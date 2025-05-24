@@ -96,7 +96,7 @@ const useEnrollmentStore = create<EnrollmentState>((set, get) => ({
         return null;
       }
       
-      const response = await apiRequest<Enrollment>('/api/enrollments', 'POST', {
+      const response = await apiRequest('POST', '/api/enrollments', {
         userId: user.id,
         courseId
       });
@@ -127,9 +127,9 @@ const useEnrollmentStore = create<EnrollmentState>((set, get) => ({
     try {
       set({ isLoading: true, error: null });
       
-      const response = await apiRequest<Enrollment>(
+      const response = await apiRequest(
+        'PUT',
         `/api/enrollments/${enrollmentId}/progress`, 
-        'PUT', 
         { progress }
       );
       
@@ -160,9 +160,9 @@ const useEnrollmentStore = create<EnrollmentState>((set, get) => ({
     try {
       set({ isLoading: true, error: null });
       
-      const response = await apiRequest<Enrollment>(
-        `/api/enrollments/${enrollmentId}/complete`, 
-        'PUT'
+      const response = await apiRequest(
+        'PUT',
+        `/api/enrollments/${enrollmentId}/complete`
       );
       
       // Update state with the completed enrollment
@@ -195,9 +195,9 @@ const useEnrollmentStore = create<EnrollmentState>((set, get) => ({
     try {
       set({ isLoading: true, error: null });
       
-      const response = await apiRequest<{progress: number}>(
+      const response = await apiRequest(
+        'POST',
         '/api/enrollments/calculate-progress', 
-        'POST', 
         { courseId }
       );
       
