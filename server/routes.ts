@@ -228,9 +228,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.get("/courses/:courseId/lessons", async (req: Request, res: Response) => {
     try {
       const courseId = parseInt(req.params.courseId);
-      const lessons = await storage.getLessonsByCourse(courseId);
+      
+      // Direct SQL query to avoid icon column issue
+      const results = await db.execute(sql`
+        SELECT id, course_id as "courseId", title, content, "order", created_at as "createdAt", updated_at as "updatedAt"
+        FROM lessons
+        WHERE course_id = ${courseId}
+        ORDER BY "order"
+      `);
+      
+      // Add default icon value to results
+      const lessons = results.map(lesson => ({
+        ...lesson,
+        icon: 'BookOpen' // Default icon if missing
+      }));
+      
       res.status(200).json(lessons);
     } catch (error) {
+      console.error("Error fetching lessons:", error);
       res.status(500).json({ message: "Error fetching lessons" });
     }
   });

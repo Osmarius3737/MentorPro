@@ -11,7 +11,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 
 // Import game components
-import MemoryMatch from './MemoryMatch';
+import MemoryMatch from './FixedMemoryMatch';
 
 interface GamePreviewProps {
   game: any;
