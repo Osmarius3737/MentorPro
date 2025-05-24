@@ -11,7 +11,6 @@ import useUserStore from '@/store/useUserStore';
 import { useAuth } from '@/components/AuthProvider';
 import { apiRequest } from '@/lib/queryClient';
 import ThemeRenderer from '@/components/themes/ThemeRenderer';
-import { ThemeProvider } from '@/components/themes/ThemeContext';
 import { 
   BookOpen, 
   User as UserIcon, 
@@ -341,58 +340,56 @@ const CoursePreview = () => {
         
         <h2 className="text-xl font-semibold mb-4">Course Content</h2>
         
-        <ThemeProvider>
-          {isJoined ? (
-            <ThemeRenderer 
-              course={currentCourse}
-              lessons={currentLessons}
-              currentLessonId={undefined}
-              userProgress={{
-                completedLessons: progressDetails?.lessonProgress?.filter(p => p.completed).map(p => p.lessonId) || [],
-                currentLessonId: undefined
-              }}
-              unlockAllLessons={currentCourse.authorId === user?.id}
-            />
-          ) : (
-            <div className="space-y-3">
-              {currentLessons.map((lesson, index) => {
-                return (
-                  <Card 
-                    key={lesson.id} 
-                    className="border-border/40 shadow-sm overflow-hidden transition-all hover:shadow-md bg-white"
-                  >
-                    <CardContent className="p-4 flex items-center justify-between">
-                      <div className="flex items-center">
-                        <div className="flex-shrink-0 mr-3">
-                          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary font-medium text-xs">
-                            {index + 1}
-                          </div>
-                        </div>
-                        <div>
-                          <h3 className="font-medium">{lesson.title}</h3>
-                          <p className="text-sm text-muted-foreground">
-                            Join course to unlock content
-                          </p>
+        {isJoined ? (
+          <ThemeRenderer 
+            course={currentCourse}
+            lessons={currentLessons}
+            currentLessonId={undefined}
+            userProgress={{
+              completedLessons: progressDetails?.lessonProgress?.filter(p => p.completed).map(p => p.lessonId) || [],
+              currentLessonId: undefined
+            }}
+            unlockAllLessons={currentCourse.authorId === user?.id}
+          />
+        ) : (
+          <div className="space-y-3">
+            {currentLessons.map((lesson, index) => {
+              return (
+                <Card 
+                  key={lesson.id} 
+                  className="border-border/40 shadow-sm overflow-hidden transition-all hover:shadow-md bg-white"
+                >
+                  <CardContent className="p-4 flex items-center justify-between">
+                    <div className="flex items-center">
+                      <div className="flex-shrink-0 mr-3">
+                        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary font-medium text-xs">
+                          {index + 1}
                         </div>
                       </div>
-                      
-                      <Button 
-                        asChild
-                        variant="outline" 
-                        size="sm" 
-                        className="ml-2 flex-shrink-0"
-                      >
-                        <Link href={`#`} onClick={(e) => { e.preventDefault(); handleJoinCourse(); }}>
-                          <Lock className="h-4 w-4" />
-                        </Link>
-                      </Button>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          )}
-        </ThemeProvider>
+                      <div>
+                        <h3 className="font-medium">{lesson.title}</h3>
+                        <p className="text-sm text-muted-foreground">
+                          Join course to unlock content
+                        </p>
+                      </div>
+                    </div>
+                    
+                    <Button 
+                      asChild
+                      variant="outline" 
+                      size="sm" 
+                      className="ml-2 flex-shrink-0"
+                    >
+                      <Link href={`#`} onClick={(e) => { e.preventDefault(); handleJoinCourse(); }}>
+                        <Lock className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )
       </div>
       
       {/* Start button - bottom fixed on mobile */}
