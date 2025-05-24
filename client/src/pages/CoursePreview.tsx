@@ -17,6 +17,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import useCourseStore from '@/store/useCourseStore';
 import useUserStore from '@/store/useUserStore';
 import useAuthStore from '@/store/useAuthStore';
+import { EnrollmentButton } from '@/components/EnrollmentButton';
+import { EnrollmentProgress } from '@/components/EnrollmentProgress';
+import { useAuth } from '@/components/AuthProvider';
 import { 
   Clock, 
   BookOpen, 
@@ -290,6 +293,7 @@ const CoursePreview = () => {
               
               {/* Action Buttons */}
               <div className="flex flex-wrap gap-3">
+                {/* New Enrollment Button Component */}
                 {isEnrolled ? (
                   <Button 
                     size="lg" 
@@ -304,15 +308,10 @@ const CoursePreview = () => {
                     </Link>
                   </Button>
                 ) : (
-                  <Button 
-                    size="lg" 
-                    className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-md group"
-                    onClick={handleEnroll}
-                    disabled={enrolling}
-                  >
-                    <Award className="mr-2 h-5 w-5 group-hover:animate-pulse" />
-                    {enrolling ? 'Enrolling...' : 'Enroll Now'}
-                  </Button>
+                  <EnrollmentButton 
+                    courseId={courseId!} 
+                    className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-md group size-lg"
+                  />
                 )}
                 
                 {/* Edit course button - only visible to the course author */}
