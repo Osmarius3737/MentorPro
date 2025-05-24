@@ -547,7 +547,7 @@ const CoursePreview = () => {
             </Card>
             
             {/* Student Progress (if enrolled) */}
-            {isEnrolled && enrollmentDetails && (
+            {isEnrolled && courseId && (
               <Card className="mb-8 border-border/50 shadow-md overflow-hidden">
                 <CardHeader className="bg-gradient-to-r from-primary/5 to-accent/5 pb-3">
                   <CardTitle className="flex items-center">
@@ -558,20 +558,17 @@ const CoursePreview = () => {
                 
                 <CardContent className="pt-6">
                   <div className="space-y-4">
-                    <div className="flex justify-between items-center">
-                      <span className="font-medium">Course Completion</span>
-                      <span className="text-sm font-medium text-primary">{enrollmentDetails.progress}%</span>
-                    </div>
-                    
-                    <Progress 
-                      value={enrollmentDetails.progress} 
-                      className="h-2.5 bg-primary/10" 
+                    {/* Use the EnrollmentProgress component */}
+                    <EnrollmentProgress 
+                      courseId={courseId} 
+                      showCompletionStatus={true}
+                      showLessonCount={true}
                     />
                     
                     <div className="flex justify-between mt-4">
                       <div className="text-center">
                         <div className="text-3xl font-bold text-primary">
-                          {Math.round((enrollmentDetails.progress / 100) * currentLessons.length)}
+                          {enrollmentDetails ? Math.round((enrollmentDetails.progress / 100) * currentLessons.length) : 0}
                         </div>
                         <div className="text-sm text-muted-foreground">Lessons Completed</div>
                       </div>
@@ -583,13 +580,16 @@ const CoursePreview = () => {
                       
                       <div className="text-center">
                         <div className="text-3xl font-bold text-accent">
-                          {currentLessons.length - Math.round((enrollmentDetails.progress / 100) * currentLessons.length)}
+                          {enrollmentDetails ? 
+                            currentLessons.length - Math.round((enrollmentDetails.progress / 100) * currentLessons.length) :
+                            currentLessons.length
+                          }
                         </div>
                         <div className="text-sm text-muted-foreground">Remaining</div>
                       </div>
                     </div>
                     
-                    {enrollmentDetails.completed ? (
+                    {enrollmentDetails && enrollmentDetails.completed ? (
                       <div className="text-center bg-green-50 p-4 rounded-lg border border-green-100 text-green-700 font-medium mt-4">
                         <CheckCircle2 className="h-6 w-6 mx-auto mb-2" />
                         Course Completed! Well done!
@@ -599,9 +599,9 @@ const CoursePreview = () => {
                         className="w-full mt-4 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-md" 
                         asChild
                       >
-                        <Link href={`/courses/${courseId}/lessons/${currentLessons[0].id}`}>
+                        <Link href={`/courses/${courseId}/lessons/${currentLessons[0]?.id}`}>
                           <PlayCircle className="mr-2 h-5 w-5" />
-                          {enrollmentDetails.progress > 0 ? 'Continue Learning' : 'Start Learning'}
+                          {enrollmentDetails && enrollmentDetails.progress > 0 ? 'Continue Learning' : 'Start Learning'}
                         </Link>
                       </Button>
                     )}
