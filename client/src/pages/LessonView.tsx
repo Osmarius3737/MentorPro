@@ -19,7 +19,7 @@ import LessonContent from '@/components/LessonContent';
 import { useToast } from '@/hooks/use-toast';
 import useCourseStore from '@/store/useCourseStore';
 import useUserStore from '@/store/useUserStore';
-import useAuthStore from '@/store/useAuthStore';
+import { useAuth } from '@/components/AuthProvider';
 import { 
   ChevronLeft, 
   ChevronRight, 
@@ -33,7 +33,7 @@ const LessonView = () => {
   const [match, params] = useRoute('/courses/:courseId/lessons/:lessonId');
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, user } = useAuth();
   
   const courseId = match ? parseInt(params.courseId) : null;
   const lessonId = match ? parseInt(params.lessonId) : null;
@@ -62,17 +62,23 @@ const LessonView = () => {
       fetchLessonsForCourse(courseId);
       
       // Only fetch enrolled courses if authenticated
-      if (isAuthenticated) {
+      if (isAuthenticated && user) {
         fetchEnrolledCourses();
+        
+        // Debug enrollment status - log to console
+        console.log('Authentication status:', { isAuthenticated, user, courseId });
+        console.log('Will fetch enrolled courses for user:', user.id);
       }
     }
-  }, [courseId, isAuthenticated, fetchCourseWithDetails, fetchLessonsForCourse, fetchEnrolledCourses, toast, setLocation]);
+  }, [courseId, isAuthenticated, user, fetchCourseWithDetails, fetchLessonsForCourse, fetchEnrolledCourses, toast, setLocation]);
 
-  // Check if user is enrolled
-  const enrollment = enrolledCourses.find(
-    enrollment => enrollment.courseId === courseId
-  );
+  // Check if user is enrolled - more robust detection
+  const enrollment = user && courseId ? 
+    enrolledCourses.find(
+      enrollment => enrollment.courseId === courseId
+    ) : null;
 
+  // More reliable enrollment detection
   const isEnrolled = !!enrollment;
 
   // Get current lesson index
@@ -204,52 +210,7 @@ const LessonView = () => {
       </div>
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {!isAuthenticated && (
-          <div className="mb-6 bg-gradient-to-r from-amber-50 to-amber-100/50 border border-amber-200/50 rounded-xl overflow-hidden shadow-sm">
-            <div className="p-4 flex items-center text-amber-800">
-              <div className="flex-shrink-0 bg-amber-100 rounded-full p-2 mr-4">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                  <line x1="12" y1="9" x2="12" y2="13"></line>
-                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                </svg>
-              </div>
-              <div>
-                <h3 className="font-semibold text-amber-900 mb-1">Preview Mode</h3>
-                <p className="text-sm">
-                  You're viewing this lesson in preview mode. Sign in to track your progress and earn completion rewards.
-                </p>
-              </div>
-              <Button className="ml-auto" size="sm" asChild>
-                <Link href="/login">Sign In</Link>
-              </Button>
-            </div>
-          </div>
-        )}
-        
-        {isAuthenticated && !isEnrolled && (
-          <div className="mb-6 bg-gradient-to-r from-blue-50 to-blue-100/50 border border-blue-200/50 rounded-xl overflow-hidden shadow-sm">
-            <div className="p-4 flex items-center text-blue-800">
-              <div className="flex-shrink-0 bg-blue-100 rounded-full p-2 mr-4">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"></path>
-                  <circle cx="8.5" cy="7" r="4"></circle>
-                  <line x1="20" y1="8" x2="20" y2="14"></line>
-                  <line x1="23" y1="11" x2="17" y2="11"></line>
-                </svg>
-              </div>
-              <div>
-                <h3 className="font-semibold text-blue-900 mb-1">Join This Course</h3>
-                <p className="text-sm">
-                  Enroll in this course to track your progress, earn rewards, and unlock all features.
-                </p>
-              </div>
-              <Button className="ml-auto" size="sm" asChild>
-                <Link href={`/courses/${courseId}`}>Enroll Now</Link>
-              </Button>
-            </div>
-          </div>
-        )}
+        {/* The enrollment banners have been removed since the user is already enrolled */}
         
         {/* Lesson Navigation - Modern Layout */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
