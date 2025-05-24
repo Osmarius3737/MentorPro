@@ -168,55 +168,58 @@ function generateQuizContent(prompt: string, options: ContentGenerationOptions):
   const quizType = options.quizType || 'multiple-choice';
   const difficulty = options.difficulty || 'intermediate';
   
+  // Create a timestamp to ensure unique IDs
+  const timestamp = Date.now();
+  
   // Sample questions related to educational topics
   const questions = [
     {
       question: `What is the primary purpose of ${topic}?`,
       options: [
-        { id: `opt_${Date.now()}_1`, text: `To organize information about ${topic} systematically`, isCorrect: true },
-        { id: `opt_${Date.now()}_2`, text: `To replace traditional methods entirely`, isCorrect: false },
-        { id: `opt_${Date.now()}_3`, text: `To complicate existing processes`, isCorrect: false },
-        { id: `opt_${Date.now()}_4`, text: `To eliminate the need for expertise`, isCorrect: false }
+        { id: `opt_${timestamp}_1`, text: `To organize information about ${topic} systematically`, isCorrect: true },
+        { id: `opt_${timestamp}_2`, text: `To replace traditional methods entirely`, isCorrect: false },
+        { id: `opt_${timestamp}_3`, text: `To complicate existing processes`, isCorrect: false },
+        { id: `opt_${timestamp}_4`, text: `To eliminate the need for expertise`, isCorrect: false }
       ],
       explanation: `The main purpose of ${topic} is to provide a structured approach to organizing and understanding information in this domain.`
     },
     {
       question: `Which of the following is NOT a key component of ${topic}?`,
       options: [
-        { id: `opt_${Date.now()}_5`, text: `Structural elements`, isCorrect: false },
-        { id: `opt_${Date.now()}_6`, text: `Process frameworks`, isCorrect: false },
-        { id: `opt_${Date.now()}_7`, text: `Random assignment`, isCorrect: true },
-        { id: `opt_${Date.now()}_8`, text: `Evaluation mechanisms`, isCorrect: false }
+        { id: `opt_${timestamp}_5`, text: `Structural elements`, isCorrect: false },
+        { id: `opt_${timestamp}_6`, text: `Process frameworks`, isCorrect: false },
+        { id: `opt_${timestamp}_7`, text: `Random assignment`, isCorrect: true },
+        { id: `opt_${timestamp}_8`, text: `Evaluation mechanisms`, isCorrect: false }
       ],
       explanation: `Random assignment is not typically associated with ${topic}, which focuses on structured approaches to problems.`
     },
     {
       question: `How does ${topic} relate to practical applications?`,
       options: [
-        { id: `opt_${Date.now()}_9`, text: `It has no practical applications`, isCorrect: false },
-        { id: `opt_${Date.now()}_10`, text: `It provides frameworks for solving real-world problems`, isCorrect: true },
-        { id: `opt_${Date.now()}_11`, text: `It only applies to theoretical situations`, isCorrect: false },
-        { id: `opt_${Date.now()}_12`, text: `It replaces the need for practical skills`, isCorrect: false }
+        { id: `opt_${timestamp}_9`, text: `It has no practical applications`, isCorrect: false },
+        { id: `opt_${timestamp}_10`, text: `It provides frameworks for solving real-world problems`, isCorrect: true },
+        { id: `opt_${timestamp}_11`, text: `It only applies to theoretical situations`, isCorrect: false },
+        { id: `opt_${timestamp}_12`, text: `It replaces the need for practical skills`, isCorrect: false }
       ],
       explanation: `${capitalizeFirstLetter(topic)} provides valuable frameworks and approaches that can be applied to solve real-world problems in various domains.`
     },
     {
       question: `What is a key challenge when implementing ${topic} in real-world scenarios?`,
       options: [
-        { id: `opt_${Date.now()}_13`, text: `Adapting theoretical models to practical constraints`, isCorrect: true },
-        { id: `opt_${Date.now()}_14`, text: `Ignoring stakeholder feedback`, isCorrect: false },
-        { id: `opt_${Date.now()}_15`, text: `Avoiding documentation`, isCorrect: false },
-        { id: `opt_${Date.now()}_16`, text: `Implementing solutions without testing`, isCorrect: false }
+        { id: `opt_${timestamp}_13`, text: `Adapting theoretical models to practical constraints`, isCorrect: true },
+        { id: `opt_${timestamp}_14`, text: `Ignoring stakeholder feedback`, isCorrect: false },
+        { id: `opt_${timestamp}_15`, text: `Avoiding documentation`, isCorrect: false },
+        { id: `opt_${timestamp}_16`, text: `Implementing solutions without testing`, isCorrect: false }
       ],
       explanation: `A significant challenge in implementing ${topic} is adapting theoretical models to work within practical constraints and real-world limitations.`
     },
     {
       question: `Which approach is most effective when studying ${topic} at a ${difficulty} level?`,
       options: [
-        { id: `opt_${Date.now()}_17`, text: `Memorizing definitions without understanding context`, isCorrect: false },
-        { id: `opt_${Date.now()}_18`, text: `Focusing only on theoretical aspects`, isCorrect: false },
-        { id: `opt_${Date.now()}_19`, text: `Combining theory with practical application`, isCorrect: true },
-        { id: `opt_${Date.now()}_20`, text: `Skipping foundational concepts`, isCorrect: false }
+        { id: `opt_${timestamp}_17`, text: `Memorizing definitions without understanding context`, isCorrect: false },
+        { id: `opt_${timestamp}_18`, text: `Focusing only on theoretical aspects`, isCorrect: false },
+        { id: `opt_${timestamp}_19`, text: `Combining theory with practical application`, isCorrect: true },
+        { id: `opt_${timestamp}_20`, text: `Skipping foundational concepts`, isCorrect: false }
       ],
       explanation: `At a ${difficulty} level, the most effective approach to studying ${topic} involves combining theoretical understanding with practical application to reinforce learning.`
     }
