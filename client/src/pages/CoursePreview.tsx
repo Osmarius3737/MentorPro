@@ -482,20 +482,11 @@ const CoursePreview = () => {
                                       </Link>
                                     </Button>
                                   ) : (
-                                    <Badge variant="outline" className={index === 0 
-                                      ? "bg-primary/10 text-primary border-primary/20" 
-                                      : "bg-muted/50"
-                                    }>
-                                      {index === 0 ? (
-                                        <div className="flex items-center">
-                                          <PlayCircle className="h-3 w-3 mr-1" /> Preview
-                                        </div>
-                                      ) : (
-                                        <div className="flex items-center">
-                                          <Lock className="h-3 w-3 mr-1" /> Locked
-                                        </div>
-                                      )}
-                                    </Badge>
+                                    <Button variant="ghost" size="sm" className="group-hover:text-primary" asChild>
+                                      <Link href={`/courses/${courseId}/lessons/${lesson.id}`}>
+                                        <PlayCircle className="h-5 w-5 mr-1" /> Preview
+                                      </Link>
+                                    </Button>
                                   )}
                                 </div>
                               </div>
