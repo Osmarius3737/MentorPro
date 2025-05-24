@@ -251,7 +251,7 @@ export function GameGenerator() {
           
           <TabsContent value="preview" className="pt-4">
             {generatedGame ? (
-              <GamePreview game={generatedGame} onBack={() => setActiveTab('generator')} />
+              <GamePreview gameData={generatedGame} />
             ) : (
               <div className="text-center py-8">
                 <HelpCircle className="mx-auto h-12 w-12 text-muted-foreground opacity-50" />
