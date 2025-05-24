@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import { apiRequest, queryClient } from '@lib/queryClient';
-import type { User, Course, EnrolledCourseWithDetails } from '@shared/schema';
+import { apiRequest, queryClient } from '../lib/queryClient';
+import type { User, Course, Enrollment } from '@shared/schema';
+import type { EnrolledCourseWithDetails } from '../types';
 
 interface UserState {
   currentUser: User | null;
@@ -66,12 +67,14 @@ const useUserStore = create<UserState>((set, get) => ({
     
     set({ isLoading: true, error: null });
     try {
-      const enrollments = await apiRequest('GET', `/api/users/${currentUser.id}/enrollments`);
+      const enrollmentsResponse = await fetch(`/api/users/${currentUser.id}/enrollments`);
+      const enrollments = await enrollmentsResponse.json();
       
       // Fetch course details for each enrollment
       const enrolledCoursesWithDetails = await Promise.all(
         enrollments.map(async (enrollment: any) => {
-          const course = await apiRequest('GET', `/api/courses/${enrollment.courseId}`);
+          const courseResponse = await fetch(`/api/courses/${enrollment.courseId}`);
+          const course = await courseResponse.json();
           return {
             ...enrollment,
             course
@@ -99,7 +102,8 @@ const useUserStore = create<UserState>((set, get) => ({
     
     set({ isLoading: true, error: null });
     try {
-      const courses = await apiRequest('GET', `/api/courses/author/${currentUser.id}`);
+      const response = await fetch(`/api/courses/author/${currentUser.id}`);
+      const courses = await response.json();
       set({ createdCourses: courses, isLoading: false });
     } catch (error) {
       console.error('Error fetching created courses:', error);
@@ -196,29 +200,23 @@ const useUserStore = create<UserState>((set, get) => ({
         courseId: courseId,
         progress: 0,
         completed: false,
-        createdAt: new Date(),
-        updatedAt: new Date()
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
       };
       
       // Add the enrollment to our state with course details
       const enrollmentWithDetails = {
         ...newEnrollment,
         course: courseData,
-        // Add required fields for EnrolledCourseWithDetails
         author: {
           id: courseData.authorId,
-          username: "Author", // Fallback username
-          email: "",
-          name: "",
-          avatar: "",
-          currency: 0,
-          createdAt: new Date(),
-          updatedAt: new Date()
+          displayName: courseData.authorName || "Author", // Fallback
+          avatar: ""
         }
       };
       
       set((state) => ({
-        enrolledCourses: [...state.enrolledCourses, enrollmentWithDetails as EnrolledCourseWithDetails]
+        enrolledCourses: [...state.enrolledCourses, enrollmentWithDetails as any]
       }));
       
       // If there's a price for the course, update the user's currency
@@ -260,7 +258,13 @@ const useUserStore = create<UserState>((set, get) => ({
   updateEnrollmentProgress: async (enrollmentId: number, progress: number) => {
     set({ isLoading: true, error: null });
     try {
-      await apiRequest('PUT', `/api/enrollments/${enrollmentId}/progress`, { progress });
+      await fetch(`/api/enrollments/${enrollmentId}/progress`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ progress })
+      });
       
       // Update local state
       set((state) => ({
@@ -280,7 +284,12 @@ const useUserStore = create<UserState>((set, get) => ({
   completeEnrollment: async (enrollmentId: number) => {
     set({ isLoading: true, error: null });
     try {
-      await apiRequest('PUT', `/api/enrollments/${enrollmentId}/complete`);
+      await fetch(`/api/enrollments/${enrollmentId}/complete`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
       
       // Get the course for the completed enrollment to award bonus currency
       // This is handled server-side, but we want to reflect it in our UI
