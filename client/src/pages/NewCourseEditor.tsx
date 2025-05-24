@@ -177,7 +177,7 @@ const NewCourseEditor = () => {
         categoryId: course.categoryId?.toString() || '',
         level: course.level || 'beginner',
         price: course.price?.toString() || '0',
-        thumbnailUrl: course.thumbnailUrl || '',
+        thumbnailUrl: course.thumbnail || '',  // Changed thumbnailUrl to thumbnail to match database schema
         published: course.published || false,
         theme: course.theme || 'galaxy'
       });
@@ -235,8 +235,9 @@ const NewCourseEditor = () => {
         categoryId: parseInt(values.categoryId),
         level: values.level,
         price: parseFloat(values.price),
-        thumbnailUrl: values.thumbnailUrl || '',
+        thumbnail: values.thumbnailUrl || '', // Changed thumbnailUrl to thumbnail to match database schema
         published: values.published,
+        theme: values.theme,
         authorId: user.id
       };
       
