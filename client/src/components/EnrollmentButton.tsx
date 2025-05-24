@@ -30,7 +30,17 @@ export function EnrollmentButton({ courseId, className = '' }: EnrollmentButtonP
         setIsLoading(true);
         try {
           const enrollment = await fetchEnrollmentForCourse(courseId);
+          
+          // If the API returns a 400 with "already enrolled" message, consider the user enrolled
           setIsEnrolled(!!enrollment);
+          
+          // Additionally check if the current error message indicates already enrolled
+          const state = useEnrollmentStore.getState();
+          if (state.error && state.error.includes("already enrolled")) {
+            setIsEnrolled(true);
+            // Clear the error since we're handling it
+            state.setError(null);
+          }
         } catch (err) {
           console.error('Error checking enrollment status:', err);
         } finally {
@@ -100,7 +110,11 @@ export function EnrollmentButton({ courseId, className = '' }: EnrollmentButtonP
 
   if (isEnrolled) {
     return (
-      <Button disabled variant="outline" className={className}>
+      <Button disabled variant="outline" className={`bg-green-50 text-green-700 border-green-200 hover:bg-green-50 ${className}`}>
+        <svg xmlns="http://www.w3.org/2000/svg" className="mr-2 h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
         Enrolled
       </Button>
     );
