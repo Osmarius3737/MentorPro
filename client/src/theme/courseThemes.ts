@@ -77,7 +77,7 @@ export const themes: ThemeConfig[] = [
   {
     id: 'dark',
     name: 'Dark Mode',
-    description: 'Sleek dark interface that's easy on the eyes',
+    description: 'Sleek dark interface that is easy on the eyes',
     colors: {
       primary: {
         background: '#1f2937',

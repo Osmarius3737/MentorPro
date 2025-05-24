@@ -1,49 +1,46 @@
 import React from 'react';
-import { Button } from '@/components/ui/button';
+import { useTheme } from '@/theme/ThemeContext';
+import { themes } from '@/theme/courseThemes';
+import { Check, Palette } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Sparkles, Palette } from 'lucide-react';
-import { useTheme } from '@/theme/ThemeContext';
-import { themes } from '@/theme/courseThemes';
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 export const ThemeSwitcher = () => {
   const { currentThemeId, setTheme } = useTheme();
-
+  
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-2">
+        <Button variant="outline" size="sm" className="flex items-center gap-2">
           <Palette className="h-4 w-4" />
-          <span>Theme</span>
+          <span className="hidden md:inline">Theme</span>
+          <Badge variant="secondary" className="ml-1 px-1.5 py-0 h-5">
+            {themes.find(t => t.id === currentThemeId)?.name || 'Classic'}
+          </Badge>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel>Choose Theme</DropdownMenuLabel>
-        <DropdownMenuSeparator />
+      <DropdownMenuContent align="end" className="w-[200px]">
         {themes.map((theme) => (
           <DropdownMenuItem
             key={theme.id}
-            className={`flex items-center gap-2 ${
-              theme.id === currentThemeId ? 'bg-accent text-accent-foreground' : ''
-            }`}
+            className="flex items-center justify-between cursor-pointer"
             onClick={() => setTheme(theme.id)}
           >
-            <div 
-              className="h-4 w-4 rounded-full" 
-              style={{ 
-                background: theme.colors.primary.background,
-                border: `1px solid ${theme.colors.primary.border}` 
-              }}
-            />
-            <span>{theme.name}</span>
-            {theme.id === currentThemeId && (
-              <Sparkles className="ml-auto h-4 w-4" />
+            <div className="flex items-center gap-2">
+              <div 
+                className="w-4 h-4 rounded" 
+                style={{ backgroundColor: theme.colors.accent.background }}
+              />
+              <span>{theme.name}</span>
+            </div>
+            {currentThemeId === theme.id && (
+              <Check className="w-4 h-4" />
             )}
           </DropdownMenuItem>
         ))}

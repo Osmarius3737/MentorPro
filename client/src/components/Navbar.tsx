@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/components/AuthProvider';
+import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { 
   Menu, 
   School, 
@@ -70,6 +71,8 @@ const Navbar = () => {
           </div>
           
           <div className="hidden sm:ml-6 sm:flex sm:items-center space-x-4">
+            <ThemeSwitcher />
+            
             {isAuthenticated ? (
               <>
                 <button className="rounded-full p-2 text-foreground/70 hover:bg-secondary hover:text-foreground transition-colors duration-200">
