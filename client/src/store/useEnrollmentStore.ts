@@ -32,7 +32,7 @@ const useEnrollmentStore = create<EnrollmentState>((set, get) => ({
     try {
       set({ isLoading: true, error: null });
       
-      const response = await apiRequest<Enrollment[]>('/api/enrollments');
+      const response = await apiRequest<Enrollment[]>('GET', '/api/enrollments');
       
       if (!response) {
         set({ enrollments: [], isLoading: false });
@@ -56,7 +56,7 @@ const useEnrollmentStore = create<EnrollmentState>((set, get) => ({
     try {
       set({ isLoading: true, error: null });
       
-      const response = await apiRequest<Enrollment>(`/api/enrollments/course/${courseId}`);
+      const response = await apiRequest<Enrollment>('GET', `/api/enrollments/course/${courseId}`);
       
       set({ currentEnrollment: response, isLoading: false });
       return response;
