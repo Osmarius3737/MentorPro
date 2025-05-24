@@ -3,7 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { 
-  Gamepad2, 
+  Gamepad, 
   RefreshCw, 
   CheckCircle2, 
   XCircle, 
@@ -29,7 +29,7 @@ export function GamePreview({ gameData }: GamePreviewProps) {
       default:
         return (
           <div className="flex flex-col items-center justify-center p-8 text-center">
-            <Gamepad2 className="h-12 w-12 text-primary mb-4" />
+            <Gamepad className="h-12 w-12 text-primary mb-4" />
             <h3 className="text-lg font-medium">Game Preview</h3>
             <p className="mt-2 text-sm text-muted-foreground">
               This game type ({gameData.type}) is coming soon! Try another game type.
@@ -70,7 +70,7 @@ export function GamePreview({ gameData }: GamePreviewProps) {
     <div className={`game-preview ${fullscreen ? 'fixed inset-0 z-50 bg-background p-6' : ''}`}>
       <div className="flex justify-between items-center mb-4">
         <div className="flex items-center gap-2">
-          <Gamepad2 className="h-5 w-5 text-primary" />
+          <Gamepad className="h-5 w-5 text-primary" />
           <h3 className="text-lg font-medium">{getGameName()}</h3>
           <Badge variant="outline" className="ml-2 capitalize">
             {gameData.difficulty}
