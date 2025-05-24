@@ -10,7 +10,6 @@ import useCourseStore from '@/store/useCourseStore';
 import useUserStore from '@/store/useUserStore';
 import { useAuth } from '@/components/AuthProvider';
 import { apiRequest } from '@/lib/queryClient';
-import ThemeRenderer from '@/components/themes/ThemeRenderer';
 import { 
   BookOpen, 
   User as UserIcon, 
@@ -21,8 +20,7 @@ import {
   Lock,
   Trophy,
   ArrowRight,
-  Sparkles,
-  Palette
+  Sparkles
 } from 'lucide-react';
 
 // Type definition for lesson progress
@@ -319,77 +317,57 @@ const CoursePreview = () => {
         </CardContent>
       </Card>
       
-      {/* Lesson list with Theme Visualization */}
+      {/* Lesson list */}
       <div className="mb-20 md:mb-8">
-        {/* Theme Settings Link - only visible when enrolled */}
-        {isJoined && (
-          <div className="flex justify-end mb-4">
-            <Button 
-              variant="outline" 
-              size="sm" 
-              asChild
-              className="flex items-center text-xs"
-            >
-              <Link href="/theme-settings">
-                <Palette className="h-3.5 w-3.5 mr-1" />
-                Change Visualization
-              </Link>
-            </Button>
-          </div>
-        )}
-        
         <h2 className="text-xl font-semibold mb-4">Course Content</h2>
-        
-        {isJoined ? (
-          <ThemeRenderer 
-            course={currentCourse}
-            lessons={currentLessons}
-            currentLessonId={undefined}
-            userProgress={{
-              completedLessons: progressDetails?.lessonProgress?.filter(p => p.completed).map(p => p.lessonId) || [],
-              currentLessonId: undefined
-            }}
-            unlockAllLessons={currentCourse.authorId === user?.id}
-          />
-        ) : (
-          <div className="space-y-3">
-            {currentLessons.map((lesson, index) => {
-              return (
-                <Card 
-                  key={lesson.id} 
-                  className="border-border/40 shadow-sm overflow-hidden transition-all hover:shadow-md bg-white"
-                >
-                  <CardContent className="p-4 flex items-center justify-between">
-                    <div className="flex items-center">
-                      <div className="flex-shrink-0 mr-3">
+        <div className="space-y-3">
+          {currentLessons.map((lesson, index) => {
+            // For simplicity, we'll just show the lesson structure without checking completion
+            const isCompleted = false;
+            
+            return (
+              <Card 
+                key={lesson.id} 
+                className="border-border/40 shadow-sm overflow-hidden transition-all hover:shadow-md bg-white"
+              >
+                <CardContent className="p-4 flex items-center justify-between">
+                  <div className="flex items-center">
+                    <div className="flex-shrink-0 mr-3">
+                      {isCompleted ? (
+                        <CheckCircle2 className="h-6 w-6 text-green-500" />
+                      ) : (
                         <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary font-medium text-xs">
                           {index + 1}
                         </div>
-                      </div>
-                      <div>
-                        <h3 className="font-medium">{lesson.title}</h3>
-                        <p className="text-sm text-muted-foreground">
-                          Join course to unlock content
-                        </p>
-                      </div>
+                      )}
                     </div>
-                    
-                    <Button 
-                      asChild
-                      variant="outline" 
-                      size="sm" 
-                      className="ml-2 flex-shrink-0"
-                    >
-                      <Link href={`#`} onClick={(e) => { e.preventDefault(); handleJoinCourse(); }}>
+                    <div>
+                      <h3 className="font-medium">{lesson.title}</h3>
+                      <p className="text-sm text-muted-foreground">
+                        Start this lesson to see content
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <Button 
+                    asChild
+                    variant={isJoined ? "ghost" : "outline"} 
+                    size="sm" 
+                    className="ml-2 flex-shrink-0"
+                  >
+                    <Link href={`/courses/${courseId}/lessons/${lesson.id}`}>
+                      {isJoined ? (
+                        <ArrowRight className="h-4 w-4" />
+                      ) : (
                         <Lock className="h-4 w-4" />
-                      </Link>
-                    </Button>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        )}
+                      )}
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
       </div>
       
       {/* Start button - bottom fixed on mobile */}

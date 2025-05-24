@@ -22,8 +22,7 @@ import {
   PlusCircle, 
   Compass,
   Loader2,
-  Gamepad,
-  Palette
+  Gamepad
 } from 'lucide-react';
 
 const Navbar = () => {
@@ -110,12 +109,6 @@ const Navbar = () => {
                       <Link href="/profile" className="cursor-pointer flex w-full">
                         <User className="mr-2 h-4 w-4 text-primary" />
                         <span>Profile</span>
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/theme-settings" className="cursor-pointer flex w-full">
-                        <Palette className="mr-2 h-4 w-4 text-primary" />
-                        <span>Visualization Themes</span>
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>

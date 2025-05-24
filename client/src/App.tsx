@@ -6,7 +6,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Layout from "@/components/Layout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { AuthProvider } from "@/components/AuthProvider";
-import { ThemeProvider } from "@/components/themes/ThemeContext";
 import Home from "@/pages/Home";
 import CourseDiscovery from "@/pages/CourseDiscovery";
 import CourseDetail from "@/pages/CourseDetail";
@@ -22,7 +21,6 @@ import AuthPage from "@/pages/AuthPage";
 import AIContentAdjuster from "@/pages/AIContentAdjuster";
 import AISettings from "@/pages/AISettings";
 import GameGenerator from "@/pages/GameGenerator";
-import ThemeSettings from "@/pages/ThemeSettings";
 
 import NotFound from "@/pages/not-found";
 
@@ -30,11 +28,10 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <ThemeProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Layout>
-              <Switch>
+        <TooltipProvider>
+          <Toaster />
+          <Layout>
+            <Switch>
               <Route path="/" component={Home} />
               <Route path="/auth" component={AuthPage} />
               <Route path="/explore" component={CourseDiscovery} />
@@ -118,18 +115,10 @@ function App() {
                   </ProtectedRoute>
                 )}
               </Route>
-              <Route path="/theme-settings">
-                {() => (
-                  <ProtectedRoute>
-                    <ThemeSettings />
-                  </ProtectedRoute>
-                )}
-              </Route>
               <Route component={NotFound} />
             </Switch>
           </Layout>
         </TooltipProvider>
-        </ThemeProvider>
       </AuthProvider>
     </QueryClientProvider>
   );
