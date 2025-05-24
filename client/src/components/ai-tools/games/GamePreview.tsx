@@ -69,7 +69,7 @@ const GamePreview: React.FC<GamePreviewProps> = ({ game, onBack }) => {
       case 'true-false':
         return (
           <div className="text-center p-8">
-            <Gamepad2 className="w-12 h-12 text-primary mx-auto mb-4" />
+            <GameController className="w-12 h-12 text-primary mx-auto mb-4" />
             <h3 className="text-lg font-semibold mb-2">True/False Game</h3>
             <p className="text-muted-foreground mb-4">
               This game type is available for download but preview is not implemented yet.
@@ -79,7 +79,7 @@ const GamePreview: React.FC<GamePreviewProps> = ({ game, onBack }) => {
       case 'drag-drop':
         return (
           <div className="text-center p-8">
-            <Gamepad2 className="w-12 h-12 text-primary mx-auto mb-4" />
+            <GameController className="w-12 h-12 text-primary mx-auto mb-4" />
             <h3 className="text-lg font-semibold mb-2">Drag & Drop Game</h3>
             <p className="text-muted-foreground mb-4">
               This game type is available for download but preview is not implemented yet.
@@ -89,7 +89,7 @@ const GamePreview: React.FC<GamePreviewProps> = ({ game, onBack }) => {
       case 'word-builder':
         return (
           <div className="text-center p-8">
-            <Gamepad2 className="w-12 h-12 text-primary mx-auto mb-4" />
+            <GameController className="w-12 h-12 text-primary mx-auto mb-4" />
             <h3 className="text-lg font-semibold mb-2">Word Builder Game</h3>
             <p className="text-muted-foreground mb-4">
               This game type is available for download but preview is not implemented yet.
@@ -99,7 +99,7 @@ const GamePreview: React.FC<GamePreviewProps> = ({ game, onBack }) => {
       case 'quiz-duel':
         return (
           <div className="text-center p-8">
-            <Gamepad2 className="w-12 h-12 text-primary mx-auto mb-4" />
+            <GameController className="w-12 h-12 text-primary mx-auto mb-4" />
             <h3 className="text-lg font-semibold mb-2">Quiz Duel Game</h3>
             <p className="text-muted-foreground mb-4">
               This game type is available for download but preview is not implemented yet.
@@ -109,7 +109,7 @@ const GamePreview: React.FC<GamePreviewProps> = ({ game, onBack }) => {
       case 'flashcard-blitz':
         return (
           <div className="text-center p-8">
-            <Gamepad2 className="w-12 h-12 text-primary mx-auto mb-4" />
+            <GameController className="w-12 h-12 text-primary mx-auto mb-4" />
             <h3 className="text-lg font-semibold mb-2">Flashcard Blitz Game</h3>
             <p className="text-muted-foreground mb-4">
               This game type is available for download but preview is not implemented yet.
@@ -119,7 +119,7 @@ const GamePreview: React.FC<GamePreviewProps> = ({ game, onBack }) => {
       default:
         return (
           <div className="text-center p-8">
-            <Gamepad2 className="w-12 h-12 text-primary mx-auto mb-4" />
+            <GameController className="w-12 h-12 text-primary mx-auto mb-4" />
             <h3 className="text-lg font-semibold mb-2">Unknown Game Type</h3>
             <p className="text-muted-foreground mb-4">
               This game type is not recognized.
