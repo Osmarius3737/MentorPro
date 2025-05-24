@@ -320,47 +320,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error fetching enrollment" });
     }
   });
-
+  
   apiRouter.post("/enrollments", async (req: Request, res: Response) => {
     try {
+      // Validate the input with schema
       const enrollmentData = insertEnrollmentSchema.parse(req.body);
+      const { userId, courseId } = enrollmentData;
       
-      // Check if user already enrolled
-      const existingEnrollment = await storage.getEnrollmentByCourseAndUser(
-        enrollmentData.courseId, 
-        enrollmentData.userId
-      );
-      
-      if (existingEnrollment) {
-        return res.status(400).json({ message: "User already enrolled in this course" });
+      if (!userId || !courseId) {
+        return res.status(400).json({ message: "Missing required fields: userId and courseId" });
       }
       
-      // Check if course exists and get price
-      const course = await storage.getCourseById(enrollmentData.courseId);
+      // Check if user is already enrolled
+      const existingEnrollment = await storage.getEnrollmentByCourseAndUser(courseId, userId);
+      if (existingEnrollment) {
+        return res.status(409).json({ message: "User is already enrolled in this course" });
+      }
+      
+      // Get course to verify it exists
+      const course = await storage.getCourseById(courseId);
       if (!course) {
         return res.status(404).json({ message: "Course not found" });
       }
       
-      // Check if user has enough currency
-      const user = await storage.getUser(enrollmentData.userId);
+      // Get user to verify it exists and has enough currency
+      const user = await storage.getUser(userId);
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
       
-      if (user.currency < course.price) {
+      if (course.price > 0 && user.currency < course.price) {
         return res.status(400).json({ message: "Insufficient currency" });
       }
       
+      // Create enrollment
+      const enrollment = await storage.createEnrollment({ userId, courseId });
+      
+      // Update course enrollment count
+      await storage.updateCourse(courseId, {
+        enrollmentCount: (course.enrollmentCount || 0) + 1
+      });
+      
       // Deduct currency from user if course is not free
       if (course.price > 0) {
-        await storage.updateUserCurrency(user.id, -course.price);
+        await storage.updateUser(userId, {
+          currency: user.currency - course.price
+        });
       }
       
-      // Create enrollment
-      const enrollment = await storage.createEnrollment(enrollmentData);
       res.status(201).json(enrollment);
     } catch (error) {
-      if (error instanceof z.ZodError) {
+      console.error("Error creating enrollment:", error);
+      res.status(500).json({ message: "Error creating enrollment" });
+    }
+  });
+
+  apiRouter.put("/enrollments/:id/progress", async (req: Request, res: Response) => {
+    try {
+      const enrollmentId = parseInt(req.params.id);
+      const { progress } = req.body;
+      
+      if (typeof progress !== 'number' || progress < 0 || progress > 100) {
+        return res.status(400).json({ message: "Progress must be a number between 0 and 100" });
+      }
+      
+      const updatedEnrollment = await storage.updateEnrollmentProgress(enrollmentId, progress);
+      
+      if (!updatedEnrollment) {
+        return res.status(404).json({ message: "Enrollment not found" });
+      }
+      
+      res.status(200).json(updatedEnrollment);
+    } catch (error) {
         return res.status(400).json({ message: error.errors });
       }
       res.status(500).json({ message: "Error creating enrollment" });
