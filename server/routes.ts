@@ -19,6 +19,7 @@ import {
 } from "@shared/schema";
 import aiRoutes from './routes/ai-routes';
 import gameRoutes from './routes/game-routes';
+import enrollmentRoutes from './routes/enrollment-routes';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const apiRouter = express.Router();
@@ -950,6 +951,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Register Educational Games routes
   apiRouter.use('/games', gameRoutes);
+  
+  // Register Enrollment routes
+  apiRouter.use(enrollmentRoutes);
   
   // Analyze content difficulty
   apiRouter.post("/ai/analyze-difficulty", async (req: Request, res: Response) => {

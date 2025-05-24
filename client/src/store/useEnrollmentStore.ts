@@ -45,7 +45,7 @@ const useEnrollmentStore = create<EnrollmentState>((set, get) => ({
         return [];
       }
       
-      const data = await apiRequest('/api/enrollments', { method: 'GET' });
+      const data = await apiRequest<Enrollment[]>('/api/enrollments');
       set({ enrollments: data, isLoading: false });
       return data;
     } catch (error) {
@@ -68,7 +68,7 @@ const useEnrollmentStore = create<EnrollmentState>((set, get) => ({
         return null;
       }
       
-      const data = await apiRequest(`/api/courses/${courseId}/enrollment`, { method: 'GET' });
+      const data = await apiRequest<Enrollment>(`/api/courses/${courseId}/enrollment`);
       set({ currentEnrollment: data, isLoading: false });
       return data;
     } catch (error) {
@@ -99,10 +99,9 @@ const useEnrollmentStore = create<EnrollmentState>((set, get) => ({
         return false;
       }
       
-      const enrollment = await apiRequest('/api/enroll', {
+      const enrollment = await apiRequest<Enrollment>('/api/enroll', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ courseId })
+        body: { courseId }
       });
       
       // Update local state
@@ -130,10 +129,9 @@ const useEnrollmentStore = create<EnrollmentState>((set, get) => ({
     try {
       set({ isLoading: true, error: null });
       
-      const updatedEnrollment = await apiRequest(`/api/enrollments/${enrollmentId}/progress`, {
+      const updatedEnrollment = await apiRequest<Enrollment>(`/api/enrollments/${enrollmentId}/progress`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ progress })
+        body: { progress }
       });
       
       // Update local state
@@ -162,7 +160,7 @@ const useEnrollmentStore = create<EnrollmentState>((set, get) => ({
     try {
       set({ isLoading: true, error: null });
       
-      const completedEnrollment = await apiRequest(`/api/enrollments/${enrollmentId}/complete`, {
+      const completedEnrollment = await apiRequest<Enrollment>(`/api/enrollments/${enrollmentId}/complete`, {
         method: 'PUT'
       });
       
@@ -192,7 +190,7 @@ const useEnrollmentStore = create<EnrollmentState>((set, get) => ({
     try {
       set({ isLoading: true, error: null });
       
-      const { progress } = await apiRequest(`/api/courses/${courseId}/calculate-progress`, {
+      const response = await apiRequest<{progress: number}>(`/api/courses/${courseId}/calculate-progress`, {
         method: 'POST'
       });
       
@@ -201,7 +199,7 @@ const useEnrollmentStore = create<EnrollmentState>((set, get) => ({
       // Refresh enrollment data after progress calculation
       get().fetchEnrollmentForCourse(courseId);
       
-      return progress;
+      return response.progress;
     } catch (error) {
       console.error('Failed to calculate course progress:', error);
       set({ 
