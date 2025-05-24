@@ -88,6 +88,7 @@ Structure your response as follows:
         system: systemPrompt
       });
       
+      // Get content from the response
       const content = response.content[0].text;
       if (!content) {
         throw new Error('Empty response from Anthropic');
