@@ -3,6 +3,8 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { requireAuth } from "./auth";
 import { z } from "zod";
+import { db } from './db';
+import { sql } from 'drizzle-orm';
 import {
   insertUserSchema,
   insertCategorySchema,
@@ -229,21 +231,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const courseId = parseInt(req.params.courseId);
       
-      // Direct SQL query to avoid icon column issue
-      const results = await db.execute(sql`
-        SELECT id, course_id as "courseId", title, content, "order", created_at as "createdAt", updated_at as "updatedAt"
-        FROM lessons
-        WHERE course_id = ${courseId}
-        ORDER BY "order"
-      `);
-      
-      // Add default icon value to results
-      const lessons = results.map(lesson => ({
-        ...lesson,
-        icon: 'BookOpen' // Default icon if missing
-      }));
-      
-      res.status(200).json(lessons);
+      // First, try with our regular storage method
+      try {
+        const lessons = await storage.getLessonsByCourse(courseId);
+        res.status(200).json(lessons);
+      } catch (error) {
+        console.log("Using backup method for lessons due to:", error);
+        
+        // If that fails, fallback to raw SQL query without the icon column
+        const fallbackResults = await db.execute(sql`
+          SELECT id, course_id as "courseId", title, content, "order", 
+                 created_at as "createdAt", updated_at as "updatedAt"
+          FROM lessons
+          WHERE course_id = ${courseId}
+          ORDER BY "order"
+        `);
+        
+        // Convert raw results to properly shaped objects
+        const processedLessons = Array.isArray(fallbackResults) 
+          ? fallbackResults.map(lesson => ({
+              ...lesson,
+              icon: 'BookOpen' // Add default icon
+            }))
+          : [];
+        
+        res.status(200).json(processedLessons);
+      }
     } catch (error) {
       console.error("Error fetching lessons:", error);
       res.status(500).json({ message: "Error fetching lessons" });

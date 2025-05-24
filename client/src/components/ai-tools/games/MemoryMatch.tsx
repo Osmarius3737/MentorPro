@@ -28,7 +28,7 @@ function createCards(pairs: Pair[]) {
 
 const MemoryMatch: React.FC<MemoryMatchProps> = ({ 
   title = 'Memory Match Game', 
-  pairs 
+  pairs = []
 }) => {
   const [cards, setCards] = useState(createCards(pairs));
   const [flippedCards, setFlippedCards] = useState<number[]>([]);
@@ -111,6 +111,18 @@ const MemoryMatch: React.FC<MemoryMatchProps> = ({
       });
     }
   }, [matchedPairs, pairs]);
+  
+  // If no pairs provided, show a message
+  if (!pairs || pairs.length === 0) {
+    return (
+      <div className="text-center p-8">
+        <h2 className="text-xl font-bold mb-4">Memory Match Game</h2>
+        <p className="text-muted-foreground">
+          No matching pairs available for this game.
+        </p>
+      </div>
+    );
+  }
   
   return (
     <div className="w-full max-w-3xl mx-auto">
