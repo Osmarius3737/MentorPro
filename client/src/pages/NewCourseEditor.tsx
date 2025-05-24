@@ -182,8 +182,8 @@ const NewCourseEditor = () => {
         theme: course.theme || 'galaxy'
       });
       
-      if (course.thumbnailUrl) {
-        setImagePreview(course.thumbnailUrl);
+      if (course.thumbnail) {
+        setImagePreview(course.thumbnail);
       }
     }
   }, [course, form]);
