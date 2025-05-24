@@ -201,9 +201,48 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
           </Card>
         );
         
+      case 'code':
+        return (
+          <Card key={index} className="mb-6 relative">
+            <div className="absolute top-4 right-4 z-10">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="rounded-full w-8 h-8 p-0"
+                onClick={() => toggleExplainer(index)}
+              >
+                <LightbulbIcon className="h-4 w-4 text-amber-500" />
+              </Button>
+            </div>
+            <CardContent className="p-6">
+              <pre className="bg-neutral-100 p-4 rounded-md overflow-x-auto">
+                <code>{block.content}</code>
+              </pre>
+            </CardContent>
+            {showExplainer === index && (
+              <div className="px-6 pb-6">
+                <ComplexityExplainer 
+                  content={block.content} 
+                  contentType="code" 
+                />
+              </div>
+            )}
+          </Card>
+        );
+        
       case 'quiz':
         return (
-          <Card key={index} className="mb-6">
+          <Card key={index} className="mb-6 relative">
+            <div className="absolute top-4 right-4 z-10">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="rounded-full w-8 h-8 p-0"
+                onClick={() => toggleExplainer(index)}
+              >
+                <LightbulbIcon className="h-4 w-4 text-amber-500" />
+              </Button>
+            </div>
             <CardContent className="p-6">
               <h3 className="text-xl font-semibold mb-4">Quiz</h3>
               {block.questions.map((question: QuizQuestion, qIndex: number) => (
@@ -253,6 +292,14 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
                 )}
               </Button>
             </CardContent>
+            {showExplainer === index && (
+              <div className="px-6 pb-6 mt-3">
+                <ComplexityExplainer 
+                  content={block.questions.map(q => q.question + '\n' + q.options.join('\n')).join('\n\n')} 
+                  contentType="quiz" 
+                />
+              </div>
+            )}
           </Card>
         );
         
