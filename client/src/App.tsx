@@ -18,6 +18,7 @@ import CurrencyStore from "@/pages/CurrencyStore";
 import Profile from "@/pages/Profile";
 import AuthPage from "@/pages/AuthPage";
 import AIContentAdjuster from "@/pages/AIContentAdjuster";
+import AISettings from "@/pages/AISettings";
 
 import NotFound from "@/pages/not-found";
 
@@ -94,6 +95,13 @@ function App() {
                 {(params) => (
                   <ProtectedRoute>
                     <AIContentAdjuster />
+                  </ProtectedRoute>
+                )}
+              </Route>
+              <Route path="/ai-settings">
+                {() => (
+                  <ProtectedRoute>
+                    <AISettings />
                   </ProtectedRoute>
                 )}
               </Route>
