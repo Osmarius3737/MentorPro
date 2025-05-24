@@ -81,28 +81,32 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({ minimal = false }) => {
         </DropdownMenuItem>
         
         <DropdownMenuItem 
-          className="flex items-center cursor-not-allowed opacity-50" 
-          disabled
+          className="flex items-center cursor-pointer" 
+          onClick={() => setTheme('pixelrpg')}
         >
           <div className="flex items-center gap-2 w-full">
             <span className="flex h-5 w-5 items-center justify-center rounded-md bg-emerald-900">
               <Wand2 className="h-3 w-3 text-emerald-300" />
             </span>
             <span>Pixel RPG</span>
-            <span className="ml-auto text-xs text-muted-foreground">Soon</span>
+            {theme === 'pixelrpg' && (
+              <span className="ml-auto flex h-4 w-4 items-center justify-center">✓</span>
+            )}
           </div>
         </DropdownMenuItem>
         
         <DropdownMenuItem 
-          className="flex items-center cursor-not-allowed opacity-50" 
-          disabled
+          className="flex items-center cursor-pointer" 
+          onClick={() => setTheme('dna')}
         >
           <div className="flex items-center gap-2 w-full">
             <span className="flex h-5 w-5 items-center justify-center rounded-md bg-blue-900">
               <Settings2 className="h-3 w-3 text-blue-300" />
             </span>
             <span>DNA Helix</span>
-            <span className="ml-auto text-xs text-muted-foreground">Soon</span>
+            {theme === 'dna' && (
+              <span className="ml-auto flex h-4 w-4 items-center justify-center">✓</span>
+            )}
           </div>
         </DropdownMenuItem>
         
