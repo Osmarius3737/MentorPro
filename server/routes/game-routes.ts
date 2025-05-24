@@ -9,7 +9,9 @@ const gameRouter = Router();
  */
 gameRouter.post('/generate', async (req: Request, res: Response) => {
   try {
-    const { prompt, gameType, difficulty, numItems } = req.body;
+    console.log('Game generation request body:', req.body);
+    
+    let { prompt, gameType, difficulty, numItems } = req.body;
     
     if (!prompt) {
       return res.status(400).json({ 
@@ -18,17 +20,33 @@ gameRouter.post('/generate', async (req: Request, res: Response) => {
       });
     }
     
-    // Make sure we can handle gameType correctly, even if it doesn't match precisely
+    // Make sure we have a valid game type
     const validGameType = Object.values(GameType).find(type => 
       type === gameType || type.toLowerCase() === gameType.toLowerCase()
     ) || GameType.MEMORY_MATCH;
     
-    console.log('Game generation request:', { prompt, gameType, validGameType, difficulty, numItems });
+    // Make sure we have a valid difficulty
+    const validDifficulty = ['beginner', 'intermediate', 'advanced'].includes(difficulty) 
+      ? difficulty 
+      : 'intermediate';
     
+    // Make sure numItems is a valid number
+    const validNumItems = typeof numItems === 'number' && numItems > 0 && numItems <= 20 
+      ? numItems 
+      : 8;
+    
+    console.log('Validated game generation request:', { 
+      prompt, 
+      gameType: validGameType, 
+      difficulty: validDifficulty, 
+      numItems: validNumItems 
+    });
+    
+    // Use the game generator with validated inputs
     const game = await gameGenerator.generateGame(prompt, {
       gameType: validGameType as GameType,
-      difficulty: difficulty || 'intermediate',
-      numItems: numItems || 8
+      difficulty: validDifficulty as 'beginner' | 'intermediate' | 'advanced',
+      numItems: validNumItems
     });
     
     return res.status(200).json({
