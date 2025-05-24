@@ -1,54 +1,52 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { ThemeConfig, defaultThemeId, getThemeById } from './courseThemes';
+import React, { createContext, useState, useContext, useEffect } from 'react';
+import { ThemeConfig, getThemeById, defaultThemeId } from './courseThemes';
 
+// Theme context type definition
 interface ThemeContextType {
   currentThemeId: string;
   currentTheme: ThemeConfig;
   setTheme: (themeId: string) => void;
 }
 
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+// Create context with default values
+const ThemeContext = createContext<ThemeContextType>({
+  currentThemeId: defaultThemeId,
+  currentTheme: getThemeById(defaultThemeId),
+  setTheme: () => {},
+});
 
+// Theme provider component
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentThemeId, setCurrentThemeId] = useState<string>(defaultThemeId);
-  const [currentTheme, setCurrentTheme] = useState<ThemeConfig>(getThemeById(defaultThemeId));
+  // Get theme from localStorage or use default
+  const [currentThemeId, setCurrentThemeId] = useState<string>(() => {
+    const savedTheme = localStorage.getItem('course-theme');
+    return savedTheme || defaultThemeId;
+  });
 
-  // Load saved theme from local storage on mount
+  const currentTheme = getThemeById(currentThemeId);
+
+  // Update theme in localStorage when changed
   useEffect(() => {
-    const savedTheme = localStorage.getItem('course-theme-id');
-    if (savedTheme) {
-      setCurrentThemeId(savedTheme);
-      setCurrentTheme(getThemeById(savedTheme));
-    }
-  }, []);
+    localStorage.setItem('course-theme', currentThemeId);
+  }, [currentThemeId]);
 
-  // Function to change the theme
+  // Theme setter function
   const setTheme = (themeId: string) => {
     setCurrentThemeId(themeId);
-    setCurrentTheme(getThemeById(themeId));
-    localStorage.setItem('course-theme-id', themeId);
-  };
-
-  const value = {
-    currentThemeId,
-    currentTheme,
-    setTheme
   };
 
   return (
-    <ThemeContext.Provider value={value}>
+    <ThemeContext.Provider value={{ currentThemeId, currentTheme, setTheme }}>
       {children}
     </ThemeContext.Provider>
   );
 };
 
-// Custom hook to use the theme context
+// Custom hook for using the theme context
 export const useTheme = (): ThemeContextType => {
   const context = useContext(ThemeContext);
-  
-  if (context === undefined) {
+  if (!context) {
     throw new Error('useTheme must be used within a ThemeProvider');
   }
-  
   return context;
 };

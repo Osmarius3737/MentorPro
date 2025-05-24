@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Layout from "@/components/Layout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { AuthProvider } from "@/components/AuthProvider";
+import { ThemeProvider } from "./theme/ThemeContext";
 import Home from "@/pages/Home";
 import CourseDiscovery from "@/pages/CourseDiscovery";
 import CourseDetail from "@/pages/CourseDetail";
@@ -28,10 +29,11 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Layout>
-            <Switch>
+        <ThemeProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Layout>
+              <Switch>
               <Route path="/" component={Home} />
               <Route path="/auth" component={AuthPage} />
               <Route path="/explore" component={CourseDiscovery} />
@@ -118,7 +120,8 @@ function App() {
               <Route component={NotFound} />
             </Switch>
           </Layout>
-        </TooltipProvider>
+          </TooltipProvider>
+        </ThemeProvider>
       </AuthProvider>
     </QueryClientProvider>
   );
