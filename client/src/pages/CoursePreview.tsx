@@ -1,53 +1,35 @@
-import { useEffect, useState, useRef } from 'react';
-import { useRoute, Link } from 'wouter';
+import { useEffect, useState } from 'react';
+import { useRoute, Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { 
-  Card, 
-  CardContent, 
-  CardFooter, 
-  CardHeader,
-  CardTitle 
-} from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import useCourseStore from '@/store/useCourseStore';
 import useUserStore from '@/store/useUserStore';
-import useAuthStore from '@/store/useAuthStore';
-import { EnrollmentButton } from '@/components/EnrollmentButton';
-import { EnrollmentProgress } from '@/components/EnrollmentProgress';
 import { useAuth } from '@/components/AuthProvider';
+import { apiRequest } from '@/lib/queryClient';
 import { 
-  Clock, 
   BookOpen, 
-  User, 
+  User as UserIcon, 
   Star, 
-  Calendar, 
-  ChevronRight,
   AlertCircle,
   PlayCircle,
-  Award,
   CheckCircle2,
   Lock,
-  BarChart4,
-  MessageCircle,
-  Heart,
-  Share2
+  Trophy,
+  ArrowRight,
+  Sparkles
 } from 'lucide-react';
 
 const CoursePreview = () => {
   const [match, params] = useRoute('/courses/:id');
+  const [, navigate] = useLocation();
   const courseId = match ? parseInt(params.id) : null;
   const { toast } = useToast();
-  const { user, isAuthenticated } = useAuthStore();
-  const [enrolling, setEnrolling] = useState(false);
-  const headerRef = useRef<HTMLDivElement>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [activeTab, setActiveTab] = useState("overview");
-  const [isBookmarked, setIsBookmarked] = useState(false);
+  const { user, isAuthenticated } = useAuth();
+  const [joining, setJoining] = useState(false);
   
   const { 
     currentCourse, 
@@ -61,19 +43,21 @@ const CoursePreview = () => {
   
   const { 
     enrolledCourses, 
-    fetchEnrolledCourses, 
-    enrollInCourse 
+    fetchEnrolledCourses 
   } = useUserStore();
 
-  // Check if user is enrolled
-  const isEnrolled = enrolledCourses.some(
+  // Check if user is already in the course
+  const isJoined = enrolledCourses.some(
     enrollment => enrollment.courseId === courseId
   );
 
-  // Get enrollment details if enrolled
-  const enrollmentDetails = enrolledCourses.find(
+  // Get enrollment progress details if joined
+  const progressDetails = enrolledCourses.find(
     enrollment => enrollment.courseId === courseId
   );
+
+  // Course completion percentage
+  const completionPercentage = progressDetails?.progress || 0;
 
   useEffect(() => {
     if (courseId) {
@@ -89,30 +73,330 @@ const CoursePreview = () => {
       clearCurrentCourse();
     };
   }, [courseId, isAuthenticated, fetchCourseWithDetails, fetchLessonsForCourse, fetchEnrolledCourses, clearCurrentCourse]);
-
-  // Handle scroll for the progress bar
-  useEffect(() => {
-    const handleScroll = () => {
-      if (!headerRef.current) return;
-      
-      const windowHeight = window.innerHeight;
-      const documentHeight = document.documentElement.scrollHeight;
-      const scrollTop = window.scrollY;
-      
-      // Calculate progress percentage
-      const scrollPercentage = (scrollTop / (documentHeight - windowHeight)) * 100;
-      setScrollProgress(Math.min(scrollPercentage, 100));
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
-
-  const handleEnroll = async () => {
+  
+  // Simplified join course function that replaces enrollment
+  const handleJoinCourse = async () => {
     if (!isAuthenticated) {
       toast({
+        title: "Sign in required",
+        description: "Please sign in to join this course.",
+        variant: "default",
+      });
+      return;
+    }
+
+    if (isJoined) {
+      // If already joined, go to first lesson
+      if (currentLessons && currentLessons.length > 0) {
+        navigate(`/courses/${courseId}/lessons/${currentLessons[0].id}`);
+      }
+      return;
+    }
+
+    try {
+      setJoining(true);
+      
+      // Use the API directly instead of the enrollment store
+      await apiRequest('POST', '/api/enrollments', {
+        userId: user.id,
+        courseId
+      });
+      
+      toast({
+        title: "You've joined the course!",
+        description: "Ready to start learning? Let's go!",
+      });
+      
+      // Refresh enrollments
+      fetchEnrolledCourses();
+      
+      // Redirect to first lesson
+      if (currentLessons && currentLessons.length > 0) {
+        navigate(`/courses/${courseId}/lessons/${currentLessons[0].id}`);
+      }
+    } catch (error) {
+      // Check if error is "already enrolled"
+      if (error.message && error.message.includes("already enrolled")) {
+        toast({
+          title: "You're already in this course",
+          description: "Let's continue learning!",
+        });
+        
+        // Redirect to first lesson
+        if (currentLessons && currentLessons.length > 0) {
+          navigate(`/courses/${courseId}/lessons/${currentLessons[0].id}`);
+        }
+      } else {
+        toast({
+          title: "Couldn't join course",
+          description: "Please try again later.",
+          variant: "destructive",
+        });
+      }
+    } finally {
+      setJoining(false);
+    }
+  };
+
+  // Loading state UI
+  if (isLoading) {
+    return (
+      <div className="max-w-4xl mx-auto p-4 sm:p-6">
+        <div className="animate-pulse">
+          <div className="h-10 bg-primary/10 rounded-xl w-3/4 mb-6"></div>
+          <div className="h-6 bg-primary/10 rounded-xl w-1/2 mb-8"></div>
+          <div className="grid grid-cols-1 gap-6">
+            <div className="h-[300px] bg-primary/10 rounded-xl mb-6"></div>
+            <div className="h-20 bg-primary/10 rounded-xl mb-4"></div>
+            <div className="h-20 bg-primary/10 rounded-xl"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state UI
+  if (error || !currentCourse) {
+    return (
+      <div className="max-w-4xl mx-auto p-4 sm:p-6">
+        <Card className="text-center p-8 border-border/50 shadow-md">
+          <CardContent className="pt-6 flex flex-col items-center">
+            <AlertCircle className="h-16 w-16 text-red-500 mb-4" />
+            <h1 className="text-2xl font-bold mb-2">Oops! Course Not Found</h1>
+            <p className="text-muted-foreground mb-6">
+              We couldn't find the course you're looking for.
+            </p>
+            <Button asChild>
+              <Link href="/explore">Back to Courses</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Find the first uncompleted lesson
+  const firstUncompletedLesson = currentLessons.find(lesson => {
+    const lessonProgress = progressDetails?.lessonProgress?.find(
+      progress => progress.lessonId === lesson.id
+    );
+    return !lessonProgress?.completed;
+  }) || currentLessons[0];
+
+  return (
+    <div className="max-w-4xl mx-auto p-4 sm:p-6 animate-in fade-in duration-500">
+      {/* Course header with category and badge */}
+      <div className="mb-8">
+        <div className="flex items-center gap-3 mb-3">
+          <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 px-3 py-1">
+            {currentCourse.category?.name || "Course"}
+          </Badge>
+          
+          {currentCourse.rating > 0 && (
+            <div className="flex items-center text-sm text-muted-foreground">
+              <Star className="mr-1 h-4 w-4 fill-yellow-400 text-yellow-400" /> 
+              <span>{currentCourse.rating.toFixed(1)}</span>
+            </div>
+          )}
+          
+          <div className="flex items-center text-sm text-muted-foreground">
+            <User className="mr-1 h-4 w-4" />
+            <span>{currentCourse.enrollmentCount} learners</span>
+          </div>
+        </div>
+        
+        {/* Course title */}
+        <h1 className="text-3xl md:text-4xl font-bold mb-3">{currentCourse.title}</h1>
+        
+        {/* Author information */}
+        <div className="flex items-center mb-6">
+          <Avatar className="h-8 w-8 mr-2 border-2 border-background">
+            <AvatarImage src={currentCourse.author?.avatar} />
+            <AvatarFallback>{currentCourse.author?.displayName?.[0] || 'U'}</AvatarFallback>
+          </Avatar>
+          <span className="text-sm text-muted-foreground">Created by <span className="font-medium text-foreground">{currentCourse.author?.displayName || 'Unknown'}</span></span>
+        </div>
+      </div>
+      
+      {/* Course image */}
+      {currentCourse.thumbnail && (
+        <div className="mb-8 aspect-video rounded-2xl overflow-hidden shadow-lg border border-border/40">
+          <img 
+            src={currentCourse.thumbnail} 
+            alt={currentCourse.title} 
+            className="w-full h-full object-cover"
+          />
+        </div>
+      )}
+      
+      {/* Course description */}
+      <Card className="mb-8 bg-white border-border/40 shadow-sm overflow-hidden">
+        <CardContent className="p-6">
+          <h2 className="text-xl font-semibold mb-3">About This Course</h2>
+          <p className="text-muted-foreground">{currentCourse.description}</p>
+          
+          {/* Course stats */}
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-6">
+            <div className="flex items-center">
+              <BookOpen className="h-5 w-5 text-primary mr-2" />
+              <div>
+                <div className="text-sm font-medium">{currentLessons.length} Lessons</div>
+                <div className="text-xs text-muted-foreground">Complete curriculum</div>
+              </div>
+            </div>
+            
+            <div className="flex items-center">
+              <Trophy className="h-5 w-5 text-primary mr-2" />
+              <div>
+                <div className="text-sm font-medium">All Levels</div>
+                <div className="text-xs text-muted-foreground">Beginner friendly</div>
+              </div>
+            </div>
+            
+            <div className="flex items-center">
+              <Star className="h-5 w-5 text-primary mr-2" />
+              <div>
+                <div className="text-sm font-medium">
+                  {currentCourse.price > 0 ? `${currentCourse.price} Points` : 'Free'}
+                </div>
+                <div className="text-xs text-muted-foreground">Full access</div>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      
+      {/* Progress and join button */}
+      <Card className="mb-8 border-border/40 shadow-sm overflow-hidden bg-white">
+        <CardContent className="p-6">
+          {isJoined ? (
+            <>
+              <div className="mb-4">
+                <div className="flex justify-between items-center mb-2">
+                  <h3 className="font-medium">Your Progress</h3>
+                  <span className="text-sm text-muted-foreground">{Math.round(completionPercentage)}% Complete</span>
+                </div>
+                <Progress value={completionPercentage} className="h-2" />
+              </div>
+              
+              <Button 
+                className="w-full py-6 text-lg bg-primary hover:bg-primary/90 transition-all" 
+                onClick={handleJoinCourse}
+              >
+                <PlayCircle className="mr-2 h-5 w-5" />
+                {completionPercentage > 0 ? 'Continue Learning' : 'Start Learning'}
+              </Button>
+            </>
+          ) : (
+            <Button 
+              className="w-full py-6 text-lg bg-primary hover:bg-primary/90 transition-all" 
+              onClick={handleJoinCourse}
+              disabled={joining}
+            >
+              {joining ? (
+                <>
+                  <div className="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-white border-r-transparent"></div>
+                  Joining...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="mr-2 h-5 w-5" />
+                  Join Course
+                </>
+              )}
+            </Button>
+          )}
+        </CardContent>
+      </Card>
+      
+      {/* Lesson list */}
+      <div className="mb-8">
+        <h2 className="text-xl font-semibold mb-4">Course Content</h2>
+        <div className="space-y-3">
+          {currentLessons.map((lesson, index) => {
+            // Check if lesson is completed (if user is joined)
+            const lessonProgress = progressDetails?.lessonProgress?.find(
+              progress => progress.lessonId === lesson.id
+            );
+            const isCompleted = lessonProgress?.completed || false;
+            
+            return (
+              <Card 
+                key={lesson.id} 
+                className={`border-border/40 shadow-sm overflow-hidden transition-all hover:shadow-md ${
+                  isCompleted ? 'bg-green-50/50' : 'bg-white'
+                }`}
+              >
+                <CardContent className="p-4 flex items-center justify-between">
+                  <div className="flex items-center">
+                    <div className="flex-shrink-0 mr-3">
+                      {isCompleted ? (
+                        <CheckCircle2 className="h-6 w-6 text-green-500" />
+                      ) : (
+                        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary font-medium text-xs">
+                          {index + 1}
+                        </div>
+                      )}
+                    </div>
+                    <div>
+                      <h3 className="font-medium">{lesson.title}</h3>
+                      <p className="text-sm text-muted-foreground truncate">
+                        {lesson.content ? 
+                          (lesson.content.length > 50 ? `${lesson.content.substring(0, 50)}...` : lesson.content) : 
+                          "Start this lesson to see content"
+                        }
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <Button 
+                    asChild
+                    variant={isJoined ? "ghost" : "outline"} 
+                    size="sm" 
+                    className="ml-2 flex-shrink-0"
+                  >
+                    <Link href={`/courses/${courseId}/lessons/${lesson.id}`}>
+                      {isJoined ? (
+                        <ArrowRight className="h-4 w-4" />
+                      ) : (
+                        <Lock className="h-4 w-4" />
+                      )}
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </div>
+      
+      {/* Start button - bottom fixed on mobile */}
+      <div className="md:hidden fixed bottom-0 left-0 right-0 p-4 bg-background border-t border-border z-10">
+        <Button 
+          className="w-full py-6 text-lg bg-primary hover:bg-primary/90" 
+          onClick={handleJoinCourse}
+          disabled={joining}
+        >
+          {isJoined ? (
+            <>
+              <PlayCircle className="mr-2 h-5 w-5" />
+              {completionPercentage > 0 ? 'Continue Learning' : 'Start Learning'}
+            </>
+          ) : joining ? (
+            <>
+              <div className="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-white border-r-transparent"></div>
+              Joining...
+            </>
+          ) : (
+            <>
+              <Sparkles className="mr-2 h-5 w-5" />
+              Join Course
+            </>
+          )}
+        </Button>
+      </div>
+    </div>
+  );
         title: "Authentication Required",
         description: "Please log in or register to enroll in this course.",
         variant: "destructive",
