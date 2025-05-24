@@ -97,7 +97,7 @@ const Planet: React.FC<{
         >
           <div className="flex items-center justify-center">
             {isLocked ? (
-              <LockClosed className="h-4 w-4" />
+              <Lock className="h-4 w-4" />
             ) : isCompleted ? (
               <CheckCircle className="h-5 w-5" />
             ) : (
@@ -247,12 +247,12 @@ export const GalaxyView: React.FC<GalaxyViewProps> = ({
         })}
       </div>
       
-      <style jsx>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         @keyframes twinkle {
           0% { opacity: 0.2; }
           100% { opacity: 0.8; }
         }
-      `}</style>
+      `}} />
     </div>
   );
 };
