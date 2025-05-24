@@ -119,8 +119,8 @@ export default function AuthPage() {
           </div>
           
           <div className="space-y-6">
-            <div className="flex items-start">
-              <div className="mr-5 p-3 bg-primary/10 rounded-full">
+            <div className="flex items-start auth-container">
+              <div className="mr-5 auth-hero-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
                   <circle cx="12" cy="12" r="10"></circle>
                   <path d="M12 16v-4"></path>
@@ -133,8 +133,8 @@ export default function AuthPage() {
               </div>
             </div>
             
-            <div className="flex items-start">
-              <div className="mr-5 p-3 bg-primary/10 rounded-full">
+            <div className="flex items-start auth-container">
+              <div className="mr-5 auth-hero-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
                   <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path>
                   <path d="m9 12 2 2 4-4"></path>
@@ -146,8 +146,8 @@ export default function AuthPage() {
               </div>
             </div>
             
-            <div className="flex items-start">
-              <div className="mr-5 p-3 bg-primary/10 rounded-full">
+            <div className="flex items-start auth-container">
+              <div className="mr-5 auth-hero-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
                   <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
                   <circle cx="9" cy="7" r="4"></circle>
@@ -252,26 +252,53 @@ export default function AuthPage() {
                 </CardFooter>
               </TabsContent>
 
-            {/* Register Tab */}
-            <TabsContent value="register">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-2xl font-bold tracking-tight">Create your account</CardTitle>
-                <CardDescription className="text-foreground/60">
-                  Join our learning community today
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Form {...registerForm}>
-                  <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
+              {/* Register Tab */}
+              <TabsContent value="register">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-2xl font-bold tracking-tight">Create your account</CardTitle>
+                  <CardDescription className="text-foreground/60">
+                    Join our learning community today
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Form {...registerForm}>
+                    <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                          control={registerForm.control}
+                          name="firstName"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-foreground/80">First Name</FormLabel>
+                              <FormControl>
+                                <Input placeholder="John" className="input-clean" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={registerForm.control}
+                          name="lastName"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-foreground/80">Last Name</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Doe" className="input-clean" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
                       <FormField
                         control={registerForm.control}
-                        name="firstName"
+                        name="email"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-foreground/80">First Name</FormLabel>
+                            <FormLabel className="text-foreground/80">Email</FormLabel>
                             <FormControl>
-                              <Input placeholder="John" className="input-clean" {...field} />
+                              <Input placeholder="you@example.com" className="input-clean" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -279,89 +306,63 @@ export default function AuthPage() {
                       />
                       <FormField
                         control={registerForm.control}
-                        name="lastName"
+                        name="password"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-foreground/80">Last Name</FormLabel>
+                            <FormLabel className="text-foreground/80">Password</FormLabel>
                             <FormControl>
-                              <Input placeholder="Doe" className="input-clean" {...field} />
+                              <Input type="password" placeholder="••••••" className="input-clean" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
-                    </div>
-                    <FormField
-                      control={registerForm.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-foreground/80">Email</FormLabel>
-                          <FormControl>
-                            <Input placeholder="you@example.com" className="input-clean" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={registerForm.control}
-                      name="password"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-foreground/80">Password</FormLabel>
-                          <FormControl>
-                            <Input type="password" placeholder="••••••" className="input-clean" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={registerForm.control}
-                      name="confirmPassword"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-foreground/80">Confirm Password</FormLabel>
-                          <FormControl>
-                            <Input type="password" placeholder="••••••" className="input-clean" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <Button 
-                      type="submit" 
-                      className="w-full btn-pulse shadow-md mt-6" 
-                      size="lg"
-                      disabled={registerMutation.isPending}
+                      <FormField
+                        control={registerForm.control}
+                        name="confirmPassword"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-foreground/80">Confirm Password</FormLabel>
+                            <FormControl>
+                              <Input type="password" placeholder="••••••" className="input-clean" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <Button 
+                        type="submit" 
+                        className="w-full btn-pulse shadow-md mt-6" 
+                        size="lg"
+                        disabled={registerMutation.isPending}
+                      >
+                        {registerMutation.isPending ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Creating account...
+                          </>
+                        ) : (
+                          "Create Account"
+                        )}
+                      </Button>
+                    </form>
+                  </Form>
+                </CardContent>
+                <CardFooter className="flex flex-col space-y-4 pt-0">
+                  <div className="text-sm text-center text-foreground/70">
+                    Already have an account?{' '}
+                    <button 
+                      className="text-primary font-medium hover:underline cursor-pointer transition-all duration-200" 
+                      onClick={() => setActiveTab('login')}
                     >
-                      {registerMutation.isPending ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Creating account...
-                        </>
-                      ) : (
-                        "Create Account"
-                      )}
-                    </Button>
-                  </form>
-                </Form>
-              </CardContent>
-              <CardFooter className="flex flex-col space-y-4 pt-0">
-                <div className="text-sm text-center text-foreground/70">
-                  Already have an account?{' '}
-                  <button 
-                    className="text-primary font-medium hover:underline cursor-pointer transition-all duration-200" 
-                    onClick={() => setActiveTab('login')}
-                  >
-                    Log in instead
-                  </button>
-                </div>
-              </CardFooter>
-            </TabsContent>
-          </Tabs>
-        </Card>
+                      Log in instead
+                    </button>
+                  </div>
+                </CardFooter>
+              </TabsContent>
+            </Tabs>
+          </Card>
+        </div>
       </div>
     </div>
   );
