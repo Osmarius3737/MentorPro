@@ -239,6 +239,7 @@ const LessonEditor = ({
         title,
         content: { blocks },
         order: lesson?.order || lessonOrder,
+        icon: icon, // Include the icon in the lesson data
       };
       
       if (lesson) {
@@ -381,17 +382,47 @@ const LessonEditor = ({
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="mb-6">
-            <label htmlFor="title" className="block text-sm font-medium text-neutral-700 mb-1">
-              Lesson Title
-            </label>
-            <Input
-              id="title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Enter lesson title"
-              className="w-full"
-            />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div>
+              <label htmlFor="title" className="block text-sm font-medium text-foreground/80 mb-1">
+                Lesson Title
+              </label>
+              <Input
+                id="title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Enter lesson title"
+                className="w-full"
+              />
+            </div>
+            
+            <div>
+              <label htmlFor="icon" className="block text-sm font-medium text-foreground/80 mb-1">
+                Lesson Icon
+              </label>
+              <Select value={icon} onValueChange={setIcon}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select an icon" />
+                </SelectTrigger>
+                <SelectContent>
+                  {lessonIcons.map((iconOption) => (
+                    <SelectItem key={iconOption.value} value={iconOption.value} className="flex items-center">
+                      <div className="flex items-center">
+                        <span className="mr-2 text-primary">{iconOption.icon}</span>
+                        <span>{iconOption.label}</span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              
+              <div className="mt-3 flex justify-center">
+                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
+                  {lessonIcons.find(i => i.value === icon)?.icon || 
+                   <FileText className="h-6 w-6 text-primary" />}
+                </div>
+              </div>
+            </div>
           </div>
           
           <div className="flex items-center justify-between mb-4">
