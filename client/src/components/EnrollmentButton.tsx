@@ -24,28 +24,38 @@ export function EnrollmentButton({ courseId, className = '' }: EnrollmentButtonP
     error 
   } = useEnrollmentStore();
 
+  // Check for enrollment changes whenever currentEnrollment updates
+  useEffect(() => {
+    if (currentEnrollment && currentEnrollment.courseId === courseId) {
+      setIsEnrolled(true);
+    }
+  }, [currentEnrollment, courseId]);
+
+  // Main effect to check enrollment status
   useEffect(() => {
     async function checkEnrollment() {
       if (isAuthenticated && user) {
         setIsLoading(true);
         try {
+          // First try to get the enrollment directly
           const enrollment = await fetchEnrollmentForCourse(courseId);
           
-          // If the API returns a 400 with "already enrolled" message, consider the user enrolled
-          setIsEnrolled(!!enrollment);
+          if (enrollment) {
+            console.log('Found enrollment:', enrollment);
+            setIsEnrolled(true);
+            setIsLoading(false);
+            return;
+          }
           
-          // Additionally check if the current error message indicates already enrolled
+          // Check global error state for "already enrolled" messages
           const state = useEnrollmentStore.getState();
-          if (state.error && state.error.includes("already enrolled")) {
+          if (state.error && state.error.toLowerCase().includes("already enrolled")) {
+            console.log('Found "already enrolled" error message');
             setIsEnrolled(true);
             // Clear the error since we're handling it
             state.setError(null);
           }
           
-          // Force a check after any enrollment operations
-          if (currentEnrollment && currentEnrollment.courseId === parseInt(courseId.toString())) {
-            setIsEnrolled(true);
-          }
         } catch (err) {
           console.error('Error checking enrollment status:', err);
         } finally {
@@ -82,7 +92,21 @@ export function EnrollmentButton({ courseId, className = '' }: EnrollmentButtonP
     
     setIsLoading(true);
     try {
-      // Pass the user ID directly to ensure it's available
+      // First check if already enrolled to avoid unnecessary API calls
+      const checkEnrollment = await fetchEnrollmentForCourse(courseId);
+      if (checkEnrollment) {
+        console.log('Already enrolled, updating UI');
+        setIsEnrolled(true);
+        toast({
+          title: 'Already Enrolled',
+          description: 'You are already enrolled in this course.',
+          variant: 'default',
+        });
+        setIsLoading(false);
+        return;
+      }
+      
+      // Proceed with enrollment
       const result = await enrollInCourse(courseId);
       if (result) {
         setIsEnrolled(true);
@@ -92,13 +116,25 @@ export function EnrollmentButton({ courseId, className = '' }: EnrollmentButtonP
           variant: 'default',
         });
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error enrolling in course:', err);
-      toast({
-        title: 'Enrollment Failed',
-        description: 'Could not enroll in this course. Please try again later.',
-        variant: 'destructive',
-      });
+      
+      // Check if the error indicates the user is already enrolled
+      if (err.message && err.message.toLowerCase().includes('already enrolled')) {
+        console.log('Caught "already enrolled" error');
+        setIsEnrolled(true);
+        toast({
+          title: 'Already Enrolled',
+          description: 'You are already enrolled in this course.',
+          variant: 'default',
+        });
+      } else {
+        toast({
+          title: 'Enrollment Failed',
+          description: 'Could not enroll in this course. Please try again later.',
+          variant: 'destructive',
+        });
+      }
     } finally {
       setIsLoading(false);
     }
