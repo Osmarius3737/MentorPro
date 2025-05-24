@@ -61,6 +61,17 @@ const defaultQuizQuestion = {
   correctOptionIndex: 0
 };
 
+// Predefined icon options for lessons
+const lessonIcons = [
+  { value: 'book', label: 'Book', icon: <FileText className="h-5 w-5" /> },
+  { value: 'video', label: 'Video', icon: <Video className="h-5 w-5" /> },
+  { value: 'music', label: 'Audio', icon: <Music className="h-5 w-5" /> },
+  { value: 'image', label: 'Image', icon: <Image className="h-5 w-5" /> },
+  { value: 'lab', label: 'Lab', icon: <HelpCircle className="h-5 w-5" /> },
+  { value: 'quiz', label: 'Quiz', icon: <HelpCircle className="h-5 w-5" /> },
+  { value: 'code', label: 'Code', icon: <FileText className="h-5 w-5" /> },
+];
+
 const LessonEditor = ({ 
   courseId, 
   lesson, 
@@ -70,6 +81,7 @@ const LessonEditor = ({
 }: LessonEditorProps) => {
   const { toast } = useToast();
   const [title, setTitle] = useState(lesson?.title || '');
+  const [icon, setIcon] = useState(lesson?.icon || 'book'); // Default icon is 'book'
   const [blocks, setBlocks] = useState<LessonBlock[]>(
     lesson?.content.blocks || [{ ...defaultBlock }]
   );
