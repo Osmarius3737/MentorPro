@@ -62,7 +62,7 @@ const LessonView = () => {
         description: "Please log in to view lesson content.",
         variant: "destructive",
       });
-      setLocation('/login');
+      setLocation('/auth');
       return;
     }
 

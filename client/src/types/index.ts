@@ -77,6 +77,7 @@ export type LessonBlock =
   | { type: 'image'; url: string; alt: string }
   | { type: 'video'; url: string }
   | { type: 'audio'; url: string }
+  | { type: 'code'; content: string }
   | { type: 'quiz'; questions: QuizQuestion[] };
 
 export interface QuizQuestion {
