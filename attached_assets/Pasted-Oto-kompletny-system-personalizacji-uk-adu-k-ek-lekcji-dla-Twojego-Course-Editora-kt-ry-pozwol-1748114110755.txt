@@ -1,0 +1,188 @@
+Oto **kompletny system personalizacji układu kółek-lekcji** dla Twojego Course Editora, który pozwoli użytkownikom wybierać różne style wizualne bez utraty spójności funkcjonalnej:
+
+---
+
+### **1. Architektura Systemu Motywów**
+```typescript
+interface LessonViewTheme {
+  id: string;
+  name: string;
+  component: React.ComponentType<LessonProps>;
+  settings: {
+    colorPalette: 'fixed' | 'dynamic';
+    animationLevel: 'minimal' | 'medium' | 'high';
+    layoutEngine: 'grid' | 'free' | 'organic';
+  };
+}
+```
+
+---
+
+### **2. Implementacja Wyboru Motywu**
+#### **Panel Konfiguracyjny w Course Editorze**
+```tsx
+<ThemeSelector>
+  <ThemeCard 
+    name="Galaktyka" 
+    preview={<GalaxyPreview />}
+    onClick={() => setTheme('galaxy')}
+  />
+  <ThemeCard 
+    name="Pixel RPG" 
+    preview={<PixelRpgPreview />}
+    onClick={() => setTheme('pixel')}
+  />
+  <ThemeCard 
+    name="DNA" 
+    preview={<DnaPreview />}
+    onClick={() => setTheme('dna')}
+  />
+</ThemeSelector>
+```
+
+---
+
+### **3. Mechanizm Renderowania**
+#### **Dynamiczny Loader Komponentów**
+```javascript
+// themes.js
+export const themeComponents = {
+  galaxy: dynamic(() => import('./GalaxyView')),
+  pixel: dynamic(() => import('./PixelRpgView')),
+  dna: dynamic(() => import('./DnaView')),
+  river: dynamic(() => import('./RiverView')),
+  garden: dynamic(() => import('./GardenView'))
+};
+
+// LessonRenderer.jsx
+const LessonRenderer = ({ theme }) => {
+  const ThemeComponent = themeComponents[theme];
+  return <ThemeComponent lessons={lessons} />;
+};
+```
+
+---
+
+### **4. Zapisywanie Preferencji**
+#### **Schema Bazy Danych**
+```sql
+CREATE TABLE user_theme_preferences (
+  user_id VARCHAR(36) PRIMARY KEY,
+  theme_id VARCHAR(50) NOT NULL DEFAULT 'classic',
+  custom_colors JSON,
+  created_at TIMESTAMP DEFAULT NOW(),
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+```
+
+---
+
+### **5. Zaawansowana Personalizacja**
+#### **Edytor Własnych Motywów (Pro Feature)**
+```tsx
+<ThemeEditor>
+  <ColorPicker for="primary" defaultValue="#6e45e2" />
+  <LayoutSelector options={['spiral', 'grid', 'tree']} />
+  <AnimationTuner speed={0.7} intensity={1.2} />
+  <PreviewArea />
+</ThemeEditor>
+```
+
+---
+
+### **6. Przykładowe Implementacje Motywów**
+#### **Motyw Galaktyka**
+```tsx
+function GalaxyView({ lessons }) {
+  return (
+    <ThreeJSContainer>
+      {lessons.map((lesson, i) => (
+        <Planet
+          position={calculateOrbitPosition(i)}
+          texture={getPlanetTexture(lesson.difficulty)}
+        >
+          <LessonTooltip {...lesson} />
+        </Planet>
+      ))}
+    </ThreeJSContainer>
+  );
+}
+```
+
+#### **Motyw Pixel RPG**
+```tsx
+function PixelRpgView({ lessons }) {
+  return (
+    <PixelArtGrid>
+      {lessons.map(lesson => (
+        <Sprite 
+          type={lesson.status} 
+          x={lesson.order * 32} 
+          y={0}
+          onClick={() => selectLesson(lesson.id)}
+        />
+      ))}
+      <CharacterSprite position={currentLessonPosition} />
+    </PixelArtGrid>
+  );
+}
+```
+
+---
+
+### **7. System Warunków Wstępnych**
+Aby uniknąć chaosu wizualnego:
+```javascript
+function isThemeAvailable(theme, user) {
+  return (
+    theme.unlockedByDefault || 
+    user.subscription?.features?.includes(theme.id)
+  );
+}
+```
+
+---
+
+### **8. Demo Interfejsu**
+```mermaid
+flowchart TD
+    A[Course Editor] --> B{Wybierz motyw}
+    B --> C[Galaktyka]
+    B --> D[Pixel RPG]
+    B --> E[DNA]
+    C --> F[Zastosuj zmiany]
+    D --> F
+    E --> F
+    F --> G[Zapisz w profilu]
+```
+
+---
+
+### **9. Optymalizacja Wydajności**
+1. **Lazy Loading** motywów
+2. **WebGL** dla skomplikowanych animacji
+3. **CSS Variables** dla szybkiego przełączania kolorów
+
+---
+
+### **10. Rozszerzalność**
+Dodawanie nowych motywów poprzez prosty interfejs:
+```typescript
+registerTheme({
+  id: 'ocean',
+  name: 'Podwodny Świat',
+  loader: () => import('./OceanTheme')
+});
+```
+
+---
+
+**Jak zacząć?**  
+1. Wdróż podstawowy selektor motywów (2-3 dni)  
+2. Dodaj pierwsze 3 motywy (1 tydzień/motyw)  
+3. Wprowadź edytor dla premium users (2 tygodnie)  
+
+**Czego potrzebujesz?** Mogę przygotować:  
+- Gotowe komponenty dla wybranego motywu  
+- System tutorialu dla nowych użytkowników  
+- API do społecznościowych motywów
