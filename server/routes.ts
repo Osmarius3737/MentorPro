@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { requireAuth } from "./auth";
 import { z } from "zod";
-import { db } from './db';
+import { db, pool } from './db';
 import { sql } from 'drizzle-orm';
 import {
   insertUserSchema,
@@ -239,7 +239,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log("Using backup method for lessons due to:", error);
         
         // If that fails, fallback to raw SQL query without the icon column
-        const fallbackResults = await db.execute(sql`
+        const fallbackResults = await pool.query(`
           SELECT id, course_id as "courseId", title, content, "order", 
                  created_at as "createdAt", updated_at as "updatedAt"
           FROM lessons
@@ -247,13 +247,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
           ORDER BY "order"
         `);
         
-        // Convert raw results to properly shaped objects
-        const processedLessons = Array.isArray(fallbackResults) 
-          ? fallbackResults.map(lesson => ({
-              ...lesson,
-              icon: 'BookOpen' // Add default icon
-            }))
-          : [];
+        // Process the results and add default icon
+        let processedLessons = [];
+        if (fallbackResults && fallbackResults.rows) {
+          processedLessons = fallbackResults.rows.map(lesson => ({
+            ...lesson,
+            icon: 'BookOpen' // Add default icon
+          }));
+        } else if (Array.isArray(fallbackResults)) {
+          processedLessons = fallbackResults.map(lesson => ({
+            ...lesson,
+            icon: 'BookOpen' // Add default icon
+          }));
+        }
         
         res.status(200).json(processedLessons);
       }
