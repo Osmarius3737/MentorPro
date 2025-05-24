@@ -573,7 +573,7 @@ function generateFlashcardContent(prompt: string, options: ContentGenerationOpti
 }
 
 // Helper functions
-function extractTopicFromPrompt(prompt: string): string {
+export function extractTopicFromPrompt(prompt: string): string {
   // Extract what seems to be the main topic
   const cleanPrompt = prompt.replace(/create|generate|about|for|me|please|content|on/gi, ' ').trim();
   const words = cleanPrompt.split(' ');
@@ -599,7 +599,7 @@ function extractTopicFromPrompt(prompt: string): string {
   return words.slice(0, 3).join(' ');
 }
 
-function capitalizeFirstLetter(string: string): string {
+export function capitalizeFirstLetter(string: string): string {
   if (!string) return '';
   return string.charAt(0).toUpperCase() + string.slice(1);
 }

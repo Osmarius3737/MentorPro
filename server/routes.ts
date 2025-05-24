@@ -18,6 +18,7 @@ import {
   insertCommunityCommentInteractionSchema
 } from "@shared/schema";
 import aiRoutes from './routes/ai-routes';
+import gameRoutes from './routes/game-routes';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const apiRouter = express.Router();
