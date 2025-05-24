@@ -17,6 +17,7 @@ import {
   insertCommunityPostInteractionSchema,
   insertCommunityCommentInteractionSchema
 } from "@shared/schema";
+import aiRoutes from './routes/ai-routes';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const apiRouter = express.Router();
@@ -943,17 +944,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // AI TOOLS ROUTES
   
-  // Generate content with AI
-  apiRouter.post("/ai/generate-content", async (req: Request, res: Response) => {
-    try {
-      // Import using ES modules syntax for TypeScript
-      const { generateContent } = await import('./ai-content');
-      return generateContent(req, res);
-    } catch (error) {
-      console.error("Error in generate-content endpoint:", error);
-      return res.status(500).json({ error: "Failed to generate content" });
-    }
-  });
+  // Register AI routes
+  apiRouter.use('/ai', aiRoutes);
   
   // Analyze content difficulty
   apiRouter.post("/ai/analyze-difficulty", async (req: Request, res: Response) => {

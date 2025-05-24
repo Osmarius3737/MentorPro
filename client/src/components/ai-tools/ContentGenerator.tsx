@@ -111,7 +111,7 @@ const ContentGenerator = ({
     setGenerating(true);
 
     try {
-      // Call our new API endpoint for AI content generation
+      // Using our newly built OpenAI integration
       const response = await fetch('/api/ai/generate-content', {
         method: 'POST',
         headers: {
