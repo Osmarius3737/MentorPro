@@ -19,6 +19,7 @@ import Profile from "@/pages/Profile";
 import AuthPage from "@/pages/AuthPage";
 import AIContentAdjuster from "@/pages/AIContentAdjuster";
 import AISettings from "@/pages/AISettings";
+import GameGenerator from "@/pages/GameGenerator";
 
 import NotFound from "@/pages/not-found";
 
