@@ -91,7 +91,8 @@ const formSchema = z.object({
   level: z.string(),
   price: z.string(),
   thumbnailUrl: z.string().optional(),
-  published: z.boolean().default(false)
+  published: z.boolean().default(false),
+  theme: z.string().default("galaxy")
 });
 
 const NewCourseEditor = () => {
@@ -124,7 +125,8 @@ const NewCourseEditor = () => {
       level: 'beginner',
       price: '0',
       thumbnailUrl: '',
-      published: false
+      published: false,
+      theme: 'galaxy'
     }
   });
 
@@ -176,7 +178,8 @@ const NewCourseEditor = () => {
         level: course.level || 'beginner',
         price: course.price?.toString() || '0',
         thumbnailUrl: course.thumbnailUrl || '',
-        published: course.published || false
+        published: course.published || false,
+        theme: course.theme || 'galaxy'
       });
       
       if (course.thumbnailUrl) {
