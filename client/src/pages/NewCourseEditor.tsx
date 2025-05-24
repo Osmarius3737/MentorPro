@@ -829,7 +829,6 @@ const NewCourseEditor = () => {
                     <div className="w-full h-full bg-gradient-to-br from-slate-100 to-slate-200 p-6 flex items-center justify-center">
                       <div className="grid grid-cols-3 gap-5 mx-auto">
                         {[1, 2, 3, 4, 5, 6].map((i) => {
-                          const emotions = ["😊", "🧐", "🤯", "👀", "🤔", "😎"];
                           const colors = [
                             "bg-green-500", "bg-yellow-500", "bg-purple-500", 
                             "bg-blue-400", "bg-indigo-500", "bg-gray-500"
@@ -886,11 +885,12 @@ const NewCourseEditor = () => {
                         <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-amber-800 via-amber-700 to-transparent"></div>
                         <div className="relative z-10 flex justify-center items-end gap-8 pt-12">
                           {[1, 2, 3, 4, 5, 6].map((i) => {
-                            const plants = ["🌱", "🌿", "🌸", "🌱", "🌿", "🥀"];
+                            // Define plant icons array directly in the map function
+                            const plantIcons = ["🌱", "🌿", "🌸", "🌱", "🌿", "🥀"];
                             return (
                               <div key={i} className="flex flex-col items-center mb-6">
                                 <div className="mt-auto">
-                                  <div className="text-2xl mb-1">{plants[i-1]}</div>
+                                  <div className="text-2xl mb-1">{plantIcons[i-1]}</div>
                                   <div className="w-10 h-6 bg-gradient-to-r from-orange-600 to-orange-400 mx-auto rounded-t-xl"></div>
                                 </div>
                                 <div className="mt-2 text-xs font-medium">Lesson {i}</div>
