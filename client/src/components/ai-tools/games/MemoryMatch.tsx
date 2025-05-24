@@ -326,7 +326,7 @@ export function MemoryMatchGame({ gameData }: MemoryMatchGameProps) {
         })}
       </div>
       
-      <style jsx>{`
+      <style>{`
         .perspective-card {
           perspective: 1000px;
         }

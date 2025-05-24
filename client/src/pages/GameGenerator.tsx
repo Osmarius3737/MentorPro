@@ -3,7 +3,7 @@ import { GameGenerator } from '@/components/ai-tools/GameGenerator';
 import { useAuth } from '@/components/AuthProvider';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { AlertCircle, Gamepad2 } from 'lucide-react';
+import { AlertCircle, Gamepad } from 'lucide-react';
 import { Link } from 'wouter';
 
 export default function GameGeneratorPage() {
@@ -49,7 +49,7 @@ export default function GameGeneratorPage() {
     <div className="container py-10">
       <div className="mb-10 space-y-2">
         <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-          <Gamepad2 className="h-8 w-8 text-primary" />
+          <Gamepad className="h-8 w-8 text-primary" />
           Educational Game Generator
         </h1>
         <p className="text-muted-foreground">

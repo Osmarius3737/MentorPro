@@ -1,5 +1,6 @@
 import OpenAI from 'openai';
 import { extractTopicFromPrompt, capitalizeFirstLetter } from './mock-content-generator';
+import { anthropicGameGenerator } from './anthropic-game-generator';
 
 // The newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const MODEL = 'gpt-4o';
@@ -35,10 +36,22 @@ export class GameGenerator {
     const topic = extractTopicFromPrompt(prompt);
     
     try {
+      // Try Anthropic first if available
+      if (anthropicGameGenerator.isInitialized()) {
+        try {
+          console.log('Generating game with Anthropic Claude...');
+          return await anthropicGameGenerator.generateGame(prompt, options);
+        } catch (anthropicError) {
+          console.error('Error generating game with Anthropic:', anthropicError);
+          console.log('Falling back to OpenAI...');
+        }
+      }
+      
+      // Fall back to OpenAI if Anthropic fails or isn't available
       if (this.openai) {
         return await this.generateWithOpenAI(prompt, options);
       } else {
-        console.log('OpenAI API key not found, using mock game generator');
+        console.log('AI API keys not found, using mock game generator');
         return this.generateMockGame(prompt, options);
       }
     } catch (error) {
