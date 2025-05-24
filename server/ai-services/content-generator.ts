@@ -1,0 +1,274 @@
+import { Request, Response } from 'express';
+import openAIService from '../openai-service';
+
+// Types for content generation
+export interface ContentGenerationOptions {
+  style?: string;
+  length?: string;
+  quizType?: string;
+  numQuestions?: number;
+  programmingLanguage?: string;
+  complexity?: string;
+  numFlashcards?: number;
+  difficulty?: string;
+}
+
+export interface ContentGenerationRequest {
+  prompt: string;
+  contentType: 'text' | 'quiz' | 'code' | 'flashcards';
+  options: ContentGenerationOptions;
+}
+
+/**
+ * Generate educational content using OpenAI
+ */
+export async function generateContent(req: Request, res: Response) {
+  try {
+    const { prompt, contentType, options } = req.body as ContentGenerationRequest;
+
+    if (!prompt || !contentType) {
+      return res.status(400).json({ 
+        error: 'Missing required parameters: prompt and contentType are required' 
+      });
+    }
+
+    // Check if OpenAI service is available
+    if (!openAIService.isInitialized()) {
+      return res.status(503).json({ 
+        error: 'OpenAI service not available',
+        message: 'The OpenAI API is not configured properly. Please check your API key.'
+      });
+    }
+
+    // Create a specific system prompt based on the content type
+    let systemPrompt = '';
+    let isJsonResponse = false;
+
+    switch (contentType) {
+      case 'text':
+        systemPrompt = createTextSystemPrompt(options);
+        break;
+      case 'quiz':
+        systemPrompt = createQuizSystemPrompt(options);
+        isJsonResponse = true;
+        break;
+      case 'code':
+        systemPrompt = createCodeSystemPrompt(options);
+        break;
+      case 'flashcards':
+        systemPrompt = createFlashcardSystemPrompt(options);
+        isJsonResponse = true;
+        break;
+      default:
+        return res.status(400).json({ error: 'Invalid content type' });
+    }
+
+    // Generate content with OpenAI
+    const generatedContent = await openAIService.generateContent(
+      prompt,
+      systemPrompt,
+      isJsonResponse
+    );
+
+    // Process and return the generated content
+    let result: any;
+    
+    if (contentType === 'text' || contentType === 'code') {
+      // For text and code, return the raw content
+      result = {
+        content: generatedContent,
+        type: contentType
+      };
+    } else if (contentType === 'quiz' || contentType === 'flashcards') {
+      // For structured content, parse the JSON
+      try {
+        const parsedContent = JSON.parse(generatedContent);
+        
+        if (contentType === 'quiz') {
+          const formattedQuizContent = formatQuizContent(parsedContent);
+          result = {
+            content: formattedQuizContent,
+            type: 'quiz'
+          };
+        } else { // flashcards
+          const formattedFlashcardContent = formatFlashcardContent(parsedContent);
+          result = {
+            content: formattedFlashcardContent,
+            type: 'flashcards'
+          };
+        }
+      } catch (error) {
+        console.error('Error parsing OpenAI JSON response:', error);
+        // If JSON parsing fails, return the raw text with an error flag
+        result = {
+          content: generatedContent,
+          type: contentType,
+          parseError: true
+        };
+      }
+    }
+
+    return res.status(200).json(result);
+  } catch (error: any) {
+    console.error('Content generation error:', error);
+    
+    // Handle OpenAI specific errors
+    if (error.status === 429) {
+      return res.status(429).json({
+        error: 'OpenAI API rate limit exceeded',
+        message: 'The API rate limit has been reached. Please try again later.',
+        details: error.message
+      });
+    }
+    
+    // Handle quota errors
+    if (error.code === 'insufficient_quota') {
+      return res.status(402).json({
+        error: 'OpenAI API quota exceeded',
+        message: 'The OpenAI API quota has been exceeded.',
+        details: error.message
+      });
+    }
+    
+    return res.status(500).json({ 
+      error: 'Failed to generate content', 
+      message: error.message
+    });
+  }
+}
+
+// Helper functions to create system prompts
+function createTextSystemPrompt(options: ContentGenerationOptions): string {
+  const style = options.style || 'explanation';
+  const length = options.length || 'medium';
+  const difficulty = options.difficulty || 'intermediate';
+  
+  return `You are an expert educational content creator. Your task is to create high-quality ${length} length ${style} content.
+  The content should be well-structured, engaging, and appropriate for ${difficulty} level students.
+  Focus on clarity, accuracy, and educational value.
+  Use appropriate formatting with paragraphs, headings, and bullet points as needed.`;
+}
+
+function createQuizSystemPrompt(options: ContentGenerationOptions): string {
+  const quizType = options.quizType || 'multiple-choice';
+  const numQuestions = options.numQuestions || 3;
+  const difficulty = options.difficulty || 'intermediate';
+  
+  return `You are an expert quiz creator for educational content. Create exactly ${numQuestions} high-quality ${quizType} questions at a ${difficulty} level.
+  For each question, provide:
+  1. The question text
+  2. An array of options (4 choices for multiple choice)
+  3. Mark which option is correct
+  4. A brief explanation of why the answer is correct
+  
+  Format your response as a JSON array of quiz question objects with the following structure:
+  [
+    {
+      "question": "Question text here?",
+      "options": [
+        {"id": "a1", "text": "Option 1", "isCorrect": false},
+        {"id": "a2", "text": "Option 2", "isCorrect": true},
+        {"id": "a3", "text": "Option 3", "isCorrect": false},
+        {"id": "a4", "text": "Option 4", "isCorrect": false}
+      ],
+      "explanation": "Explanation of the correct answer"
+    }
+  ]`;
+}
+
+function createCodeSystemPrompt(options: ContentGenerationOptions): string {
+  const language = options.programmingLanguage || 'javascript';
+  const complexity = options.complexity || 'intermediate';
+  
+  return `You are an expert programmer creating educational code examples in ${language}.
+  Create a clear, well-commented ${complexity} level code example.
+  Include explanatory comments throughout the code to help students understand key concepts.
+  If appropriate, include example usage showing how the code works.
+  The code should be practical, follow best practices, and be free of errors.
+  Format the code for proper display, with appropriate indentation and structure.`;
+}
+
+function createFlashcardSystemPrompt(options: ContentGenerationOptions): string {
+  const numFlashcards = options.numFlashcards || 5;
+  const difficulty = options.difficulty || 'intermediate';
+  
+  return `You are an expert creator of educational flashcards. Create exactly ${numFlashcards} flashcards at a ${difficulty} level.
+  For each flashcard, provide:
+  1. Front side (question/term)
+  2. Back side (answer/definition)
+  
+  Format your response as a JSON object with the following structure:
+  {
+    "cards": [
+      {"id": "card1", "front": "Question or term", "back": "Answer or definition"},
+      {"id": "card2", "front": "Question or term", "back": "Answer or definition"}
+    ]
+  }`;
+}
+
+// Helper functions to format the parsed JSON responses
+function formatQuizContent(parsedContent: any): any[] {
+  // Handle different possible structures from OpenAI
+  if (Array.isArray(parsedContent)) {
+    return parsedContent.map((question, index) => {
+      // Ensure each question has the required fields
+      if (!question.options) {
+        question.options = [];
+      }
+      
+      // Ensure each option has an ID
+      question.options = question.options.map((option: any, optIndex: number) => {
+        if (!option.id) {
+          option.id = `opt_${Date.now()}_${optIndex}`;
+        }
+        return option;
+      });
+      
+      return question;
+    });
+  } else if (parsedContent.questions && Array.isArray(parsedContent.questions)) {
+    return formatQuizContent(parsedContent.questions);
+  } else {
+    // If format is unexpected, create a simple structure
+    return [{
+      question: "Could not parse the generated quiz properly.",
+      options: [
+        { id: `opt_${Date.now()}_1`, text: 'Option 1', isCorrect: false },
+        { id: `opt_${Date.now()}_2`, text: 'Option 2', isCorrect: false }
+      ],
+      explanation: "Please try generating a quiz again."
+    }];
+  }
+}
+
+function formatFlashcardContent(parsedContent: any): any {
+  // Handle different possible structures from OpenAI
+  if (parsedContent.cards && Array.isArray(parsedContent.cards)) {
+    // Make sure each card has an ID
+    const cards = parsedContent.cards.map((card: any, index: number) => {
+      if (!card.id) {
+        card.id = `card_${Date.now()}_${index}`;
+      }
+      return card;
+    });
+    
+    return { cards };
+  } else if (Array.isArray(parsedContent)) {
+    // If we just got an array, wrap it in a cards object
+    const cards = parsedContent.map((card: any, index: number) => {
+      if (!card.id) {
+        card.id = `card_${Date.now()}_${index}`;
+      }
+      return card;
+    });
+    
+    return { cards };
+  } else {
+    // If format is unexpected, create a simple structure
+    return {
+      cards: [
+        { id: `card_${Date.now()}_1`, front: "Could not parse flashcards properly.", back: "Please try generating flashcards again." }
+      ]
+    };
+  }
+}
