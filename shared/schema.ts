@@ -76,6 +76,7 @@ export const lessons = pgTable("lessons", {
   title: text("title").notNull(),
   content: json("content").notNull(),
   order: integer("order").notNull(),
+  icon: text("icon"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
