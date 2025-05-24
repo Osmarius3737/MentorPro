@@ -1,128 +1,84 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
-export interface LessonViewTheme {
-  id: string;
-  name: string;
-  settings: {
-    colorPalette: 'fixed' | 'dynamic';
-    animationLevel: 'minimal' | 'medium' | 'high';
-    layoutEngine: 'grid' | 'free' | 'organic';
-  };
+// Available theme options
+export type ThemeType = 'classic' | 'galaxy' | 'pixel' | 'dna';
+
+// User theme preferences
+interface ThemePreferences {
+  visualizationTheme: ThemeType;
+  animationEnabled: boolean;
+  highContrast: boolean;
 }
 
+// Theme context state
 interface ThemeContextType {
-  currentTheme: string;
-  setCurrentTheme: (themeId: string) => void;
-  availableThemes: LessonViewTheme[];
-  userPreferences: {
-    colorPalette?: string[];
-    animationIntensity?: number;
-    layoutDensity?: 'compact' | 'normal' | 'spacious';
-  };
-  updateUserPreferences: (preferences: any) => void;
+  currentTheme: ThemeType;
+  userPreferences: ThemePreferences;
+  updateTheme: (theme: ThemeType) => void;
+  updatePreferences: (preferences: Partial<ThemePreferences>) => void;
 }
 
-// Define our default themes
-const defaultThemes: LessonViewTheme[] = [
-  {
-    id: 'classic',
-    name: 'Classic',
-    settings: {
-      colorPalette: 'fixed',
-      animationLevel: 'minimal',
-      layoutEngine: 'grid'
-    }
-  },
-  {
-    id: 'galaxy',
-    name: 'Galaxy',
-    settings: {
-      colorPalette: 'dynamic',
-      animationLevel: 'high',
-      layoutEngine: 'organic'
-    }
-  },
-  {
-    id: 'pixel',
-    name: 'Pixel RPG',
-    settings: {
-      colorPalette: 'fixed',
-      animationLevel: 'medium',
-      layoutEngine: 'grid'
-    }
-  },
-  {
-    id: 'dna',
-    name: 'DNA',
-    settings: {
-      colorPalette: 'dynamic',
-      animationLevel: 'high',
-      layoutEngine: 'organic'
-    }
-  }
-];
-
-const defaultUserPreferences = {
-  colorPalette: [],
-  animationIntensity: 0.5,
-  layoutDensity: 'normal' as 'compact' | 'normal' | 'spacious'
+// Default theme preferences
+const defaultPreferences: ThemePreferences = {
+  visualizationTheme: 'galaxy', // Galaxy is the default theme
+  animationEnabled: true,
+  highContrast: false,
 };
 
+// Create the context with default values
 const ThemeContext = createContext<ThemeContextType>({
-  currentTheme: 'classic',
-  setCurrentTheme: () => {},
-  availableThemes: defaultThemes,
-  userPreferences: defaultUserPreferences,
-  updateUserPreferences: () => {}
+  currentTheme: 'galaxy',
+  userPreferences: defaultPreferences,
+  updateTheme: () => {},
+  updatePreferences: () => {},
 });
 
-export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentTheme, setCurrentTheme] = useState('classic');
-  const [availableThemes] = useState<LessonViewTheme[]>(defaultThemes);
-  const [userPreferences, setUserPreferences] = useState(defaultUserPreferences);
+// Custom hook to use the theme context
+export const useTheme = () => useContext(ThemeContext);
 
-  useEffect(() => {
-    // Load user's theme preference from localStorage on component mount
-    const savedTheme = localStorage.getItem('userTheme');
-    if (savedTheme) {
-      setCurrentTheme(savedTheme);
-    }
-    
-    // Load user's preferences from localStorage
+// Theme provider component
+export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  // State for theme preferences
+  const [preferences, setPreferences] = useState<ThemePreferences>(() => {
+    // Try to load saved preferences from localStorage
     const savedPreferences = localStorage.getItem('themePreferences');
-    if (savedPreferences) {
-      try {
-        setUserPreferences(JSON.parse(savedPreferences));
-      } catch (e) {
-        console.error('Error parsing saved theme preferences', e);
-      }
-    }
-  }, []);
+    return savedPreferences ? JSON.parse(savedPreferences) : defaultPreferences;
+  });
 
-  const updateTheme = (themeId: string) => {
-    setCurrentTheme(themeId);
-    localStorage.setItem('userTheme', themeId);
+  // Update the stored preferences when they change
+  useEffect(() => {
+    localStorage.setItem('themePreferences', JSON.stringify(preferences));
+  }, [preferences]);
+
+  // Function to update just the theme
+  const updateTheme = (theme: ThemeType) => {
+    setPreferences(prev => ({
+      ...prev,
+      visualizationTheme: theme
+    }));
   };
 
-  const updateUserPreferences = (preferences: any) => {
-    const newPreferences = { ...userPreferences, ...preferences };
-    setUserPreferences(newPreferences);
-    localStorage.setItem('themePreferences', JSON.stringify(newPreferences));
+  // Function to update any preference
+  const updatePreferences = (newPreferences: Partial<ThemePreferences>) => {
+    setPreferences(prev => ({
+      ...prev,
+      ...newPreferences
+    }));
+  };
+
+  // Context value
+  const value = {
+    currentTheme: preferences.visualizationTheme,
+    userPreferences: preferences,
+    updateTheme,
+    updatePreferences,
   };
 
   return (
-    <ThemeContext.Provider 
-      value={{ 
-        currentTheme, 
-        setCurrentTheme: updateTheme, 
-        availableThemes,
-        userPreferences,
-        updateUserPreferences 
-      }}
-    >
+    <ThemeContext.Provider value={value}>
       {children}
     </ThemeContext.Provider>
   );
 };
 
-export const useTheme = () => useContext(ThemeContext);
+export default ThemeContext;
