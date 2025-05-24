@@ -1020,6 +1020,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: 'Server error adjusting content difficulty' });
     }
   });
+  
+  // Explain content complexity with fun illustrations
+  apiRouter.post("/ai/explain-complexity", async (req: Request, res: Response) => {
+    try {
+      const { content, contentType = 'mixed' } = req.body;
+
+      if (!content) {
+        return res.status(400).json({ error: 'Content is required' });
+      }
+
+      // Simple validation - if OpenAI key is not set
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(500).json({ 
+          error: 'OpenAI API key is not configured',
+          simulatedResponse: {
+            difficulty: 'intermediate',
+            simplifiedExplanation: 'This content appears to discuss some advanced concepts but breaks them down into understandable chunks. This is a simulated explanation since OpenAI API key is not configured.',
+            keyPoints: [
+              'The main concept is clearly defined',
+              'Examples help illustrate the theory',
+              'The structure follows a logical progression',
+              'Visual aids would improve understanding'
+            ],
+            confidenceScore: 0.8,
+            illustration: 'lightbulb'
+          }
+        });
+      }
+
+      // Import dynamically to avoid issues when API key is not set
+      const complexityExplainer = await import('./ai-services/complexity-explainer');
+      const result = await complexityExplainer.default.explainComplexity(content, contentType);
+      return res.json(result);
+    } catch (error) {
+      console.error("Error in explain-complexity endpoint:", error);
+      res.status(500).json({ error: 'Server error explaining content complexity' });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;

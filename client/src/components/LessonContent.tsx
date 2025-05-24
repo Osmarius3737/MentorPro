@@ -14,7 +14,8 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import useAuthStore from '@/store/useAuthStore';
 import { apiRequest } from '@/lib/queryClient';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Info, LightbulbIcon } from 'lucide-react';
+import ComplexityExplainer from '@/components/ai-tools/ComplexityExplainer';
 
 interface LessonContentProps {
   lessonId: number;
@@ -27,6 +28,7 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [quizResults, setQuizResults] = useState<Record<number, boolean>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showExplainer, setShowExplainer] = useState<number | null>(null);
 
   // Fetch lesson content
   const { data: lesson, isLoading, error } = useQuery<Lesson>({
@@ -79,6 +81,11 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
     
     setIsSubmitting(false);
   };
+  
+  // Toggle complexity explainer
+  const toggleExplainer = (index: number) => {
+    setShowExplainer(showExplainer === index ? null : index);
+  };
 
   // Mark lesson as completed
   const markLessonAsCompleted = async () => {
@@ -125,10 +132,28 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
     switch (block.type) {
       case 'text':
         return (
-          <Card key={index} className="mb-6">
+          <Card key={index} className="mb-6 relative">
+            <div className="absolute top-4 right-4 z-10">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="rounded-full w-8 h-8 p-0"
+                onClick={() => setShowExplainer(showExplainer === index ? null : index)}
+              >
+                <LightbulbIcon className="h-4 w-4 text-amber-500" />
+              </Button>
+            </div>
             <CardContent className="prose prose-neutral max-w-none p-6">
               <div dangerouslySetInnerHTML={{ __html: block.content }} />
             </CardContent>
+            {showExplainer === index && (
+              <div className="px-6 pb-6">
+                <ComplexityExplainer 
+                  content={block.content} 
+                  contentType="text" 
+                />
+              </div>
+            )}
           </Card>
         );
         
