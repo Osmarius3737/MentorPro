@@ -41,6 +41,11 @@ export function EnrollmentButton({ courseId, className = '' }: EnrollmentButtonP
             // Clear the error since we're handling it
             state.setError(null);
           }
+          
+          // Force a check after any enrollment operations
+          if (currentEnrollment && currentEnrollment.courseId === parseInt(courseId.toString())) {
+            setIsEnrolled(true);
+          }
         } catch (err) {
           console.error('Error checking enrollment status:', err);
         } finally {
