@@ -12,6 +12,8 @@ import {
   Award
 } from 'lucide-react';
 import { MemoryMatchGame } from './MemoryMatch';
+import { DragDropGame } from './DragDrop';
+import { TrueFalseGame } from './TrueFalse';
 import { GameData } from '../GameGenerator';
 
 interface GamePreviewProps {
@@ -26,6 +28,10 @@ export function GamePreview({ gameData }: GamePreviewProps) {
     switch (gameData.type) {
       case 'memory-match':
         return <MemoryMatchGame gameData={gameData} />;
+      case 'drag-drop':
+        return <DragDropGame gameData={gameData} />;
+      case 'true-false':
+        return <TrueFalseGame gameData={gameData} />;
       default:
         return (
           <div className="flex flex-col items-center justify-center p-8 text-center">
