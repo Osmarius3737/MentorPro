@@ -389,7 +389,7 @@ const CoursePreview = () => {
               );
             })}
           </div>
-        )
+        )}
       </div>
       
       {/* Start button - bottom fixed on mobile */}

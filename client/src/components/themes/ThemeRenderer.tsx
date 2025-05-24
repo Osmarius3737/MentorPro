@@ -1,6 +1,8 @@
 import React from 'react';
 import { useTheme } from '@/components/themes/ThemeContext';
 import GalaxyView from './implementations/GalaxyView';
+import DNAView from './implementations/DNAView';
+import PixelRPGView from './implementations/PixelRPGView';
 import { Lesson } from '@/types';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -44,6 +46,24 @@ const ThemeRenderer: React.FC<ThemeRendererProps> = ({
       case 'galaxy':
         return (
           <GalaxyView
+            lessons={lessons}
+            courseId={course.id}
+            completedLessons={completedLessons}
+            currentLessonId={currentLesson}
+          />
+        );
+      case 'dna':
+        return (
+          <DNAView
+            lessons={lessons}
+            courseId={course.id}
+            completedLessons={completedLessons}
+            currentLessonId={currentLesson}
+          />
+        );
+      case 'pixelrpg':
+        return (
+          <PixelRPGView
             lessons={lessons}
             courseId={course.id}
             completedLessons={completedLessons}
