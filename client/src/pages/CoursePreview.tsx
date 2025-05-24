@@ -10,8 +10,8 @@ import useCourseStore from '@/store/useCourseStore';
 import useUserStore from '@/store/useUserStore';
 import { useAuth } from '@/components/AuthProvider';
 import { apiRequest } from '@/lib/queryClient';
-import { useTheme } from '@/theme/ThemeContext';
-import ThemeSwitcher from '@/components/ThemeSwitcher';
+import { useTheme } from '../theme/ThemeContext';
+import { ThemeSwitcher } from '../components/ThemeSwitcher';
 import { 
   BookOpen, 
   User as UserIcon, 
@@ -459,7 +459,7 @@ const CoursePreview = () => {
                     <div>
                       <h3 className="font-medium">{lesson.title}</h3>
                       <p className="text-sm" style={{ color: `${themeStyles.card.color}80` }}>
-                        {lesson.estimatedTime ? lesson.estimatedTime : 'Start this lesson to see content'}
+                        {'10-15 min'}
                       </p>
                     </div>
                   </div>
