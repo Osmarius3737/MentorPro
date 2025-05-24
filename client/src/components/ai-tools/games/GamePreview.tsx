@@ -1,116 +1,177 @@
-import React, { useState } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
+import React from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { 
-  Gamepad, 
-  RefreshCw, 
-  CheckCircle2, 
-  XCircle, 
-  Clock, 
-  Maximize2,
-  Award
+  Gamepad2, 
+  Sparkles, 
+  Download,
+  Copy,
+  Undo2
 } from 'lucide-react';
-import { MemoryMatchGame } from './MemoryMatch';
-import { DragDropGame } from './DragDrop';
-import { TrueFalseGame } from './TrueFalse';
-import { WordBuilderGame } from './WordBuilder';
-import { QuizDuelGame } from './QuizDuel';
-import { FlashcardBlitzGame } from './FlashcardBlitz';
-import { GameData } from '../GameGenerator';
+import { useToast } from '@/hooks/use-toast';
+
+// Import game components
+import MemoryMatch from './MemoryMatch';
 
 interface GamePreviewProps {
-  gameData: GameData;
+  game: any;
+  onBack: () => void;
 }
 
-export function GamePreview({ gameData }: GamePreviewProps) {
-  const [fullscreen, setFullscreen] = useState(false);
-  
-  // Function to render the appropriate game component based on type
-  const renderGame = () => {
-    switch (gameData.type) {
+const GamePreview: React.FC<GamePreviewProps> = ({ game, onBack }) => {
+  const { toast } = useToast();
+
+  const copyToClipboard = () => {
+    navigator.clipboard.writeText(JSON.stringify(game, null, 2))
+      .then(() => {
+        toast({
+          title: "Game copied to clipboard",
+          description: "You can paste this JSON in your application",
+        });
+      })
+      .catch(err => {
+        toast({
+          title: "Failed to copy",
+          description: "Could not copy game data to clipboard",
+          variant: "destructive",
+        });
+      });
+  };
+
+  const downloadGame = () => {
+    const blob = new Blob([JSON.stringify(game, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${game.type}-game.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    toast({
+      title: "Game downloaded",
+      description: "The game has been downloaded as a JSON file",
+    });
+  };
+
+  const renderGameComponent = () => {
+    if (!game) return null;
+
+    switch (game.type) {
       case 'memory-match':
-        return <MemoryMatchGame gameData={gameData} />;
-      case 'drag-drop':
-        return <DragDropGame gameData={gameData} />;
-      case 'true-false':
-        return <TrueFalseGame gameData={gameData} />;
-      case 'word-builder':
-        return <WordBuilderGame gameData={gameData} />;
-      case 'quiz-duel':
-        return <QuizDuelGame gameData={gameData} />;
-      case 'flashcard-blitz':
-        return <FlashcardBlitzGame gameData={gameData} />;
-      case 'default':
         return (
-          <div className="flex flex-col items-center justify-center p-8 text-center">
-            <Gamepad className="h-12 w-12 text-primary mb-4" />
-            <h3 className="text-lg font-medium">Game Preview</h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              This game type is coming soon! Try another game type.
+          <MemoryMatch 
+            title={game.title} 
+            pairs={game.pairs} 
+          />
+        );
+      case 'true-false':
+        return (
+          <div className="text-center p-8">
+            <GameController className="w-12 h-12 text-primary mx-auto mb-4" />
+            <h3 className="text-lg font-semibold mb-2">True/False Game</h3>
+            <p className="text-muted-foreground mb-4">
+              This game type is available for download but preview is not implemented yet.
             </p>
-            <pre className="mt-4 p-4 bg-muted rounded-md text-xs text-left w-full overflow-auto">
-              {JSON.stringify(gameData.content, null, 2)}
-            </pre>
+          </div>
+        );
+      case 'drag-drop':
+        return (
+          <div className="text-center p-8">
+            <GameController className="w-12 h-12 text-primary mx-auto mb-4" />
+            <h3 className="text-lg font-semibold mb-2">Drag & Drop Game</h3>
+            <p className="text-muted-foreground mb-4">
+              This game type is available for download but preview is not implemented yet.
+            </p>
+          </div>
+        );
+      case 'word-builder':
+        return (
+          <div className="text-center p-8">
+            <GameController className="w-12 h-12 text-primary mx-auto mb-4" />
+            <h3 className="text-lg font-semibold mb-2">Word Builder Game</h3>
+            <p className="text-muted-foreground mb-4">
+              This game type is available for download but preview is not implemented yet.
+            </p>
+          </div>
+        );
+      case 'quiz-duel':
+        return (
+          <div className="text-center p-8">
+            <GameController className="w-12 h-12 text-primary mx-auto mb-4" />
+            <h3 className="text-lg font-semibold mb-2">Quiz Duel Game</h3>
+            <p className="text-muted-foreground mb-4">
+              This game type is available for download but preview is not implemented yet.
+            </p>
+          </div>
+        );
+      case 'flashcard-blitz':
+        return (
+          <div className="text-center p-8">
+            <GameController className="w-12 h-12 text-primary mx-auto mb-4" />
+            <h3 className="text-lg font-semibold mb-2">Flashcard Blitz Game</h3>
+            <p className="text-muted-foreground mb-4">
+              This game type is available for download but preview is not implemented yet.
+            </p>
+          </div>
+        );
+      default:
+        return (
+          <div className="text-center p-8">
+            <GameController className="w-12 h-12 text-primary mx-auto mb-4" />
+            <h3 className="text-lg font-semibold mb-2">Unknown Game Type</h3>
+            <p className="text-muted-foreground mb-4">
+              This game type is not recognized.
+            </p>
           </div>
         );
     }
   };
-  
-  // Get the game name based on type
-  const getGameName = () => {
-    switch (gameData.type) {
-      case 'memory-match':
-        return 'Memory Match';
-      case 'drag-drop':
-        return 'Drag & Drop Sorting';
-      case 'flashcard-blitz':
-        return 'Flashcard Blitz';
-      case 'word-builder':
-        return 'Word Builder';
-      case 'true-false':
-        return 'True or False Challenge';
-      case 'quiz-duel':
-        return 'Quiz Duel';
-      default:
-        return 'Educational Game';
-    }
-  };
-  
-  const toggleFullscreen = () => {
-    setFullscreen(!fullscreen);
-  };
-  
+
   return (
-    <div className={`game-preview ${fullscreen ? 'fixed inset-0 z-50 bg-background p-6' : ''}`}>
-      <div className="flex justify-between items-center mb-4">
-        <div className="flex items-center gap-2">
-          <Gamepad className="h-5 w-5 text-primary" />
-          <h3 className="text-lg font-medium">{getGameName()}</h3>
-          <Badge variant="outline" className="ml-2 capitalize">
-            {gameData.difficulty}
-          </Badge>
-        </div>
-        <Button variant="ghost" size="icon" onClick={toggleFullscreen}>
-          <Maximize2 className="h-4 w-4" />
-        </Button>
-      </div>
-      
-      <Card className="overflow-hidden">
-        <CardContent className="p-0">
-          <div className="p-6">
-            {renderGame()}
+    <div className="w-full">
+      <Card className="border-0 shadow-sm bg-white/70 backdrop-blur-md">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-xl font-bold flex items-center">
+            <Sparkles className="h-5 w-5 mr-2 text-primary" />
+            {game?.title || 'Game Preview'}
+          </CardTitle>
+          <div className="flex space-x-2">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={onBack}
+            >
+              <Undo2 className="h-4 w-4 mr-2" />
+              Back
+            </Button>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={copyToClipboard}
+            >
+              <Copy className="h-4 w-4 mr-2" />
+              Copy
+            </Button>
+            <Button 
+              variant="default" 
+              size="sm" 
+              onClick={downloadGame}
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Download
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="p-4 rounded-lg">
+            {renderGameComponent()}
           </div>
         </CardContent>
       </Card>
-      
-      {fullscreen && (
-        <div className="mt-4 flex justify-end">
-          <Button variant="outline" onClick={toggleFullscreen}>
-            Exit Fullscreen
-          </Button>
-        </div>
-      )}
     </div>
   );
-}
+};
+
+export default GamePreview;
