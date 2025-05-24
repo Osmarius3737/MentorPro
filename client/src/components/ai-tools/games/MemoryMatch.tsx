@@ -12,23 +12,45 @@ interface Pair {
 
 interface MemoryMatchProps {
   title?: string;
-  pairs: Pair[];
+  pairs?: Pair[] | any[];
 }
 
 // Create shuffled array of cards from pairs
-function createCards(pairs: Pair[]) {
-  const cards = pairs.flatMap((pair, index) => [
-    { id: `term-${index}`, content: pair.term, type: 'term', matched: false },
-    { id: `def-${index}`, content: pair.definition, type: 'definition', matched: false }
-  ]);
+function createCards(pairs: any[] | undefined) {
+  if (!pairs || !Array.isArray(pairs) || pairs.length === 0) {
+    // Return placeholder cards for empty state
+    return [
+      { id: 'placeholder-1', content: 'Example Term', type: 'term', matched: false },
+      { id: 'placeholder-2', content: 'Example Definition', type: 'definition', matched: false }
+    ];
+  }
   
-  // Shuffle cards
-  return cards.sort(() => Math.random() - 0.5);
+  try {
+    const cards = pairs.flatMap((pair, index) => {
+      // Check if pair has the expected structure
+      const term = pair.term || pair.question || pair.front || pair.key || "Term";
+      const definition = pair.definition || pair.answer || pair.back || pair.value || "Definition";
+      
+      return [
+        { id: `term-${index}`, content: term, type: 'term', matched: false },
+        { id: `def-${index}`, content: definition, type: 'definition', matched: false }
+      ];
+    });
+    
+    // Shuffle cards
+    return cards.sort(() => Math.random() - 0.5);
+  } catch (error) {
+    console.error("Error creating memory match cards:", error);
+    return [
+      { id: 'error-1', content: 'Error loading cards', type: 'term', matched: false },
+      { id: 'error-2', content: 'Try generating a new game', type: 'definition', matched: false }
+    ];
+  }
 }
 
 const MemoryMatch: React.FC<MemoryMatchProps> = ({ 
   title = 'Memory Match Game', 
-  pairs 
+  pairs = []
 }) => {
   const [cards, setCards] = useState(createCards(pairs));
   const [flippedCards, setFlippedCards] = useState<number[]>([]);
@@ -38,7 +60,8 @@ const MemoryMatch: React.FC<MemoryMatchProps> = ({
   
   // Reset game
   const resetGame = () => {
-    setCards(createCards(pairs));
+    const newCards = createCards(pairs);
+    setCards(newCards);
     setFlippedCards([]);
     setMatchedPairs([]);
     setMoves(0);
@@ -100,7 +123,8 @@ const MemoryMatch: React.FC<MemoryMatchProps> = ({
   
   // Check if game is complete
   useEffect(() => {
-    if (matchedPairs.length === pairs.length && pairs.length > 0) {
+    const pairsLength = Array.isArray(pairs) ? pairs.length : 0;
+    if (matchedPairs.length === pairsLength && pairsLength > 0) {
       setGameComplete(true);
       
       // Trigger confetti
