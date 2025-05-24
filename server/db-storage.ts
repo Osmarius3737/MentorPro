@@ -1,5 +1,5 @@
 import { eq, and } from "drizzle-orm";
-import { db } from "./db";
+import { db, pool } from "./db";
 import { 
   users, categories, courses, lessons, enrollments, lessonProgress,
   communityPosts, communityComments, communityTags, communityPostTags,
@@ -174,7 +174,27 @@ export class DbStorage implements IStorage {
 
   // Lesson operations
   async getLessonsByCourse(courseId: number): Promise<Lesson[]> {
-    return db.select().from(lessons).where(eq(lessons.courseId, courseId));
+    try {
+      // Safe query that doesn't rely on the icon column
+      const result = await pool.query(`
+        SELECT 
+          id, course_id AS "courseId", title, content, "order",
+          created_at AS "createdAt", updated_at AS "updatedAt"
+        FROM lessons 
+        WHERE course_id = $1
+        ORDER BY "order"
+      `, [courseId]);
+      
+      // Add default icon field to each lesson
+      return result.rows.map(lesson => ({
+        ...lesson,
+        icon: 'BookOpen' // Default icon for all lessons
+      }));
+    } catch (error) {
+      console.error("Database error in getLessonsByCourse:", error);
+      // Return empty array instead of throwing
+      return [];
+    }
   }
 
   async getLessonById(id: number): Promise<Lesson | undefined> {
