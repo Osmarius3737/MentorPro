@@ -65,10 +65,7 @@ const CourseDetail = () => {
       fetchLessonsForCourse(courseId);
       
       if (isAuthenticated) {
-        // Initialize user data if authenticated
-        useUserStore.getState().fetchCurrentUser().then(() => {
-          fetchEnrolledCourses();
-        });
+        fetchEnrolledCourses();
       }
     }
     
@@ -89,22 +86,10 @@ const CourseDetail = () => {
     
     if (!currentCourse) return;
     
-    // Make sure we have the current user data
-    const currentUser = await useUserStore.getState().fetchCurrentUser();
-    
-    if (!currentUser) {
-      toast({
-        title: "Authentication Error",
-        description: "Unable to verify your user information. Please try logging in again.",
-        variant: "destructive",
-      });
-      return;
-    }
-    
-    if (currentUser.currency < currentCourse.price) {
+    if (user && user.currency < currentCourse.price) {
       toast({
         title: "Insufficient Currency",
-        description: `You need ${currentCourse.price} currency to enroll in this course. You currently have ${currentUser.currency}.`,
+        description: `You need ${currentCourse.price} currency to enroll in this course. You currently have ${user.currency}.`,
         variant: "destructive",
       });
       return;
@@ -113,31 +98,17 @@ const CourseDetail = () => {
     setEnrolling(true);
     
     try {
-      console.log("Attempting to enroll in course:", courseId);
       const success = await enrollInCourse(courseId!);
-      
       if (success) {
         toast({
           title: "Enrollment Successful",
           description: `You have successfully enrolled in ${currentCourse.title}`,
         });
-        
-        // Refresh enrollments after successful enrollment
-        await fetchEnrolledCourses();
-      } else {
-        // Check if there's an error message in the store
-        const errorMsg = useUserStore.getState().error;
-        toast({
-          title: "Enrollment Failed",
-          description: errorMsg || "There was an error enrolling in this course. Please try again.",
-          variant: "destructive",
-        });
       }
     } catch (error) {
-      console.error("Enrollment error:", error);
       toast({
         title: "Enrollment Failed",
-        description: error instanceof Error ? error.message : "There was an error enrolling in this course. Please try again.",
+        description: "There was an error enrolling in this course. Please try again.",
         variant: "destructive",
       });
     } finally {
