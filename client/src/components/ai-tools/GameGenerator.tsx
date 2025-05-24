@@ -12,7 +12,7 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Gamepad, BookOpen, HelpCircle, Star } from 'lucide-react';
-import GamePreview from './games/GamePreview';
+import { GamePreview } from './games/GamePreview';
 
 // Define game type interfaces
 export interface GameType {
@@ -251,7 +251,7 @@ export function GameGenerator() {
           
           <TabsContent value="preview" className="pt-4">
             {generatedGame ? (
-              <GamePreview game={generatedGame} onBack={() => setActiveTab('generator')} />
+              <GamePreview gameData={generatedGame} />
             ) : (
               <div className="text-center py-8">
                 <HelpCircle className="mx-auto h-12 w-12 text-muted-foreground opacity-50" />

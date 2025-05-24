@@ -1,5 +1,5 @@
 import { eq, and } from "drizzle-orm";
-import { db, pool } from "./db";
+import { db } from "./db";
 import { 
   users, categories, courses, lessons, enrollments, lessonProgress,
   communityPosts, communityComments, communityTags, communityPostTags,
@@ -174,93 +174,12 @@ export class DbStorage implements IStorage {
 
   // Lesson operations
   async getLessonsByCourse(courseId: number): Promise<Lesson[]> {
-    try {
-      // Use the drizzle ORM but with a manual select to be more flexible
-      const lessonData = await db.select({
-        id: lessons.id,
-        courseId: lessons.courseId,
-        title: lessons.title,
-        content: lessons.content,
-        order: lessons.order,
-        createdAt: lessons.createdAt,
-        updatedAt: lessons.updatedAt
-      })
-      .from(lessons)
-      .where(eq(lessons.courseId, courseId))
-      .orderBy(lessons.order);
-      
-      // Add default icon to each lesson
-      return lessonData.map(lesson => ({
-        ...lesson,
-        icon: 'BookOpen' // Default icon for all lessons
-      }));
-    } catch (error) {
-      console.error("Database error in getLessonsByCourse:", error);
-      
-      // If first method fails, try direct SQL as fallback
-      try {
-        const query = `
-          SELECT 
-            id, course_id AS "courseId", title, content, "order",
-            created_at AS "createdAt", updated_at AS "updatedAt"
-          FROM lessons 
-          WHERE course_id = $1
-          ORDER BY "order"
-        `;
-        
-        const result = await db.execute(query, [courseId]);
-        if (Array.isArray(result)) {
-          return result.map(lesson => ({
-            ...lesson,
-            icon: 'BookOpen'
-          }));
-        }
-      } catch (fallbackError) {
-        console.error("Fallback also failed:", fallbackError);
-      }
-      
-      // If all else fails, return empty array
-      return [];
-    }
+    return db.select().from(lessons).where(eq(lessons.courseId, courseId));
   }
 
   async getLessonById(id: number): Promise<Lesson | undefined> {
-    try {
-      const result = await db.select().from(lessons).where(eq(lessons.id, id));
-      // Add icon if missing
-      if (result[0] && !result[0].icon) {
-        result[0].icon = 'BookOpen';
-      }
-      return result[0];
-    } catch (error) {
-      console.error("Error in getLessonById:", error);
-      
-      // Fallback to direct SQL if ORM fails
-      try {
-        const client = await pool.connect();
-        const query = `
-          SELECT 
-            id, course_id AS "courseId", title, content, "order",
-            created_at AS "createdAt", updated_at AS "updatedAt"
-          FROM lessons 
-          WHERE id = $1
-        `;
-        
-        const result = await client.query(query, [id]);
-        client.release();
-        
-        if (result.rows.length > 0) {
-          return {
-            ...result.rows[0],
-            icon: 'BookOpen'
-          };
-        }
-      } catch (fallbackError) {
-        console.error("Fallback also failed:", fallbackError);
-      }
-      
-      return undefined;
-    }
+    const result = await db.select().from(lessons).where(eq(lessons.id, id));
+    return result[0];
   }
 
   async createLesson(lesson: InsertLesson): Promise<Lesson> {

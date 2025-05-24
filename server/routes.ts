@@ -3,8 +3,6 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { requireAuth } from "./auth";
 import { z } from "zod";
-import { db, pool } from './db';
-import { sql } from 'drizzle-orm';
 import {
   insertUserSchema,
   insertCategorySchema,
@@ -230,69 +228,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.get("/courses/:courseId/lessons", async (req: Request, res: Response) => {
     try {
       const courseId = parseInt(req.params.courseId);
-      
-      try {
-        // Use raw SQL to get lessons with a more reliable approach
-        const client = await pool.connect();
-        
-        try {
-          // Check if the course exists first
-          const courseCheck = await client.query(
-            'SELECT id FROM courses WHERE id = $1',
-            [courseId]
-          );
-          
-          if (courseCheck.rows.length === 0) {
-            client.release();
-            return res.status(404).json({ message: "Course not found" });
-          }
-          
-          // Get the lessons with a simple query that won't fail if icon is missing
-          const lessonsQuery = `
-            SELECT 
-              id, course_id AS "courseId", title, content, "order",
-              created_at AS "createdAt", updated_at AS "updatedAt"
-            FROM lessons 
-            WHERE course_id = $1
-            ORDER BY "order"
-          `;
-          
-          const result = await client.query(lessonsQuery, [courseId]);
-          
-          // Ensure each lesson has an icon field
-          const processedLessons = result.rows.map(lesson => ({
-            ...lesson,
-            icon: 'BookOpen'
-          }));
-          
-          client.release();
-          return res.status(200).json(processedLessons);
-        } catch (dbError) {
-          client.release();
-          console.error("Database error:", dbError);
-          throw dbError; // Rethrow to be caught by outer catch
-        }
-      } catch (error) {
-        console.error("Error accessing lessons:", error);
-        
-        // Last resort fallback - return at least one default lesson
-        return res.status(200).json([
-          {
-            id: 0,
-            courseId: courseId,
-            title: "Introduction",
-            content: JSON.stringify([
-              { type: "text", content: "This course is being set up. Please check back soon." }
-            ]),
-            order: 1,
-            icon: 'BookOpen',
-            createdAt: new Date(),
-            updatedAt: new Date()
-          }
-        ]);
-      }
+      const lessons = await storage.getLessonsByCourse(courseId);
+      res.status(200).json(lessons);
     } catch (error) {
-      console.error("Error fetching lessons:", error);
       res.status(500).json({ message: "Error fetching lessons" });
     }
   });
@@ -1080,44 +1018,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error in adjust-difficulty endpoint:", error);
       res.status(500).json({ error: 'Server error adjusting content difficulty' });
-    }
-  });
-  
-  // Explain content complexity with fun illustrations
-  apiRouter.post("/ai/explain-complexity", async (req: Request, res: Response) => {
-    try {
-      const { content, contentType = 'mixed' } = req.body;
-
-      if (!content) {
-        return res.status(400).json({ error: 'Content is required' });
-      }
-
-      // Simple validation - if OpenAI key is not set
-      if (!process.env.OPENAI_API_KEY) {
-        return res.status(500).json({ 
-          error: 'OpenAI API key is not configured',
-          simulatedResponse: {
-            difficulty: 'intermediate',
-            simplifiedExplanation: 'This content appears to discuss some advanced concepts but breaks them down into understandable chunks. This is a simulated explanation since OpenAI API key is not configured.',
-            keyPoints: [
-              'The main concept is clearly defined',
-              'Examples help illustrate the theory',
-              'The structure follows a logical progression',
-              'Visual aids would improve understanding'
-            ],
-            confidenceScore: 0.8,
-            illustration: 'lightbulb'
-          }
-        });
-      }
-
-      // Import dynamically to avoid issues when API key is not set
-      const complexityExplainer = await import('./ai-services/complexity-explainer');
-      const result = await complexityExplainer.default.explainComplexity(content, contentType);
-      return res.json(result);
-    } catch (error) {
-      console.error("Error in explain-complexity endpoint:", error);
-      res.status(500).json({ error: 'Server error explaining content complexity' });
     }
   });
 
