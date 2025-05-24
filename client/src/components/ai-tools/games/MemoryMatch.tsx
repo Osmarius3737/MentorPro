@@ -31,10 +31,43 @@ export function MemoryMatchGame({ gameData }: MemoryMatchGameProps) {
   const [gameTimer, setGameTimer] = useState<NodeJS.Timeout | null>(null);
   const [score, setScore] = useState(0);
 
+  // Initialize game data when component mounts
   useEffect(() => {
     if (gameData?.content?.pairs) {
       console.log("Memory Match received game data:", gameData);
-      initializeGame();
+      const pairs = gameData.content.pairs;
+      console.log("Pairs:", pairs);
+      
+      // Create cards directly
+      const newCards: MemoryCard[] = [];
+      
+      pairs.forEach((pair: { term: string; definition: string }, index: number) => {
+        const matchId = `pair_${index}`;
+        
+        // Term card
+        newCards.push({
+          id: `term_${index}`,
+          content: pair.term,
+          type: 'term',
+          isFlipped: false,
+          isMatched: false,
+          matchId
+        });
+        
+        // Definition card
+        newCards.push({
+          id: `def_${index}`,
+          content: pair.definition,
+          type: 'definition',
+          isFlipped: false,
+          isMatched: false,
+          matchId
+        });
+      });
+      
+      // Shuffle and set cards
+      const shuffled = [...newCards].sort(() => Math.random() - 0.5);
+      setCards(shuffled);
     }
   }, [gameData]);
 
