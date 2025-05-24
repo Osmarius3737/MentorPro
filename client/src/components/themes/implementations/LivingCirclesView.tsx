@@ -261,38 +261,7 @@ const LivingCirclesView: React.FC<LivingCirclesViewProps> = ({
         </div>
       </div>
       
-      {/* Add CSS keyframes animations */}
-      <style jsx global>{`
-        @keyframes wiggle {
-          0%, 100% { transform: rotate(0deg); }
-          25% { transform: rotate(-10deg); }
-          75% { transform: rotate(10deg); }
-        }
-        
-        @keyframes wave {
-          0%, 100% { transform: rotate(0deg); }
-          25% { transform: rotate(-15deg); }
-          75% { transform: rotate(15deg); }
-        }
-        
-        .animate-wiggle {
-          animation: wiggle 1s ease-in-out infinite;
-        }
-        
-        .animate-wave {
-          animation: wave 1.5s ease-in-out infinite;
-          transform-origin: bottom center;
-        }
-        
-        .animate-spin-slow {
-          animation: spin 3s linear infinite;
-        }
-        
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
+      {/* All animations are now defined in index.css */}
     </div>
   );
 };
