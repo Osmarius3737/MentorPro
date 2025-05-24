@@ -1,6 +1,6 @@
 import React from 'react';
-import { useTheme } from '@/theme/ThemeContext';
-import { themes } from '@/theme/courseThemes';
+import { useTheme } from '../theme/ThemeContext';
+import { themes } from '../theme/courseThemes';
 import { Check, Palette } from 'lucide-react';
 import {
   DropdownMenu,
