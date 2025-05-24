@@ -21,6 +21,7 @@ import AuthPage from "@/pages/AuthPage";
 import AIContentAdjuster from "@/pages/AIContentAdjuster";
 import AISettings from "@/pages/AISettings";
 import GameGenerator from "@/pages/GameGenerator";
+import ThemeSettings from "@/pages/ThemeSettings";
 
 import NotFound from "@/pages/not-found";
 
@@ -112,6 +113,13 @@ function App() {
                 {() => (
                   <ProtectedRoute>
                     <GameGenerator />
+                  </ProtectedRoute>
+                )}
+              </Route>
+              <Route path="/theme-settings">
+                {() => (
+                  <ProtectedRoute>
+                    <ThemeSettings />
                   </ProtectedRoute>
                 )}
               </Route>
