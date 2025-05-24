@@ -232,58 +232,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const courseId = parseInt(req.params.courseId);
       
       try {
-        // Direct database query to safely handle possible missing icon column
-        const result = await db.execute(sql`
-          WITH lessons_data AS (
-            SELECT 
-              id, course_id as "courseId", title, content, "order",
-              created_at as "createdAt", updated_at as "updatedAt"
-            FROM lessons
-            WHERE course_id = ${courseId}
-            ORDER BY "order"
-          )
-          SELECT * FROM lessons_data
-        `);
+        // Use raw SQL to get lessons with a more reliable approach
+        const client = await pool.connect();
         
-        // Process results to ensure they have an icon field
-        const processedLessons = [];
-        
-        if (Array.isArray(result)) {
-          for (const lesson of result) {
-            processedLessons.push({
-              ...lesson,
-              icon: 'BookOpen' // Default icon
-            });
+        try {
+          // Check if the course exists first
+          const courseCheck = await client.query(
+            'SELECT id FROM courses WHERE id = $1',
+            [courseId]
+          );
+          
+          if (courseCheck.rows.length === 0) {
+            client.release();
+            return res.status(404).json({ message: "Course not found" });
           }
+          
+          // Get the lessons with a simple query that won't fail if icon is missing
+          const lessonsQuery = `
+            SELECT 
+              id, course_id AS "courseId", title, content, "order",
+              created_at AS "createdAt", updated_at AS "updatedAt"
+            FROM lessons 
+            WHERE course_id = $1
+            ORDER BY "order"
+          `;
+          
+          const result = await client.query(lessonsQuery, [courseId]);
+          
+          // Ensure each lesson has an icon field
+          const processedLessons = result.rows.map(lesson => ({
+            ...lesson,
+            icon: 'BookOpen'
+          }));
+          
+          client.release();
+          return res.status(200).json(processedLessons);
+        } catch (dbError) {
+          client.release();
+          console.error("Database error:", dbError);
+          throw dbError; // Rethrow to be caught by outer catch
         }
-        
-        res.status(200).json(processedLessons);
       } catch (error) {
         console.error("Error accessing lessons:", error);
         
-        // Fallback to regular storage method if available
-        try {
-          const lessons = await storage.getLessonsByCourse(courseId);
-          return res.status(200).json(lessons);
-        } catch (storageError) {
-          console.error("Storage fallback also failed:", storageError);
-          
-          // Return a single placeholder lesson if all else fails
-          return res.status(200).json([
-            {
-              id: 1,
-              courseId: courseId,
-              title: "Welcome to this course",
-              content: JSON.stringify([
-                { type: "text", content: "The course content is being prepared. Please check back soon." }
-              ]),
-              order: 1,
-              icon: 'BookOpen',
-              createdAt: new Date(),
-              updatedAt: new Date()
-            }
-          ]);
-        }
+        // Last resort fallback - return at least one default lesson
+        return res.status(200).json([
+          {
+            id: 0,
+            courseId: courseId,
+            title: "Introduction",
+            content: JSON.stringify([
+              { type: "text", content: "This course is being set up. Please check back soon." }
+            ]),
+            order: 1,
+            icon: 'BookOpen',
+            createdAt: new Date(),
+            updatedAt: new Date()
+          }
+        ]);
       }
     } catch (error) {
       console.error("Error fetching lessons:", error);
