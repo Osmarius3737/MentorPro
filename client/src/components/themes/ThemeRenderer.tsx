@@ -3,6 +3,9 @@ import { useTheme } from '@/components/themes/ThemeContext';
 import GalaxyView from './implementations/GalaxyView';
 import DNAView from './implementations/DNAView';
 import PixelRPGView from './implementations/PixelRPGView';
+import LivingCirclesView from './implementations/LivingCirclesView';
+import RiverOfCirclesView from './implementations/RiverOfCirclesView';
+import GardenView from './implementations/GardenView';
 import { Lesson } from '@/types';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -64,6 +67,33 @@ const ThemeRenderer: React.FC<ThemeRendererProps> = ({
       case 'pixelrpg':
         return (
           <PixelRPGView
+            lessons={lessons}
+            courseId={course.id}
+            completedLessons={completedLessons}
+            currentLessonId={currentLesson}
+          />
+        );
+      case 'livingcircles':
+        return (
+          <LivingCirclesView
+            lessons={lessons}
+            courseId={course.id}
+            completedLessons={completedLessons}
+            currentLessonId={currentLesson}
+          />
+        );
+      case 'riverofcircles':
+        return (
+          <RiverOfCirclesView
+            lessons={lessons}
+            courseId={course.id}
+            completedLessons={completedLessons}
+            currentLessonId={currentLesson}
+          />
+        );
+      case 'garden':
+        return (
+          <GardenView
             lessons={lessons}
             courseId={course.id}
             completedLessons={completedLessons}

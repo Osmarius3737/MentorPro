@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
-type ThemeType = 'galaxy' | 'pixelrpg' | 'dna' | 'standard';
+type ThemeType = 'galaxy' | 'pixelrpg' | 'dna' | 'standard' | 'livingcircles' | 'riverofcircles' | 'garden';
 type DensityType = 'compact' | 'comfortable' | 'spacious';
 
 interface ThemeContextType {
