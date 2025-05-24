@@ -10,6 +10,8 @@ import useCourseStore from '@/store/useCourseStore';
 import useUserStore from '@/store/useUserStore';
 import { useAuth } from '@/components/AuthProvider';
 import { apiRequest } from '@/lib/queryClient';
+import { useTheme } from '@/theme/ThemeContext';
+import ThemeSwitcher from '@/components/ThemeSwitcher';
 import { 
   BookOpen, 
   User as UserIcon, 
@@ -192,26 +194,70 @@ const CoursePreview = () => {
     );
   }
 
+  const { currentTheme } = useTheme();
+  
+  // Apply theme-specific styles
+  const themeStyles = {
+    page: {
+      background: currentTheme.id === 'galaxy' 
+        ? `linear-gradient(to bottom, ${currentTheme.colors.primary.background}, ${currentTheme.colors.secondary.background})` 
+        : currentTheme.colors.primary.background,
+      color: currentTheme.colors.primary.foreground
+    },
+    card: {
+      background: currentTheme.colors.secondary.background,
+      border: `1px solid ${currentTheme.colors.secondary.border}`,
+      color: currentTheme.colors.secondary.foreground,
+      boxShadow: currentTheme.id === 'galaxy' ? `0 0 15px ${currentTheme.colors.primary.glow || 'transparent'}` : undefined
+    },
+    accent: {
+      background: currentTheme.colors.accent.background,
+      color: currentTheme.colors.accent.foreground,
+      border: `1px solid ${currentTheme.colors.accent.border}`
+    },
+    animation: currentTheme.animation === 'float' 
+      ? 'animate-float' 
+      : currentTheme.animation === 'pulse' 
+        ? 'animate-pulse' 
+        : ''
+  };
+
   return (
-    <div className="max-w-4xl mx-auto p-4 sm:p-6 animate-in fade-in duration-500">
+    <div 
+      className="max-w-4xl mx-auto p-4 sm:p-6 animate-in fade-in duration-500"
+      style={themeStyles.page}
+    >
       {/* Course header with category and badge */}
       <div className="mb-8">
-        <div className="flex items-center gap-3 mb-3">
-          <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 px-3 py-1">
-            {currentCourse.categoryId ? `Category ${currentCourse.categoryId}` : "Course"}
-          </Badge>
-          
-          {currentCourse.rating > 0 && (
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-3">
+            <Badge 
+              variant="outline" 
+              className="px-3 py-1"
+              style={{
+                background: themeStyles.accent.background,
+                color: themeStyles.accent.color,
+                borderColor: themeStyles.accent.border
+              }}
+            >
+              {currentCourse.categoryId ? `Category ${currentCourse.categoryId}` : "Course"}
+            </Badge>
+            
+            {currentCourse.rating > 0 && (
+              <div className="flex items-center text-sm text-muted-foreground">
+                <Star className="mr-1 h-4 w-4 fill-yellow-400 text-yellow-400" /> 
+                <span>{currentCourse.rating.toFixed(1)}</span>
+              </div>
+            )}
+            
             <div className="flex items-center text-sm text-muted-foreground">
-              <Star className="mr-1 h-4 w-4 fill-yellow-400 text-yellow-400" /> 
-              <span>{currentCourse.rating.toFixed(1)}</span>
+              <UserIcon className="mr-1 h-4 w-4" />
+              <span>{currentCourse.enrollmentCount} learners</span>
             </div>
-          )}
-          
-          <div className="flex items-center text-sm text-muted-foreground">
-            <UserIcon className="mr-1 h-4 w-4" />
-            <span>{currentCourse.enrollmentCount} learners</span>
           </div>
+          
+          {/* Theme switcher */}
+          <ThemeSwitcher />
         </div>
         
         {/* Course title */}
@@ -238,58 +284,91 @@ const CoursePreview = () => {
       )}
       
       {/* Course description */}
-      <Card className="mb-8 bg-white border-border/40 shadow-sm overflow-hidden">
-        <CardContent className="p-6">
+      <div 
+        className={`mb-8 overflow-hidden rounded-xl shadow-sm ${themeStyles.animation}`}
+        style={themeStyles.card}
+      >
+        <div className="p-6">
           <h2 className="text-xl font-semibold mb-3">About This Course</h2>
-          <p className="text-muted-foreground">{currentCourse.description}</p>
+          <p style={{ color: `${themeStyles.card.color}99` }}>{currentCourse.description}</p>
           
           {/* Course stats */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-6">
             <div className="flex items-center">
-              <BookOpen className="h-5 w-5 text-primary mr-2" />
+              <div className={`rounded-full p-2 mr-2 ${currentTheme.id === 'pixel' ? 'border-2 border-dashed' : ''}`} 
+                style={{ background: themeStyles.accent.background + '40' }}>
+                <BookOpen className="h-5 w-5" style={{ color: themeStyles.accent.color }} />
+              </div>
               <div>
                 <div className="text-sm font-medium">{currentLessons.length} Lessons</div>
-                <div className="text-xs text-muted-foreground">Complete curriculum</div>
+                <div className="text-xs" style={{ color: `${themeStyles.card.color}80` }}>Complete curriculum</div>
               </div>
             </div>
             
             <div className="flex items-center">
-              <Trophy className="h-5 w-5 text-primary mr-2" />
+              <div className={`rounded-full p-2 mr-2 ${currentTheme.id === 'pixel' ? 'border-2 border-dashed' : ''}`} 
+                style={{ background: themeStyles.accent.background + '40' }}>
+                <Trophy className="h-5 w-5" style={{ color: themeStyles.accent.color }} />
+              </div>
               <div>
                 <div className="text-sm font-medium">All Levels</div>
-                <div className="text-xs text-muted-foreground">Beginner friendly</div>
+                <div className="text-xs" style={{ color: `${themeStyles.card.color}80` }}>Beginner friendly</div>
               </div>
             </div>
             
             <div className="flex items-center">
-              <Star className="h-5 w-5 text-primary mr-2" />
+              <div className={`rounded-full p-2 mr-2 ${currentTheme.id === 'pixel' ? 'border-2 border-dashed' : ''}`} 
+                style={{ background: themeStyles.accent.background + '40' }}>
+                <Star className="h-5 w-5" style={{ color: themeStyles.accent.color }} />
+              </div>
               <div>
                 <div className="text-sm font-medium">
                   {currentCourse.price > 0 ? `${currentCourse.price} Points` : 'Free'}
                 </div>
-                <div className="text-xs text-muted-foreground">Full access</div>
+                <div className="text-xs" style={{ color: `${themeStyles.card.color}80` }}>Full access</div>
               </div>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
       
       {/* Progress and join button */}
-      <Card className="mb-8 border-border/40 shadow-sm overflow-hidden bg-white">
-        <CardContent className="p-6">
+      <div
+        className={`mb-8 rounded-xl shadow-sm overflow-hidden ${themeStyles.animation}`}
+        style={themeStyles.card}
+      >
+        <div className="p-6">
           {isJoined ? (
             <>
               <div className="mb-4">
                 <div className="flex justify-between items-center mb-2">
                   <h3 className="font-medium">Your Progress</h3>
-                  <span className="text-sm text-muted-foreground">{Math.round(completionPercentage)}% Complete</span>
+                  <span className="text-sm" style={{ color: `${themeStyles.card.color}80` }}>
+                    {Math.round(completionPercentage)}% Complete
+                  </span>
                 </div>
-                <Progress value={completionPercentage} className="h-2" />
+                <div className="h-2 w-full bg-gray-200 rounded-full overflow-hidden" 
+                  style={{ background: `${themeStyles.accent.background}40` }}>
+                  <div 
+                    className="h-full rounded-full" 
+                    style={{ 
+                      width: `${completionPercentage}%`,
+                      background: themeStyles.accent.color,
+                      boxShadow: currentTheme.id === 'galaxy' ? `0 0 10px ${themeStyles.accent.color}` : 'none'
+                    }}
+                  ></div>
+                </div>
               </div>
               
               <Button 
-                className="w-full py-6 text-lg bg-primary hover:bg-primary/90 transition-all" 
+                className="w-full py-6 text-lg transition-all" 
                 onClick={handleJoinCourse}
+                style={{ 
+                  background: themeStyles.accent.background,
+                  color: themeStyles.accent.color,
+                  border: currentTheme.id === 'pixel' ? `2px solid ${themeStyles.accent.border}` : 'none',
+                  boxShadow: currentTheme.id === 'galaxy' ? `0 0 15px ${themeStyles.accent.color}50` : 'none'
+                }}
               >
                 <PlayCircle className="mr-2 h-5 w-5" />
                 {completionPercentage > 0 ? 'Continue Learning' : 'Start Learning'}
@@ -297,13 +376,22 @@ const CoursePreview = () => {
             </>
           ) : (
             <Button 
-              className="w-full py-6 text-lg bg-primary hover:bg-primary/90 transition-all" 
+              className="w-full py-6 text-lg transition-all" 
               onClick={handleJoinCourse}
               disabled={joining}
+              style={{ 
+                background: themeStyles.accent.background,
+                color: themeStyles.accent.color,
+                border: currentTheme.id === 'pixel' ? `2px solid ${themeStyles.accent.border}` : 'none',
+                boxShadow: currentTheme.id === 'galaxy' ? `0 0 15px ${themeStyles.accent.color}50` : 'none',
+                opacity: joining ? 0.7 : 1
+              }}
             >
               {joining ? (
                 <>
-                  <div className="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-white border-r-transparent"></div>
+                  <div className="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-r-transparent"
+                    style={{ borderColor: `${themeStyles.accent.color} transparent ${themeStyles.accent.color} ${themeStyles.accent.color}` }}>
+                  </div>
                   Joining...
                 </>
               ) : (
@@ -314,8 +402,8 @@ const CoursePreview = () => {
               )}
             </Button>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
       
       {/* Lesson list */}
       <div className="mb-20 md:mb-8">
