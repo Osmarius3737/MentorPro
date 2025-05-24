@@ -245,67 +245,27 @@ const CourseDetail = () => {
                     <p className="text-neutral-500">No lessons available yet.</p>
                   </div>
                 ) : (
-                  <div className="flex flex-wrap gap-6 justify-center py-6">
+                  <div className="space-y-2">
                     {currentLessons.map((lesson, index) => (
-                      <div key={lesson.id} className="relative flex flex-col items-center">
-                        <div 
-                          className={`relative w-24 h-24 rounded-full flex items-center justify-center 
-                            ${isEnrolled 
-                              ? 'bg-primary/10 hover:bg-primary/20 cursor-pointer' 
-                              : index === 0 
-                                ? 'bg-secondary/20 hover:bg-secondary/30 cursor-pointer' 
-                                : 'bg-muted cursor-not-allowed'
-                            } transition-all duration-200 group`}
-                          onClick={() => {
-                            if (isEnrolled || index === 0) {
-                              window.location.href = `/courses/${courseId}/lessons/${lesson.id}`;
-                            }
-                          }}
-                        >
-                          {/* Lesson number with icon */}
-                          <div className="text-center">
-                            <div className="flex justify-center mb-1">
-                              {/* Display default icon (can be replaced with lesson.icon in the future) */}
-                              {lesson.icon ? (
-                                <img src={lesson.icon} alt="" className="w-8 h-8" />
-                              ) : (
-                                <BookOpen className={`w-8 h-8 ${isEnrolled ? 'text-primary' : index === 0 ? 'text-secondary-foreground' : 'text-muted-foreground'}`} />
-                              )}
-                            </div>
-                            <span className={`font-bold text-lg ${isEnrolled ? 'text-primary' : index === 0 ? 'text-secondary-foreground' : 'text-muted-foreground'}`}>
-                              {index + 1}
-                            </span>
+                      <div key={lesson.id}>
+                        <div className="flex justify-between items-center p-3 hover:bg-gray-50 rounded-md transition-colors">
+                          <div className="flex items-center">
+                            <span className="text-neutral-500 mr-3">{index + 1}.</span>
+                            <span>{lesson.title}</span>
                           </div>
-                          
-                          {/* Lock overlay for non-enrolled lessons */}
-                          {!isEnrolled && index > 0 && (
-                            <div className="absolute inset-0 bg-background/50 rounded-full flex items-center justify-center">
-                              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground">
-                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
-                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                              </svg>
-                            </div>
-                          )}
-                          
-                          {/* Hover effect - show arrow for accessible lessons */}
-                          {(isEnrolled || index === 0) && (
-                            <div className="absolute inset-0 rounded-full bg-primary/10 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity duration-200">
-                              <ChevronRight className={`h-6 w-6 ${isEnrolled ? 'text-primary' : 'text-secondary-foreground'}`} />
-                            </div>
+                          {isEnrolled ? (
+                            <Button variant="ghost" size="sm" asChild>
+                              <Link href={`/courses/${courseId}/lessons/${lesson.id}`}>
+                                <ChevronRight className="h-4 w-4" />
+                              </Link>
+                            </Button>
+                          ) : (
+                            <Badge variant="outline">
+                              {index === 0 ? 'Free Preview' : 'Locked'}
+                            </Badge>
                           )}
                         </div>
-                        
-                        {/* Lesson title below the circle */}
-                        <div className="mt-2 text-center max-w-[100px]">
-                          <span className={`text-sm font-medium ${isEnrolled ? 'text-foreground' : index === 0 ? 'text-foreground' : 'text-muted-foreground'}`}>
-                            {lesson.title.length > 20 ? `${lesson.title.substring(0, 20)}...` : lesson.title}
-                          </span>
-                        </div>
-                        
-                        {/* Connection line between circles */}
-                        {index < currentLessons.length - 1 && (
-                          <div className="absolute top-1/2 left-full w-10 h-0.5 bg-border -translate-y-1/2 hidden sm:block"></div>
-                        )}
+                        {index < currentLessons.length - 1 && <Separator />}
                       </div>
                     ))}
                   </div>

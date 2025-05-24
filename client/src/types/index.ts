@@ -41,7 +41,6 @@ export interface Lesson {
   title: string;
   content: LessonContent;
   order: number;
-  icon?: string;
   createdAt: string;
   updatedAt: string;
 }
