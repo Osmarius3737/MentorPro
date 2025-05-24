@@ -268,23 +268,7 @@ const GardenView: React.FC<GardenViewProps> = ({
         </div>
       </div>
       
-      {/* Add CSS keyframes animations */}
-      <style jsx global>{`
-        @keyframes sway {
-          0%, 100% { transform: rotate(0deg); }
-          25% { transform: rotate(-5deg); }
-          75% { transform: rotate(5deg); }
-        }
-        
-        .animate-sway {
-          animation: sway 3s ease-in-out infinite;
-          transform-origin: bottom center;
-        }
-        
-        .animate-bounce-slow {
-          animation: bounce 2s ease-in-out infinite;
-        }
-      `}</style>
+      {/* All animations are now defined in index.css */}
     </div>
   );
 };
