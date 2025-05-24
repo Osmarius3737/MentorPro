@@ -33,7 +33,7 @@ const LessonView = () => {
   const [match, params] = useRoute('/courses/:courseId/lessons/:lessonId');
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, user } = useAuthStore();
   
   const courseId = match ? parseInt(params.courseId) : null;
   const lessonId = match ? parseInt(params.lessonId) : null;
@@ -56,22 +56,17 @@ const LessonView = () => {
   } = useUserStore();
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      toast({
-        title: "Authentication Required",
-        description: "Please log in to view lesson content.",
-        variant: "destructive",
-      });
-      setLocation('/auth');
-      return;
-    }
-
+    // Fetch course data regardless of authentication
     if (courseId) {
       fetchCourseWithDetails(courseId);
       fetchLessonsForCourse(courseId);
-      fetchEnrolledCourses();
+      
+      // Only fetch enrolled courses if authenticated
+      if (isAuthenticated) {
+        fetchEnrolledCourses();
+      }
     }
-  }, [courseId, isAuthenticated, fetchCourseWithDetails, fetchLessonsForCourse, fetchEnrolledCourses, toast, setLocation]);
+  }, [courseId, isAuthenticated, fetchCourseWithDetails, fetchLessonsForCourse, fetchEnrolledCourses]);
 
   // Check if user is enrolled
   const enrollment = enrolledCourses.find(
@@ -140,7 +135,10 @@ const LessonView = () => {
     );
   }
 
-  if (!isEnrolled) {
+  // Check if this is author's own course or user is enrolled
+  const userOwnsCourse = currentCourse && currentCourse.authorId === user?.id;
+  
+  if (!isEnrolled && !userOwnsCourse) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <Card>
@@ -202,9 +200,17 @@ const LessonView = () => {
         
         <div className="flex justify-between items-center mb-2">
           <h3 className="font-medium">Your Progress</h3>
-          <span className="text-sm text-gray-500">{enrollment.progress}% Complete</span>
+          {enrollment ? (
+            <span className="text-sm text-gray-500">{enrollment.progress}% Complete</span>
+          ) : (
+            <span className="text-sm text-gray-500">Course Author View</span>
+          )}
         </div>
-        <Progress value={enrollment.progress} className="h-2" />
+        {enrollment ? (
+          <Progress value={enrollment.progress} className="h-2" />
+        ) : (
+          <Progress value={100} className="h-2 bg-amber-200" />
+        )}
       </div>
       
       {/* Lesson Navigation */}
@@ -281,13 +287,22 @@ const LessonView = () => {
             ) : (
               <Button 
                 onClick={async () => {
-                  if (enrollment.completed) {
-                    setLocation(`/courses/${courseId}`);
+                  if (enrollment) {
+                    if (enrollment.completed) {
+                      setLocation(`/courses/${courseId}`);
+                    } else {
+                      await completeEnrollment(enrollment.id);
+                      toast({
+                        title: "Course Completed!",
+                        description: "Congratulations! You've completed this course and earned 100 currency.",
+                      });
+                      setLocation(`/courses/${courseId}`);
+                    }
                   } else {
-                    await completeEnrollment(enrollment.id);
+                    // For course authors
                     toast({
-                      title: "Course Completed!",
-                      description: "Congratulations! You've completed this course and earned 100 currency.",
+                      title: "Course Review Complete",
+                      description: "As the course author, your progress is not tracked.",
                     });
                     setLocation(`/courses/${courseId}`);
                   }
