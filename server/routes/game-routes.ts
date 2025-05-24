@@ -18,15 +18,15 @@ gameRouter.post('/generate', async (req: Request, res: Response) => {
       });
     }
     
-    if (!Object.values(GameType).includes(gameType as GameType)) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Invalid game type' 
-      });
-    }
+    // Make sure we can handle gameType correctly, even if it doesn't match precisely
+    const validGameType = Object.values(GameType).find(type => 
+      type === gameType || type.toLowerCase() === gameType.toLowerCase()
+    ) || GameType.MEMORY_MATCH;
+    
+    console.log('Game generation request:', { prompt, gameType, validGameType, difficulty, numItems });
     
     const game = await gameGenerator.generateGame(prompt, {
-      gameType: gameType as GameType,
+      gameType: validGameType as GameType,
       difficulty: difficulty || 'intermediate',
       numItems: numItems || 8
     });
