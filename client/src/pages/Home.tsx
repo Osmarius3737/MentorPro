@@ -26,60 +26,70 @@ const Home = () => {
     <div className="pt-10 pb-16">
       {/* Hero Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="lg:grid lg:grid-cols-12 lg:gap-8">
+        <div className="lg:grid lg:grid-cols-12 lg:gap-12">
           <div className="sm:text-center md:max-w-2xl md:mx-auto lg:col-span-6 lg:text-left">
-            <h1 className="text-4xl tracking-tight font-bold text-neutral-900 sm:text-5xl md:text-6xl">
-              <span className="block xl:inline">Learn and teach</span>
-              <span className="block text-primary xl:inline"> with Mentor</span>
+            <h1 className="text-4xl tracking-tight font-bold sm:text-5xl md:text-6xl">
+              <span className="block xl:inline">Learn and teach</span>{' '}
+              <span className="block text-primary xl:inline bg-clip-text bg-gradient-to-r from-primary to-accent">with Mentor</span>
             </h1>
-            <p className="mt-3 text-base text-neutral-500 sm:mt-5 sm:text-xl lg:text-lg xl:text-xl">
+            <p className="mt-4 text-base text-foreground/70 sm:mt-6 sm:text-xl lg:text-lg xl:text-xl">
               A community-powered platform where knowledge flows freely. Learn from experts, then share your own skills to help others grow.
             </p>
             <div className="mt-8 sm:max-w-lg sm:mx-auto sm:text-center lg:text-left lg:mx-0">
-              <form className="mt-3 sm:flex">
+              <form className="mt-4 sm:flex shadow-lg rounded-lg overflow-hidden">
                 <label htmlFor="search" className="sr-only">Search for topics, courses or skills</label>
                 <Input
                   type="text"
                   name="search"
                   id="search"
-                  className="block w-full sm:flex-1"
+                  className="block w-full sm:flex-1 border-0 focus:ring-2 focus:ring-primary/40 input-clean"
                   placeholder="Search for topics, courses or skills"
                 />
-                <Button type="submit" className="mt-3 w-full sm:mt-0 sm:ml-3 sm:flex-shrink-0">
+                <Button type="submit" className="mt-3 w-full sm:mt-0 sm:flex-shrink-0 btn-pulse">
                   Search
                 </Button>
               </form>
             </div>
-            <div className="mt-6 flex justify-center lg:justify-start space-x-6">
+            <div className="mt-10 flex justify-center lg:justify-start space-x-8">
               <div className="flex flex-col items-center lg:items-start">
                 <div className="flex items-center">
-                  <SunMedium className="text-primary mr-2 h-5 w-5" />
+                  <div className="bg-primary/10 p-2 rounded-full mr-3">
+                    <SunMedium className="text-primary h-5 w-5" />
+                  </div>
                   <span className="text-xl font-bold">500+</span>
                 </div>
-                <p className="text-sm text-neutral-500">Topics</p>
+                <p className="mt-1 text-sm text-foreground/60">Topics</p>
               </div>
               <div className="flex flex-col items-center lg:items-start">
                 <div className="flex items-center">
-                  <SquareMenu className="text-primary mr-2 h-5 w-5" />
+                  <div className="bg-primary/10 p-2 rounded-full mr-3">
+                    <SquareMenu className="text-primary h-5 w-5" />
+                  </div>
                   <span className="text-xl font-bold">1,000+</span>
                 </div>
-                <p className="text-sm text-neutral-500">Courses</p>
+                <p className="mt-1 text-sm text-foreground/60">Courses</p>
               </div>
               <div className="flex flex-col items-center lg:items-start">
                 <div className="flex items-center">
-                  <Users className="text-primary mr-2 h-5 w-5" />
+                  <div className="bg-primary/10 p-2 rounded-full mr-3">
+                    <Users className="text-primary h-5 w-5" />
+                  </div>
                   <span className="text-xl font-bold">50,000+</span>
                 </div>
-                <p className="text-sm text-neutral-500">Learners</p>
+                <p className="mt-1 text-sm text-foreground/60">Learners</p>
               </div>
             </div>
           </div>
           <div className="mt-12 relative sm:max-w-lg sm:mx-auto lg:mt-0 lg:max-w-none lg:mx-0 lg:col-span-6 lg:flex lg:items-center">
-            <img 
-              src="https://images.unsplash.com/photo-1531482615713-2afd69097998?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1000&h=800" 
-              alt="Users learning together" 
-              className="w-full rounded-xl shadow-xl ring-1 ring-black ring-opacity-5 lg:absolute lg:inset-y-0 lg:left-0 lg:h-full lg:w-auto lg:max-w-none" 
-            />
+            <div className="relative w-full">
+              <div className="absolute -top-4 -right-4 w-72 h-72 bg-primary/10 rounded-full blur-3xl opacity-70"></div>
+              <div className="absolute -bottom-8 -left-8 w-72 h-72 bg-accent/10 rounded-full blur-3xl opacity-70"></div>
+              <img 
+                src="https://images.unsplash.com/photo-1531482615713-2afd69097998?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1000&h=800" 
+                alt="Users learning together" 
+                className="relative w-full rounded-2xl shadow-xl border border-border/10" 
+              />
+            </div>
           </div>
         </div>
       </div>

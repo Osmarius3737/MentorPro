@@ -41,26 +41,29 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="bg-white shadow-sm">
+    <nav className="backdrop-blur-sm bg-background/90 border-b border-border/50 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           <div className="flex items-center">
-            <Link href="/" className="flex-shrink-0 flex items-center">
-              <School className="text-primary w-6 h-6 mr-2" />
-              <span className="font-heading font-bold text-xl text-primary">Mentor</span>
+            <Link href="/" className="flex-shrink-0 flex items-center group">
+              <School className="text-primary w-6 h-6 mr-2 transition-transform duration-300 group-hover:scale-110" />
+              <span className="font-heading font-bold text-xl text-primary tracking-tight">Mentor</span>
             </Link>
-            <div className="hidden sm:ml-6 sm:flex sm:space-x-8">
+            <div className="hidden sm:ml-8 sm:flex sm:space-x-1">
               {navItems.map(item => (
                 <Link 
                   key={item.path} 
                   href={item.path}
-                  className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium ${
+                  className={`inline-flex items-center px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
                     location === item.path 
-                      ? 'border-primary text-neutral-900' 
-                      : 'border-transparent text-neutral-500 hover:border-neutral-300 hover:text-neutral-700'
+                      ? 'bg-secondary text-secondary-foreground' 
+                      : 'text-foreground/70 hover:bg-background hover:text-foreground'
                   }`}
                 >
-                  {item.label}
+                  <span className="flex items-center">
+                    {item.icon}
+                    {item.label}
+                  </span>
                 </Link>
               ))}
             </div>
@@ -69,24 +72,26 @@ const Navbar = () => {
           <div className="hidden sm:ml-6 sm:flex sm:items-center space-x-4">
             {isAuthenticated ? (
               <>
-                <button className="rounded-full bg-white p-1 text-neutral-400 hover:text-neutral-500">
+                <button className="rounded-full p-2 text-foreground/70 hover:bg-secondary hover:text-foreground transition-colors duration-200">
                   <Bell className="w-5 h-5" />
                 </button>
-                <div className="flex items-center space-x-2">
-                  <span className="flex items-center text-sm text-neutral-700">
-                    <Star className="text-accent-500 w-4 h-4 mr-1" />
+                <div className="flex items-center px-3 py-1.5 rounded-full bg-secondary/50">
+                  <span className="flex items-center text-sm font-medium text-foreground/90">
+                    <Star className="text-accent w-4 h-4 mr-1.5" />
                     <span>{user?.currency || 0}</span>
                   </span>
                 </div>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-                      <Avatar className="h-8 w-8">
+                    <Button variant="ghost" className="relative h-9 w-9 rounded-full p-0 overflow-hidden border-2 border-transparent hover:border-primary/20 transition-all duration-200">
+                      <Avatar className="h-full w-full">
                         <AvatarImage 
                           src={user?.avatar || "https://github.com/shadcn.png"} 
                           alt={user?.displayName || "User"} 
                         />
-                        <AvatarFallback>{user?.displayName?.charAt(0) || "U"}</AvatarFallback>
+                        <AvatarFallback className="bg-primary/10 text-primary font-medium">
+                          {user?.displayName?.charAt(0) || "U"}
+                        </AvatarFallback>
                       </Avatar>
                     </Button>
                   </DropdownMenuTrigger>
@@ -102,13 +107,13 @@ const Navbar = () => {
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
                       <Link href="/profile" className="cursor-pointer flex w-full">
-                        <User className="mr-2 h-4 w-4" />
+                        <User className="mr-2 h-4 w-4 text-primary" />
                         <span>Profile</span>
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <Link href="/currency" className="cursor-pointer flex w-full">
-                        <Star className="mr-2 h-4 w-4" />
+                        <Star className="mr-2 h-4 w-4 text-primary" />
                         <span>Currency Store</span>
                       </Link>
                     </DropdownMenuItem>
@@ -120,12 +125,12 @@ const Navbar = () => {
                     >
                       {logoutMutation.isPending ? (
                         <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin text-primary" />
                           <span>Logging out...</span>
                         </>
                       ) : (
                         <>
-                          <LogOut className="mr-2 h-4 w-4" />
+                          <LogOut className="mr-2 h-4 w-4 text-primary" />
                           <span>Log out</span>
                         </>
                       )}
@@ -135,10 +140,10 @@ const Navbar = () => {
               </>
             ) : (
               <div className="flex items-center space-x-4">
-                <Button variant="ghost" asChild>
+                <Button variant="ghost" asChild className="hover:bg-secondary transition-colors duration-200">
                   <Link href="/auth">Log in</Link>
                 </Button>
-                <Button asChild>
+                <Button asChild className="btn-pulse shadow-md">
                   <Link href="/auth">Sign up</Link>
                 </Button>
               </div>
@@ -148,7 +153,7 @@ const Navbar = () => {
           <div className="-mr-2 flex items-center sm:hidden">
             <Button
               variant="ghost"
-              className="inline-flex items-center justify-center rounded-md p-2 text-neutral-400 hover:text-neutral-500 hover:bg-neutral-100 focus:outline-none"
+              className="inline-flex items-center justify-center rounded-md p-2 text-foreground/70 hover:text-foreground hover:bg-secondary transition-colors duration-200"
               onClick={() => setIsOpen(!isOpen)}
             >
               <Menu className="h-6 w-6" />
@@ -159,16 +164,16 @@ const Navbar = () => {
 
       {/* Mobile menu */}
       {isOpen && (
-        <div className="sm:hidden">
-          <div className="pt-2 pb-3 space-y-1">
+        <div className="sm:hidden bg-background/95 backdrop-blur-sm">
+          <div className="pt-2 pb-3 space-y-0.5 px-2">
             {navItems.map(item => (
               <Link
                 key={item.path}
                 href={item.path}
-                className={`block pl-3 pr-4 py-2 border-l-4 text-base font-medium ${
+                className={`block px-4 py-2.5 rounded-md text-base font-medium transition-all duration-200 ${
                   location === item.path
-                    ? 'border-primary text-primary bg-primary-50'
-                    : 'border-transparent text-neutral-500 hover:bg-neutral-50 hover:border-neutral-300 hover:text-neutral-700'
+                    ? 'bg-secondary text-secondary-foreground'
+                    : 'text-foreground/70 hover:bg-background hover:text-foreground'
                 }`}
                 onClick={() => setIsOpen(false)}
               >
@@ -181,49 +186,51 @@ const Navbar = () => {
           </div>
           
           {isAuthenticated ? (
-            <div className="pt-4 pb-3 border-t border-neutral-200">
+            <div className="pt-4 pb-3 border-t border-border/50">
               <div className="flex items-center px-4">
                 <div className="flex-shrink-0">
-                  <Avatar className="h-10 w-10">
+                  <Avatar className="h-10 w-10 border-2 border-primary/10">
                     <AvatarImage 
                       src={user?.avatar || "https://github.com/shadcn.png"} 
                       alt={user?.displayName || "User"} 
                     />
-                    <AvatarFallback>{user?.displayName?.charAt(0) || "U"}</AvatarFallback>
+                    <AvatarFallback className="bg-primary/10 text-primary font-medium">
+                      {user?.displayName?.charAt(0) || "U"}
+                    </AvatarFallback>
                   </Avatar>
                 </div>
                 <div className="ml-3">
-                  <div className="text-base font-medium text-neutral-800">{user?.displayName}</div>
-                  <div className="text-sm font-medium text-neutral-500">{user?.email}</div>
+                  <div className="text-base font-medium text-foreground">{user?.displayName}</div>
+                  <div className="text-sm text-foreground/60">{user?.email}</div>
                 </div>
                 <div className="ml-auto flex items-center space-x-4">
-                  <button className="flex-shrink-0 rounded-full p-1 text-neutral-400 hover:text-neutral-500">
+                  <button className="flex-shrink-0 rounded-full p-2 text-foreground/70 hover:bg-secondary hover:text-foreground transition-colors duration-200">
                     <Bell className="h-5 w-5" />
                   </button>
-                  <div className="flex items-center space-x-1">
-                    <Star className="text-accent-500 h-4 w-4" />
-                    <span className="text-sm font-medium">{user?.currency || 0}</span>
+                  <div className="flex items-center px-3 py-1.5 rounded-full bg-secondary/50">
+                    <Star className="text-accent h-4 w-4 mr-1.5" />
+                    <span className="text-sm font-medium text-foreground/90">{user?.currency || 0}</span>
                   </div>
                 </div>
               </div>
-              <div className="mt-3 space-y-1">
+              <div className="mt-3 space-y-1 px-2">
                 <Link
                   href="/profile"
-                  className="block px-4 py-2 text-base font-medium text-neutral-500 hover:text-neutral-800 hover:bg-neutral-100"
+                  className="block px-4 py-2.5 rounded-md text-base font-medium text-foreground/70 hover:bg-background hover:text-foreground transition-all duration-200"
                   onClick={() => setIsOpen(false)}
                 >
                   <div className="flex items-center">
-                    <User className="w-4 h-4 mr-2" />
+                    <User className="w-4 h-4 mr-2 text-primary" />
                     Profile
                   </div>
                 </Link>
                 <Link
                   href="/currency"
-                  className="block px-4 py-2 text-base font-medium text-neutral-500 hover:text-neutral-800 hover:bg-neutral-100"
+                  className="block px-4 py-2.5 rounded-md text-base font-medium text-foreground/70 hover:bg-background hover:text-foreground transition-all duration-200"
                   onClick={() => setIsOpen(false)}
                 >
                   <div className="flex items-center">
-                    <Star className="w-4 h-4 mr-2" />
+                    <Star className="w-4 h-4 mr-2 text-primary" />
                     Currency Store
                   </div>
                 </Link>
@@ -232,18 +239,18 @@ const Navbar = () => {
                     logoutMutation.mutate();
                     setIsOpen(false);
                   }}
-                  className="w-full text-left block px-4 py-2 text-base font-medium text-neutral-500 hover:text-neutral-800 hover:bg-neutral-100"
+                  className="w-full text-left block px-4 py-2.5 rounded-md text-base font-medium text-foreground/70 hover:bg-background hover:text-foreground transition-all duration-200"
                   disabled={logoutMutation.isPending}
                 >
                   <div className="flex items-center">
                     {logoutMutation.isPending ? (
                       <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin text-primary" />
                         Logging out...
                       </>
                     ) : (
                       <>
-                        <LogOut className="w-4 h-4 mr-2" />
+                        <LogOut className="w-4 h-4 mr-2 text-primary" />
                         Log out
                       </>
                     )}
@@ -252,14 +259,14 @@ const Navbar = () => {
               </div>
             </div>
           ) : (
-            <div className="pt-4 pb-3 border-t border-neutral-200">
+            <div className="pt-4 pb-5 border-t border-border/50">
               <div className="flex items-center justify-center space-x-4 px-4">
-                <Button variant="ghost" className="w-full" asChild>
+                <Button variant="ghost" className="w-full hover:bg-secondary transition-colors duration-200" asChild>
                   <Link href="/auth" onClick={() => setIsOpen(false)}>
                     Log in
                   </Link>
                 </Button>
-                <Button className="w-full" asChild>
+                <Button className="w-full shadow-md btn-pulse" asChild>
                   <Link href="/auth" onClick={() => setIsOpen(false)}>
                     Sign up
                   </Link>
