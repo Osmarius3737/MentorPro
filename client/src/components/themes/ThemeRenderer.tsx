@@ -200,9 +200,10 @@ const StandardListView: React.FC<StandardListViewProps> = ({
             </div>
             <div>
               <h3 className="text-sm font-medium text-foreground line-clamp-1">{lesson.title}</h3>
-              {lesson.description && (
+              {/* Safely handle optional description field */}
+              {lesson && lesson.description ? (
                 <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{lesson.description}</p>
-              )}
+              ) : null}
             </div>
             {isLocked && (
               <div className="ml-auto">
