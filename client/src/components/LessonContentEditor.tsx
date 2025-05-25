@@ -9,25 +9,36 @@ interface LessonEditorProps {
   onContentChange: (content: any) => void;
   courseId: number;
   lessonId: number;
+  // For backward compatibility
+  content?: any;
+  setContent?: (content: any) => void;
 }
 
-const LessonContentEditor = ({ 
-  initialContent, 
-  onContentChange, 
-  courseId, 
-  lessonId 
-}: LessonEditorProps) => {
+const LessonContentEditor = (props: LessonEditorProps) => {
+  const { 
+    initialContent, 
+    onContentChange, 
+    content, 
+    setContent,
+    courseId, 
+    lessonId 
+  } = props;
+  
   const [rawContent, setRawContent] = useState('');
+  
+  // Handle both new and old prop interfaces
+  const contentToUse = initialContent || content;
+  const contentChangeHandler = onContentChange || setContent;
   
   // Convert block-based content to raw text for simple editing
   useEffect(() => {
-    if (initialContent && initialContent.blocks) {
-      const textContent = initialContent.blocks
+    if (contentToUse && contentToUse.blocks) {
+      const textContent = contentToUse.blocks
         .map((block: any) => block.content || '')
         .join('\n\n');
       setRawContent(textContent);
     }
-  }, [initialContent]);
+  }, [contentToUse]);
 
   // Handle content changes
   const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -43,7 +54,10 @@ const LessonContentEditor = ({
         content: text.trim()
       }));
     
-    onContentChange({ blocks });
+    // Use the appropriate handler based on props
+    if (contentChangeHandler) {
+      contentChangeHandler({ blocks });
+    }
   };
 
   // Add a specific block type

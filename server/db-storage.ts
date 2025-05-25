@@ -121,125 +121,85 @@ export class DbStorage implements IStorage {
   // Course operations
   async getAllCourses(published?: boolean): Promise<Course[]> {
     try {
-      let coursesQuery;
+      // Use a basic query that only selects fields we know exist in the database
+      const baseQuery = db.select({
+        id: courses.id,
+        title: courses.title,
+        description: courses.description,
+        authorId: courses.authorId,
+        thumbnail: courses.thumbnail,
+        categoryId: courses.categoryId,
+        price: courses.price,
+        rating: courses.rating,
+        enrollmentCount: courses.enrollmentCount,
+        lessonCount: courses.lessonCount,
+        difficulty: courses.difficulty,
+        estimatedDuration: courses.estimatedDuration,
+        isFeatured: courses.isFeatured,
+        createdAt: courses.createdAt,
+        updatedAt: courses.updatedAt,
+        published: courses.published,
+        estimatedTime: courses.estimatedTime
+      }).from(courses);
       
+      let results;
       if (published !== undefined) {
-        coursesQuery = await db.select({
-          id: courses.id,
-          title: courses.title,
-          description: courses.description,
-          authorId: courses.authorId,
-          thumbnail: courses.thumbnail,
-          imageUrl: courses.imageUrl,
-          categoryId: courses.categoryId,
-          price: courses.price,
-          rating: courses.rating,
-          enrollmentCount: courses.enrollmentCount,
-          lessonCount: courses.lessonCount,
-          difficulty: courses.difficulty,
-          estimatedDuration: courses.estimatedDuration,
-          isFeatured: courses.isFeatured,
-          createdAt: courses.createdAt,
-          updatedAt: courses.updatedAt,
-          published: courses.published,
-          estimatedTime: courses.estimatedTime
-        })
-        .from(courses)
-        .where(eq(courses.published, published));
+        results = await baseQuery.where(eq(courses.published, published));
       } else {
-        coursesQuery = await db.select({
-          id: courses.id,
-          title: courses.title,
-          description: courses.description,
-          authorId: courses.authorId,
-          thumbnail: courses.thumbnail,
-          imageUrl: courses.imageUrl,
-          categoryId: courses.categoryId,
-          price: courses.price,
-          rating: courses.rating,
-          enrollmentCount: courses.enrollmentCount,
-          lessonCount: courses.lessonCount,
-          difficulty: courses.difficulty,
-          estimatedDuration: courses.estimatedDuration,
-          isFeatured: courses.isFeatured,
-          createdAt: courses.createdAt,
-          updatedAt: courses.updatedAt,
-          published: courses.published,
-          estimatedTime: courses.estimatedTime
-        })
-        .from(courses);
+        results = await baseQuery;
       }
       
-      // Transform to ensure compatibility with Course type
-      return coursesQuery.map(course => ({
+      // Transform to ensure compatibility with Course type by adding missing fields
+      return results.map(course => ({
         ...course,
-        authorName: null // Add this field to match the Course type
+        authorName: null,
+        imageUrl: null // Add missing fields to match the Course type
       }));
     } catch (error) {
       console.error("Error in getAllCourses:", error);
+      // Return an empty array to prevent app crashes
       return [];
     }
   }
 
   async getCoursesByCategory(categoryId: number, published?: boolean): Promise<Course[]> {
     try {
-      let coursesQuery;
+      // Use a basic query that only selects fields we know exist in the database
+      const baseQuery = db.select({
+        id: courses.id,
+        title: courses.title,
+        description: courses.description,
+        authorId: courses.authorId,
+        thumbnail: courses.thumbnail,
+        categoryId: courses.categoryId,
+        price: courses.price,
+        rating: courses.rating,
+        enrollmentCount: courses.enrollmentCount,
+        lessonCount: courses.lessonCount,
+        difficulty: courses.difficulty,
+        estimatedDuration: courses.estimatedDuration,
+        isFeatured: courses.isFeatured,
+        createdAt: courses.createdAt,
+        updatedAt: courses.updatedAt,
+        published: courses.published,
+        estimatedTime: courses.estimatedTime
+      }).from(courses);
       
+      let results;
       if (published !== undefined) {
-        coursesQuery = await db.select({
-          id: courses.id,
-          title: courses.title,
-          description: courses.description,
-          authorId: courses.authorId,
-          thumbnail: courses.thumbnail,
-          imageUrl: courses.imageUrl,
-          categoryId: courses.categoryId,
-          price: courses.price,
-          rating: courses.rating,
-          enrollmentCount: courses.enrollmentCount,
-          lessonCount: courses.lessonCount,
-          difficulty: courses.difficulty,
-          estimatedDuration: courses.estimatedDuration,
-          isFeatured: courses.isFeatured,
-          createdAt: courses.createdAt,
-          updatedAt: courses.updatedAt,
-          published: courses.published,
-          estimatedTime: courses.estimatedTime
-        })
-        .from(courses)
-        .where(and(
+        results = await baseQuery.where(and(
           eq(courses.categoryId, categoryId),
           eq(courses.published, published)
         ));
       } else {
-        coursesQuery = await db.select({
-          id: courses.id,
-          title: courses.title,
-          description: courses.description,
-          authorId: courses.authorId,
-          thumbnail: courses.thumbnail,
-          imageUrl: courses.imageUrl,
-          categoryId: courses.categoryId,
-          price: courses.price,
-          rating: courses.rating,
-          enrollmentCount: courses.enrollmentCount,
-          lessonCount: courses.lessonCount,
-          difficulty: courses.difficulty,
-          estimatedDuration: courses.estimatedDuration,
-          isFeatured: courses.isFeatured,
-          createdAt: courses.createdAt,
-          updatedAt: courses.updatedAt,
-          published: courses.published,
-          estimatedTime: courses.estimatedTime
-        })
-        .from(courses)
-        .where(eq(courses.categoryId, categoryId));
+        results = await baseQuery.where(eq(courses.categoryId, categoryId));
       }
       
       // Transform to ensure compatibility with Course type
-      return coursesQuery.map(course => ({
+      return results.map(course => ({
         ...course,
-        authorName: null // Add this field to match the Course type
+        authorName: null,
+        imageUrl: null // Add missing fields to match the Course type
       }));
     } catch (error) {
       console.error("Error in getCoursesByCategory:", error);
@@ -249,14 +209,13 @@ export class DbStorage implements IStorage {
 
   async getCoursesByAuthor(authorId: string): Promise<Course[]> {
     try {
-      // We'll adapt to the current database structure
-      const coursesQuery = await db.select({
+      // Use a basic query that only selects fields we know exist in the database
+      const results = await db.select({
         id: courses.id,
         title: courses.title,
         description: courses.description,
         authorId: courses.authorId,
         thumbnail: courses.thumbnail,
-        imageUrl: courses.imageUrl,
         categoryId: courses.categoryId,
         price: courses.price,
         rating: courses.rating,
@@ -274,9 +233,10 @@ export class DbStorage implements IStorage {
       .where(eq(courses.authorId, authorId));
       
       // Transform to ensure compatibility with Course type
-      return coursesQuery.map(course => ({
+      return results.map(course => ({
         ...course,
-        authorName: null // Add this field to match the Course type
+        authorName: null,
+        imageUrl: null // Add missing fields to match the Course type
       }));
     } catch (error) {
       console.error("Error in getCoursesByAuthor:", error);
@@ -293,7 +253,6 @@ export class DbStorage implements IStorage {
         description: courses.description,
         authorId: courses.authorId,
         thumbnail: courses.thumbnail,
-        imageUrl: courses.imageUrl,
         categoryId: courses.categoryId,
         price: courses.price,
         rating: courses.rating,
@@ -312,10 +271,11 @@ export class DbStorage implements IStorage {
       
       if (result.length === 0) return undefined;
       
-      // Add the authorName field to match the Course type
+      // Add missing fields to match the Course type
       return {
         ...result[0],
-        authorName: null
+        authorName: null,
+        imageUrl: null
       };
     } catch (error) {
       console.error("Error in getCourseById:", error);
