@@ -26,8 +26,7 @@ export default function StudyCompanionPage() {
     queryKey: ['/api/users', user?.id, 'enrollments'],
     queryFn: async () => {
       if (!user?.id) return [];
-      const response = await apiRequest(`/api/users/${user.id}/enrollments`);
-      return response || [];
+      return await apiRequest(`/api/users/${user.id}/enrollments`);
     },
     enabled: !!isAuthenticated && !!user?.id,
   });
@@ -37,8 +36,7 @@ export default function StudyCompanionPage() {
     queryKey: ['/api/courses', selectedCourseId],
     queryFn: async () => {
       if (!selectedCourseId) return null;
-      const response = await apiRequest(`/api/courses/${selectedCourseId}`);
-      return response || null;
+      return await apiRequest(`/api/courses/${selectedCourseId}`);
     },
     enabled: !!selectedCourseId,
   });
@@ -48,8 +46,7 @@ export default function StudyCompanionPage() {
     queryKey: ['/api/courses', selectedCourseId, 'lessons'],
     queryFn: async () => {
       if (!selectedCourseId) return [];
-      const response = await apiRequest(`/api/courses/${selectedCourseId}/lessons`);
-      return response || [];
+      return await apiRequest(`/api/courses/${selectedCourseId}/lessons`);
     },
     enabled: !!selectedCourseId,
   });
