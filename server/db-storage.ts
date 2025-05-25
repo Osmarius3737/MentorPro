@@ -1,4 +1,4 @@
-import { eq, and, sql } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { db } from "./db";
 import { 
   users, categories, courses, lessons, enrollments, lessonProgress,
@@ -120,200 +120,51 @@ export class DbStorage implements IStorage {
 
   // Course operations
   async getAllCourses(published?: boolean): Promise<Course[]> {
-    try {
-      // Use a basic query that only selects fields we know exist in the database
-      const baseQuery = db.select({
-        id: courses.id,
-        title: courses.title,
-        description: courses.description,
-        authorId: courses.authorId,
-        thumbnail: courses.thumbnail,
-        categoryId: courses.categoryId,
-        price: courses.price,
-        rating: courses.rating,
-        enrollmentCount: courses.enrollmentCount,
-        lessonCount: courses.lessonCount,
-        difficulty: courses.difficulty,
-        estimatedDuration: courses.estimatedDuration,
-        isFeatured: courses.isFeatured,
-        createdAt: courses.createdAt,
-        updatedAt: courses.updatedAt,
-        published: courses.published,
-        estimatedTime: courses.estimatedTime
-      }).from(courses);
-      
-      let results;
-      if (published !== undefined) {
-        results = await baseQuery.where(eq(courses.published, published));
-      } else {
-        results = await baseQuery;
-      }
-      
-      // Transform to ensure compatibility with Course type by adding missing fields
-      return results.map(course => ({
-        ...course,
-        authorName: null,
-        imageUrl: null // Add missing fields to match the Course type
-      }));
-    } catch (error) {
-      console.error("Error in getAllCourses:", error);
-      // Return an empty array to prevent app crashes
-      return [];
+    if (published !== undefined) {
+      return db.select().from(courses).where(eq(courses.published, published));
     }
+    return db.select().from(courses);
   }
 
   async getCoursesByCategory(categoryId: number, published?: boolean): Promise<Course[]> {
-    try {
-      // Use a basic query that only selects fields we know exist in the database
-      const baseQuery = db.select({
-        id: courses.id,
-        title: courses.title,
-        description: courses.description,
-        authorId: courses.authorId,
-        thumbnail: courses.thumbnail,
-        categoryId: courses.categoryId,
-        price: courses.price,
-        rating: courses.rating,
-        enrollmentCount: courses.enrollmentCount,
-        lessonCount: courses.lessonCount,
-        difficulty: courses.difficulty,
-        estimatedDuration: courses.estimatedDuration,
-        isFeatured: courses.isFeatured,
-        createdAt: courses.createdAt,
-        updatedAt: courses.updatedAt,
-        published: courses.published,
-        estimatedTime: courses.estimatedTime
-      }).from(courses);
-      
-      let results;
-      if (published !== undefined) {
-        results = await baseQuery.where(and(
+    if (published !== undefined) {
+      return db.select()
+        .from(courses)
+        .where(and(
           eq(courses.categoryId, categoryId),
           eq(courses.published, published)
         ));
-      } else {
-        results = await baseQuery.where(eq(courses.categoryId, categoryId));
-      }
-      
-      // Transform to ensure compatibility with Course type
-      return results.map(course => ({
-        ...course,
-        authorName: null,
-        imageUrl: null // Add missing fields to match the Course type
-      }));
-    } catch (error) {
-      console.error("Error in getCoursesByCategory:", error);
-      return [];
     }
+    return db.select().from(courses).where(eq(courses.categoryId, categoryId));
   }
 
   async getCoursesByAuthor(authorId: string): Promise<Course[]> {
-    try {
-      // Use only columns that we know exist in the database
-      const results = await db
-        .select()
-        .from(courses)
-        .where(eq(courses.authorId, authorId));
-      
-      // Transform to ensure compatibility with Course type
-      return results.map(course => ({
-        ...course,
-        authorName: null,
-        imageUrl: null // Add missing fields to match the Course type
-      }));
-    } catch (error) {
-      console.error("Error in getCoursesByAuthor:", error);
-      // Return empty array instead of throwing to prevent app crashes
-      return [];
-    }
+    return db.select().from(courses).where(eq(courses.authorId, authorId));
   }
 
   async getCourseById(id: number): Promise<Course | undefined> {
-    try {
-      const result = await db.select({
-        id: courses.id,
-        title: courses.title,
-        description: courses.description,
-        authorId: courses.authorId,
-        thumbnail: courses.thumbnail,
-        categoryId: courses.categoryId,
-        price: courses.price,
-        rating: courses.rating,
-        enrollmentCount: courses.enrollmentCount,
-        lessonCount: courses.lessonCount,
-        difficulty: courses.difficulty,
-        estimatedDuration: courses.estimatedDuration,
-        isFeatured: courses.isFeatured,
-        createdAt: courses.createdAt,
-        updatedAt: courses.updatedAt,
-        published: courses.published,
-        estimatedTime: courses.estimatedTime
-      })
-      .from(courses)
-      .where(eq(courses.id, id));
-      
-      if (result.length === 0) return undefined;
-      
-      // Add missing fields to match the Course type
-      return {
-        ...result[0],
-        authorName: null,
-        imageUrl: null
-      };
-    } catch (error) {
-      console.error("Error in getCourseById:", error);
-      return undefined;
-    }
+    const result = await db.select().from(courses).where(eq(courses.id, id));
+    return result[0];
   }
 
   async createCourse(course: InsertCourse): Promise<Course> {
-    try {
-      // Filter out fields that don't exist in the database
-      const { imageUrl, authorName, ...safeData } = course as any;
-      
-      // Insert only the safe data
-      const result = await db.insert(courses).values(safeData).returning();
-      
-      // Update category course count
-      await this.updateCategoryCount(course.categoryId);
-      
-      // Return the created course with the missing fields added back
-      return {
-        ...result[0],
-        imageUrl: null,
-        authorName: null
-      };
-    } catch (error) {
-      console.error("Error in createCourse:", error);
-      throw error;
-    }
+    const result = await db.insert(courses).values(course).returning();
+    
+    // Update category course count
+    await this.updateCategoryCount(course.categoryId);
+    
+    return result[0];
   }
 
   async updateCourse(id: number, course: Partial<Course>): Promise<Course | undefined> {
-    try {
-      // Filter out fields that don't exist in the database
-      const { imageUrl, authorName, ...safeData } = course as any;
-      
-      const result = await db.update(courses)
-        .set({
-          ...safeData,
-          updatedAt: new Date()
-        })
-        .where(eq(courses.id, id))
-        .returning();
-      
-      if (result.length === 0) return undefined;
-      
-      // Return the updated course with the missing fields added back
-      return {
-        ...result[0],
-        imageUrl: null,
-        authorName: null
-      };
-    } catch (error) {
-      console.error("Error in updateCourse:", error);
-      return undefined;
-    }
+    const result = await db.update(courses)
+      .set({
+        ...course,
+        updatedAt: new Date()
+      })
+      .where(eq(courses.id, id))
+      .returning();
+    return result[0];
   }
 
   async deleteCourse(id: number): Promise<boolean> {

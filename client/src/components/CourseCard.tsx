@@ -10,7 +10,7 @@ import { Course } from '@/types';
 
 interface CourseCardProps {
   course: Course;
-  authorName?: string;
+  authorName: string;
   lessonCount?: number;
 }
 
@@ -80,7 +80,7 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
             
             <div className="text-sm font-medium flex items-center">
               <span className="bg-primary/10 text-primary text-xs px-2 py-0.5 rounded-full">
-                Course
+                {course.category?.name || "Course"}
               </span>
             </div>
           </div>
