@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 
 const CourseDetail = () => {
-  const [match, params] = useRoute('/courses/:id/detail');
+  const [match, params] = useRoute('/courses/:id');
   const courseId = match ? parseInt(params.id) : null;
   const { toast } = useToast();
   const { user, isAuthenticated } = useAuthStore();

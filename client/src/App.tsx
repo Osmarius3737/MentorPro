@@ -38,9 +38,8 @@ function App() {
               <Route path="/" component={Home} />
               <Route path="/auth" component={AuthPage} />
               <Route path="/explore" component={CourseDiscovery} />
-              <Route path="/courses/:id" component={CourseDetail} />
+              <Route path="/courses/:id" component={CoursePreview} />
               <Route path="/courses/:id/detail" component={CourseDetail} />
-              <Route path="/preview" component={CoursePreview} />
               <Route path="/courses/:courseId/lessons/:lessonId" component={LessonView} />
               <Route path="/dashboard">
                 {() => (
