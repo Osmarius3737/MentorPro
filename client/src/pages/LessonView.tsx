@@ -456,9 +456,9 @@ const LessonView = () => {
                     <div className="flex items-center">
                       <Avatar className="h-6 w-6 mr-2">
                         <AvatarImage src="https://github.com/shadcn.png" />
-                        <AvatarFallback>C</AvatarFallback>
+                        <AvatarFallback>{user?.firstName?.charAt(0) || 'U'}</AvatarFallback>
                       </Avatar>
-                      <span>Created by Cesar</span>
+                      <span>Created by {user?.firstName || 'Instructor'}</span>
                     </div>
                     
                     <div className="flex items-center">
@@ -508,10 +508,10 @@ const LessonView = () => {
                       <div className="flex items-center gap-3 mb-4">
                         <Avatar className="h-10 w-10">
                           <AvatarImage src="https://github.com/shadcn.png" />
-                          <AvatarFallback>C</AvatarFallback>
+                          <AvatarFallback>{user?.firstName?.charAt(0) || 'U'}</AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="font-medium">Cesar</p>
+                          <p className="font-medium">{user?.firstName || 'Instructor'}</p>
                           <p className="text-xs text-slate-500">Educational Expert</p>
                         </div>
                       </div>
