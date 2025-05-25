@@ -63,16 +63,8 @@ const useAuthStore = create<AuthState>((set) => ({
     }
   },
   
-  logout: async () => {
-    try {
-      await fetch('/api/logout', {
-        method: 'POST',
-        credentials: 'include'
-      });
-      set({ user: null, isAuthenticated: false });
-    } catch (error) {
-      console.error('Logout error:', error);
-    }
+  logout: () => {
+    set({ user: null, isAuthenticated: false });
   },
   
   clearError: () => {
