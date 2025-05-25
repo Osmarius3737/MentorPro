@@ -25,15 +25,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const apiRouter = express.Router();
   app.use("/api", apiRouter);
 
-  // Register AI routes
-  apiRouter.use('/ai', aiRoutes);
-
-  // Register game routes
-  apiRouter.use('/games', gameRoutes);
-
-  // Register enrollment routes
-  apiRouter.use('/enrollments', enrollmentRoutes);
-
   // USER ROUTES
   
   // Auth user endpoint (keeping for backward compatibility)
