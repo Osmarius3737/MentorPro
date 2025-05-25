@@ -545,14 +545,14 @@ const CourseEditor = () => {
         </Card>
         
         {/* Course Lessons Section */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Course Lessons</CardTitle>
-            <CardDescription>
+        <Card className="border-border/40 shadow-sm rounded-xl overflow-hidden">
+          <CardHeader className="bg-indigo-50/30 border-b border-border/30 pb-4">
+            <CardTitle className="text-indigo-700/90 text-xl">Course Lessons</CardTitle>
+            <CardDescription className="text-indigo-600/60">
               Add and organize the lessons for your course
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-6">
             <div className="space-y-4">
               {showAddLesson ? (
                 <NewLessonForm 
@@ -562,7 +562,7 @@ const CourseEditor = () => {
               ) : (
                 <Button 
                   onClick={() => setShowAddLesson(true)}
-                  className="mb-4"
+                  className="mb-4 bg-indigo-500/80 hover:bg-indigo-600/90 text-white transition-colors"
                 >
                   <Plus className="mr-2 h-4 w-4" />
                   Add Lesson
@@ -570,8 +570,8 @@ const CourseEditor = () => {
               )}
               
               {lessons.length === 0 ? (
-                <div className="text-center py-8 border border-dashed rounded-md">
-                  <p className="text-gray-500">
+                <div className="text-center py-10 border border-dashed border-indigo-200/60 rounded-xl bg-indigo-50/20">
+                  <p className="text-indigo-500/70 font-medium">
                     No lessons yet. Click "Add Lesson" to create your first lesson.
                   </p>
                 </div>
@@ -603,10 +603,11 @@ const CourseEditor = () => {
           </CardContent>
         </Card>
         
-        <div className="flex justify-end space-x-4">
+        <div className="flex justify-end space-x-4 mt-2">
           <Button
             variant="outline"
             onClick={() => navigate(isCreating ? '/courses' : `/courses/${courseIdParam}`)}
+            className="border-indigo-200/70 hover:bg-indigo-50/50 text-indigo-600/80 transition-colors"
           >
             Cancel
           </Button>
@@ -618,6 +619,7 @@ const CourseEditor = () => {
               !formData.categoryId || 
               isSaving
             }
+            className="bg-indigo-500/80 hover:bg-indigo-600/90 text-white transition-colors disabled:bg-indigo-300/50"
           >
             {isSaving ? (
               <>
