@@ -232,7 +232,7 @@ const CourseEditor = () => {
     const newLesson: Partial<Lesson> = {
       id: Date.now(), // Temporary ID, will be replaced when saved
       title,
-      courseId: match ? parseInt(params.id) : 0,
+      courseId: courseId || 0,
       order: lessons.length,
       content: { blocks: [] },
     };
@@ -246,8 +246,8 @@ const CourseEditor = () => {
   };
 
   const handleEditLesson = (lessonId: number) => {
-    if (match) {
-      navigate(`/courses/${params.id}/lessons/${lessonId}/edit`);
+    if (courseId) {
+      navigate(`/courses/${courseId}/lessons/${lessonId}/edit`);
     } else {
       toast({
         title: "Save Course First",
@@ -410,7 +410,7 @@ const CourseEditor = () => {
           </p>
         </div>
         <Button variant="outline" asChild>
-          <a href={isCreating ? '/courses' : `/courses/${params?.id}`}>
+          <a href={isCreating ? '/courses' : `/courses/${courseId || ''}`}>
             <ArrowLeft className="mr-2 h-4 w-4" />
             {isCreating ? 'Back to Courses' : 'Back to Course'}
           </a>
