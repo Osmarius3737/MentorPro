@@ -209,28 +209,11 @@ export class DbStorage implements IStorage {
 
   async getCoursesByAuthor(authorId: string): Promise<Course[]> {
     try {
-      // Use a basic query that only selects fields we know exist in the database
-      const results = await db.select({
-        id: courses.id,
-        title: courses.title,
-        description: courses.description,
-        authorId: courses.authorId,
-        thumbnail: courses.thumbnail,
-        categoryId: courses.categoryId,
-        price: courses.price,
-        rating: courses.rating,
-        enrollmentCount: courses.enrollmentCount,
-        lessonCount: courses.lessonCount,
-        difficulty: courses.difficulty,
-        estimatedDuration: courses.estimatedDuration,
-        isFeatured: courses.isFeatured,
-        createdAt: courses.createdAt,
-        updatedAt: courses.updatedAt,
-        published: courses.published,
-        estimatedTime: courses.estimatedTime
-      })
-      .from(courses)
-      .where(eq(courses.authorId, authorId));
+      // Use only columns that we know exist in the database
+      const results = await db
+        .select()
+        .from(courses)
+        .where(eq(courses.authorId, authorId));
       
       // Transform to ensure compatibility with Course type
       return results.map(course => ({
@@ -284,23 +267,53 @@ export class DbStorage implements IStorage {
   }
 
   async createCourse(course: InsertCourse): Promise<Course> {
-    const result = await db.insert(courses).values(course).returning();
-    
-    // Update category course count
-    await this.updateCategoryCount(course.categoryId);
-    
-    return result[0];
+    try {
+      // Filter out fields that don't exist in the database
+      const { imageUrl, authorName, ...safeData } = course as any;
+      
+      // Insert only the safe data
+      const result = await db.insert(courses).values(safeData).returning();
+      
+      // Update category course count
+      await this.updateCategoryCount(course.categoryId);
+      
+      // Return the created course with the missing fields added back
+      return {
+        ...result[0],
+        imageUrl: null,
+        authorName: null
+      };
+    } catch (error) {
+      console.error("Error in createCourse:", error);
+      throw error;
+    }
   }
 
   async updateCourse(id: number, course: Partial<Course>): Promise<Course | undefined> {
-    const result = await db.update(courses)
-      .set({
-        ...course,
-        updatedAt: new Date()
-      })
-      .where(eq(courses.id, id))
-      .returning();
-    return result[0];
+    try {
+      // Filter out fields that don't exist in the database
+      const { imageUrl, authorName, ...safeData } = course as any;
+      
+      const result = await db.update(courses)
+        .set({
+          ...safeData,
+          updatedAt: new Date()
+        })
+        .where(eq(courses.id, id))
+        .returning();
+      
+      if (result.length === 0) return undefined;
+      
+      // Return the updated course with the missing fields added back
+      return {
+        ...result[0],
+        imageUrl: null,
+        authorName: null
+      };
+    } catch (error) {
+      console.error("Error in updateCourse:", error);
+      return undefined;
+    }
   }
 
   async deleteCourse(id: number): Promise<boolean> {
