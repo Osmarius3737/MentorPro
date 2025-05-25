@@ -162,8 +162,10 @@ const LessonView = () => {
     );
   }
 
-  // Calculate estimated reading time
-  const estimatedReadingTime = Math.max(5, Math.ceil((currentLesson.content?.text?.length || 0) / 1000));
+  // Calculate estimated reading time (checking for the nested content structure)
+  const estimatedReadingTime = Math.max(5, Math.ceil(
+    ((currentLesson.content?.blocks?.[0]?.content?.text?.length || 0) / 1000)
+  ));
 
   return (
     <div className={`animate-in fade-in duration-500 ${showFullScreen ? 'bg-slate-100' : ''}`}>
@@ -447,7 +449,7 @@ const LessonView = () => {
                   <h1 className="text-2xl sm:text-3xl font-bold mb-2">{currentLesson.title}</h1>
                   
                   <p className="text-slate-600 mb-4 line-clamp-2">
-                    {currentLesson.description || 'Learn essential concepts and apply them in practice through interactive lessons and quizzes.'}
+                    {currentLesson.content?.blocks?.[0]?.content?.text?.substring(0, 150) || 'Learn essential concepts and apply them in practice through interactive lessons and quizzes.'}...
                   </p>
                   
                   <div className="flex items-center gap-4 text-sm text-slate-500">
@@ -703,12 +705,12 @@ const LessonView = () => {
                                     {lesson.title}
                                   </h4>
                                   <p className="text-sm text-slate-500 mt-1">
-                                    {lesson.description || `Part ${index + 1} of the course with practical examples and exercises.`}
+                                    {`Part ${index + 1} of the course with practical examples and exercises.`}
                                   </p>
                                   <div className="flex items-center gap-4 mt-2">
                                     <div className="flex items-center text-xs text-slate-500">
                                       <Clock className="h-3 w-3 mr-1" />
-                                      <span>{Math.max(5, Math.ceil((lesson.content?.text?.length || 0) / 1000))} min</span>
+                                      <span>{Math.max(5, Math.ceil((lesson.content?.blocks?.[0]?.content?.text?.length || 0) / 1000))} min</span>
                                     </div>
                                     {index < currentLessonIndex && (
                                       <div className="flex items-center text-xs text-green-600">
