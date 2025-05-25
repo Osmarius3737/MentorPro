@@ -11,7 +11,7 @@ import Home from "@/pages/Home";
 import CourseDiscovery from "@/pages/CourseDiscovery";
 import CourseDetail from "@/pages/CourseDetail";
 import CoursePreview from "@/pages/CoursePreview";
-import CourseEditor from "@/pages/NewCourseEditor";
+import CourseEditor from "@/pages/CourseEditor";
 import LessonView from "@/pages/LessonView";
 import LessonEditor from "@/pages/NewLessonEditor";
 import Dashboard from "@/pages/Dashboard";
