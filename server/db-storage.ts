@@ -168,8 +168,38 @@ export class DbStorage implements IStorage {
   }
 
   async deleteCourse(id: number): Promise<boolean> {
-    await db.delete(courses).where(eq(courses.id, id));
-    return true;
+    try {
+      // 1. Get all lessons for this course (we need their IDs)
+      const courseLessons = await db.select().from(lessons).where(eq(lessons.courseId, id));
+      const lessonIds = courseLessons.map(lesson => lesson.id);
+      
+      // 2. Delete lesson progress records for all lessons in this course
+      if (lessonIds.length > 0) {
+        for (const lessonId of lessonIds) {
+          await db.delete(lessonProgress).where(eq(lessonProgress.lessonId, lessonId));
+        }
+      }
+      
+      // 3. Delete all lessons associated with this course
+      await db.delete(lessons).where(eq(lessons.courseId, id));
+      
+      // 4. Delete any enrollments for this course
+      await db.delete(enrollments).where(eq(enrollments.courseId, id));
+      
+      // 5. Update community posts that reference this course (set courseId to null)
+      await db.update(communityPosts)
+        .set({ courseId: null })
+        .where(eq(communityPosts.courseId, id));
+      
+      // 6. Finally delete the course itself
+      await db.delete(courses).where(eq(courses.id, id));
+      
+      console.log(`Successfully deleted course ID: ${id} and all related records`);
+      return true;
+    } catch (error) {
+      console.error("Error in deleteCourse:", error);
+      throw error;
+    }
   }
 
   // Lesson operations

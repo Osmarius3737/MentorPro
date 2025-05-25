@@ -213,15 +213,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.delete("/courses/:id", async (req: Request, res: Response) => {
     try {
       const courseId = parseInt(req.params.id);
-      const success = await storage.deleteCourse(courseId);
       
-      if (!success) {
+      // First, check if the course exists
+      const course = await storage.getCourseById(courseId);
+      if (!course) {
         return res.status(404).json({ message: "Course not found" });
       }
       
+      // If course exists, proceed with deletion
+      const success = await storage.deleteCourse(courseId);
+      
       res.status(204).send();
     } catch (error) {
-      res.status(500).json({ message: "Error deleting course" });
+      console.error("Course deletion error:", error);
+      res.status(500).json({ 
+        message: "Error deleting course", 
+        details: error instanceof Error ? error.message : String(error)
+      });
     }
   });
 
