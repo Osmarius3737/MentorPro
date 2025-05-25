@@ -48,9 +48,18 @@ const useAuthStore = create<AuthState>((set) => ({
         password,
       });
       
-      const user = await response.json();
+      // Check if response is already a JSON object (some fetch implementations auto-parse)
+      const user = typeof response === 'object' && !response.json 
+        ? response 
+        : await response.json();
+        
+      if (!user || !user.id) {
+        throw new Error('Invalid user data received');
+      }
+      
       set({ user, isAuthenticated: true, isLoading: false });
     } catch (error) {
+      console.error('Login error:', error);
       set({ 
         error: error instanceof Error ? error.message : 'Login failed', 
         isLoading: false
