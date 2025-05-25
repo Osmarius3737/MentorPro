@@ -427,9 +427,9 @@ const CourseDiscovery = () => {
                     <div className="absolute inset-0 p-4 flex flex-col justify-between">
                       <div className="flex justify-between items-start">
                         <div className="bg-white/20 backdrop-blur-sm p-2 rounded-lg">
-                          {category.icon === 'language' && <PenTool className="h-6 w-6 text-white" />}
+                          {category.icon === 'language' && <BookOpen className="h-6 w-6 text-white" />}
                           {category.icon === 'code' && <Zap className="h-6 w-6 text-white" />}
-                          {category.icon === 'brush' && <PenTool className="h-6 w-6 text-white" />}
+                          {category.icon === 'brush' && <Sparkles className="h-6 w-6 text-white" />}
                           {category.icon === 'science' && <Lightbulb className="h-6 w-6 text-white" />}
                           {category.icon === 'business' && <TrendingUp className="h-6 w-6 text-white" />}
                           {category.icon === 'health' && <HeartPulse className="h-6 w-6 text-white" />}
