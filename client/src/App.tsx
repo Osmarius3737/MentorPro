@@ -23,6 +23,7 @@ import AIContentAdjuster from "@/pages/AIContentAdjuster";
 import AISettings from "@/pages/AISettings";
 import GameGenerator from "@/pages/GameGenerator";
 import ThemeSettings from "@/pages/ThemeSettings";
+import StudyCompanion from "@/pages/StudyCompanion";
 
 import NotFound from "@/pages/not-found";
 
@@ -122,6 +123,13 @@ function App() {
                 {() => (
                   <ProtectedRoute>
                     <ThemeSettings />
+                  </ProtectedRoute>
+                )}
+              </Route>
+              <Route path="/study-companion">
+                {() => (
+                  <ProtectedRoute>
+                    <StudyCompanion />
                   </ProtectedRoute>
                 )}
               </Route>
