@@ -3,9 +3,6 @@ import { useTheme } from '@/components/themes/ThemeContext';
 import GalaxyView from './implementations/GalaxyView';
 import DNAView from './implementations/DNAView';
 import PixelRPGView from './implementations/PixelRPGView';
-import LivingCirclesView from './implementations/LivingCirclesView';
-import RiverOfCirclesView from './implementations/RiverOfCirclesView';
-import GardenView from './implementations/GardenView';
 import { Lesson } from '@/types';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -27,7 +24,7 @@ const ThemeRenderer: React.FC<ThemeRendererProps> = ({
   userProgress,
   unlockAllLessons = false
 }) => {
-  const { theme: userTheme } = useTheme();
+  const { theme } = useTheme();
   
   // Don't render if no lessons or course
   if (!lessons?.length || !course?.id) {
@@ -43,12 +40,9 @@ const ThemeRenderer: React.FC<ThemeRendererProps> = ({
   const completedLessons = userProgress?.completedLessons || [];
   const currentLesson = currentLessonId || userProgress?.currentLessonId;
   
-  // Use the course's theme if available, otherwise fall back to user's theme preference
-  const activeTheme = course.theme || userTheme;
-  
   // Choose theme implementation based on selected theme
   const renderThemeView = () => {
-    switch (activeTheme) {
+    switch (theme) {
       case 'galaxy':
         return (
           <GalaxyView
@@ -70,33 +64,6 @@ const ThemeRenderer: React.FC<ThemeRendererProps> = ({
       case 'pixelrpg':
         return (
           <PixelRPGView
-            lessons={lessons}
-            courseId={course.id}
-            completedLessons={completedLessons}
-            currentLessonId={currentLesson}
-          />
-        );
-      case 'livingcircles':
-        return (
-          <LivingCirclesView
-            lessons={lessons}
-            courseId={course.id}
-            completedLessons={completedLessons}
-            currentLessonId={currentLesson}
-          />
-        );
-      case 'riverofcircles':
-        return (
-          <RiverOfCirclesView
-            lessons={lessons}
-            courseId={course.id}
-            completedLessons={completedLessons}
-            currentLessonId={currentLesson}
-          />
-        );
-      case 'garden':
-        return (
-          <GardenView
             lessons={lessons}
             courseId={course.id}
             completedLessons={completedLessons}
@@ -200,10 +167,9 @@ const StandardListView: React.FC<StandardListViewProps> = ({
             </div>
             <div>
               <h3 className="text-sm font-medium text-foreground line-clamp-1">{lesson.title}</h3>
-              {/* Safely handle optional description field */}
-              {lesson && lesson.description ? (
+              {lesson.description && (
                 <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{lesson.description}</p>
-              ) : null}
+              )}
             </div>
             {isLocked && (
               <div className="ml-auto">
