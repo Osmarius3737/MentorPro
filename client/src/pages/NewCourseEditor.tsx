@@ -1,358 +1,284 @@
 import { useState, useEffect } from 'react';
-import { useRoute, useLocation, Link } from 'wouter';
-import { useToast } from '@/hooks/use-toast';
-import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardFooter
-} from '@/components/ui/card';
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Switch } from '@/components/ui/switch';
-import { Separator } from '@/components/ui/separator';
-import { useAuth } from '@/components/AuthProvider';
-import { useQuery, useMutation } from '@tanstack/react-query';
-import { queryClient } from '@/lib/queryClient';
-import { apiRequest } from '@/lib/queryClient';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+import { useRoute, useLocation } from 'wouter';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
-import {
-  AlertCircle,
+import { 
+  Card, 
+  CardContent, 
+  CardDescription, 
+  CardFooter, 
+  CardHeader, 
+  CardTitle 
+} from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import { Switch } from '@/components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useToast } from '@/hooks/use-toast';
+import { 
+  AlertCircle, 
+  Plus, 
+  GripVertical, 
+  Trash, 
+  Save, 
   ArrowLeft,
-  ArrowRight,
-  Check,
-  Edit,
-  FilePlus,
-  Image as ImageIcon,
+  FileEdit,
   Loader2,
-  MoreHorizontal,
-  Play,
-  Plus,
-  Save,
+  Image,
+  Book,
   Settings,
-  Trash2,
-  BookOpen,
-  ChevronDown,
-  ChevronUp,
   Eye,
-  GripVertical,
-  X,
-  PlusCircle,
-  Calendar,
-  Clock,
-  Tag,
-  DollarSign
+  LayoutGrid
 } from 'lucide-react';
+import { useAuth } from '@/components/AuthProvider';
+import useCourseStore from '@/store/useCourseStore';
+import { Lesson, Course } from '@/types';
+import { apiRequest } from '@/lib/queryClient';
+import { useQuery } from '@tanstack/react-query';
 
-// Define schema for course form
-const formSchema = z.object({
-  title: z.string().min(1, { message: "Title is required" }),
-  description: z.string().min(1, { message: "Description is required" }),
-  categoryId: z.string().min(1, { message: "Category is required" }),
-  level: z.string(),
-  price: z.string(),
-  thumbnailUrl: z.string().optional(),
-  published: z.boolean().default(false)
-});
+interface LessonItemProps {
+  lesson: Lesson;
+  index: number;
+  onDelete: (lessonId: number) => void;
+  onEdit: (lessonId: number) => void;
+}
 
-const NewCourseEditor = () => {
-  // Get route parameters
-  const [isMatchEdit, params] = useRoute('/courses/:id/edit');
-  const [isMatchNew] = useRoute('/courses/new');
-  
-  const courseId = isMatchEdit ? parseInt(params.id) : null;
-  const isNewCourse = isMatchNew;
-  
+const LessonItem = ({ lesson, index, onDelete, onEdit }: LessonItemProps) => {
+  return (
+    <Draggable draggableId={lesson.id.toString()} index={index}>
+      {(provided) => (
+        <div
+          ref={provided.innerRef}
+          {...provided.draggableProps}
+          className="bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg mb-3 p-4 flex items-center shadow-sm hover:shadow-md transition-all duration-200"
+        >
+          <div {...provided.dragHandleProps} className="mr-3 text-gray-400 cursor-move">
+            <GripVertical className="h-5 w-5" />
+          </div>
+          <div className="flex-1">
+            <span className="font-medium">{lesson.title}</span>
+          </div>
+          <div className="flex space-x-2">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={() => onEdit(lesson.id)}
+              className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+            >
+              <FileEdit className="h-4 w-4" />
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={() => onDelete(lesson.id)}
+              className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+            >
+              <Trash className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      )}
+    </Draggable>
+  );
+};
+
+interface NewLessonFormProps {
+  onAddLesson: (title: string) => void;
+  onCancel: () => void;
+}
+
+const NewLessonForm = ({ onAddLesson, onCancel }: NewLessonFormProps) => {
+  const [title, setTitle] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (title.trim()) {
+      onAddLesson(title.trim());
+      setTitle('');
+    }
+  };
+
+  return (
+    <div className="border dark:border-gray-700 rounded-lg p-5 mb-4 bg-white dark:bg-gray-800 shadow-sm">
+      <form onSubmit={handleSubmit}>
+        <div className="space-y-4">
+          <div>
+            <Label htmlFor="lessonTitle">Lesson Title</Label>
+            <Input
+              id="lessonTitle"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Enter lesson title"
+              className="mt-2"
+              autoFocus
+            />
+          </div>
+          <div className="flex justify-end space-x-2">
+            <Button type="button" variant="outline" onClick={onCancel}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={!title.trim()}>
+              Add Lesson
+            </Button>
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+const CourseEditor = () => {
+  // Check if we're editing an existing course or creating a new one
+  const [matchEditRoute, paramsEditRoute] = useRoute('/courses/:id/edit');
+  const courseId = matchEditRoute ? parseInt(paramsEditRoute.id) : null;
+  const isEditing = !!courseId;
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { user, isAuthenticated } = useAuth();
   
-  // Form and state
-  const [activeTab, setActiveTab] = useState('details');
-  const [isSaving, setIsSaving] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [isReordering, setIsReordering] = useState(false);
-  const [lessons, setLessons] = useState<any[]>([]);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  
-  // Form definition
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      title: '',
-      description: '',
-      categoryId: '',
-      level: 'beginner',
-      price: '0',
-      thumbnailUrl: '',
-      published: false
-    }
-  });
-
-  // Fetch categories for dropdown
-  const { data: categories, isLoading: isCategoriesLoading } = useQuery({
-    queryKey: ['categories'],
-    queryFn: async () => {
-      const response = await fetch('/api/categories');
-      if (!response.ok) throw new Error('Failed to fetch categories');
-      return response.json();
-    }
-  });
-
-  // Fetch course data if editing
-  const { data: course, isLoading: isCourseLoading } = useQuery({
-    queryKey: ['course', courseId],
-    queryFn: async () => {
-      if (!courseId) return null;
-      const response = await fetch(`/api/courses/${courseId}`);
-      if (!response.ok) throw new Error('Failed to fetch course');
-      return response.json();
-    },
-    enabled: !!courseId
-  });
-
-  // Fetch lessons for the course if editing
   const { 
-    data: lessonsData, 
-    isLoading: isLessonsLoading,
-    refetch: refetchLessons
-  } = useQuery({
-    queryKey: ['lessons', courseId],
-    queryFn: async () => {
-      if (!courseId) return [];
-      const response = await fetch(`/api/courses/${courseId}/lessons`);
-      if (!response.ok) throw new Error('Failed to fetch lessons');
-      return response.json();
-    },
-    enabled: !!courseId
+    currentCourse, 
+    currentLessons, 
+    fetchCourseWithDetails, 
+    fetchLessonsForCourse,
+    isLoading,
+    error
+  } = useCourseStore();
+
+  // Load categories dynamically from the API
+  const { data: categories } = useQuery({
+    queryKey: ['/api/categories'],
+    enabled: isAuthenticated
   });
 
-  // Update form values when course data is loaded
+  const [isCreating, setIsCreating] = useState(!courseId);
+  const [isSaving, setIsSaving] = useState(false);
+  const [showAddLesson, setShowAddLesson] = useState(false);
+  const [activeTab, setActiveTab] = useState('details');
+  
+  // Course form state
+  const [formData, setFormData] = useState({
+    title: '',
+    description: '',
+    categoryId: '',
+    price: '0',
+    estimatedTime: '',
+    thumbnail: '',
+    published: false,
+  });
+  
+  // Lessons state
+  const [lessons, setLessons] = useState<Lesson[]>([]);
+
   useEffect(() => {
-    if (course) {
-      form.reset({
-        title: course.title || '',
-        description: course.description || '',
-        categoryId: course.categoryId?.toString() || '',
-        level: course.level || 'beginner',
-        price: course.price?.toString() || '0',
-        thumbnailUrl: course.thumbnailUrl || '',
-        published: course.published || false
+    // If editing an existing course, load its data
+    if (isEditing && courseId) {
+      fetchCourseWithDetails(courseId);
+      fetchLessonsForCourse(courseId);
+    }
+  }, [isEditing, courseId, fetchCourseWithDetails, fetchLessonsForCourse]);
+
+  useEffect(() => {
+    // Populate form with current course data if available
+    if (currentCourse) {
+      setFormData({
+        title: currentCourse.title,
+        description: currentCourse.description,
+        categoryId: currentCourse.categoryId.toString(),
+        price: currentCourse.price.toString(),
+        estimatedTime: currentCourse.estimatedTime || '',
+        thumbnail: currentCourse.thumbnail || '',
+        published: currentCourse.published,
       });
-      
-      if (course.thumbnailUrl) {
-        setImagePreview(course.thumbnailUrl);
-      }
     }
-  }, [course, form]);
+  }, [currentCourse]);
 
-  // Update lessons state when lessons data is loaded
   useEffect(() => {
-    if (lessonsData) {
-      // Sort lessons by order
-      const sortedLessons = [...lessonsData].sort((a, b) => a.order - b.order);
-      setLessons(sortedLessons);
+    // Update lessons state when current lessons change
+    if (currentLessons && currentLessons.length > 0) {
+      setLessons([...currentLessons].sort((a, b) => a.order - b.order));
     }
-  }, [lessonsData]);
+  }, [currentLessons]);
 
-  // Check authentication
+  // Redirect if not authenticated
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (!isLoading && !isAuthenticated) {
       toast({
         title: "Authentication Required",
-        description: "Please log in to create or edit courses.",
+        description: "You must be logged in to create or edit courses.",
         variant: "destructive",
       });
-      navigate('/auth');
+      
+      // Save current path for redirect after login
+      const currentPath = window.location.pathname;
+      localStorage.setItem('redirectAfterLogin', currentPath);
+      navigate('/login');
     }
-  }, [isAuthenticated, toast, navigate]);
+  }, [isLoading, isAuthenticated, toast, navigate]);
 
-  // Check if the user is the course author when editing
+  // Check if user is the course author when editing
   useEffect(() => {
-    if (course && user && course.authorId !== user.id.toString()) {
-      toast({
-        title: "Access Denied",
-        description: "You can only edit your own courses.",
-        variant: "destructive",
-      });
-      navigate('/courses');
+    if (!isCreating && currentCourse && user) {
+      // Convert to string for proper comparison
+      const courseAuthorId = String(currentCourse.authorId);
+      const userId = String(user.id);
+      
+      if (courseAuthorId !== userId) {
+        toast({
+          title: "Access Denied",
+          description: "You can only edit your own courses.",
+          variant: "destructive",
+        });
+        navigate('/courses');
+      }
     }
-  }, [course, user, navigate, toast]);
+  }, [isCreating, currentCourse, user, navigate, toast]);
 
-  // Handle form submission
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    if (!user) return;
-    
-    try {
-      setIsSaving(true);
-      
-      // Prepare course data
-      const courseData = {
-        title: values.title,
-        description: values.description,
-        categoryId: parseInt(values.categoryId),
-        level: values.level,
-        price: parseFloat(values.price),
-        thumbnailUrl: values.thumbnailUrl || '',
-        published: values.published,
-        authorId: user.id
-      };
-      
-      let savedCourse;
-      
-      if (courseId) {
-        // Update existing course
-        savedCourse = await apiRequest('PUT', `/api/courses/${courseId}`, courseData);
-      } else {
-        // Create new course
-        savedCourse = await apiRequest('POST', '/api/courses', courseData);
-      }
-      
-      // Show success message
-      toast({
-        title: courseId ? "Course Updated" : "Course Created",
-        description: `Your course has been ${courseId ? 'updated' : 'created'} successfully.`,
-      });
-      
-      // Invalidate relevant queries to refresh data
-      queryClient.invalidateQueries({ queryKey: ['courses'] });
-      if (courseId) {
-        queryClient.invalidateQueries({ queryKey: ['course', courseId] });
-      }
-      
-      // If creating a new course, navigate to edit page
-      if (!courseId && savedCourse) {
-        navigate(`/courses/${savedCourse.id || savedCourse}/edit`);
-      }
-      
-    } catch (error) {
-      console.error("Error saving course:", error);
-      toast({
-        title: "Save Failed",
-        description: "There was an error saving the course. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSaving(false);
-    }
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  // Handle course deletion
-  const handleDeleteCourse = async () => {
-    if (!courseId) return;
-    
-    if (!window.confirm("Are you sure you want to delete this course? This action cannot be undone.")) {
-      return;
-    }
-    
-    try {
-      setIsDeleting(true);
-      
-      await apiRequest('DELETE', `/api/courses/${courseId}`);
-      
-      toast({
-        title: "Course Deleted",
-        description: "Your course has been deleted successfully.",
-      });
-      
-      // Invalidate courses query
-      queryClient.invalidateQueries({ queryKey: ['courses'] });
-      
-      // Navigate back to courses page
-      navigate('/my-courses');
-      
-    } catch (error) {
-      console.error("Error deleting course:", error);
-      toast({
-        title: "Delete Failed",
-        description: "There was an error deleting the course. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsDeleting(false);
-    }
+  const handleSelectChange = (name: string, value: string) => {
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  // Create a new lesson
-  const handleAddLesson = () => {
-    if (!courseId) return;
-    navigate(`/courses/${courseId}/edit-lesson`);
+  const handleSwitchChange = (name: string, checked: boolean) => {
+    setFormData(prev => ({ ...prev, [name]: checked }));
   };
 
-  // Edit an existing lesson
+  const handleAddLesson = (title: string) => {
+    const newLesson: Partial<Lesson> = {
+      id: Date.now(), // Temporary ID, will be replaced when saved
+      title,
+      courseId: courseId || 0,
+      order: lessons.length,
+      content: { blocks: [] },
+    };
+    
+    setLessons(prev => [...prev, newLesson as Lesson]);
+    setShowAddLesson(false);
+  };
+
+  const handleDeleteLesson = (lessonId: number) => {
+    setLessons(prev => prev.filter(lesson => lesson.id !== lessonId));
+  };
+
   const handleEditLesson = (lessonId: number) => {
-    if (!courseId) return;
-    navigate(`/courses/${courseId}/edit-lesson/${lessonId}`);
-  };
-
-  // Delete a lesson
-  const handleDeleteLesson = async (lessonId: number) => {
-    if (!window.confirm("Are you sure you want to delete this lesson? This action cannot be undone.")) {
-      return;
-    }
-    
-    try {
-      await apiRequest('DELETE', `/api/lessons/${lessonId}`);
-      
+    if (isEditing && courseId) {
+      navigate(`/courses/${courseId}/lessons/${lessonId}/edit`);
+    } else {
       toast({
-        title: "Lesson Deleted",
-        description: "The lesson has been deleted successfully.",
-      });
-      
-      // Refetch lessons
-      refetchLessons();
-      
-    } catch (error) {
-      console.error("Error deleting lesson:", error);
-      toast({
-        title: "Delete Failed",
-        description: "There was an error deleting the lesson. Please try again.",
-        variant: "destructive",
+        title: "Save Course First",
+        description: "You need to save the course before editing lessons.",
       });
     }
   };
 
-  // Handle lesson reordering with drag and drop
-  const handleDragEnd = async (result: any) => {
+  const handleDragEnd = (result: any) => {
     if (!result.destination) return;
     
     const items = Array.from(lessons);
@@ -366,523 +292,490 @@ const NewCourseEditor = () => {
     }));
     
     setLessons(updatedLessons);
+  };
+
+  const handleSaveCourse = async () => {
+    if (!user) return;
     
-    // Save new ordering to database
     try {
-      setIsReordering(true);
+      setIsSaving(true);
       
-      // Update each lesson's order
-      for (const lesson of updatedLessons) {
-        await apiRequest('PUT', `/api/lessons/${lesson.id}`, {
-          ...lesson,
-          courseId: courseId,
-          order: lesson.order
+      // Prepare course data
+      const courseData = {
+        title: formData.title,
+        description: formData.description,
+        categoryId: parseInt(formData.categoryId),
+        price: parseInt(formData.price),
+        estimatedTime: formData.estimatedTime || null,
+        thumbnail: formData.thumbnail || null,
+        published: formData.published,
+        authorId: user.id.toString(),
+      };
+      
+      let savedCourse: Course;
+      
+      if (isCreating) {
+        // Create new course
+        const response = await apiRequest('POST', '/api/courses', courseData);
+        savedCourse = await response.json();
+        
+        // Save lessons with the new course ID
+        const lessonsToSave = lessons.map((lesson, index) => ({
+          title: lesson.title,
+          courseId: savedCourse.id,
+          content: lesson.content,
+          order: index,
+        }));
+        
+        for (const lesson of lessonsToSave) {
+          await apiRequest('POST', '/api/lessons', lesson);
+        }
+        
+        toast({
+          title: "Course Created",
+          description: "Your course has been created successfully.",
         });
+        
+        navigate(`/courses/${savedCourse.id}`);
+      } else if (currentCourse) {
+        // Update existing course
+        const response = await apiRequest('PUT', `/api/courses/${currentCourse.id}`, courseData);
+        savedCourse = await response.json();
+        
+        // Update lesson order
+        for (const lesson of lessons) {
+          if (currentLessons.some(l => l.id === lesson.id)) {
+            // Update existing lesson order
+            await apiRequest('PUT', `/api/lessons/${lesson.id}`, {
+              order: lesson.order
+            });
+          } else {
+            // Add new lesson
+            await apiRequest('POST', '/api/lessons', {
+              title: lesson.title,
+              courseId: currentCourse.id,
+              content: lesson.content,
+              order: lesson.order,
+            });
+          }
+        }
+        
+        // Find and delete removed lessons
+        const lessonIds = new Set(lessons.map(l => l.id));
+        for (const originalLesson of currentLessons) {
+          if (!lessonIds.has(originalLesson.id)) {
+            await apiRequest('DELETE', `/api/lessons/${originalLesson.id}`);
+          }
+        }
+        
+        toast({
+          title: "Course Updated",
+          description: "Your course has been updated successfully.",
+        });
+        
+        navigate(`/courses/${currentCourse.id}`);
       }
-      
-      toast({
-        title: "Order Updated",
-        description: "Lesson order has been updated successfully.",
-      });
-      
     } catch (error) {
-      console.error("Error updating lesson order:", error);
+      console.error("Save error:", error);
       toast({
-        title: "Update Failed",
-        description: "There was an error updating the lesson order. Please try again.",
+        title: "Save Failed",
+        description: "There was an error saving the course. Please try again.",
         variant: "destructive",
       });
-      
-      // Revert to original order
-      refetchLessons();
     } finally {
-      setIsReordering(false);
+      setIsSaving(false);
+    }
+  };
+  
+  const handlePreviewCourse = () => {
+    if (isEditing && courseId) {
+      window.open(`/courses/${courseId}`, '_blank');
+    } else {
+      toast({
+        title: "Save Course First",
+        description: "You need to save the course before previewing it.",
+      });
     }
   };
 
-  // Handle thumbnail image preview
-  const handleImageUrlChange = (url: string) => {
-    form.setValue('thumbnailUrl', url);
-    setImagePreview(url);
-  };
-
-  if (isCourseLoading || isCategoriesLoading) {
+  if (isLoading && !isCreating) {
     return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <span className="ml-2">Loading course details...</span>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="animate-pulse">
+          <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded-lg w-3/4 mb-4"></div>
+          <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded-lg w-1/2 mb-8"></div>
+          <div className="h-64 bg-gray-200 dark:bg-gray-700 rounded-lg mb-6"></div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="h-32 bg-gray-200 dark:bg-gray-700 rounded-lg"></div>
+            <div className="h-32 bg-gray-200 dark:bg-gray-700 rounded-lg"></div>
+          </div>
         </div>
       </div>
     );
   }
 
+  if (error && !isCreating) {
+    return (
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <Card>
+          <CardContent className="pt-6 flex flex-col items-center">
+            <AlertCircle className="h-16 w-16 text-red-500 mb-4" />
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">Error Loading Course</h1>
+            <p className="text-gray-600 dark:text-gray-400 mb-6">
+              There was an error loading the course details. Please try again later.
+            </p>
+            <Button asChild>
+              <a href="/courses">Return to Courses</a>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="flex justify-between items-center mb-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-8 gap-4">
         <div>
           <h1 className="text-3xl font-bold">
-            {isNewCourse ? 'Create New Course' : 'Edit Course'}
+            {isCreating ? 'Create New Course' : 'Edit Course'}
           </h1>
-          {!isNewCourse && course?.title && (
-            <p className="text-gray-500 mt-1">{course.title}</p>
-          )}
+          <p className="text-gray-500 dark:text-gray-400 mt-1">
+            {isCreating 
+              ? 'Fill in the details below to create your course' 
+              : 'Make changes to your course and lessons'}
+          </p>
         </div>
-        <Button variant="outline" asChild>
-          <Link href="/my-courses">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to My Courses
-          </Link>
-        </Button>
+        
+        <div className="flex items-center gap-3">
+          {isEditing && (
+            <Button variant="outline" onClick={handlePreviewCourse}>
+              <Eye className="mr-2 h-4 w-4" />
+              Preview
+            </Button>
+          )}
+          <Button variant="outline" asChild>
+            <a href={isCreating ? '/courses' : `/courses/${courseId}`}>
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              {isCreating ? 'Back to Courses' : 'Back to Course'}
+            </a>
+          </Button>
+        </div>
       </div>
       
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="w-full grid grid-cols-2 lg:grid-cols-3">
-          <TabsTrigger value="details" className="flex items-center justify-center gap-2">
-            <Settings className="h-4 w-4" />
-            <span>Course Details</span>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="grid grid-cols-3 mb-6">
+          <TabsTrigger value="details" className="flex items-center gap-2">
+            <Book className="h-4 w-4" /> Course Details
           </TabsTrigger>
-          {courseId && (
-            <TabsTrigger value="lessons" className="flex items-center justify-center gap-2">
-              <BookOpen className="h-4 w-4" />
-              <span>Lessons</span>
-            </TabsTrigger>
-          )}
-          <TabsTrigger value="settings" className="flex items-center justify-center gap-2">
-            <Settings className="h-4 w-4" />
-            <span>Advanced Settings</span>
+          <TabsTrigger value="content" className="flex items-center gap-2">
+            <LayoutGrid className="h-4 w-4" /> Lessons & Content
+          </TabsTrigger>
+          <TabsTrigger value="settings" className="flex items-center gap-2">
+            <Settings className="h-4 w-4" /> Settings
           </TabsTrigger>
         </TabsList>
         
-        {/* Course Details Tab */}
-        <TabsContent value="details" className="space-y-6">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Basic Information</CardTitle>
-                  <CardDescription>
-                    Set the title, description, and other basic details for your course.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <FormField
-                    control={form.control}
-                    name="title"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Course Title<span className="text-red-500">*</span></FormLabel>
-                        <FormControl>
-                          <Input placeholder="Enter course title" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={form.control}
-                    name="description"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Description<span className="text-red-500">*</span></FormLabel>
-                        <FormControl>
-                          <Textarea 
-                            placeholder="Enter course description" 
-                            rows={5}
-                            {...field} 
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <FormField
-                      control={form.control}
-                      name="categoryId"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Category<span className="text-red-500">*</span></FormLabel>
-                          <Select 
-                            onValueChange={field.onChange} 
-                            defaultValue={field.value}
-                            value={field.value}
-                          >
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select a category" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {categories && categories.map((category: any) => (
-                                <SelectItem key={category.id} value={category.id.toString()}>
-                                  {category.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="level"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Difficulty Level</FormLabel>
-                          <Select 
-                            onValueChange={field.onChange} 
-                            defaultValue={field.value}
-                            value={field.value}
-                          >
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select level" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="beginner">Beginner</SelectItem>
-                              <SelectItem value="intermediate">Intermediate</SelectItem>
-                              <SelectItem value="advanced">Advanced</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-              
-              <Card>
-                <CardHeader>
-                  <CardTitle>Course Media</CardTitle>
-                  <CardDescription>
-                    Add a thumbnail image for your course.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <FormField
-                    control={form.control}
-                    name="thumbnailUrl"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Thumbnail Image URL</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="Enter image URL" 
-                            value={field.value || ''}
-                            onChange={(e) => handleImageUrlChange(e.target.value)}
-                          />
-                        </FormControl>
-                        <FormDescription>
-                          Enter a URL for your course thumbnail image
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  {imagePreview && (
-                    <div className="mt-4">
-                      <Label>Preview</Label>
-                      <div className="mt-2 border rounded-md overflow-hidden" style={{ maxWidth: '300px' }}>
-                        <img 
-                          src={imagePreview} 
-                          alt="Thumbnail preview" 
-                          className="w-full h-auto object-cover"
-                          onError={() => setImagePreview(null)}
-                        />
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-              
-              <div className="flex justify-end space-x-4 mt-8">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => navigate('/my-courses')}
-                >
-                  Cancel
-                </Button>
-                
-                <Button 
-                  type="submit"
-                  disabled={isSaving || form.formState.isSubmitting}
-                >
-                  {isSaving ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Saving...
-                    </>
-                  ) : (
-                    <>
-                      <Save className="mr-2 h-4 w-4" />
-                      Save Course
-                    </>
-                  )}
-                </Button>
-              </div>
-            </form>
-          </Form>
-        </TabsContent>
-        
-        {/* Lessons Tab */}
-        {courseId && (
-          <TabsContent value="lessons" className="space-y-6">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <div>
-                  <CardTitle>Course Lessons</CardTitle>
-                  <CardDescription>
-                    Add and organize lessons for your course.
-                  </CardDescription>
-                </div>
-                <Button onClick={handleAddLesson}>
-                  <Plus className="mr-2 h-4 w-4" />
-                  Add Lesson
-                </Button>
-              </CardHeader>
-              <CardContent>
-                {isLessonsLoading ? (
-                  <div className="flex items-center justify-center py-8">
-                    <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                    <span className="ml-2">Loading lessons...</span>
-                  </div>
-                ) : lessons.length === 0 ? (
-                  <div className="text-center py-8 border-2 border-dashed rounded-md">
-                    <BookOpen className="h-10 w-10 text-gray-400 mx-auto mb-3" />
-                    <h3 className="text-lg font-medium text-gray-900 mb-1">No lessons yet</h3>
-                    <p className="text-gray-500 mb-4">Start creating content for your course</p>
-                    <Button onClick={handleAddLesson}>
-                      <Plus className="mr-2 h-4 w-4" />
-                      Add First Lesson
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="lessons-list space-y-4">
-                    <p className="text-sm text-gray-500 italic">
-                      Drag and drop to reorder lessons
-                    </p>
-                    
-                    <DragDropContext onDragEnd={handleDragEnd}>
-                      <Droppable droppableId="lessons">
-                        {(provided) => (
-                          <div
-                            {...provided.droppableProps}
-                            ref={provided.innerRef}
-                            className="space-y-2"
-                          >
-                            {lessons.map((lesson, index) => (
-                              <Draggable
-                                key={lesson.id}
-                                draggableId={lesson.id.toString()}
-                                index={index}
-                              >
-                                {(provided) => (
-                                  <div
-                                    ref={provided.innerRef}
-                                    {...provided.draggableProps}
-                                    className="flex items-center p-3 bg-gray-50 border rounded-md"
-                                  >
-                                    <div
-                                      {...provided.dragHandleProps}
-                                      className="mr-3 cursor-grab text-gray-400 hover:text-gray-600"
-                                    >
-                                      <GripVertical size={18} />
-                                    </div>
-                                    
-                                    <div className="flex-1">
-                                      <h4 className="font-medium">
-                                        {lesson.title}
-                                      </h4>
-                                    </div>
-                                    
-                                    <div className="flex items-center gap-2">
-                                      <Button
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() => handleEditLesson(lesson.id)}
-                                      >
-                                        <Edit size={14} className="mr-1" />
-                                        Edit
-                                      </Button>
-                                      <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        className="text-red-500 hover:text-red-700 hover:bg-red-50"
-                                        onClick={() => handleDeleteLesson(lesson.id)}
-                                      >
-                                        <Trash2 size={14} />
-                                      </Button>
-                                    </div>
-                                  </div>
-                                )}
-                              </Draggable>
-                            ))}
-                            {provided.placeholder}
-                          </div>
-                        )}
-                      </Droppable>
-                    </DragDropContext>
-                    
-                    {isReordering && (
-                      <div className="flex items-center justify-center py-4 text-sm text-gray-500">
-                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                        Saving lesson order...
-                      </div>
-                    )}
-                  </div>
-                )}
-              </CardContent>
-              <CardFooter className="flex justify-between">
-                <div>
-                  <span className="text-sm text-gray-500">
-                    {lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'} in this course
-                  </span>
-                </div>
-                <Button
-                  variant="outline"
-                  onClick={handleAddLesson}
-                >
-                  <Plus className="mr-2 h-4 w-4" />
-                  Add Lesson
-                </Button>
-              </CardFooter>
-            </Card>
-          </TabsContent>
-        )}
-        
-        {/* Advanced Settings Tab */}
-        <TabsContent value="settings" className="space-y-6">
-          <Card>
+        <TabsContent value="details" className="mt-0">
+          <Card className="border dark:border-gray-700 shadow-sm">
             <CardHeader>
-              <CardTitle>Publication Settings</CardTitle>
+              <CardTitle>Course Information</CardTitle>
               <CardDescription>
-                Control the visibility and pricing of your course.
+                Basic details about your course
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <Form {...form}>
-                <form className="space-y-6">
-                  <FormField
-                    control={form.control}
-                    name="published"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                        <div className="space-y-0.5">
-                          <FormLabel className="text-base">
-                            Publish Course
-                          </FormLabel>
-                          <FormDescription>
-                            Make this course visible to students in the course catalog
-                          </FormDescription>
-                        </div>
-                        <FormControl>
-                          <Switch
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                          />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={form.control}
+              <div className="space-y-2">
+                <Label htmlFor="title">Course Title<span className="text-red-500">*</span></Label>
+                <Input
+                  id="title"
+                  name="title"
+                  value={formData.title}
+                  onChange={handleInputChange}
+                  placeholder="Enter course title"
+                  required
+                  className="border dark:border-gray-700"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="description">Description<span className="text-red-500">*</span></Label>
+                <Textarea
+                  id="description"
+                  name="description"
+                  value={formData.description}
+                  onChange={handleInputChange}
+                  placeholder="Describe your course"
+                  rows={5}
+                  required
+                  className="border dark:border-gray-700"
+                />
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label htmlFor="categoryId">Category<span className="text-red-500">*</span></Label>
+                  <Select 
+                    value={formData.categoryId} 
+                    onValueChange={(value) => handleSelectChange('categoryId', value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Array.isArray(categories) ? (
+                        categories.map((category: any) => (
+                          <SelectItem key={category.id} value={category.id.toString()}>
+                            {category.name}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <>
+                          <SelectItem value="1">Languages</SelectItem>
+                          <SelectItem value="2">Programming</SelectItem>
+                          <SelectItem value="3">Arts & Design</SelectItem>
+                          <SelectItem value="4">Science</SelectItem>
+                          <SelectItem value="5">Health & Fitness</SelectItem>
+                        </>
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="price">Price (in platform currency)</Label>
+                  <Input
+                    id="price"
                     name="price"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Course Price (in points)</FormLabel>
-                        <FormControl>
-                          <div className="relative">
-                            <DollarSign className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
-                            <Input 
-                              type="number" 
-                              min="0"
-                              placeholder="Enter price" 
-                              className="pl-10"
-                              {...field}
-                            />
-                          </div>
-                        </FormControl>
-                        <FormDescription>
-                          Set to 0 for a free course
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
+                    type="number"
+                    min="0"
+                    value={formData.price}
+                    onChange={handleInputChange}
+                    placeholder="0"
+                    className="border dark:border-gray-700"
                   />
-                </form>
-              </Form>
+                </div>
+              </div>
               
-              <Separator />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label htmlFor="estimatedTime">Estimated Time</Label>
+                  <Input
+                    id="estimatedTime"
+                    name="estimatedTime"
+                    value={formData.estimatedTime}
+                    onChange={handleInputChange}
+                    placeholder="e.g. 2 hours, 4 weeks"
+                    className="border dark:border-gray-700"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="thumbnail">Thumbnail URL</Label>
+                  <Input
+                    id="thumbnail"
+                    name="thumbnail"
+                    value={formData.thumbnail}
+                    onChange={handleInputChange}
+                    placeholder="https://example.com/image.jpg"
+                    className="border dark:border-gray-700"
+                  />
+                </div>
+              </div>
               
-              {courseId && (
-                <div>
-                  <h3 className="text-lg font-medium mb-4">Danger Zone</h3>
-                  <div className="rounded-md border border-red-200 bg-red-50 p-4">
-                    <div className="flex items-start">
-                      <AlertCircle className="h-5 w-5 text-red-500 mt-0.5 mr-3" />
-                      <div>
-                        <h4 className="font-medium text-red-800">Delete Course</h4>
-                        <p className="text-sm text-red-700 mb-4">
-                          Once deleted, this course and all its lessons will be permanently removed.
-                          This action cannot be undone.
-                        </p>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={handleDeleteCourse}
-                          disabled={isDeleting}
-                        >
-                          {isDeleting ? (
-                            <>
-                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                              Deleting...
-                            </>
-                          ) : (
-                            <>
-                              <Trash2 className="mr-2 h-4 w-4" />
-                              Delete Course
-                            </>
-                          )}
-                        </Button>
+              {formData.thumbnail && (
+                <div className="mt-4">
+                  <p className="text-sm font-medium mb-2">Thumbnail Preview:</p>
+                  <div className="relative w-full h-40 bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden">
+                    {formData.thumbnail ? (
+                      <img 
+                        src={formData.thumbnail} 
+                        alt="Course thumbnail"
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.src = "https://via.placeholder.com/640x360?text=No+Image";
+                        }}
+                      />
+                    ) : (
+                      <div className="flex items-center justify-center h-full">
+                        <Image className="h-10 w-10 text-gray-400" />
                       </div>
-                    </div>
+                    )}
                   </div>
                 </div>
               )}
             </CardContent>
-            <CardFooter className="flex justify-end">
-              <Button 
-                onClick={form.handleSubmit(onSubmit)}
-                disabled={isSaving || form.formState.isSubmitting}
-              >
-                {isSaving ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Saving...
-                  </>
+          </Card>
+        </TabsContent>
+        
+        <TabsContent value="content" className="mt-0">
+          <Card className="border dark:border-gray-700 shadow-sm">
+            <CardHeader>
+              <CardTitle>Course Lessons</CardTitle>
+              <CardDescription>
+                Add and organize your course lessons
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-6">
+                <div>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                    {lessons.length === 0 
+                      ? "Your course doesn't have any lessons yet. Add your first lesson to get started."
+                      : "Drag and drop to reorder your lessons. Click on edit to modify lesson content."}
+                  </p>
+                  
+                  {showAddLesson ? (
+                    <NewLessonForm 
+                      onAddLesson={handleAddLesson}
+                      onCancel={() => setShowAddLesson(false)}
+                    />
+                  ) : (
+                    <Button 
+                      onClick={() => setShowAddLesson(true)}
+                      className="mb-4"
+                    >
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add Lesson
+                    </Button>
+                  )}
+                </div>
+                
+                {lessons.length === 0 && !showAddLesson ? (
+                  <div className="border dark:border-gray-700 rounded-lg p-8 text-center bg-gray-50 dark:bg-gray-800">
+                    <Book className="h-12 w-12 mx-auto text-gray-400 mb-4" />
+                    <h3 className="text-lg font-medium mb-2">No Lessons Yet</h3>
+                    <p className="text-gray-500 dark:text-gray-400 mb-4">
+                      Start building your course by adding your first lesson.
+                    </p>
+                    <Button onClick={() => setShowAddLesson(true)}>
+                      <Plus className="h-4 w-4 mr-2" />
+                      Create First Lesson
+                    </Button>
+                  </div>
                 ) : (
-                  <>
-                    <Save className="mr-2 h-4 w-4" />
-                    Save Settings
-                  </>
+                  <DragDropContext onDragEnd={handleDragEnd}>
+                    <Droppable droppableId="lessons">
+                      {(provided) => (
+                        <div
+                          {...provided.droppableProps}
+                          ref={provided.innerRef}
+                          className="space-y-2"
+                        >
+                          {lessons.map((lesson, index) => (
+                            <LessonItem
+                              key={lesson.id}
+                              lesson={lesson}
+                              index={index}
+                              onDelete={handleDeleteLesson}
+                              onEdit={handleEditLesson}
+                            />
+                          ))}
+                          {provided.placeholder}
+                        </div>
+                      )}
+                    </Droppable>
+                  </DragDropContext>
                 )}
-              </Button>
-            </CardFooter>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+        
+        <TabsContent value="settings" className="mt-0">
+          <Card className="border dark:border-gray-700 shadow-sm">
+            <CardHeader>
+              <CardTitle>Publication Settings</CardTitle>
+              <CardDescription>
+                Configure visibility and publication status
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-8">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label htmlFor="published" className="text-base">Publish Course</Label>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                      Make your course visible to students
+                    </p>
+                  </div>
+                  <Switch
+                    id="published"
+                    checked={formData.published}
+                    onCheckedChange={(checked) => handleSwitchChange('published', checked)}
+                  />
+                </div>
+                
+                <Separator />
+                
+                <div>
+                  <h3 className="text-lg font-medium mb-4">Publication Requirements</h3>
+                  <div className="space-y-2">
+                    <div className="flex items-start">
+                      <div className={`flex-shrink-0 h-5 w-5 rounded-full ${
+                        formData.title ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'
+                      } mr-3 mt-0.5`}></div>
+                      <p className="text-sm">Course has a title</p>
+                    </div>
+                    <div className="flex items-start">
+                      <div className={`flex-shrink-0 h-5 w-5 rounded-full ${
+                        formData.description ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'
+                      } mr-3 mt-0.5`}></div>
+                      <p className="text-sm">Course has a description</p>
+                    </div>
+                    <div className="flex items-start">
+                      <div className={`flex-shrink-0 h-5 w-5 rounded-full ${
+                        formData.categoryId ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'
+                      } mr-3 mt-0.5`}></div>
+                      <p className="text-sm">Course has a category</p>
+                    </div>
+                    <div className="flex items-start">
+                      <div className={`flex-shrink-0 h-5 w-5 rounded-full ${
+                        lessons.length > 0 ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'
+                      } mr-3 mt-0.5`}></div>
+                      <p className="text-sm">Course has at least one lesson</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
           </Card>
         </TabsContent>
       </Tabs>
+      
+      <div className="flex justify-end mt-6 gap-4">
+        <Button
+          variant="outline"
+          onClick={() => navigate(isCreating ? '/courses' : `/courses/${courseId}`)}
+        >
+          Cancel
+        </Button>
+        <Button
+          onClick={handleSaveCourse}
+          disabled={
+            !formData.title || 
+            !formData.description || 
+            !formData.categoryId || 
+            isSaving
+          }
+          className="min-w-[120px]"
+        >
+          {isSaving ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Saving...
+            </>
+          ) : (
+            <>
+              <Save className="mr-2 h-4 w-4" />
+              Save Course
+            </>
+          )}
+        </Button>
+      </div>
     </div>
   );
 };
 
-export default NewCourseEditor;
+export default CourseEditor;
