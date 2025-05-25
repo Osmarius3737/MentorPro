@@ -82,17 +82,28 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
 
   // Mark lesson as completed
   const markLessonAsCompleted = async () => {
-    if (!user) return;
+    console.log("Marking lesson as complete", { user, lessonProgress, lessonId });
+    
+    if (!user) {
+      toast({
+        title: "Login Required",
+        description: "Please log in to mark this lesson as complete.",
+        variant: "destructive",
+      });
+      return;
+    }
     
     try {
       setIsSubmitting(true);
       
       if (lessonProgress) {
+        console.log("Updating existing progress", lessonProgress.id);
         // Update existing progress
         await apiRequest('PUT', `/api/lesson-progress/${lessonProgress.id}`, {
           completed: true
         });
       } else {
+        console.log("Creating new progress", user.id, lessonId);
         // Create new progress
         await apiRequest('POST', `/api/lesson-progress`, {
           userId: user.id,
@@ -107,9 +118,11 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
       });
       
       if (onComplete) {
+        console.log("Calling onComplete callback");
         onComplete();
       }
     } catch (error) {
+      console.error("Error marking lesson as complete:", error);
       toast({
         title: "Error",
         description: "Failed to mark lesson as completed.",
