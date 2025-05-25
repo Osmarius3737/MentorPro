@@ -70,6 +70,10 @@ const Dashboard = () => {
   const [weeklyActivity, setWeeklyActivity] = useState<any[]>([]);
   const [isGoalEditing, setIsGoalEditing] = useState(false);
   const [selectedCourseForReview, setSelectedCourseForReview] = useState<number | null>(null);
+  const [currentStreak, setCurrentStreak] = useState(3); // days in a row
+  const [studyReminder, setStudyReminder] = useState(true);
+  const [isCalendarView, setIsCalendarView] = useState(false);
+  const [studyTimePreference, setStudyTimePreference] = useState('evening');
 
   useEffect(() => {
     if (!isAuthenticated || !user) {
@@ -533,6 +537,173 @@ const Dashboard = () => {
                 </Card>
               </div>
 
+              {/* Learning Streak - New Interactive Component */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <Calendar className="h-5 w-5 mr-2 text-primary" />
+                    Learning Streak
+                  </CardTitle>
+                  <CardDescription>
+                    Track your daily learning consistency
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex flex-col items-center mb-4">
+                    <div className="relative">
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="text-3xl font-bold">{currentStreak}</div>
+                      </div>
+                      <svg className="w-32 h-32" viewBox="0 0 100 100">
+                        <circle 
+                          className="text-muted stroke-current" 
+                          strokeWidth="10" 
+                          fill="transparent" 
+                          r="40" 
+                          cx="50" 
+                          cy="50" 
+                        />
+                        <circle 
+                          className="text-primary stroke-current" 
+                          strokeWidth="10" 
+                          strokeDasharray={251.2}
+                          strokeDashoffset={251.2 - (251.2 * currentStreak / 7)} 
+                          strokeLinecap="round" 
+                          fill="transparent" 
+                          r="40" 
+                          cx="50" 
+                          cy="50" 
+                        />
+                      </svg>
+                    </div>
+                    <div className="mt-2 text-center">
+                      <h3 className="font-semibold">Day Streak</h3>
+                      <p className="text-sm text-muted-foreground">Keep learning daily to increase your streak!</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex justify-between items-center mt-6">
+                    <div className="flex space-x-1">
+                      {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => {
+                        const isToday = index === 2; // Wed for demo
+                        const isPast = index < 2;
+                        const isFuture = index > 2;
+                        
+                        return (
+                          <div 
+                            key={day} 
+                            className={`w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-colors
+                              ${isPast ? 'bg-primary/20 text-primary' : ''}
+                              ${isToday ? 'bg-primary text-white' : ''}
+                              ${isFuture ? 'bg-muted text-muted-foreground' : ''}
+                            `}
+                            onClick={() => {
+                              if (isFuture) {
+                                toast({
+                                  title: "Future Day",
+                                  description: "This day hasn't arrived yet. Come back tomorrow to continue your streak!",
+                                });
+                              } else if (isPast || isToday) {
+                                toast({
+                                  title: "Great work!",
+                                  description: `You've completed your learning goal for ${day}!`,
+                                });
+                              }
+                            }}
+                          >
+                            {day[0]}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <Button 
+                      size="sm" 
+                      onClick={() => setIsCalendarView(!isCalendarView)}
+                    >
+                      {isCalendarView ? "Hide Calendar" : "Show Calendar"}
+                    </Button>
+                  </div>
+                  
+                  {isCalendarView && (
+                    <div className="mt-6 p-4 border rounded-lg bg-muted/20">
+                      <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium mb-2">
+                        {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(day => (
+                          <div key={day}>{day}</div>
+                        ))}
+                      </div>
+                      <div className="grid grid-cols-7 gap-1">
+                        {Array(35).fill(0).map((_, i) => {
+                          // Mock data to show some days completed
+                          const isCompleted = [3, 4, 5, 10, 11, 17, 18, 19, 24, 25, 26].includes(i);
+                          const isToday = i === 25;
+                          
+                          return (
+                            <div 
+                              key={i} 
+                              className={`aspect-square rounded-md flex items-center justify-center text-xs cursor-pointer
+                                ${isToday ? 'bg-primary text-primary-foreground font-medium' : ''}
+                                ${isCompleted && !isToday ? 'bg-primary/20 text-primary' : ''}
+                                ${!isCompleted && !isToday ? 'bg-muted/40 text-muted-foreground' : ''}
+                              `}
+                              onClick={() => {
+                                if (isCompleted || isToday) {
+                                  toast({
+                                    title: "Learning Summary",
+                                    description: `You spent ${Math.floor(Math.random() * 60) + 15} minutes learning on this day.`,
+                                  });
+                                }
+                              }}
+                            >
+                              {i + 1 <= 31 ? i + 1 : ''}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  
+                  <div className="mt-6 flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
+                      <span className="text-sm font-medium">Daily Reminder</span>
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        className={`px-3 ${studyReminder ? 'bg-primary text-primary-foreground' : ''}`}
+                        onClick={() => {
+                          setStudyReminder(!studyReminder);
+                          toast({
+                            title: studyReminder ? "Reminders turned off" : "Reminders turned on",
+                            description: studyReminder 
+                              ? "You won't receive daily study reminders anymore." 
+                              : "You'll receive daily reminders to maintain your streak!",
+                          });
+                        }}
+                      >
+                        {studyReminder ? 'On' : 'Off'}
+                      </Button>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <span className="text-sm font-medium">Preferred time:</span>
+                      <select 
+                        className="text-sm bg-muted rounded p-1 border"
+                        value={studyTimePreference}
+                        onChange={(e) => {
+                          setStudyTimePreference(e.target.value);
+                          toast({
+                            title: "Preference Updated",
+                            description: `You'll now receive reminders in the ${e.target.value}.`,
+                          });
+                        }}
+                      >
+                        <option value="morning">Morning</option>
+                        <option value="afternoon">Afternoon</option>
+                        <option value="evening">Evening</option>
+                      </select>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
               {/* Recommended Courses */}
               <Card>
                 <CardHeader>
@@ -544,7 +715,7 @@ const Dashboard = () => {
                 <CardContent>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {recommendations.map((course) => (
-                      <Card key={course.id} className="overflow-hidden">
+                      <Card key={course.id} className="overflow-hidden hover:shadow-md transition-shadow">
                         <div className="aspect-video bg-muted relative">
                           {course.thumbnail ? (
                             <img 
@@ -557,6 +728,22 @@ const Dashboard = () => {
                               <BookOpen className="h-12 w-12 text-muted-foreground opacity-40" />
                             </div>
                           )}
+                          <div className="absolute top-2 right-2">
+                            <Button 
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 rounded-full bg-background/80 hover:bg-background"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                toast({
+                                  title: "Added to Wishlist",
+                                  description: `${course.title} has been added to your wishlist.`,
+                                });
+                              }}
+                            >
+                              <Star className="h-4 w-4" />
+                            </Button>
+                          </div>
                         </div>
                         <CardContent className="p-4">
                           <h3 className="font-semibold truncate">{course.title}</h3>
