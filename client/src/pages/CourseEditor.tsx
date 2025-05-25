@@ -435,81 +435,125 @@ const CourseEditor = () => {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-8 gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">
-            {isCreating ? 'Create New Course' : 'Edit Course'}
-          </h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-1">
-            {isCreating 
-              ? 'Fill in the details below to create your course' 
-              : 'Make changes to your course and lessons'}
-          </p>
-        </div>
-        
-        <div className="flex items-center gap-3">
-          {isEditing && (
-            <Button variant="outline" onClick={handlePreviewCourse}>
-              <Eye className="mr-2 h-4 w-4" />
-              Preview
-            </Button>
-          )}
-          <Button variant="outline" asChild>
-            <a href={isCreating ? '/courses' : `/courses/${courseId}`}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              {isCreating ? 'Back to Courses' : 'Back to Course'}
-            </a>
-          </Button>
+      <div className="relative bg-gradient-to-r from-primary/10 to-transparent rounded-xl p-6 mb-8 overflow-hidden backdrop-blur-sm border border-primary/20 shadow-md">
+        <div className="absolute inset-0 bg-grid-white/20 mask-gradient-to-r opacity-20"></div>
+        <div className="relative z-10">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="h-2 w-2 rounded-full bg-primary animate-pulse"></div>
+                <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
+                  {isCreating ? 'Create New Course' : 'Edit Course'}
+                </h1>
+              </div>
+              <p className="text-gray-500 dark:text-gray-400">
+                {isCreating 
+                  ? 'Fill in the details below to create your course' 
+                  : 'Make changes to your course and lessons'}
+              </p>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              {isEditing && (
+                <Button 
+                  variant="outline" 
+                  onClick={handlePreviewCourse}
+                  className="rounded-lg border-primary/30 hover:bg-primary/10 transition-all duration-300"
+                >
+                  <Eye className="mr-2 h-4 w-4" />
+                  Preview
+                </Button>
+              )}
+              <Button 
+                variant="outline" 
+                asChild
+                className="rounded-lg border-primary/30 hover:bg-primary/10 transition-all duration-300"
+              >
+                <a href={isCreating ? '/courses' : `/courses/${courseId}`}>
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  {isCreating ? 'Back to Courses' : 'Back to Course'}
+                </a>
+              </Button>
+            </div>
+          </div>
         </div>
       </div>
       
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid grid-cols-3 mb-6">
-          <TabsTrigger value="details" className="flex items-center gap-2">
+        <TabsList className="grid grid-cols-3 mb-6 p-1 bg-background/50 border border-primary/20 rounded-xl shadow-sm backdrop-blur-sm">
+          <TabsTrigger 
+            value="details" 
+            className="flex items-center gap-2 rounded-lg data-[state=active]:bg-primary/20 data-[state=active]:text-primary transition-all duration-300"
+          >
             <Book className="h-4 w-4" /> Course Details
           </TabsTrigger>
-          <TabsTrigger value="content" className="flex items-center gap-2">
+          <TabsTrigger 
+            value="content" 
+            className="flex items-center gap-2 rounded-lg data-[state=active]:bg-primary/20 data-[state=active]:text-primary transition-all duration-300"
+          >
             <LayoutGrid className="h-4 w-4" /> Lessons & Content
           </TabsTrigger>
-          <TabsTrigger value="settings" className="flex items-center gap-2">
+          <TabsTrigger 
+            value="settings" 
+            className="flex items-center gap-2 rounded-lg data-[state=active]:bg-primary/20 data-[state=active]:text-primary transition-all duration-300"
+          >
             <Settings className="h-4 w-4" /> Settings
           </TabsTrigger>
         </TabsList>
         
         <TabsContent value="details" className="mt-0">
-          <Card className="border dark:border-gray-700 shadow-sm">
-            <CardHeader>
-              <CardTitle>Course Information</CardTitle>
-              <CardDescription>
+          <Card className="border border-primary/20 dark:border-primary/10 rounded-xl shadow-lg overflow-hidden backdrop-blur-sm">
+            <div className="absolute h-40 w-40 -top-20 -right-20 bg-primary/10 rounded-full blur-3xl"></div>
+            <div className="absolute h-40 w-40 -bottom-20 -left-20 bg-primary/10 rounded-full blur-3xl"></div>
+            <CardHeader className="relative z-10 border-b border-primary/10 pb-6 bg-gradient-to-r from-background to-background/80">
+              <div className="flex items-center gap-2 mb-1">
+                <div className="h-1.5 w-1.5 rounded-full bg-primary"></div>
+                <CardTitle className="text-xl font-semibold">Course Information</CardTitle>
+              </div>
+              <CardDescription className="text-sm text-foreground/60">
                 Basic details about your course
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="relative z-10 space-y-6 pt-6">
               <div className="space-y-2">
-                <Label htmlFor="title">Course Title<span className="text-red-500">*</span></Label>
-                <Input
-                  id="title"
-                  name="title"
-                  value={formData.title}
-                  onChange={handleInputChange}
-                  placeholder="Enter course title"
-                  required
-                  className="border dark:border-gray-700"
-                />
+                <Label htmlFor="title" className="flex items-center gap-2 text-foreground/80 font-medium">
+                  Course Title <span className="text-red-500">*</span>
+                </Label>
+                <div className="relative group">
+                  <Input
+                    id="title"
+                    name="title"
+                    value={formData.title}
+                    onChange={handleInputChange}
+                    placeholder="Enter course title"
+                    required
+                    className="border border-primary/20 focus:border-primary/40 rounded-lg pl-4 pr-12 py-2 bg-background/80 backdrop-blur-sm shadow-sm transition-all duration-300 focus-visible:ring-1 focus-visible:ring-primary/30"
+                  />
+                  <div className="absolute right-3 top-1/2 -translate-y-1/2 text-primary/40 opacity-0 group-focus-within:opacity-100 transition-opacity duration-300">
+                    <Book className="h-4 w-4" />
+                  </div>
+                </div>
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="description">Description<span className="text-red-500">*</span></Label>
-                <Textarea
-                  id="description"
-                  name="description"
-                  value={formData.description}
-                  onChange={handleInputChange}
-                  placeholder="Describe your course"
-                  rows={5}
-                  required
-                  className="border dark:border-gray-700"
-                />
+                <Label htmlFor="description" className="flex items-center gap-2 text-foreground/80 font-medium">
+                  Description <span className="text-red-500">*</span>
+                </Label>
+                <div className="relative group">
+                  <Textarea
+                    id="description"
+                    name="description"
+                    value={formData.description}
+                    onChange={handleInputChange}
+                    placeholder="Describe your course content, goals, and target audience"
+                    rows={5}
+                    required
+                    className="border border-primary/20 focus:border-primary/40 rounded-lg p-4 bg-background/80 backdrop-blur-sm shadow-sm transition-all duration-300 focus-visible:ring-1 focus-visible:ring-primary/30 resize-none"
+                  />
+                  <div className="absolute right-3 top-3 text-primary/40 opacity-0 group-focus-within:opacity-100 transition-opacity duration-300">
+                    <FileEdit className="h-4 w-4" />
+                  </div>
+                </div>
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -744,10 +788,11 @@ const CourseEditor = () => {
         </TabsContent>
       </Tabs>
       
-      <div className="flex justify-end mt-6 gap-4">
+      <div className="flex justify-end mt-8 gap-4">
         <Button
           variant="outline"
           onClick={() => navigate(isCreating ? '/courses' : `/courses/${courseId}`)}
+          className="rounded-lg border-primary/30 hover:bg-primary/5 transition-all duration-300 px-6"
         >
           Cancel
         </Button>
@@ -759,16 +804,16 @@ const CourseEditor = () => {
             !formData.categoryId || 
             isSaving
           }
-          className="min-w-[120px]"
+          className="min-w-[140px] rounded-lg bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary shadow-md hover:shadow-lg transition-all duration-300 px-6"
         >
           {isSaving ? (
             <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
               Saving...
             </>
           ) : (
             <>
-              <Save className="mr-2 h-4 w-4" />
+              <Save className="mr-2 h-5 w-5" />
               Save Course
             </>
           )}
