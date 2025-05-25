@@ -48,9 +48,9 @@ const Home = () => {
 
   return (
     <div className="pt-4 pb-16">
-      {/* Hero Section - TikTok-inspired but less colorful */}
+      {/* Hero Section - Elegant and subtle */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-violet-500 shadow-xl">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-500/90 via-indigo-400/90 to-violet-400/90 shadow-xl">
           {/* Animated background elements for modern effect */}
           <div className="absolute inset-0 w-full h-full overflow-hidden opacity-15">
             <div className="absolute top-0 left-1/4 w-64 h-64 bg-white rounded-full mix-blend-overlay blur-3xl animate-blob"></div>
@@ -104,7 +104,7 @@ const Home = () => {
                     placeholder="Search courses, topics, skills..."
                     className="w-full bg-white/10 border-none pl-10 pr-16 py-6 text-white placeholder:text-white/50 focus:ring-2 focus:ring-white/30 rounded-full"
                   />
-                  <Button className="absolute right-1.5 bg-white hover:bg-white/90 transition-opacity text-indigo-600 rounded-full px-4 py-5">
+                  <Button className="absolute right-1.5 bg-white/90 hover:bg-white transition-opacity text-indigo-500 rounded-full px-4 py-5">
                     <Zap className="h-5 w-5" />
                   </Button>
                 </div>
@@ -178,16 +178,16 @@ const Home = () => {
         {/* Modern header with gradient text */}
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-8">
           <div>
-            <h2 className="text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-700 to-violet-700">
+            <h2 className="text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-indigo-800">
               Explore Categories
             </h2>
             <p className="mt-2 text-foreground/60 flex items-center">
-              <TrendingUp className="h-4 w-4 mr-2 text-indigo-500" />
+              <TrendingUp className="h-4 w-4 mr-2 text-indigo-400" />
               Find your perfect learning path
             </p>
           </div>
           
-          <Link href="/explore" className="mt-4 md:mt-0 group flex items-center text-base font-medium px-4 py-2 rounded-full bg-indigo-600 text-white hover:bg-indigo-700 transition-all">
+          <Link href="/explore" className="mt-4 md:mt-0 group flex items-center text-base font-medium px-4 py-2 rounded-full bg-indigo-500/90 text-white hover:bg-indigo-600 transition-all">
             See all categories
             <MoveRight className="ml-2 h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
           </Link>
@@ -277,18 +277,18 @@ const Home = () => {
         {/* Trending header with tabs */}
         <div className="flex flex-col mb-8">
           <div className="flex justify-between items-center">
-            <h2 className="text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-600">
+            <h2 className="text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-indigo-800">
               Trending Now
             </h2>
             
             <Link 
               href="/explore" 
-              className="group flex items-center text-base font-medium px-4 py-2 rounded-full bg-white shadow-md hover:shadow-lg transition-all"
+              className="group flex items-center text-base font-medium px-4 py-2 rounded-full bg-white/90 shadow-md hover:shadow-lg transition-all"
             >
-              <span className="text-indigo-600 font-medium">
+              <span className="text-indigo-500 font-medium">
                 See all courses
               </span>
-              <MoveRight className="ml-2 h-4 w-4 text-indigo-500 group-hover:translate-x-0.5 transition-transform" />
+              <MoveRight className="ml-2 h-4 w-4 text-indigo-400 group-hover:translate-x-0.5 transition-transform" />
             </Link>
           </div>
           
