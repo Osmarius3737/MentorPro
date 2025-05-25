@@ -456,9 +456,9 @@ const LessonView = () => {
                     <div className="flex items-center">
                       <Avatar className="h-6 w-6 mr-2">
                         <AvatarImage src="https://github.com/shadcn.png" />
-                        <AvatarFallback>A</AvatarFallback>
+                        <AvatarFallback>C</AvatarFallback>
                       </Avatar>
-                      <span>Created by Course Instructor</span>
+                      <span>Created by Cesar</span>
                     </div>
                     
                     <div className="flex items-center">
@@ -508,19 +508,21 @@ const LessonView = () => {
                       <div className="flex items-center gap-3 mb-4">
                         <Avatar className="h-10 w-10">
                           <AvatarImage src="https://github.com/shadcn.png" />
-                          <AvatarFallback>A</AvatarFallback>
+                          <AvatarFallback>C</AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="font-medium">{currentCourse.title ? 'Course Instructor' : 'Course Instructor'}</p>
+                          <p className="font-medium">Cesar</p>
                           <p className="text-xs text-slate-500">Educational Expert</p>
                         </div>
                       </div>
                       <p className="text-sm text-slate-600 mb-4">
                         Passionate about teaching and helping students master complex concepts through simple explanations.
                       </p>
-                      <Button variant="outline" size="sm" className="w-full">
-                        <User className="h-3.5 w-3.5 mr-2" />
-                        View Profile
+                      <Button variant="outline" size="sm" className="w-full" asChild>
+                        <Link href="/profile">
+                          <User className="h-3.5 w-3.5 mr-2" />
+                          View Profile
+                        </Link>
                       </Button>
                     </div>
                     
