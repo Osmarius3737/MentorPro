@@ -305,7 +305,7 @@ const MyCourses = () => {
                               <DropdownMenuLabel>Course Actions</DropdownMenuLabel>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem asChild>
-                                <Link href={`/courses/${course.id}/detail`}>
+                                <Link href={`/courses/${course.id}`}>
                                   <Eye className="mr-2 h-4 w-4" />
                                   View Course
                                 </Link>
@@ -342,7 +342,7 @@ const MyCourses = () => {
                     
                     <div className="flex md:flex-col justify-around border-t md:border-t-0 md:border-l border-neutral-200 p-4">
                       <Button variant="outline" size="sm" asChild>
-                        <Link href={`/courses/${course.id}/detail`}>
+                        <Link href={`/courses/${course.id}`}>
                           <Eye className="mr-2 h-4 w-4" />
                           View
                         </Link>
