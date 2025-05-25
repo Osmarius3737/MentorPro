@@ -15,6 +15,8 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/components/AuthProvider';
 import { apiRequest } from '@/lib/queryClient';
 import { Loader2 } from 'lucide-react';
+import LessonThemeRenderer from '@/components/themes/implementations/LessonThemeRenderer';
+import { LessonThemeType } from '@/components/LessonThemeSelector';
 
 interface LessonContentProps {
   lessonId: number;
@@ -40,6 +42,12 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
   } = useQuery({
     queryKey: [`/api/users/${user?.id}/lessons/${lessonId}/progress`],
     enabled: !!user,
+  });
+  
+  // Fetch course data to get theme information
+  const { data: course } = useQuery({
+    queryKey: lesson ? [`/api/courses/${lesson.courseId}`] : null,
+    enabled: !!lesson,
   });
 
   // Handle quiz answer selection
@@ -345,6 +353,32 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
     );
   }
 
+  // Get the lesson theme from the course data
+  const lessonTheme = course?.lessonTheme as LessonThemeType || 'standard';
+  
+  // If the theme is 'galaxy', use our special galaxy theme renderer
+  if (lessonTheme === 'galaxy') {
+    return (
+      <LessonThemeRenderer
+        lesson={lesson}
+        theme="galaxy"
+        onComplete={markLessonAsCompleted}
+      />
+    );
+  }
+  
+  // For other themes, use the theme renderer if available
+  if (['pixelrpg', 'dna', 'modern', 'minimalist'].includes(lessonTheme)) {
+    return (
+      <LessonThemeRenderer
+        lesson={lesson}
+        theme={lessonTheme as LessonThemeType}
+        onComplete={markLessonAsCompleted}
+      />
+    );
+  }
+  
+  // Default standard theme (fallback)
   return (
     <div className="max-w-4xl mx-auto">
       {/* No need for the title since it's already in the parent component */}
