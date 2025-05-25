@@ -233,18 +233,18 @@ const LessonEditorPage = () => {
         </Card>
         
         {/* Lesson Content Editor */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Lesson Content</CardTitle>
-            <CardDescription>
+        <Card className="border-border/40 shadow-sm rounded-xl overflow-hidden">
+          <CardHeader className="bg-indigo-50/30 border-b border-border/30 pb-4">
+            <CardTitle className="text-indigo-700/90 text-xl">Lesson Content</CardTitle>
+            <CardDescription className="text-indigo-600/60">
               Create your lesson content using the editor below
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-6">
             <div className="editor-container" style={{ minHeight: '500px' }}>
               <LessonContentEditor 
-                content={content}
-                setContent={setContent}
+                initialContent={content}
+                onContentChange={setContent}
                 courseId={courseId || 0}
                 lessonId={lessonId || 0}
               />
@@ -252,16 +252,18 @@ const LessonEditorPage = () => {
           </CardContent>
         </Card>
         
-        <div className="flex justify-end space-x-4">
+        <div className="flex justify-end space-x-4 mt-2">
           <Button
             variant="outline"
             onClick={() => navigate(`/courses/${courseId}/edit`)}
+            className="border-indigo-200/70 hover:bg-indigo-50/50 text-indigo-600/80 transition-colors"
           >
             Cancel
           </Button>
           <Button
             onClick={handleSaveLesson}
             disabled={!lessonTitle || isSaving}
+            className="bg-indigo-500/80 hover:bg-indigo-600/90 text-white transition-colors disabled:bg-indigo-300/50"
           >
             {isSaving ? (
               <>
