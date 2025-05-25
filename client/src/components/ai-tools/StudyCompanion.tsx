@@ -84,6 +84,9 @@ export function StudyCompanion({ courseContext, lessonContext, className = '' }:
       // Make API request
       const response = await apiRequest<{response: string}>('/api/ai/study-companion', {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify({
           message: inputValue,
           chatHistory,
