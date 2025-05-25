@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'wouter';
 import { useAuth } from '@/components/AuthProvider';
 import { useToast } from '@/hooks/use-toast';
@@ -16,6 +16,11 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { Slider } from '@/components/ui/slider';
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
+  PieChart, Pie, Cell
+} from 'recharts';
 import {
   BookOpen,
   Book,
@@ -35,7 +40,12 @@ import {
   PlusCircle,
   TrendingUp,
   Calendar,
-  Loader2
+  Loader2,
+  Target,
+  Trophy,
+  ArrowUp,
+  LucideBarChart,
+  PieChart as PieChartIcon
 } from 'lucide-react';
 
 const Dashboard = () => {
@@ -53,6 +63,13 @@ const Dashboard = () => {
     totalPoints: 0,
   });
   const [recommendations, setRecommendations] = useState<any[]>([]);
+  const [learningGoal, setLearningGoal] = useState(30); // minutes per day
+  const [dailyProgress, setDailyProgress] = useState(0);
+  const [achievements, setAchievements] = useState<any[]>([]);
+  const [subjectDistribution, setSubjectDistribution] = useState<any[]>([]);
+  const [weeklyActivity, setWeeklyActivity] = useState<any[]>([]);
+  const [isGoalEditing, setIsGoalEditing] = useState(false);
+  const [selectedCourseForReview, setSelectedCourseForReview] = useState<number | null>(null);
 
   useEffect(() => {
     if (!isAuthenticated || !user) {
@@ -132,6 +149,67 @@ const Dashboard = () => {
         // Take up to 3 random courses as recommendations
         const shuffled = allCourses.sort(() => 0.5 - Math.random());
         setRecommendations(shuffled.slice(0, 3));
+        
+        // Set daily progress (mock data for interactivity)
+        setDailyProgress(Math.floor(Math.random() * learningGoal));
+        
+        // Generate subject distribution data for charts
+        const subjectData = [
+          { name: 'Programming', value: enrollmentsData.filter((e: any) => e.course?.categoryId === 2).length || 1 },
+          { name: 'Business', value: enrollmentsData.filter((e: any) => e.course?.categoryId === 1).length || 1 },
+          { name: 'Science', value: enrollmentsData.filter((e: any) => e.course?.categoryId === 4).length || 2 },
+          { name: 'Arts', value: enrollmentsData.filter((e: any) => e.course?.categoryId === 3).length || 1 },
+        ];
+        setSubjectDistribution(subjectData);
+        
+        // Generate weekly activity data for bar chart
+        const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const weeklyData = days.map(day => ({
+          day,
+          minutes: Math.floor(Math.random() * 120)
+        }));
+        setWeeklyActivity(weeklyData);
+        
+        // Generate achievements
+        const achievementsData = [
+          { 
+            id: 1, 
+            title: 'Fast Learner', 
+            description: 'Complete a course in under a week', 
+            earned: true,
+            icon: <Clock className="h-6 w-6 text-primary" />,
+            date: new Date(Date.now() - 1000 * 60 * 60 * 24 * 14).toLocaleDateString()
+          },
+          { 
+            id: 2, 
+            title: 'Knowledge Seeker', 
+            description: 'Enroll in 5 different courses', 
+            earned: enrollmentsData.length >= 5,
+            icon: <BookOpen className="h-6 w-6 text-primary" />,
+            progress: enrollmentsData.length,
+            maxProgress: 5,
+            date: enrollmentsData.length >= 5 ? new Date().toLocaleDateString() : null
+          },
+          { 
+            id: 3, 
+            title: 'Perfect Score', 
+            description: 'Get 100% on a course quiz', 
+            earned: false,
+            icon: <Target className="h-6 w-6 text-primary" />,
+            progress: 80,
+            maxProgress: 100,
+            date: null
+          },
+          { 
+            id: 4, 
+            title: 'Content Creator', 
+            description: 'Create your first course', 
+            earned: createdCoursesData.length > 0,
+            icon: <FileEdit className="h-6 w-6 text-primary" />,
+            date: createdCoursesData.length > 0 ? new Date().toLocaleDateString() : null
+          }
+        ];
+        setAchievements(achievementsData);
 
       } catch (error) {
         console.error('Error fetching dashboard data:', error);
@@ -275,6 +353,71 @@ const Dashboard = () => {
             {/* Overview Tab */}
             <TabsContent value="overview" className="space-y-6">
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {/* Daily Goal Tracker - New Interactive Element */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex justify-between items-center">
+                      <span>Daily Learning Goal</span>
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={() => setIsGoalEditing(!isGoalEditing)}
+                      >
+                        {isGoalEditing ? "Save" : <FileEdit className="h-4 w-4" />}
+                      </Button>
+                    </CardTitle>
+                    <CardDescription>
+                      Track your daily learning time
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      {isGoalEditing ? (
+                        <div className="space-y-3">
+                          <p className="text-sm font-medium">Set your daily goal (minutes):</p>
+                          <Slider
+                            defaultValue={[learningGoal]}
+                            max={120}
+                            min={10}
+                            step={5}
+                            onValueChange={(value) => setLearningGoal(value[0])}
+                          />
+                          <div className="flex justify-between text-sm text-muted-foreground">
+                            <span>10 min</span>
+                            <span>{learningGoal} min</span>
+                            <span>120 min</span>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="flex justify-between items-center">
+                            <div>
+                              <p className="text-3xl font-bold">{dailyProgress} / {learningGoal}</p>
+                              <p className="text-sm text-muted-foreground">minutes today</p>
+                            </div>
+                            <div className={`rounded-full p-3 ${dailyProgress >= learningGoal ? 'bg-green-100' : 'bg-blue-100'}`}>
+                              {dailyProgress >= learningGoal ? (
+                                <CheckCircle className="h-8 w-8 text-green-600" />
+                              ) : (
+                                <Target className="h-8 w-8 text-blue-600" />
+                              )}
+                            </div>
+                          </div>
+                          <Progress 
+                            value={(dailyProgress / learningGoal) * 100} 
+                            className="h-3"
+                          />
+                          <div className="mt-2 text-center">
+                            <Button onClick={() => setDailyProgress(dailyProgress + 5)} size="sm">
+                              Log 5 Minutes
+                            </Button>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+
                 {/* Learning Progress */}
                 <Card className="lg:col-span-2">
                   <CardHeader>
@@ -323,6 +466,35 @@ const Dashboard = () => {
                         )}
                       </div>
                     )}
+                  </CardContent>
+                </Card>
+              </div>
+              
+              {/* Second Row - Charts and Activity */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+                {/* Weekly Activity Chart */}
+                <Card className="lg:col-span-2">
+                  <CardHeader>
+                    <CardTitle className="flex items-center">
+                      <LucideBarChart className="h-5 w-5 mr-2 text-primary" />
+                      Weekly Learning Activity
+                    </CardTitle>
+                    <CardDescription>
+                      Your learning minutes over the past week
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="h-64 w-full">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={weeklyActivity}>
+                          <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                          <XAxis dataKey="day" />
+                          <YAxis />
+                          <Tooltip />
+                          <Bar dataKey="minutes" fill="#3f51b5" radius={[4, 4, 0, 0]} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
                   </CardContent>
                 </Card>
 
