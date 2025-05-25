@@ -183,10 +183,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   apiRouter.post("/courses", async (req: Request, res: Response) => {
     try {
-      const courseData = insertCourseSchema.parse(req.body);
+      // Parse the course data, but handle missing database columns
+      const rawData = req.body;
+      
+      // Remove fields that might not exist in the database to prevent errors
+      const { imageUrl, authorName, ...safeData } = rawData;
+      
+      // Validate the remaining data using the schema
+      const courseData = insertCourseSchema.parse(safeData);
+      
+      // Create the course with the safe data
       const course = await storage.createCourse(courseData);
       res.status(201).json(course);
     } catch (error) {
+      console.error("Error creating course:", error);
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: error.errors });
       }
@@ -197,8 +207,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.put("/courses/:id", async (req: Request, res: Response) => {
     try {
       const courseId = parseInt(req.params.id);
-      const courseData = req.body;
-      const updatedCourse = await storage.updateCourse(courseId, courseData);
+      
+      // Remove fields that might not exist in the database to prevent errors
+      const { imageUrl, authorName, ...safeData } = req.body;
+      
+      const updatedCourse = await storage.updateCourse(courseId, safeData);
       
       if (!updatedCourse) {
         return res.status(404).json({ message: "Course not found" });
@@ -206,6 +219,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.status(200).json(updatedCourse);
     } catch (error) {
+      console.error("Error updating course:", error);
       res.status(500).json({ message: "Error updating course" });
     }
   });
