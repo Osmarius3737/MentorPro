@@ -121,13 +121,16 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
   };
 
   // Render a content block based on its type with enhanced styling
-  const renderBlock = (block: LessonBlock, index: number) => {
+  const renderBlock = (block: any, index: number) => {
     switch (block.type) {
       case 'text':
         return (
           <div className="bg-background border border-border/50 rounded-xl shadow-sm overflow-hidden">
             <div className="prose prose-neutral max-w-none p-6">
-              <div dangerouslySetInnerHTML={{ __html: block.content }} />
+              <div dangerouslySetInnerHTML={{ 
+                __html: block.content?.text || 
+                  (typeof block.content === 'string' ? block.content : 'No content available')
+              }} />
             </div>
           </div>
         );
