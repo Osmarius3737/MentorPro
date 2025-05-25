@@ -183,7 +183,8 @@ export function setupAuth(app: Express) {
         }
         
         console.log("User logged in successfully:", user.id);
-        return res.json({
+        // Make sure we explicitly use Express response object's json method
+        return res.status(200).json({
           id: user.id,
           email: user.email,
           firstName: user.firstName,
