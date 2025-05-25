@@ -18,6 +18,7 @@ import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
+import LessonThemeSelector, { LessonThemeType } from '@/components/LessonThemeSelector';
 import { 
   AlertCircle, 
   Plus, 
@@ -168,6 +169,7 @@ const CourseEditor = () => {
     estimatedTime: '',
     thumbnail: '',
     published: false,
+    lessonTheme: 'standard',
   });
   
   // Lessons state
@@ -192,6 +194,7 @@ const CourseEditor = () => {
         estimatedTime: currentCourse.estimatedTime || '',
         thumbnail: currentCourse.thumbnail || '',
         published: currentCourse.published,
+        lessonTheme: currentCourse.lessonTheme || 'standard',
       });
     }
   }, [currentCourse]);
@@ -248,6 +251,10 @@ const CourseEditor = () => {
 
   const handleSwitchChange = (name: string, checked: boolean) => {
     setFormData(prev => ({ ...prev, [name]: checked }));
+  };
+  
+  const handleThemeChange = (theme: LessonThemeType) => {
+    setFormData(prev => ({ ...prev, lessonTheme: theme }));
   };
 
   const handleAddLesson = (title: string) => {
@@ -654,14 +661,29 @@ const CourseEditor = () => {
         </TabsContent>
         
         <TabsContent value="content" className="mt-0">
-          <Card className="border dark:border-gray-700 shadow-sm">
-            <CardHeader>
-              <CardTitle>Course Lessons</CardTitle>
-              <CardDescription>
-                Add and organize your course lessons
+          <Card className="border border-primary/20 dark:border-primary/10 rounded-xl shadow-lg overflow-hidden backdrop-blur-sm">
+            <div className="absolute h-40 w-40 -top-20 -right-20 bg-primary/10 rounded-full blur-3xl"></div>
+            <div className="absolute h-40 w-40 -bottom-20 -left-20 bg-primary/10 rounded-full blur-3xl"></div>
+            <CardHeader className="relative z-10 border-b border-primary/10 pb-6 bg-gradient-to-r from-background to-background/80">
+              <div className="flex items-center gap-2 mb-1">
+                <div className="h-1.5 w-1.5 rounded-full bg-primary"></div>
+                <CardTitle className="text-xl font-semibold">Course Lessons & Visuals</CardTitle>
+              </div>
+              <CardDescription className="text-sm text-foreground/60">
+                Add and organize your course lessons and select visual themes
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="relative z-10 space-y-8">
+              {/* Lesson Theme Selector */}
+              <div className="mb-6 p-5 border border-primary/10 rounded-lg bg-primary/5 shadow-sm">
+                <LessonThemeSelector 
+                  selectedTheme={formData.lessonTheme as LessonThemeType || 'standard'} 
+                  onChange={handleThemeChange} 
+                />
+              </div>
+              
+              <Separator className="my-6" />
+              
               <div className="space-y-6">
                 <div>
                   <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
