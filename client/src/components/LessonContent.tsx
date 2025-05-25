@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import useAuthStore from '@/store/useAuthStore';
+import { useAuth } from '@/components/AuthProvider';
 import { apiRequest } from '@/lib/queryClient';
 import { Loader2 } from 'lucide-react';
 
@@ -22,7 +22,7 @@ interface LessonContentProps {
 }
 
 const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
-  const { user } = useAuthStore();
+  const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [quizResults, setQuizResults] = useState<Record<number, boolean>>({});
@@ -82,9 +82,14 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
 
   // Mark lesson as completed
   const markLessonAsCompleted = async () => {
-    console.log("Marking lesson as complete", { user, lessonProgress, lessonId });
+    console.log("Marking lesson as complete", { 
+      isAuthenticated, 
+      user, 
+      lessonProgress, 
+      lessonId 
+    });
     
-    if (!user) {
+    if (!isAuthenticated || !user) {
       toast({
         title: "Login Required",
         description: "Please log in to mark this lesson as complete.",
@@ -96,36 +101,42 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
     try {
       setIsSubmitting(true);
       
-      if (lessonProgress) {
-        console.log("Updating existing progress", lessonProgress.id);
-        // Update existing progress
-        await apiRequest('PUT', `/api/lesson-progress/${lessonProgress.id}`, {
-          completed: true
+      // Call the onComplete function which handles the enrollment progress update
+      if (onComplete) {
+        console.log("Calling onComplete callback directly");
+        onComplete();
+        
+        toast({
+          title: "Lesson completed!",
+          description: "Your progress has been updated.",
         });
       } else {
-        console.log("Creating new progress", user.id, lessonId);
-        // Create new progress
-        await apiRequest('POST', `/api/lesson-progress`, {
-          userId: user.id,
-          lessonId: lessonId,
-          completed: true
+        console.log("No onComplete callback provided");
+        // Fallback if onComplete is not provided
+        if (lessonProgress) {
+          console.log("Updating existing progress", lessonProgress.id);
+          await apiRequest('PUT', `/api/lesson-progress/${lessonProgress.id}`, {
+            completed: true
+          });
+        } else {
+          console.log("Creating new progress", user.id, lessonId);
+          await apiRequest('POST', `/api/lesson-progress`, {
+            userId: user.id,
+            lessonId: lessonId,
+            completed: true
+          });
+        }
+        
+        toast({
+          title: "Lesson completed!",
+          description: "You've earned points for this lesson.",
         });
-      }
-      
-      toast({
-        title: "Lesson completed!",
-        description: "You've earned 10 currency points.",
-      });
-      
-      if (onComplete) {
-        console.log("Calling onComplete callback");
-        onComplete();
       }
     } catch (error) {
       console.error("Error marking lesson as complete:", error);
       toast({
         title: "Error",
-        description: "Failed to mark lesson as completed.",
+        description: "Failed to mark lesson as completed. Please try again.",
         variant: "destructive",
       });
     } finally {
