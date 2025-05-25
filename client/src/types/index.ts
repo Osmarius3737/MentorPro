@@ -21,6 +21,7 @@ export interface Course {
   updatedAt: string;
   published: boolean;
   estimatedTime?: string;
+  lessonTheme?: string;
 }
 
 export interface User {
