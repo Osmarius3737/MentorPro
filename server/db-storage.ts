@@ -121,26 +121,60 @@ export class DbStorage implements IStorage {
   // Course operations
   async getAllCourses(published?: boolean): Promise<Course[]> {
     try {
+      let coursesQuery;
+      
       if (published !== undefined) {
-        const result = await db.execute(sql`
-          SELECT id, title, description, author_id, thumbnail, image_url, 
-                category_id, price, rating, enrollment_count, lesson_count, 
-                difficulty, estimated_duration, is_featured, created_at, 
-                updated_at, published, estimated_time
-          FROM courses 
-          WHERE published = ${published}
-        `);
-        return result as Course[];
+        coursesQuery = await db.select({
+          id: courses.id,
+          title: courses.title,
+          description: courses.description,
+          authorId: courses.authorId,
+          thumbnail: courses.thumbnail,
+          imageUrl: courses.imageUrl,
+          categoryId: courses.categoryId,
+          price: courses.price,
+          rating: courses.rating,
+          enrollmentCount: courses.enrollmentCount,
+          lessonCount: courses.lessonCount,
+          difficulty: courses.difficulty,
+          estimatedDuration: courses.estimatedDuration,
+          isFeatured: courses.isFeatured,
+          createdAt: courses.createdAt,
+          updatedAt: courses.updatedAt,
+          published: courses.published,
+          estimatedTime: courses.estimatedTime
+        })
+        .from(courses)
+        .where(eq(courses.published, published));
+      } else {
+        coursesQuery = await db.select({
+          id: courses.id,
+          title: courses.title,
+          description: courses.description,
+          authorId: courses.authorId,
+          thumbnail: courses.thumbnail,
+          imageUrl: courses.imageUrl,
+          categoryId: courses.categoryId,
+          price: courses.price,
+          rating: courses.rating,
+          enrollmentCount: courses.enrollmentCount,
+          lessonCount: courses.lessonCount,
+          difficulty: courses.difficulty,
+          estimatedDuration: courses.estimatedDuration,
+          isFeatured: courses.isFeatured,
+          createdAt: courses.createdAt,
+          updatedAt: courses.updatedAt,
+          published: courses.published,
+          estimatedTime: courses.estimatedTime
+        })
+        .from(courses);
       }
       
-      const result = await db.execute(sql`
-        SELECT id, title, description, author_id, thumbnail, image_url, 
-              category_id, price, rating, enrollment_count, lesson_count, 
-              difficulty, estimated_duration, is_featured, created_at, 
-              updated_at, published, estimated_time
-        FROM courses
-      `);
-      return result as Course[];
+      // Transform to ensure compatibility with Course type
+      return coursesQuery.map(course => ({
+        ...course,
+        authorName: null // Add this field to match the Course type
+      }));
     } catch (error) {
       console.error("Error in getAllCourses:", error);
       return [];
@@ -148,29 +182,102 @@ export class DbStorage implements IStorage {
   }
 
   async getCoursesByCategory(categoryId: number, published?: boolean): Promise<Course[]> {
-    if (published !== undefined) {
-      return db.select()
+    try {
+      let coursesQuery;
+      
+      if (published !== undefined) {
+        coursesQuery = await db.select({
+          id: courses.id,
+          title: courses.title,
+          description: courses.description,
+          authorId: courses.authorId,
+          thumbnail: courses.thumbnail,
+          imageUrl: courses.imageUrl,
+          categoryId: courses.categoryId,
+          price: courses.price,
+          rating: courses.rating,
+          enrollmentCount: courses.enrollmentCount,
+          lessonCount: courses.lessonCount,
+          difficulty: courses.difficulty,
+          estimatedDuration: courses.estimatedDuration,
+          isFeatured: courses.isFeatured,
+          createdAt: courses.createdAt,
+          updatedAt: courses.updatedAt,
+          published: courses.published,
+          estimatedTime: courses.estimatedTime
+        })
         .from(courses)
         .where(and(
           eq(courses.categoryId, categoryId),
           eq(courses.published, published)
         ));
+      } else {
+        coursesQuery = await db.select({
+          id: courses.id,
+          title: courses.title,
+          description: courses.description,
+          authorId: courses.authorId,
+          thumbnail: courses.thumbnail,
+          imageUrl: courses.imageUrl,
+          categoryId: courses.categoryId,
+          price: courses.price,
+          rating: courses.rating,
+          enrollmentCount: courses.enrollmentCount,
+          lessonCount: courses.lessonCount,
+          difficulty: courses.difficulty,
+          estimatedDuration: courses.estimatedDuration,
+          isFeatured: courses.isFeatured,
+          createdAt: courses.createdAt,
+          updatedAt: courses.updatedAt,
+          published: courses.published,
+          estimatedTime: courses.estimatedTime
+        })
+        .from(courses)
+        .where(eq(courses.categoryId, categoryId));
+      }
+      
+      // Transform to ensure compatibility with Course type
+      return coursesQuery.map(course => ({
+        ...course,
+        authorName: null // Add this field to match the Course type
+      }));
+    } catch (error) {
+      console.error("Error in getCoursesByCategory:", error);
+      return [];
     }
-    return db.select().from(courses).where(eq(courses.categoryId, categoryId));
   }
 
   async getCoursesByAuthor(authorId: string): Promise<Course[]> {
     try {
-      // Use a raw SQL query to avoid the column issue
-      const result = await db.execute(sql`
-        SELECT id, title, description, author_id, thumbnail, image_url, 
-               category_id, price, rating, enrollment_count, lesson_count, 
-               difficulty, estimated_duration, is_featured, created_at, 
-               updated_at, published, estimated_time
-        FROM courses 
-        WHERE author_id = ${authorId}
-      `);
-      return result as Course[];
+      // We'll adapt to the current database structure
+      const coursesQuery = await db.select({
+        id: courses.id,
+        title: courses.title,
+        description: courses.description,
+        authorId: courses.authorId,
+        thumbnail: courses.thumbnail,
+        imageUrl: courses.imageUrl,
+        categoryId: courses.categoryId,
+        price: courses.price,
+        rating: courses.rating,
+        enrollmentCount: courses.enrollmentCount,
+        lessonCount: courses.lessonCount,
+        difficulty: courses.difficulty,
+        estimatedDuration: courses.estimatedDuration,
+        isFeatured: courses.isFeatured,
+        createdAt: courses.createdAt,
+        updatedAt: courses.updatedAt,
+        published: courses.published,
+        estimatedTime: courses.estimatedTime
+      })
+      .from(courses)
+      .where(eq(courses.authorId, authorId));
+      
+      // Transform to ensure compatibility with Course type
+      return coursesQuery.map(course => ({
+        ...course,
+        authorName: null // Add this field to match the Course type
+      }));
     } catch (error) {
       console.error("Error in getCoursesByAuthor:", error);
       // Return empty array instead of throwing to prevent app crashes
@@ -179,8 +286,41 @@ export class DbStorage implements IStorage {
   }
 
   async getCourseById(id: number): Promise<Course | undefined> {
-    const result = await db.select().from(courses).where(eq(courses.id, id));
-    return result[0];
+    try {
+      const result = await db.select({
+        id: courses.id,
+        title: courses.title,
+        description: courses.description,
+        authorId: courses.authorId,
+        thumbnail: courses.thumbnail,
+        imageUrl: courses.imageUrl,
+        categoryId: courses.categoryId,
+        price: courses.price,
+        rating: courses.rating,
+        enrollmentCount: courses.enrollmentCount,
+        lessonCount: courses.lessonCount,
+        difficulty: courses.difficulty,
+        estimatedDuration: courses.estimatedDuration,
+        isFeatured: courses.isFeatured,
+        createdAt: courses.createdAt,
+        updatedAt: courses.updatedAt,
+        published: courses.published,
+        estimatedTime: courses.estimatedTime
+      })
+      .from(courses)
+      .where(eq(courses.id, id));
+      
+      if (result.length === 0) return undefined;
+      
+      // Add the authorName field to match the Course type
+      return {
+        ...result[0],
+        authorName: null
+      };
+    } catch (error) {
+      console.error("Error in getCourseById:", error);
+      return undefined;
+    }
   }
 
   async createCourse(course: InsertCourse): Promise<Course> {
