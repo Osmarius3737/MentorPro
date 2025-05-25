@@ -296,34 +296,34 @@ const Home = () => {
           <div className="mt-6 flex space-x-3 overflow-x-auto no-scrollbar pb-2">
             <Button 
               variant={activeTab === 'trending' ? 'default' : 'outline'}
-              className={`rounded-full ${activeTab === 'trending' ? 'bg-indigo-600' : ''}`}
+              className={`rounded-full ${activeTab === 'trending' ? 'bg-indigo-500/80' : ''}`}
               onClick={() => setActiveTab('trending')}
             >
-              <Flame className={`h-4 w-4 mr-2 ${activeTab === 'trending' ? 'text-white' : 'text-indigo-500'}`} />
+              <Flame className={`h-4 w-4 mr-2 ${activeTab === 'trending' ? 'text-white' : 'text-indigo-400'}`} />
               For You
             </Button>
             <Button 
               variant={activeTab === 'new' ? 'default' : 'outline'}
-              className={`rounded-full ${activeTab === 'new' ? 'bg-indigo-600' : ''}`}
+              className={`rounded-full ${activeTab === 'new' ? 'bg-indigo-500/80' : ''}`}
               onClick={() => setActiveTab('new')}
             >
-              <Sparkles className={`h-4 w-4 mr-2 ${activeTab === 'new' ? 'text-white' : 'text-blue-500'}`} />
+              <Sparkles className={`h-4 w-4 mr-2 ${activeTab === 'new' ? 'text-white' : 'text-blue-400'}`} />
               New & Fresh
             </Button>
             <Button 
               variant={activeTab === 'popular' ? 'default' : 'outline'}
-              className={`rounded-full ${activeTab === 'popular' ? 'bg-indigo-600' : ''}`}
+              className={`rounded-full ${activeTab === 'popular' ? 'bg-indigo-500/80' : ''}`}
               onClick={() => setActiveTab('popular')}
             >
-              <TrendingUp className={`h-4 w-4 mr-2 ${activeTab === 'popular' ? 'text-white' : 'text-slate-500'}`} />
+              <TrendingUp className={`h-4 w-4 mr-2 ${activeTab === 'popular' ? 'text-white' : 'text-slate-400'}`} />
               Most Popular
             </Button>
             <Button 
               variant={activeTab === 'top' ? 'default' : 'outline'}
-              className={`rounded-full ${activeTab === 'top' ? 'bg-indigo-600' : ''}`}
+              className={`rounded-full ${activeTab === 'top' ? 'bg-indigo-500/80' : ''}`}
               onClick={() => setActiveTab('top')}
             >
-              <Star className={`h-4 w-4 mr-2 ${activeTab === 'top' ? 'text-white' : 'text-slate-500'}`} />
+              <Star className={`h-4 w-4 mr-2 ${activeTab === 'top' ? 'text-white' : 'text-slate-400'}`} />
               Top Rated
             </Button>
           </div>
@@ -363,7 +363,7 @@ const Home = () => {
                 {/* Course card with modern styling */}
                 <div className="relative aspect-[3/4] overflow-hidden rounded-2xl">
                   {/* Course thumbnail */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-indigo-500 to-violet-600 opacity-80"></div>
+                  <div className="absolute inset-0 bg-gradient-to-br from-indigo-400/90 to-indigo-600/90 opacity-80"></div>
                   
                   {/* Course overlay with details */}
                   <div className="absolute inset-0 p-6 flex flex-col justify-between">
@@ -375,7 +375,7 @@ const Home = () => {
                       
                       {/* Rating */}
                       <div className="flex items-center bg-white/20 backdrop-blur-sm px-2 py-1 rounded-full">
-                        <Star className="h-3.5 w-3.5 text-blue-200 mr-1 fill-blue-200" />
+                        <Star className="h-3.5 w-3.5 text-slate-100 mr-1 fill-slate-100" />
                         <span className="text-white text-xs font-medium">{course.rating.toFixed(1)}</span>
                       </div>
                     </div>
@@ -401,8 +401,8 @@ const Home = () => {
                     </div>
                   </div>
                   
-                  {/* Hover effect overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-indigo-900/80 to-violet-800/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  {/* Hover effect overlay - more subtle */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-indigo-800/70 to-indigo-700/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 </div>
               </div>
             ))
