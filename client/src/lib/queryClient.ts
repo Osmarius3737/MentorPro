@@ -20,7 +20,15 @@ export async function apiRequest<T = any>(
   });
 
   await throwIfResNotOk(res);
-  return await res.json();
+  
+  // Handle different response types safely
+  try {
+    return await res.json();
+  } catch (error) {
+    console.error("Error parsing JSON response:", error);
+    // If JSON parsing fails, return the original response
+    return res as any;
+  }
 }
 
 type UnauthorizedBehavior = "returnNull" | "throw";
@@ -38,7 +46,14 @@ export const getQueryFn: <T>(options: {
     }
 
     await throwIfResNotOk(res);
-    return await res.json();
+    
+    // Handle response parsing safely
+    try {
+      return await res.json();
+    } catch (error) {
+      console.error("Error parsing JSON in query function:", error);
+      return null;
+    }
   };
 
 export const queryClient = new QueryClient({
