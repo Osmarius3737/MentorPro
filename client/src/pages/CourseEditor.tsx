@@ -16,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { 
   AlertCircle, 
@@ -24,12 +25,19 @@ import {
   Trash, 
   Save, 
   ArrowLeft,
-  FileEdit
+  FileEdit,
+  Loader2,
+  Image,
+  Book,
+  Settings,
+  Eye,
+  LayoutGrid
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import useCourseStore from '@/store/useCourseStore';
 import { Lesson, Course } from '@/types';
 import { apiRequest } from '@/lib/queryClient';
+import { useQuery } from '@tanstack/react-query';
 
 interface LessonItemProps {
   lesson: Lesson;
@@ -45,7 +53,7 @@ const LessonItem = ({ lesson, index, onDelete, onEdit }: LessonItemProps) => {
         <div
           ref={provided.innerRef}
           {...provided.draggableProps}
-          className="bg-white border rounded-md mb-2 p-3 flex items-center"
+          className="bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg mb-3 p-4 flex items-center shadow-sm hover:shadow-md transition-all duration-200"
         >
           <div {...provided.dragHandleProps} className="mr-3 text-gray-400 cursor-move">
             <GripVertical className="h-5 w-5" />
@@ -58,7 +66,7 @@ const LessonItem = ({ lesson, index, onDelete, onEdit }: LessonItemProps) => {
               variant="ghost" 
               size="sm" 
               onClick={() => onEdit(lesson.id)}
-              className="text-blue-600 hover:text-blue-800"
+              className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
             >
               <FileEdit className="h-4 w-4" />
             </Button>
@@ -66,7 +74,7 @@ const LessonItem = ({ lesson, index, onDelete, onEdit }: LessonItemProps) => {
               variant="ghost" 
               size="sm" 
               onClick={() => onDelete(lesson.id)}
-              className="text-red-600 hover:text-red-800"
+              className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
             >
               <Trash className="h-4 w-4" />
             </Button>
@@ -94,7 +102,7 @@ const NewLessonForm = ({ onAddLesson, onCancel }: NewLessonFormProps) => {
   };
 
   return (
-    <div className="border rounded-md p-4 mb-4 bg-white">
+    <div className="border dark:border-gray-700 rounded-lg p-5 mb-4 bg-white dark:bg-gray-800 shadow-sm">
       <form onSubmit={handleSubmit}>
         <div className="space-y-4">
           <div>
@@ -104,7 +112,8 @@ const NewLessonForm = ({ onAddLesson, onCancel }: NewLessonFormProps) => {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Enter lesson title"
-              className="mt-1"
+              className="mt-2"
+              autoFocus
             />
           </div>
           <div className="flex justify-end space-x-2">
@@ -139,9 +148,16 @@ const CourseEditor = () => {
     error
   } = useCourseStore();
 
+  // Load categories dynamically from the API
+  const { data: categories } = useQuery({
+    queryKey: ['/api/categories'],
+    enabled: isAuthenticated
+  });
+
   const [isCreating, setIsCreating] = useState(!courseId);
   const [isSaving, setIsSaving] = useState(false);
   const [showAddLesson, setShowAddLesson] = useState(false);
+  const [activeTab, setActiveTab] = useState('details');
   
   // Course form state
   const [formData, setFormData] = useState({
@@ -199,19 +215,25 @@ const CourseEditor = () => {
       // Save current path for redirect after login
       const currentPath = window.location.pathname;
       localStorage.setItem('redirectAfterLogin', currentPath);
-      window.location.href = `/api/login?returnTo=${encodeURIComponent(currentPath)}`;
+      navigate('/login');
     }
-  }, [isLoading, isAuthenticated, toast]);
+  }, [isLoading, isAuthenticated, toast, navigate]);
 
   // Check if user is the course author when editing
   useEffect(() => {
-    if (!isCreating && currentCourse && user && currentCourse.authorId !== user.id.toString()) {
-      toast({
-        title: "Access Denied",
-        description: "You can only edit your own courses.",
-        variant: "destructive",
-      });
-      navigate('/courses');
+    if (!isCreating && currentCourse && user) {
+      // Convert to string for proper comparison
+      const courseAuthorId = String(currentCourse.authorId);
+      const userId = String(user.id);
+      
+      if (courseAuthorId !== userId) {
+        toast({
+          title: "Access Denied",
+          description: "You can only edit your own courses.",
+          variant: "destructive",
+        });
+        navigate('/courses');
+      }
     }
   }, [isCreating, currentCourse, user, navigate, toast]);
 
@@ -232,7 +254,7 @@ const CourseEditor = () => {
     const newLesson: Partial<Lesson> = {
       id: Date.now(), // Temporary ID, will be replaced when saved
       title,
-      courseId: match ? parseInt(params.id) : 0,
+      courseId: courseId || 0,
       order: lessons.length,
       content: { blocks: [] },
     };
@@ -246,8 +268,8 @@ const CourseEditor = () => {
   };
 
   const handleEditLesson = (lessonId: number) => {
-    if (match) {
-      navigate(`/courses/${params.id}/lessons/${lessonId}/edit`);
+    if (isEditing && courseId) {
+      navigate(`/courses/${courseId}/lessons/${lessonId}/edit`);
     } else {
       toast({
         title: "Save Course First",
@@ -364,14 +386,29 @@ const CourseEditor = () => {
       setIsSaving(false);
     }
   };
+  
+  const handlePreviewCourse = () => {
+    if (isEditing && courseId) {
+      window.open(`/courses/${courseId}`, '_blank');
+    } else {
+      toast({
+        title: "Save Course First",
+        description: "You need to save the course before previewing it.",
+      });
+    }
+  };
 
   if (isLoading && !isCreating) {
     return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="animate-pulse">
-          <div className="h-10 bg-gray-200 rounded w-3/4 mb-4"></div>
-          <div className="h-6 bg-gray-200 rounded w-1/2 mb-8"></div>
-          <div className="h-64 bg-gray-200 rounded mb-6"></div>
+          <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded-lg w-3/4 mb-4"></div>
+          <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded-lg w-1/2 mb-8"></div>
+          <div className="h-64 bg-gray-200 dark:bg-gray-700 rounded-lg mb-6"></div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="h-32 bg-gray-200 dark:bg-gray-700 rounded-lg"></div>
+            <div className="h-32 bg-gray-200 dark:bg-gray-700 rounded-lg"></div>
+          </div>
         </div>
       </div>
     );
@@ -379,12 +416,12 @@ const CourseEditor = () => {
 
   if (error && !isCreating) {
     return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <Card>
           <CardContent className="pt-6 flex flex-col items-center">
             <AlertCircle className="h-16 w-16 text-red-500 mb-4" />
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">Error Loading Course</h1>
-            <p className="text-gray-600 mb-6">
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">Error Loading Course</h1>
+            <p className="text-gray-600 dark:text-gray-400 mb-6">
               There was an error loading the course details. Please try again later.
             </p>
             <Button asChild>
@@ -397,37 +434,57 @@ const CourseEditor = () => {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="flex justify-between items-center mb-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-8 gap-4">
         <div>
           <h1 className="text-3xl font-bold">
             {isCreating ? 'Create New Course' : 'Edit Course'}
           </h1>
-          <p className="text-gray-500 mt-1">
+          <p className="text-gray-500 dark:text-gray-400 mt-1">
             {isCreating 
               ? 'Fill in the details below to create your course' 
               : 'Make changes to your course and lessons'}
           </p>
         </div>
-        <Button variant="outline" asChild>
-          <a href={isCreating ? '/courses' : `/courses/${params?.id}`}>
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            {isCreating ? 'Back to Courses' : 'Back to Course'}
-          </a>
-        </Button>
+        
+        <div className="flex items-center gap-3">
+          {isEditing && (
+            <Button variant="outline" onClick={handlePreviewCourse}>
+              <Eye className="mr-2 h-4 w-4" />
+              Preview
+            </Button>
+          )}
+          <Button variant="outline" asChild>
+            <a href={isCreating ? '/courses' : `/courses/${courseId}`}>
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              {isCreating ? 'Back to Courses' : 'Back to Course'}
+            </a>
+          </Button>
+        </div>
       </div>
       
-      <div className="grid grid-cols-1 gap-8">
-        {/* Course Details Section */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Course Details</CardTitle>
-            <CardDescription>
-              Basic information about your course
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-6">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="grid grid-cols-3 mb-6">
+          <TabsTrigger value="details" className="flex items-center gap-2">
+            <Book className="h-4 w-4" /> Course Details
+          </TabsTrigger>
+          <TabsTrigger value="content" className="flex items-center gap-2">
+            <LayoutGrid className="h-4 w-4" /> Lessons & Content
+          </TabsTrigger>
+          <TabsTrigger value="settings" className="flex items-center gap-2">
+            <Settings className="h-4 w-4" /> Settings
+          </TabsTrigger>
+        </TabsList>
+        
+        <TabsContent value="details" className="mt-0">
+          <Card className="border dark:border-gray-700 shadow-sm">
+            <CardHeader>
+              <CardTitle>Course Information</CardTitle>
+              <CardDescription>
+                Basic details about your course
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="title">Course Title<span className="text-red-500">*</span></Label>
                 <Input
@@ -437,6 +494,7 @@ const CourseEditor = () => {
                   onChange={handleInputChange}
                   placeholder="Enter course title"
                   required
+                  className="border dark:border-gray-700"
                 />
               </div>
               
@@ -450,6 +508,7 @@ const CourseEditor = () => {
                   placeholder="Describe your course"
                   rows={5}
                   required
+                  className="border dark:border-gray-700"
                 />
               </div>
               
@@ -464,11 +523,21 @@ const CourseEditor = () => {
                       <SelectValue placeholder="Select a category" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="1">Languages</SelectItem>
-                      <SelectItem value="2">Programming</SelectItem>
-                      <SelectItem value="3">Arts & Design</SelectItem>
-                      <SelectItem value="4">Business</SelectItem>
-                      <SelectItem value="5">Health & Fitness</SelectItem>
+                      {Array.isArray(categories) ? (
+                        categories.map((category: any) => (
+                          <SelectItem key={category.id} value={category.id.toString()}>
+                            {category.name}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <>
+                          <SelectItem value="1">Languages</SelectItem>
+                          <SelectItem value="2">Programming</SelectItem>
+                          <SelectItem value="3">Arts & Design</SelectItem>
+                          <SelectItem value="4">Science</SelectItem>
+                          <SelectItem value="5">Health & Fitness</SelectItem>
+                        </>
+                      )}
                     </SelectContent>
                   </Select>
                 </div>
@@ -483,6 +552,7 @@ const CourseEditor = () => {
                     value={formData.price}
                     onChange={handleInputChange}
                     placeholder="0"
+                    className="border dark:border-gray-700"
                   />
                 </div>
               </div>
@@ -495,7 +565,8 @@ const CourseEditor = () => {
                     name="estimatedTime"
                     value={formData.estimatedTime}
                     onChange={handleInputChange}
-                    placeholder="e.g. 4 weeks, 10 hours"
+                    placeholder="e.g. 2 hours, 4 weeks"
+                    className="border dark:border-gray-700"
                   />
                 </div>
                 
@@ -507,101 +578,201 @@ const CourseEditor = () => {
                     value={formData.thumbnail}
                     onChange={handleInputChange}
                     placeholder="https://example.com/image.jpg"
+                    className="border dark:border-gray-700"
                   />
                 </div>
               </div>
               
-              <div className="flex items-center space-x-2">
-                <Switch 
-                  id="published"
-                  checked={formData.published}
-                  onCheckedChange={(checked) => handleSwitchChange('published', checked)}
-                />
-                <Label htmlFor="published">Publish this course (make it visible to students)</Label>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        
-        {/* Lessons Section */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Course Lessons</CardTitle>
-            <CardDescription>
-              Add, reorder, and manage the lessons in your course
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {showAddLesson ? (
-              <NewLessonForm 
-                onAddLesson={handleAddLesson} 
-                onCancel={() => setShowAddLesson(false)} 
-              />
-            ) : (
-              <Button 
-                onClick={() => setShowAddLesson(true)} 
-                className="mb-4"
-              >
-                <Plus className="mr-2 h-4 w-4" />
-                Add New Lesson
-              </Button>
-            )}
-            
-            <Separator className="my-4" />
-            
-            <div className="mb-4">
-              <h3 className="text-sm font-medium mb-2">Lesson Order (drag to reorder)</h3>
-              
-              {lessons.length === 0 ? (
-                <div className="text-center py-6 border rounded-md bg-gray-50">
-                  <p className="text-gray-500">No lessons added yet.</p>
-                  <p className="text-sm text-gray-400 mt-1">
-                    Click "Add New Lesson" to create your first lesson.
-                  </p>
-                </div>
-              ) : (
-                <DragDropContext onDragEnd={handleDragEnd}>
-                  <Droppable droppableId="lessons">
-                    {(provided) => (
-                      <div
-                        {...provided.droppableProps}
-                        ref={provided.innerRef}
-                        className="space-y-2"
-                      >
-                        {lessons.map((lesson, index) => (
-                          <LessonItem
-                            key={lesson.id}
-                            lesson={lesson}
-                            index={index}
-                            onDelete={handleDeleteLesson}
-                            onEdit={handleEditLesson}
-                          />
-                        ))}
-                        {provided.placeholder}
+              {formData.thumbnail && (
+                <div className="mt-4">
+                  <p className="text-sm font-medium mb-2">Thumbnail Preview:</p>
+                  <div className="relative w-full h-40 bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden">
+                    {formData.thumbnail ? (
+                      <img 
+                        src={formData.thumbnail} 
+                        alt="Course thumbnail"
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.src = "https://via.placeholder.com/640x360?text=No+Image";
+                        }}
+                      />
+                    ) : (
+                      <div className="flex items-center justify-center h-full">
+                        <Image className="h-10 w-10 text-gray-400" />
                       </div>
                     )}
-                  </Droppable>
-                </DragDropContext>
+                  </div>
+                </div>
               )}
-            </div>
-          </CardContent>
-          <CardFooter>
-            <Button 
-              onClick={handleSaveCourse} 
-              disabled={isSaving || !formData.title || !formData.description || !formData.categoryId}
-              className="w-full"
-            >
-              {isSaving ? (
-                <>Saving...</>
-              ) : (
-                <>
-                  <Save className="mr-2 h-4 w-4" />
-                  {isCreating ? 'Create Course' : 'Save Changes'}
-                </>
-              )}
-            </Button>
-          </CardFooter>
-        </Card>
+            </CardContent>
+          </Card>
+        </TabsContent>
+        
+        <TabsContent value="content" className="mt-0">
+          <Card className="border dark:border-gray-700 shadow-sm">
+            <CardHeader>
+              <CardTitle>Course Lessons</CardTitle>
+              <CardDescription>
+                Add and organize your course lessons
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-6">
+                <div>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                    {lessons.length === 0 
+                      ? "Your course doesn't have any lessons yet. Add your first lesson to get started."
+                      : "Drag and drop to reorder your lessons. Click on edit to modify lesson content."}
+                  </p>
+                  
+                  {showAddLesson ? (
+                    <NewLessonForm 
+                      onAddLesson={handleAddLesson}
+                      onCancel={() => setShowAddLesson(false)}
+                    />
+                  ) : (
+                    <Button 
+                      onClick={() => setShowAddLesson(true)}
+                      className="mb-4"
+                    >
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add Lesson
+                    </Button>
+                  )}
+                </div>
+                
+                {lessons.length === 0 && !showAddLesson ? (
+                  <div className="border dark:border-gray-700 rounded-lg p-8 text-center bg-gray-50 dark:bg-gray-800">
+                    <Book className="h-12 w-12 mx-auto text-gray-400 mb-4" />
+                    <h3 className="text-lg font-medium mb-2">No Lessons Yet</h3>
+                    <p className="text-gray-500 dark:text-gray-400 mb-4">
+                      Start building your course by adding your first lesson.
+                    </p>
+                    <Button onClick={() => setShowAddLesson(true)}>
+                      <Plus className="h-4 w-4 mr-2" />
+                      Create First Lesson
+                    </Button>
+                  </div>
+                ) : (
+                  <DragDropContext onDragEnd={handleDragEnd}>
+                    <Droppable droppableId="lessons">
+                      {(provided) => (
+                        <div
+                          {...provided.droppableProps}
+                          ref={provided.innerRef}
+                          className="space-y-2"
+                        >
+                          {lessons.map((lesson, index) => (
+                            <LessonItem
+                              key={lesson.id}
+                              lesson={lesson}
+                              index={index}
+                              onDelete={handleDeleteLesson}
+                              onEdit={handleEditLesson}
+                            />
+                          ))}
+                          {provided.placeholder}
+                        </div>
+                      )}
+                    </Droppable>
+                  </DragDropContext>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+        
+        <TabsContent value="settings" className="mt-0">
+          <Card className="border dark:border-gray-700 shadow-sm">
+            <CardHeader>
+              <CardTitle>Publication Settings</CardTitle>
+              <CardDescription>
+                Configure visibility and publication status
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-8">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label htmlFor="published" className="text-base">Publish Course</Label>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                      Make your course visible to students
+                    </p>
+                  </div>
+                  <Switch
+                    id="published"
+                    checked={formData.published}
+                    onCheckedChange={(checked) => handleSwitchChange('published', checked)}
+                  />
+                </div>
+                
+                <Separator />
+                
+                <div>
+                  <h3 className="text-lg font-medium mb-4">Publication Requirements</h3>
+                  <div className="space-y-2">
+                    <div className="flex items-start">
+                      <div className={`flex-shrink-0 h-5 w-5 rounded-full ${
+                        formData.title ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'
+                      } mr-3 mt-0.5`}></div>
+                      <p className="text-sm">Course has a title</p>
+                    </div>
+                    <div className="flex items-start">
+                      <div className={`flex-shrink-0 h-5 w-5 rounded-full ${
+                        formData.description ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'
+                      } mr-3 mt-0.5`}></div>
+                      <p className="text-sm">Course has a description</p>
+                    </div>
+                    <div className="flex items-start">
+                      <div className={`flex-shrink-0 h-5 w-5 rounded-full ${
+                        formData.categoryId ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'
+                      } mr-3 mt-0.5`}></div>
+                      <p className="text-sm">Course has a category</p>
+                    </div>
+                    <div className="flex items-start">
+                      <div className={`flex-shrink-0 h-5 w-5 rounded-full ${
+                        lessons.length > 0 ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'
+                      } mr-3 mt-0.5`}></div>
+                      <p className="text-sm">Course has at least one lesson</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+      
+      <div className="flex justify-end mt-6 gap-4">
+        <Button
+          variant="outline"
+          onClick={() => navigate(isCreating ? '/courses' : `/courses/${courseId}`)}
+        >
+          Cancel
+        </Button>
+        <Button
+          onClick={handleSaveCourse}
+          disabled={
+            !formData.title || 
+            !formData.description || 
+            !formData.categoryId || 
+            isSaving
+          }
+          className="min-w-[120px]"
+        >
+          {isSaving ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Saving...
+            </>
+          ) : (
+            <>
+              <Save className="mr-2 h-4 w-4" />
+              Save Course
+            </>
+          )}
+        </Button>
       </div>
     </div>
   );
