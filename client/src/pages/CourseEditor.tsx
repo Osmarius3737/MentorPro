@@ -678,7 +678,7 @@ const CourseEditor = () => {
               {/* Lesson Theme Selector */}
               <div className="mb-6 p-5 border border-primary/10 rounded-lg bg-primary/5 shadow-sm">
                 <LessonThemeSelector 
-                  selectedTheme={formData.lessonTheme as LessonThemeType || 'standard'} 
+                  selectedTheme={formData.lessonTheme ? (formData.lessonTheme as LessonThemeType) : 'standard'} 
                   onChange={handleThemeChange} 
                 />
               </div>
