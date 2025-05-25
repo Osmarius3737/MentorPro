@@ -67,7 +67,6 @@ export const courses = pgTable("courses", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
   published: boolean("published").notNull().default(false),
   estimatedTime: text("estimated_time"),
-  theme: text("theme").default("galaxy"),
 });
 
 // Lessons table
