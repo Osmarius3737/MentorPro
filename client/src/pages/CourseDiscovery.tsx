@@ -152,8 +152,8 @@ const CourseDiscovery = () => {
 
   return (
     <div className="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Hero Banner */}
-      <div className="relative mb-10 rounded-2xl overflow-hidden bg-gradient-to-r from-indigo-600 to-violet-600 shadow-lg">
+      {/* Hero Banner - more subtle */}
+      <div className="relative mb-10 rounded-2xl overflow-hidden bg-gradient-to-r from-indigo-500/90 to-indigo-600/90 shadow-lg">
         <div className="absolute inset-0 overflow-hidden opacity-15">
           <div className="absolute top-0 left-1/4 w-64 h-64 bg-white rounded-full mix-blend-overlay blur-3xl animate-blob"></div>
           <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-white rounded-full mix-blend-overlay blur-3xl animate-blob animation-delay-2000"></div>
@@ -464,7 +464,7 @@ const CourseDiscovery = () => {
       <div>
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
           <div>
-            <h2 className="text-2xl font-extrabold tracking-tight flex items-center bg-clip-text text-transparent bg-gradient-to-r from-indigo-700 to-violet-700">
+            <h2 className="text-2xl font-extrabold tracking-tight flex items-center bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-indigo-800">
               {selectedCategory !== null 
                 ? (
                   <>
