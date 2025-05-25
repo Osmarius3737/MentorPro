@@ -512,7 +512,7 @@ const Home = () => {
                   <div className="absolute inset-0 bg-gray-900">
                     {/* App content */}
                     <div className="absolute inset-0 overflow-hidden">
-                      <div className="absolute inset-0 bg-gradient-to-br from-violet-400 to-pink-400"></div>
+                      <div className="absolute inset-0 bg-gradient-to-br from-indigo-500 to-violet-600"></div>
                       
                       {/* Mockup content */}
                       <div className="relative h-full flex flex-col">
@@ -537,7 +537,7 @@ const Home = () => {
                               <div className="text-white font-bold">TechTeacher</div>
                               <div className="text-white/70 text-xs">50K followers</div>
                             </div>
-                            <Button size="sm" className="ml-auto rounded-full px-4 bg-pink-500 text-white hover:bg-pink-600">
+                            <Button size="sm" className="ml-auto rounded-full px-4 bg-indigo-600 text-white hover:bg-indigo-700">
                               Follow
                             </Button>
                           </div>
@@ -545,7 +545,7 @@ const Home = () => {
                           {/* Course preview */}
                           <div className="absolute inset-0 flex items-center justify-center">
                             <div className="text-center text-white">
-                              <Sparkles className="h-10 w-10 mx-auto mb-2 text-amber-300" />
+                              <Sparkles className="h-10 w-10 mx-auto mb-2 text-blue-200" />
                               <div className="font-bold text-xl">React Masterclass</div>
                               <div className="opacity-80 text-sm">20K enrolled</div>
                             </div>
