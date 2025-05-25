@@ -18,8 +18,7 @@ export async function apiRequest<T = any>(
       ...(options?.headers || {})
     },
     body: options?.body,
-    credentials: "include",
-    ...options
+    credentials: "include"
   });
 
   await throwIfResNotOk(res);

@@ -43,15 +43,19 @@ const useAuthStore = create<AuthState>((set) => ({
     set({ isLoading: true, error: null });
     try {
       // Changed endpoint to match server implementation
-      const response = await apiRequest('POST', '/api/login', {
-        email: username, // Using email field since server expects it
-        password,
+      const response = await apiRequest('/api/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          email: username, // Using email field since server expects it
+          password,
+        })
       });
       
-      // Check if response is already a JSON object (some fetch implementations auto-parse)
-      const user = typeof response === 'object' && !response.json 
-        ? response 
-        : await response.json();
+      // No need to parse since apiRequest already handles it
+      const user = response;
         
       if (!user || !user.id) {
         throw new Error('Invalid user data received');
