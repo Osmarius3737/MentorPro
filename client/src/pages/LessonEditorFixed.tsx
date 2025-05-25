@@ -183,18 +183,22 @@ const LessonEditorPage = () => {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="flex justify-between items-center mb-8">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-8">
         <div>
-          <h1 className="text-3xl font-bold">
+          <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600/90 to-indigo-800/90">
             {lessonId ? 'Edit Lesson' : 'Create New Lesson'}
           </h1>
-          <p className="text-gray-500 mt-1">
+          <p className="text-gray-500 mt-1.5">
             {course && (
-              <>For course: <span className="font-medium">{course.title}</span></>
+              <>For course: <span className="font-medium text-indigo-600/80">{course.title}</span></>
             )}
           </p>
         </div>
-        <Button variant="outline" asChild>
+        <Button 
+          variant="outline" 
+          asChild
+          className="border-indigo-200/70 hover:bg-indigo-50/50 text-indigo-600/80 transition-colors self-start"
+        >
           <a href={`/courses/${courseId}/edit`}>
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Course Editor
@@ -204,22 +208,23 @@ const LessonEditorPage = () => {
       
       <div className="grid grid-cols-1 gap-8">
         {/* Lesson Details Section */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Lesson Details</CardTitle>
-            <CardDescription>
+        <Card className="border-border/40 shadow-sm rounded-xl overflow-hidden">
+          <CardHeader className="bg-indigo-50/30 border-b border-border/30 pb-4">
+            <CardTitle className="text-indigo-700/90 text-xl">Lesson Details</CardTitle>
+            <CardDescription className="text-indigo-600/60">
               Basic information about your lesson
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-6">
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="title">Lesson Title<span className="text-red-500">*</span></Label>
+                <Label htmlFor="title" className="text-foreground/80">Lesson Title<span className="text-red-500">*</span></Label>
                 <Input
                   id="title"
                   value={lessonTitle}
                   onChange={(e) => setLessonTitle(e.target.value)}
                   placeholder="Enter lesson title"
+                  className="border-input/40 focus-visible:ring-indigo-400/30"
                   required
                 />
               </div>
