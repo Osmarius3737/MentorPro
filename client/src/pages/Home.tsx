@@ -48,11 +48,11 @@ const Home = () => {
 
   return (
     <div className="pt-4 pb-16">
-      {/* Hero Section - TikTok-inspired */}
+      {/* Hero Section - TikTok-inspired but less colorful */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-pink-500 shadow-xl">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-violet-500 shadow-xl">
           {/* Animated background elements for modern effect */}
-          <div className="absolute inset-0 w-full h-full overflow-hidden opacity-20">
+          <div className="absolute inset-0 w-full h-full overflow-hidden opacity-15">
             <div className="absolute top-0 left-1/4 w-64 h-64 bg-white rounded-full mix-blend-overlay blur-3xl animate-blob"></div>
             <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-white rounded-full mix-blend-overlay blur-3xl animate-blob animation-delay-2000"></div>
             <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-72 h-72 bg-white rounded-full mix-blend-overlay blur-3xl animate-blob animation-delay-4000"></div>
@@ -62,14 +62,14 @@ const Home = () => {
             <div className="text-white space-y-6 lg:pr-12">
               {/* Modern badge - TikTok style */}
               <div className="inline-flex items-center px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-white text-sm font-medium">
-                <Flame className="h-4 w-4 mr-2 text-amber-300" />
+                <Flame className="h-4 w-4 mr-2 text-blue-200" />
                 <span>Learning reimagined</span>
               </div>
               
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
                 <span className="block">Level Up Your</span>
-                <span className="block bg-clip-text text-transparent bg-gradient-to-r from-yellow-200 to-amber-300">
-                  Skills & Vibes
+                <span className="block bg-clip-text text-transparent bg-gradient-to-r from-slate-100 to-white">
+                  Skills & Knowledge
                 </span>
               </h1>
               
@@ -104,7 +104,7 @@ const Home = () => {
                     placeholder="Search courses, topics, skills..."
                     className="w-full bg-white/10 border-none pl-10 pr-16 py-6 text-white placeholder:text-white/50 focus:ring-2 focus:ring-white/30 rounded-full"
                   />
-                  <Button className="absolute right-1.5 bg-gradient-to-r from-amber-500 to-pink-500 hover:opacity-90 transition-opacity text-white rounded-full px-4 py-5">
+                  <Button className="absolute right-1.5 bg-white hover:bg-white/90 transition-opacity text-indigo-600 rounded-full px-4 py-5">
                     <Zap className="h-5 w-5" />
                   </Button>
                 </div>
@@ -173,21 +173,21 @@ const Home = () => {
         </div>
       </div>
 
-      {/* Featured Categories - TikTok-style tabs */}
+      {/* Featured Categories - Modern style tabs */}
       <div className="mt-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Modern header with gradient text */}
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-8">
           <div>
-            <h2 className="text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-violet-600 to-pink-600">
+            <h2 className="text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-700 to-violet-700">
               Explore Categories
             </h2>
             <p className="mt-2 text-foreground/60 flex items-center">
-              <TrendingUp className="h-4 w-4 mr-2 text-pink-500" />
-              Find your perfect learning vibe
+              <TrendingUp className="h-4 w-4 mr-2 text-indigo-500" />
+              Find your perfect learning path
             </p>
           </div>
           
-          <Link href="/explore" className="mt-4 md:mt-0 group flex items-center text-base font-medium px-4 py-2 rounded-full bg-gradient-to-r from-violet-500 to-pink-500 text-white hover:opacity-90 transition-all">
+          <Link href="/explore" className="mt-4 md:mt-0 group flex items-center text-base font-medium px-4 py-2 rounded-full bg-indigo-600 text-white hover:bg-indigo-700 transition-all">
             See all categories
             <MoveRight className="ml-2 h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
           </Link>
@@ -272,12 +272,12 @@ const Home = () => {
         </div>
       </div>
 
-      {/* Featured Courses - TikTok style feed */}
+      {/* Featured Courses - Modern feed */}
       <div className="mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Trending header with tabs */}
         <div className="flex flex-col mb-8">
           <div className="flex justify-between items-center">
-            <h2 className="text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-fuchsia-600 to-pink-600">
+            <h2 className="text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-600">
               Trending Now
             </h2>
             
@@ -285,26 +285,26 @@ const Home = () => {
               href="/explore" 
               className="group flex items-center text-base font-medium px-4 py-2 rounded-full bg-white shadow-md hover:shadow-lg transition-all"
             >
-              <span className="bg-clip-text text-transparent bg-gradient-to-r from-fuchsia-600 to-pink-600">
+              <span className="text-indigo-600 font-medium">
                 See all courses
               </span>
-              <MoveRight className="ml-2 h-4 w-4 text-pink-500 group-hover:translate-x-0.5 transition-transform" />
+              <MoveRight className="ml-2 h-4 w-4 text-indigo-500 group-hover:translate-x-0.5 transition-transform" />
             </Link>
           </div>
           
-          {/* Scrollable tabs - TikTok style */}
+          {/* Scrollable tabs - Modern style */}
           <div className="mt-6 flex space-x-3 overflow-x-auto no-scrollbar pb-2">
             <Button 
               variant={activeTab === 'trending' ? 'default' : 'outline'}
-              className={`rounded-full ${activeTab === 'trending' ? 'bg-gradient-to-r from-violet-600 to-pink-600' : ''}`}
+              className={`rounded-full ${activeTab === 'trending' ? 'bg-indigo-600' : ''}`}
               onClick={() => setActiveTab('trending')}
             >
-              <Flame className={`h-4 w-4 mr-2 ${activeTab === 'trending' ? 'text-white' : 'text-fuchsia-500'}`} />
+              <Flame className={`h-4 w-4 mr-2 ${activeTab === 'trending' ? 'text-white' : 'text-indigo-500'}`} />
               For You
             </Button>
             <Button 
               variant={activeTab === 'new' ? 'default' : 'outline'}
-              className={`rounded-full ${activeTab === 'new' ? 'bg-gradient-to-r from-violet-600 to-pink-600' : ''}`}
+              className={`rounded-full ${activeTab === 'new' ? 'bg-indigo-600' : ''}`}
               onClick={() => setActiveTab('new')}
             >
               <Sparkles className={`h-4 w-4 mr-2 ${activeTab === 'new' ? 'text-white' : 'text-blue-500'}`} />
@@ -312,18 +312,18 @@ const Home = () => {
             </Button>
             <Button 
               variant={activeTab === 'popular' ? 'default' : 'outline'}
-              className={`rounded-full ${activeTab === 'popular' ? 'bg-gradient-to-r from-violet-600 to-pink-600' : ''}`}
+              className={`rounded-full ${activeTab === 'popular' ? 'bg-indigo-600' : ''}`}
               onClick={() => setActiveTab('popular')}
             >
-              <TrendingUp className={`h-4 w-4 mr-2 ${activeTab === 'popular' ? 'text-white' : 'text-amber-500'}`} />
+              <TrendingUp className={`h-4 w-4 mr-2 ${activeTab === 'popular' ? 'text-white' : 'text-slate-500'}`} />
               Most Popular
             </Button>
             <Button 
               variant={activeTab === 'top' ? 'default' : 'outline'}
-              className={`rounded-full ${activeTab === 'top' ? 'bg-gradient-to-r from-violet-600 to-pink-600' : ''}`}
+              className={`rounded-full ${activeTab === 'top' ? 'bg-indigo-600' : ''}`}
               onClick={() => setActiveTab('top')}
             >
-              <Star className={`h-4 w-4 mr-2 ${activeTab === 'top' ? 'text-white' : 'text-amber-500'}`} />
+              <Star className={`h-4 w-4 mr-2 ${activeTab === 'top' ? 'text-white' : 'text-slate-500'}`} />
               Top Rated
             </Button>
           </div>
@@ -363,7 +363,7 @@ const Home = () => {
                 {/* Course card with modern styling */}
                 <div className="relative aspect-[3/4] overflow-hidden rounded-2xl">
                   {/* Course thumbnail */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-violet-400 to-pink-400 opacity-80"></div>
+                  <div className="absolute inset-0 bg-gradient-to-br from-indigo-500 to-violet-600 opacity-80"></div>
                   
                   {/* Course overlay with details */}
                   <div className="absolute inset-0 p-6 flex flex-col justify-between">
@@ -375,7 +375,7 @@ const Home = () => {
                       
                       {/* Rating */}
                       <div className="flex items-center bg-white/20 backdrop-blur-sm px-2 py-1 rounded-full">
-                        <Star className="h-3.5 w-3.5 text-amber-300 mr-1 fill-amber-300" />
+                        <Star className="h-3.5 w-3.5 text-blue-200 mr-1 fill-blue-200" />
                         <span className="text-white text-xs font-medium">{course.rating.toFixed(1)}</span>
                       </div>
                     </div>
@@ -393,7 +393,7 @@ const Home = () => {
                         </div>
                         
                         <Link href={`/courses/${course.id}`}>
-                          <Button size="sm" variant="outline" className="bg-white/10 backdrop-blur-sm border-none text-white hover:bg-white/20">
+                          <Button size="sm" className="bg-white text-indigo-600 hover:bg-white/90 border-none">
                             View
                           </Button>
                         </Link>
@@ -402,7 +402,7 @@ const Home = () => {
                   </div>
                   
                   {/* Hover effect overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-purple-900/80 to-fuchsia-800/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-indigo-900/80 to-violet-800/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 </div>
               </div>
             ))
@@ -410,7 +410,7 @@ const Home = () => {
         </div>
       </div>
 
-      {/* Creator CTA - TikTok creator fund style */}
+      {/* Creator CTA - Modern style */}
       <div className="mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
         <div className="relative rounded-3xl overflow-hidden shadow-2xl">
           {/* Background with animated gradient overlay */}
@@ -420,13 +420,13 @@ const Home = () => {
               alt="Creator background" 
               className="w-full h-full object-cover opacity-50"
             />
-            <div className="absolute inset-0 bg-gradient-to-tr from-violet-900/90 via-fuchsia-900/70 to-pink-900/80"></div>
+            <div className="absolute inset-0 bg-gradient-to-tr from-indigo-900/90 via-indigo-800/80 to-slate-900/80"></div>
             
             {/* Animated decorative elements */}
             <div className="absolute inset-0 overflow-hidden">
-              <div className="absolute top-1/4 left-1/4 w-64 h-64 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 mix-blend-overlay blur-3xl opacity-30 animate-blob"></div>
-              <div className="absolute bottom-1/3 right-1/4 w-80 h-80 rounded-full bg-gradient-to-r from-yellow-500 to-pink-500 mix-blend-overlay blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
-              <div className="absolute top-1/2 right-1/3 w-72 h-72 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 mix-blend-overlay blur-3xl opacity-30 animate-blob animation-delay-4000"></div>
+              <div className="absolute top-1/4 left-1/4 w-64 h-64 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 mix-blend-overlay blur-3xl opacity-20 animate-blob"></div>
+              <div className="absolute bottom-1/3 right-1/4 w-80 h-80 rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 mix-blend-overlay blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+              <div className="absolute top-1/2 right-1/3 w-72 h-72 rounded-full bg-gradient-to-r from-slate-500 to-blue-500 mix-blend-overlay blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
             </div>
           </div>
           
@@ -435,19 +435,19 @@ const Home = () => {
             <div className="lg:col-span-7 lg:pr-8">
               {/* Creator fund badge */}
               <div className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm text-white text-sm font-medium mb-6">
-                <Sparkles className="h-4 w-4 mr-2 text-amber-300" />
+                <Sparkles className="h-4 w-4 mr-2 text-blue-300" />
                 <span>Creator Program</span>
               </div>
               
               <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-6 leading-tight">
-                Share Your <span className="bg-clip-text text-transparent bg-gradient-to-r from-amber-300 to-pink-300">Skills</span> &<br />
-                Earn <span className="bg-clip-text text-transparent bg-gradient-to-r from-amber-300 to-pink-300">Recognition</span>
+                Share Your <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-200 to-white">Skills</span> &<br />
+                Earn <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-200 to-white">Recognition</span>
               </h2>
               
               <div className="space-y-6 text-white/90">
                 <div className="flex items-start">
                   <div className="bg-white/10 backdrop-blur-sm p-2 rounded-lg mr-4 mt-1">
-                    <Zap className="h-6 w-6 text-amber-300" />
+                    <Zap className="h-6 w-6 text-blue-300" />
                   </div>
                   <div>
                     <h3 className="text-xl font-semibold text-white mb-1">Grow Your Audience</h3>
@@ -457,7 +457,7 @@ const Home = () => {
                 
                 <div className="flex items-start">
                   <div className="bg-white/10 backdrop-blur-sm p-2 rounded-lg mr-4 mt-1">
-                    <Flame className="h-6 w-6 text-pink-400" />
+                    <Flame className="h-6 w-6 text-indigo-300" />
                   </div>
                   <div>
                     <h3 className="text-xl font-semibold text-white mb-1">Earn Rewards</h3>
@@ -467,7 +467,7 @@ const Home = () => {
                 
                 <div className="flex items-start">
                   <div className="bg-white/10 backdrop-blur-sm p-2 rounded-lg mr-4 mt-1">
-                    <Users className="h-6 w-6 text-blue-300" />
+                    <Users className="h-6 w-6 text-slate-300" />
                   </div>
                   <div>
                     <h3 className="text-xl font-semibold text-white mb-1">Join a Community</h3>
@@ -483,10 +483,10 @@ const Home = () => {
                   asChild
                 >
                   <Link href="/create-course">
-                    <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-600 to-pink-600 font-semibold text-lg">
+                    <span className="text-indigo-600 font-semibold text-lg">
                       Become a Creator
                     </span>
-                    <span className="absolute inset-0 -translate-y-full group-hover:translate-y-0 bg-gradient-to-r from-violet-600/10 to-pink-600/10 transition-transform duration-300"></span>
+                    <span className="absolute inset-0 -translate-y-full group-hover:translate-y-0 bg-indigo-50 transition-transform duration-300"></span>
                   </Link>
                 </Button>
                 
