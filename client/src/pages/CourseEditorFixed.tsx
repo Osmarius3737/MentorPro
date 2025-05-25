@@ -46,7 +46,7 @@ const LessonItem = ({ lesson, index, onDelete, onEdit }: LessonItemProps) => {
         <div
           ref={provided.innerRef}
           {...provided.draggableProps}
-          className="bg-white border rounded-md mb-2 p-3 flex items-center"
+          className="bg-background/90 border border-border/40 hover:border-indigo-200/60 rounded-lg mb-2.5 p-3.5 flex items-center shadow-sm transition-all duration-200"
         >
           <div {...provided.dragHandleProps} className="mr-3 text-gray-400 cursor-move">
             <GripVertical className="h-5 w-5" />
@@ -59,7 +59,7 @@ const LessonItem = ({ lesson, index, onDelete, onEdit }: LessonItemProps) => {
               variant="ghost" 
               size="sm" 
               onClick={() => onEdit(lesson.id)}
-              className="text-blue-600 hover:text-blue-800"
+              className="text-indigo-500/80 hover:text-indigo-600 transition-colors"
             >
               <FileEdit className="h-4 w-4" />
             </Button>
@@ -67,7 +67,7 @@ const LessonItem = ({ lesson, index, onDelete, onEdit }: LessonItemProps) => {
               variant="ghost" 
               size="sm" 
               onClick={() => onDelete(lesson.id)}
-              className="text-red-600 hover:text-red-800"
+              className="text-rose-500/80 hover:text-rose-600 transition-colors"
             >
               <Trash className="h-4 w-4" />
             </Button>
@@ -95,24 +95,33 @@ const NewLessonForm = ({ onAddLesson, onCancel }: NewLessonFormProps) => {
   };
 
   return (
-    <div className="border rounded-md p-4 mb-4 bg-white">
+    <div className="border border-border/50 rounded-xl p-5 mb-4 bg-background/80 shadow-sm">
       <form onSubmit={handleSubmit}>
         <div className="space-y-4">
           <div>
-            <Label htmlFor="lessonTitle">Lesson Title</Label>
+            <Label htmlFor="lessonTitle" className="text-foreground/80">Lesson Title</Label>
             <Input
               id="lessonTitle"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Enter lesson title"
-              className="mt-1"
+              className="mt-1.5 border-input/50 focus-visible:ring-indigo-400/40"
             />
           </div>
-          <div className="flex justify-end space-x-2">
-            <Button type="button" variant="outline" onClick={onCancel}>
+          <div className="flex justify-end space-x-3">
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={onCancel}
+              className="border-indigo-200 hover:bg-indigo-50/50 text-indigo-600/80"
+            >
               Cancel
             </Button>
-            <Button type="submit" disabled={!title.trim()}>
+            <Button 
+              type="submit" 
+              disabled={!title.trim()}
+              className="bg-indigo-500/80 hover:bg-indigo-600/90 text-white"
+            >
               Add Lesson
             </Button>
           </div>
@@ -400,18 +409,22 @@ const CourseEditor = () => {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="flex justify-between items-center mb-8">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-8">
         <div>
-          <h1 className="text-3xl font-bold">
+          <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600/90 to-indigo-800/90">
             {isCreating ? 'Create New Course' : 'Edit Course'}
           </h1>
-          <p className="text-gray-500 mt-1">
+          <p className="text-gray-500 mt-1.5">
             {isCreating 
               ? 'Fill in the details below to create your course' 
               : 'Make changes to your course and lessons'}
           </p>
         </div>
-        <Button variant="outline" asChild>
+        <Button 
+          variant="outline" 
+          asChild
+          className="border-indigo-200/70 hover:bg-indigo-50/50 text-indigo-600/80 transition-colors self-start"
+        >
           <a href={isCreating ? '/courses' : `/courses/${courseIdParam}`}>
             <ArrowLeft className="mr-2 h-4 w-4" />
             {isCreating ? 'Back to Courses' : 'Back to Course'}
@@ -421,29 +434,30 @@ const CourseEditor = () => {
       
       <div className="grid grid-cols-1 gap-8">
         {/* Course Details Section */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Course Details</CardTitle>
-            <CardDescription>
+        <Card className="border-border/40 shadow-sm rounded-xl overflow-hidden">
+          <CardHeader className="bg-indigo-50/30 border-b border-border/30 pb-4">
+            <CardTitle className="text-indigo-700/90 text-xl">Course Details</CardTitle>
+            <CardDescription className="text-indigo-600/60">
               Basic information about your course
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-6">
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="title">Course Title<span className="text-red-500">*</span></Label>
+                <Label htmlFor="title" className="text-foreground/80">Course Title<span className="text-red-500">*</span></Label>
                 <Input
                   id="title"
                   name="title"
                   value={formData.title}
                   onChange={handleInputChange}
                   placeholder="Enter course title"
+                  className="border-input/40 focus-visible:ring-indigo-400/30"
                   required
                 />
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="description">Description<span className="text-red-500">*</span></Label>
+                <Label htmlFor="description" className="text-foreground/80">Description<span className="text-red-500">*</span></Label>
                 <Textarea
                   id="description"
                   name="description"
@@ -451,18 +465,19 @@ const CourseEditor = () => {
                   onChange={handleInputChange}
                   placeholder="Describe your course"
                   rows={5}
+                  className="border-input/40 focus-visible:ring-indigo-400/30 resize-none"
                   required
                 />
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <Label htmlFor="categoryId">Category<span className="text-red-500">*</span></Label>
+                  <Label htmlFor="categoryId" className="text-foreground/80">Category<span className="text-red-500">*</span></Label>
                   <Select 
                     value={formData.categoryId} 
                     onValueChange={(value) => handleSelectChange('categoryId', value)}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger className="border-input/40 focus-visible:ring-indigo-400/30">
                       <SelectValue placeholder="Select a category" />
                     </SelectTrigger>
                     <SelectContent>
@@ -471,12 +486,15 @@ const CourseEditor = () => {
                       <SelectItem value="3">Arts & Design</SelectItem>
                       <SelectItem value="4">Business</SelectItem>
                       <SelectItem value="5">Health & Fitness</SelectItem>
+                      <SelectItem value="6">Mathematics</SelectItem>
+                      <SelectItem value="7">Music</SelectItem>
+                      <SelectItem value="8">Business & Management</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="price">Price (in platform currency)</Label>
+                  <Label htmlFor="price" className="text-foreground/80">Price (in platform currency)</Label>
                   <Input
                     id="price"
                     name="price"
@@ -485,6 +503,7 @@ const CourseEditor = () => {
                     value={formData.price}
                     onChange={handleInputChange}
                     placeholder="0"
+                    className="border-input/40 focus-visible:ring-indigo-400/30"
                   />
                 </div>
               </div>
