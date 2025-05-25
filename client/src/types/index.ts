@@ -16,6 +16,7 @@ export interface Course {
   thumbnail?: string;
   imageUrl?: string;
   categoryId: number;
+  categoryName?: string;
   price: number;
   rating: number;
   enrollmentCount: number;
