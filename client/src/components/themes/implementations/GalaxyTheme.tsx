@@ -1,6 +1,12 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Lesson, LessonBlock } from '@/types';
-import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { 
+  RadioGroup, 
+  RadioGroupItem 
+} from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
 
 interface GalaxyThemeProps {
   lesson: Lesson;
@@ -8,224 +14,304 @@ interface GalaxyThemeProps {
 }
 
 const GalaxyTheme: React.FC<GalaxyThemeProps> = ({ lesson, onComplete }) => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [currentNodeIndex, setCurrentNodeIndex] = useState(0);
+  const [completedNodes, setCompletedNodes] = useState<number[]>([]);
+  const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
+  const [quizResults, setQuizResults] = useState<Record<number, boolean>>({});
+  const [unlocked, setUnlocked] = useState<Record<number, boolean>>({0: true});
+
+  // Generate star background positions
+  const [stars, setStars] = useState<{x: number, y: number, size: number, opacity: number}[]>([]);
   
-  // Set up the star field animation
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    
-    // Set canvas size
-    const resizeCanvas = () => {
-      canvas.width = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
-    };
-    
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-    
-    // Create stars
-    const stars: { x: number; y: number; radius: number; color: string; speed: number }[] = [];
-    const generateStars = () => {
-      const starCount = Math.floor(canvas.width * canvas.height / 1000);
-      for (let i = 0; i < starCount; i++) {
-        stars.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          radius: Math.random() * 1.5,
-          color: `rgba(${155 + Math.floor(Math.random() * 100)}, ${155 + Math.floor(Math.random() * 100)}, 255, ${0.5 + Math.random() * 0.5})`,
-          speed: 0.05 + Math.random() * 0.1
-        });
-      }
-    };
-    
-    generateStars();
-    
-    // Animation loop
-    let animationFrameId: number;
-    
-    const animate = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      
-      // Draw stars
-      stars.forEach(star => {
-        ctx.beginPath();
-        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-        ctx.fillStyle = star.color;
-        ctx.fill();
-        
-        // Move stars
-        star.y += star.speed;
-        
-        // Reset stars that go off screen
-        if (star.y > canvas.height) {
-          star.y = 0;
-          star.x = Math.random() * canvas.width;
-        }
-      });
-      
-      animationFrameId = requestAnimationFrame(animate);
-    };
-    
-    animate();
-    
-    // Cleanup
-    return () => {
-      window.removeEventListener('resize', resizeCanvas);
-      cancelAnimationFrame(animationFrameId);
-    };
+    // Generate random stars for the background
+    const starsArray = Array.from({ length: 100 }, () => ({
+      x: Math.random() * 100,
+      y: Math.random() * 100,
+      size: Math.random() * 2 + 1,
+      opacity: Math.random() * 0.7 + 0.3
+    }));
+    setStars(starsArray);
   }, []);
-  
-  // Render lesson blocks with galaxy styling
-  const renderContent = () => {
-    if (!lesson.content || !lesson.content.blocks) {
-      return <div className="text-white">No content available</div>;
-    }
+
+  // Handle quiz answer selection
+  const handleAnswerSelect = (questionIndex: number, answerIndex: number) => {
+    setQuizAnswers(prev => ({
+      ...prev,
+      [questionIndex]: answerIndex
+    }));
+  };
+
+  // Handle quiz submission
+  const handleQuizSubmit = (block: LessonBlock, blockIndex: number) => {
+    if (!block.questions) return;
     
-    return lesson.content.blocks.map((block: LessonBlock, index: number) => {
-      switch (block.type) {
-        case 'text':
-          return (
-            <div 
-              key={index} 
-              className="bg-indigo-900/70 backdrop-blur-sm p-6 my-6 rounded-lg border border-indigo-500/30 shadow-lg"
-            >
-              <div 
-                className="text-white leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: block.content || '' }}
-              />
-            </div>
-          );
-          
-        case 'image':
-          return (
-            <div 
-              key={index} 
-              className="my-6 rounded-lg overflow-hidden border border-indigo-500/50 shadow-xl"
-            >
-              <img 
-                src={block.url} 
-                alt={block.alt || 'Lesson image'} 
-                className="w-full h-auto object-cover"
-              />
-              {block.alt && (
-                <div className="p-3 bg-indigo-800/70 text-indigo-100 text-sm">
-                  {block.alt}
-                </div>
-              )}
-            </div>
-          );
-          
-        case 'video':
-          return (
-            <div 
-              key={index} 
-              className="my-6 rounded-lg overflow-hidden border border-indigo-500/50 shadow-xl"
-            >
-              <div className="relative pb-[56.25%] h-0">
-                <iframe
-                  src={block.url}
-                  className="absolute top-0 left-0 w-full h-full"
-                  frameBorder="0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
-            </div>
-          );
-          
-        case 'quiz':
-          if (!block.questions || block.questions.length === 0) {
-            return null;
-          }
-          
-          return (
-            <div 
-              key={index}
-              className="my-8 bg-purple-900/70 backdrop-blur-sm rounded-lg border border-purple-500/40 p-6 shadow-lg"
-            >
-              <h3 className="text-xl font-bold mb-4 text-white">
-                Quiz Challenge
-              </h3>
-              {block.questions.map((question, qIndex) => (
-                <div key={qIndex} className="mb-6 last:mb-0">
-                  <p className="text-white font-medium mb-3">{question.question}</p>
-                  <div className="space-y-2">
-                    {question.options.map((option, oIndex) => (
-                      <div
-                        key={oIndex}
-                        className="flex items-center space-x-3 p-3 rounded-lg bg-purple-800/50 hover:bg-purple-700/50 cursor-pointer transition-colors duration-200 border border-purple-600/30"
-                      >
-                        <div className="h-5 w-5 rounded-full border-2 border-purple-400 flex items-center justify-center">
-                          {oIndex === question.correctOptionIndex && (
-                            <div className="h-2 w-2 rounded-full bg-purple-400" />
-                          )}
-                        </div>
-                        <span className="text-purple-100">{option}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          );
-          
-        default:
-          return null;
+    const results: Record<number, boolean> = {};
+    let allCorrect = true;
+
+    block.questions.forEach((question, index) => {
+      const userAnswer = quizAnswers[index];
+      const isCorrect = userAnswer === question.correctAnswer;
+      results[index] = isCorrect;
+      
+      if (!isCorrect) {
+        allCorrect = false;
       }
     });
+
+    setQuizResults(results);
+    
+    if (allCorrect) {
+      handleNodeComplete(blockIndex);
+    }
   };
-  
-  return (
-    <div className="relative min-h-screen">
-      {/* Star field background */}
-      <canvas 
-        ref={canvasRef}
-        className="absolute inset-0 w-full h-full"
-      />
+
+  // Mark a node as complete and unlock the next one
+  const handleNodeComplete = (index: number) => {
+    if (!completedNodes.includes(index)) {
+      const newCompleted = [...completedNodes, index];
+      setCompletedNodes(newCompleted);
       
-      {/* Galaxy theme content container */}
-      <div className="relative z-10 max-w-4xl mx-auto px-4 py-8">
-        <div className="mb-8">
-          <div className="inline-block px-4 py-2 bg-indigo-800/80 backdrop-blur-sm rounded-full border border-indigo-400/30 shadow-lg mb-4">
-            <h1 className="text-3xl font-bold text-white">
-              {lesson.title}
-            </h1>
+      // Unlock the next node if there is one
+      if (index < lesson.content.blocks.length - 1) {
+        setUnlocked(prev => ({
+          ...prev,
+          [index + 1]: true
+        }));
+      }
+    }
+  };
+
+  // Determine if all nodes are completed
+  const allNodesCompleted = completedNodes.length === lesson.content.blocks.length;
+
+  // Navigate to a specific node if it's unlocked
+  const navigateToNode = (index: number) => {
+    if (unlocked[index]) {
+      setCurrentNodeIndex(index);
+    }
+  };
+
+  return (
+    <div className="relative min-h-[calc(100vh-200px)] p-6 overflow-hidden bg-[#080420] text-white">
+      {/* Star background */}
+      <div className="absolute inset-0 overflow-hidden">
+        {stars.map((star, i) => (
+          <div 
+            key={i}
+            className="absolute rounded-full bg-white animate-pulse"
+            style={{
+              left: `${star.x}%`,
+              top: `${star.y}%`,
+              width: `${star.size}px`,
+              height: `${star.size}px`,
+              opacity: star.opacity,
+              animationDuration: `${3 + Math.random() * 4}s`
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Cosmic nebula overlay */}
+      <div 
+        className="absolute inset-0 opacity-20"
+        style={{
+          backgroundImage: 'radial-gradient(circle at 30% 50%, rgba(112, 41, 255, 0.3), transparent 70%), radial-gradient(circle at 70% 70%, rgba(41, 121, 255, 0.3), transparent 70%)'
+        }}
+      />
+
+      {/* Content container */}
+      <div className="relative z-10 max-w-4xl mx-auto">
+        {/* Title with cosmic styling */}
+        <h1 className="text-3xl md:text-4xl font-bold mb-8 text-center bg-clip-text text-transparent bg-gradient-to-r from-indigo-300 via-purple-400 to-blue-300 p-2">
+          {lesson.title}
+        </h1>
+
+        {/* Learning journey constellation map */}
+        <div className="flex justify-center mb-8 pb-4 relative">
+          <div className="flex items-center">
+            {lesson.content.blocks.map((block, index) => (
+              <React.Fragment key={index}>
+                {/* Connection line between nodes */}
+                {index > 0 && (
+                  <div 
+                    className={`h-0.5 w-10 transition-colors duration-500 ${
+                      unlocked[index] ? 'bg-blue-400' : 'bg-gray-700'
+                    }`}
+                  />
+                )}
+                
+                {/* Cosmic learning node */}
+                <div 
+                  onClick={() => navigateToNode(index)}
+                  className={`
+                    w-12 h-12 flex items-center justify-center rounded-full cursor-pointer
+                    transition-all duration-500 transform 
+                    ${currentNodeIndex === index ? 'ring-2 ring-white scale-110' : ''}
+                    ${completedNodes.includes(index) 
+                      ? 'bg-gradient-to-br from-indigo-600 to-purple-700 text-white' 
+                      : unlocked[index]
+                        ? 'bg-gradient-to-br from-indigo-900 to-blue-900 text-blue-300 hover:from-indigo-800 hover:to-blue-800'
+                        : 'bg-gray-800 text-gray-500 cursor-not-allowed'
+                    }
+                  `}
+                >
+                  {completedNodes.includes(index) ? (
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                  ) : (
+                    <span className="font-bold">{index + 1}</span>
+                  )}
+                </div>
+              </React.Fragment>
+            ))}
           </div>
+        </div>
+
+        {/* Current node content with cosmic styling */}
+        <div 
+          className="bg-gradient-to-br from-gray-900 to-[#151530] rounded-lg p-6 md:p-8 shadow-[0_0_15px_rgba(88,80,236,0.3)] border border-indigo-900 animate-in fade-in duration-500"
+        >
+          {/* Get current block */}
+          {lesson.content.blocks.map((block: LessonBlock, index: number) => {
+            if (index !== currentNodeIndex) return null;
+
+            return (
+              <div key={index}>
+                {block.type === 'text' && (
+                  <div 
+                    className="prose prose-invert prose-blue max-w-none mb-6"
+                    dangerouslySetInnerHTML={{ __html: block.content || '' }}
+                  />
+                )}
+                
+                {block.type === 'image' && (
+                  <div className="mb-6 rounded-lg overflow-hidden ring-1 ring-indigo-800">
+                    <img src={block.url} alt={block.alt || ''} className="w-full h-auto" />
+                  </div>
+                )}
+                
+                {block.type === 'quiz' && (
+                  <div className="space-y-6 mb-6">
+                    <h3 className="text-xl font-semibold text-indigo-300">Knowledge Test</h3>
+                    
+                    {block.questions?.map((question: any, qIndex: number) => (
+                      <div 
+                        key={qIndex} 
+                        className={`p-4 rounded-md border ${
+                          quizResults[qIndex] === true 
+                            ? 'border-green-700 bg-green-900/20' 
+                            : quizResults[qIndex] === false 
+                              ? 'border-red-700 bg-red-900/20' 
+                              : 'border-indigo-800 bg-indigo-950/30'
+                        }`}
+                      >
+                        <h4 className="font-medium mb-3 text-white">{question.text}</h4>
+                        
+                        <RadioGroup 
+                          value={quizAnswers[qIndex]?.toString()} 
+                          onValueChange={(value) => handleAnswerSelect(qIndex, parseInt(value))}
+                          className="space-y-3"
+                          disabled={quizResults[qIndex] !== undefined}
+                        >
+                          {question.options.map((option: string, oIndex: number) => (
+                            <div key={oIndex} className="flex items-center space-x-2">
+                              <RadioGroupItem 
+                                value={oIndex.toString()} 
+                                id={`q${qIndex}-a${oIndex}`}
+                                className="border-indigo-400"
+                              />
+                              <Label 
+                                htmlFor={`q${qIndex}-a${oIndex}`}
+                                className={`
+                                  ${quizResults[qIndex] === true && quizAnswers[qIndex] === oIndex ? 'text-green-400' : ''}
+                                  ${quizResults[qIndex] === false && quizAnswers[qIndex] === oIndex ? 'text-red-400' : ''}
+                                `}
+                              >
+                                {option}
+                              </Label>
+                            </div>
+                          ))}
+                        </RadioGroup>
+                        
+                        {quizResults[qIndex] === false && (
+                          <p className="mt-3 text-sm text-red-400">
+                            Try again! That's not the correct answer.
+                          </p>
+                        )}
+                        
+                        {quizResults[qIndex] === true && (
+                          <p className="mt-3 text-sm text-green-400">
+                            Correct! You've mastered this concept.
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                    
+                    {block.questions && !completedNodes.includes(index) && (
+                      <Button
+                        onClick={() => handleQuizSubmit(block, index)}
+                        className="w-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white"
+                        disabled={Object.keys(quizAnswers).length < (block.questions?.length || 0)}
+                      >
+                        Submit Answers
+                      </Button>
+                    )}
+                  </div>
+                )}
+                
+                {block.type !== 'quiz' && !completedNodes.includes(index) && (
+                  <Button
+                    onClick={() => handleNodeComplete(index)}
+                    className="mt-4 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white"
+                  >
+                    Complete This Node
+                  </Button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        
+        {/* Navigation buttons */}
+        <div className="flex justify-between mt-6">
+          <Button
+            variant="outline"
+            className="text-indigo-300 border-indigo-800 hover:bg-indigo-900/50"
+            disabled={currentNodeIndex === 0}
+            onClick={() => setCurrentNodeIndex(prev => prev - 1)}
+          >
+            Previous Node
+          </Button>
           
-          <div className="flex flex-wrap gap-2 mb-6">
-            <div className="bg-indigo-700/60 backdrop-blur-sm px-3 py-1 rounded-full text-sm text-indigo-100 shadow border border-indigo-500/20">
-              Module {lesson.courseId}
-            </div>
-            <div className="bg-purple-700/60 backdrop-blur-sm px-3 py-1 rounded-full text-sm text-purple-100 shadow border border-purple-500/20">
-              Lesson {lesson.id}
-            </div>
-          </div>
+          <Button
+            variant="outline"
+            className="text-indigo-300 border-indigo-800 hover:bg-indigo-900/50"
+            disabled={currentNodeIndex === lesson.content.blocks.length - 1 || !unlocked[currentNodeIndex + 1]}
+            onClick={() => setCurrentNodeIndex(prev => prev + 1)}
+          >
+            Next Node
+          </Button>
         </div>
         
-        {/* Render all lesson content */}
-        <div className="space-y-6">
-          {renderContent()}
-        </div>
-        
-        {/* Complete button */}
-        {onComplete && (
-          <div className="mt-12 flex justify-center">
-            <button
+        {/* Complete lesson button */}
+        {allNodesCompleted && onComplete && (
+          <div className="mt-8 text-center">
+            <div className="mb-4 inline-block animate-pulse">
+              <Badge variant="outline" className="text-yellow-300 border-yellow-700 px-3 py-1">
+                All nodes completed!
+              </Badge>
+            </div>
+            
+            <Button
               onClick={onComplete}
-              className="group relative inline-flex items-center justify-center px-8 py-3 overflow-hidden font-medium text-indigo-100 bg-indigo-700 rounded-lg hover:bg-indigo-600 border border-indigo-500/30 shadow-lg transition-all duration-300"
+              className="px-8 py-6 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 rounded-xl text-lg font-medium shadow-lg shadow-indigo-900/50 transition-all duration-300 hover:shadow-xl hover:shadow-indigo-900/60"
             >
-              <span className="absolute inset-0 flex items-center justify-center w-full h-full text-white duration-300 translate-y-full bg-purple-700 group-hover:translate-y-0">
-                Complete Cosmic Journey
-              </span>
-              <span className="absolute flex items-center justify-center w-full h-full text-white transition-all duration-300 group-hover:translate-y-full">
-                Mark as Complete
-              </span>
-              <span className="relative invisible">Complete Lesson</span>
-            </button>
+              <span className="mr-2">✨</span>
+              Complete Cosmic Journey
+              <span className="ml-2">✨</span>
+            </Button>
           </div>
         )}
       </div>

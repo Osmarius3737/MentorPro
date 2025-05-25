@@ -39,15 +39,15 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
   const { 
     data: lessonProgress,
     isLoading: isLoadingProgress
-  } = useQuery({
+  } = useQuery<any>({
     queryKey: [`/api/users/${user?.id}/lessons/${lessonId}/progress`],
     enabled: !!user,
   });
   
   // Fetch course data to get theme information
-  const { data: course } = useQuery({
-    queryKey: lesson ? [`/api/courses/${lesson.courseId}`] : null,
-    enabled: !!lesson,
+  const { data: course } = useQuery<any>({
+    queryKey: [`/api/courses/${lesson?.courseId || 0}`],
+    enabled: !!lesson?.courseId,
   });
 
   // Handle quiz answer selection
@@ -354,7 +354,7 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
   }
 
   // Get the lesson theme from the course data
-  const lessonTheme = course?.lessonTheme as LessonThemeType || 'standard';
+  const lessonTheme = (course as any)?.lessonTheme as LessonThemeType || 'standard';
   
   // If the theme is 'galaxy', use our special galaxy theme renderer
   if (lessonTheme === 'galaxy') {
