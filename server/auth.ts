@@ -169,7 +169,7 @@ export function setupAuth(app: Express) {
       
       if (err) {
         console.error("Login error:", err);
-        return next(err);
+        return res.status(500).json({ message: "Internal server error" });
       }
       
       if (!user) {
@@ -179,11 +179,11 @@ export function setupAuth(app: Express) {
       req.login(user, (loginErr) => {
         if (loginErr) {
           console.error("Login session error:", loginErr);
-          return next(loginErr);
+          return res.status(500).json({ message: "Session error" });
         }
         
         console.log("User logged in successfully:", user.id);
-        return res.status(200).json({
+        return res.json({
           id: user.id,
           email: user.email,
           firstName: user.firstName,
