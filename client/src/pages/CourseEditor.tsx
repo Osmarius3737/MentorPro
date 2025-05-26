@@ -316,7 +316,7 @@ const CourseEditor = () => {
         estimatedTime: formData.estimatedTime || null,
         thumbnail: formData.thumbnail || null,
         published: formData.published,
-        lessonTheme: formData.lessonTheme,
+        lessonTheme: formData.lessonTheme || 'standard',
         authorId: user.id.toString(),
       };
       
