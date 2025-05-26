@@ -169,7 +169,7 @@ const CourseEditor = () => {
     estimatedTime: '',
     thumbnail: '',
     published: false,
-    lessonTheme: 'standard',
+    lessonTheme: 'standard' as LessonThemeType,
   });
   
   // Lessons state
@@ -316,7 +316,7 @@ const CourseEditor = () => {
         estimatedTime: formData.estimatedTime || null,
         thumbnail: formData.thumbnail || null,
         published: formData.published,
-        lessonTheme: formData.lessonTheme,
+        lessonTheme: formData.lessonTheme || 'standard',
         authorId: user.id.toString(),
       };
       
@@ -825,7 +825,8 @@ const CourseEditor = () => {
             !formData.title || 
             !formData.description || 
             !formData.categoryId || 
-            isSaving
+            isSaving ||
+            !formData.lessonTheme
           }
           className="min-w-[140px] rounded-lg bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary shadow-md hover:shadow-lg transition-all duration-300 px-6"
         >

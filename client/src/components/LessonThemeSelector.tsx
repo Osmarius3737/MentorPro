@@ -72,11 +72,11 @@ const LessonThemeSelector = ({ selectedTheme, onChange }: LessonThemeSelectorPro
         <Palette className="h-5 w-5 text-primary" />
         <h3 className="text-lg font-medium">Lesson Visual Theme</h3>
       </div>
-      
+
       <p className="text-sm text-muted-foreground">
         Choose a visual theme for your lessons. This will determine how lesson content is displayed to students.
       </p>
-      
+
       <RadioGroup
         value={selectedTheme}
         onValueChange={(value) => onChange(value as LessonThemeType)}
@@ -109,7 +109,7 @@ const LessonThemeSelector = ({ selectedTheme, onChange }: LessonThemeSelectorPro
                   <div className="absolute bottom-2 left-3 h-3 w-20 bg-white/30 rounded-sm"></div>
                   <div className="absolute bottom-6 left-3 h-2 w-12 bg-white/20 rounded-sm"></div>
                 </div>
-                
+
                 {/* Selection indicator */}
                 {selectedTheme === theme.id && (
                   <div className="absolute top-2 right-2 h-6 w-6 bg-primary rounded-full flex items-center justify-center">
@@ -117,7 +117,7 @@ const LessonThemeSelector = ({ selectedTheme, onChange }: LessonThemeSelectorPro
                   </div>
                 )}
               </div>
-              
+
               <div className="p-3">
                 <div className="flex items-center gap-2">
                   <RadioGroupItem value={theme.id} id={theme.id} className="mt-0" />
