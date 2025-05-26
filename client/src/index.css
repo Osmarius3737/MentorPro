@@ -2,6 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Cosmic animations for Galaxy theme */
+@keyframes twinkle {
+  0%, 100% { 
+    opacity: 0.3; 
+    transform: scale(1);
+  }
+  50% { 
+    opacity: 1; 
+    transform: scale(1.2);
+  }
+}
+
+@keyframes cometTrail {
+  0% { 
+    opacity: 0; 
+    transform: translateX(-20px);
+  }
+  50% { 
+    opacity: 1; 
+  }
+  100% { 
+    opacity: 0; 
+    transform: translateX(20px);
+  }
+}
+
 /* Galaxy Theme Star Animation */
 @keyframes twinkle {
   0% { opacity: 0.2; }
