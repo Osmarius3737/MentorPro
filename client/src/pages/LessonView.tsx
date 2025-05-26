@@ -45,10 +45,10 @@ const LessonView = () => {
   const { isAuthenticated, user } = useAuth();
   const [activeTab, setActiveTab] = useState('lesson');
   const [showFullScreen, setShowFullScreen] = useState(false);
-
+  
   const courseId = match ? parseInt(params.courseId) : null;
   const lessonId = match ? parseInt(params.lessonId) : null;
-
+  
   const [updatingProgress, setUpdatingProgress] = useState(false);
   const [liked, setLiked] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
@@ -59,7 +59,7 @@ const LessonView = () => {
     fetchCourseWithDetails,
     fetchLessonsForCourse
   } = useCourseStore();
-
+  
   const {
     enrolledCourses,
     fetchEnrolledCourses,
@@ -72,7 +72,7 @@ const LessonView = () => {
     if (courseId) {
       fetchCourseWithDetails(courseId);
       fetchLessonsForCourse(courseId);
-
+      
       if (isAuthenticated && user) {
         fetchEnrolledCourses();
       }
@@ -92,16 +92,16 @@ const LessonView = () => {
   // Handle lesson completion
   const handleLessonComplete = async () => {
     if (!enrollment || !courseId) return;
-
+    
     setUpdatingProgress(true);
-
+    
     try {
       const lessonsCompleted = currentLessonIndex + 1;
       const totalLessons = currentLessons.length;
       const newProgress = Math.round((lessonsCompleted / totalLessons) * 100);
-
+      
       await updateEnrollmentProgress(enrollment.id, newProgress);
-
+      
       if (newProgress === 100) {
         await completeEnrollment(enrollment.id);
         toast({
@@ -109,7 +109,7 @@ const LessonView = () => {
           description: "Congratulations! You've completed this course and earned 100 currency.",
         });
       }
-
+      
       if (nextLesson) {
         setLocation(`/courses/${courseId}/lessons/${nextLesson.id}`);
       }
@@ -139,7 +139,7 @@ const LessonView = () => {
   }
 
   const currentLesson = currentLessons[currentLessonIndex];
-
+  
   if (!currentLesson) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-12">
@@ -185,7 +185,7 @@ const LessonView = () => {
                     <ArrowLeft className="h-4 w-4" />
                   </Link>
                 </Button>
-
+                
                 <div className="hidden md:block">
                   <p className="text-sm font-medium truncate max-w-[200px]">{currentCourse.title}</p>
                   <div className="flex items-center text-xs text-slate-500">
@@ -193,7 +193,7 @@ const LessonView = () => {
                   </div>
                 </div>
               </div>
-
+              
               <div className="flex items-center gap-2">
                 {isEnrolled && (
                   <div className="hidden sm:flex items-center gap-2 bg-slate-50 rounded-full px-3 py-1.5 border border-slate-200">
@@ -206,7 +206,7 @@ const LessonView = () => {
                     </div>
                   </div>
                 )}
-
+                
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -224,7 +224,7 @@ const LessonView = () => {
                     </TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
-
+                
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -242,7 +242,7 @@ const LessonView = () => {
                     </TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
-
+                
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -269,7 +269,7 @@ const LessonView = () => {
           </div>
         </div>
       )}
-
+      
       {/* Fullscreen Mode */}
       {showFullScreen ? (
         <div className="max-w-3xl mx-auto px-6 py-12">
@@ -283,7 +283,7 @@ const LessonView = () => {
               <ArrowLeft className="h-4 w-4 mr-2" />
               Exit Focus Mode
             </Button>
-
+            
             <div className="flex items-center gap-2">
               {prevLesson && (
                 <Button 
@@ -298,11 +298,11 @@ const LessonView = () => {
                   </Link>
                 </Button>
               )}
-
+              
               <div className="text-sm font-medium">
                 {currentLessonIndex + 1} / {currentLessons.length}
               </div>
-
+              
               {nextLesson && (
                 <Button 
                   variant="ghost" 
@@ -318,7 +318,7 @@ const LessonView = () => {
               )}
             </div>
           </div>
-
+          
           <div className="mb-10">
             <h1 className="text-3xl font-bold mb-3">{currentLesson.title}</h1>
             <div className="flex items-center text-slate-500 text-sm gap-4">
@@ -334,11 +334,11 @@ const LessonView = () => {
               )}
             </div>
           </div>
-
+          
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8">
             <LessonContent lessonId={currentLesson.id} onComplete={handleLessonComplete} />
           </div>
-
+          
           {/* Navigation for full-screen mode */}
           <div className="flex justify-between mt-10">
             {prevLesson ? (
@@ -358,7 +358,7 @@ const LessonView = () => {
             ) : (
               <div></div>
             )}
-
+            
             {nextLesson ? (
               <Button 
                 asChild
@@ -379,7 +379,7 @@ const LessonView = () => {
                     setLocation(`/courses/${courseId}`);
                     return;
                   }
-
+                  
                   if (enrollment?.completed) {
                     setLocation(`/courses/${courseId}`);
                   } else if (enrollment) {
@@ -427,31 +427,31 @@ const LessonView = () => {
                     <div className="text-xs text-white/80 mt-1">Module {currentLessonIndex + 1}</div>
                   </div>
                 </div>
-
+                
                 {/* Lesson details */}
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
                     <Badge className="bg-indigo-100 hover:bg-indigo-200 text-indigo-800 border-none">
                       {currentCourse.categoryId ? `Category ${currentCourse.categoryId}` : 'Learning'}
                     </Badge>
-
+                    
                     <Badge className="bg-slate-100 hover:bg-slate-200 text-slate-800 border-none">
                       {estimatedReadingTime} min read
                     </Badge>
-
+                    
                     {isEnrolled && enrollment.progress >= 50 && (
                       <Badge className="bg-green-100 hover:bg-green-200 text-green-800 border-none">
                         In Progress
                       </Badge>
                     )}
                   </div>
-
+                  
                   <h1 className="text-2xl sm:text-3xl font-bold mb-2">{currentLesson.title}</h1>
-
+                  
                   <p className="text-slate-600 mb-4 line-clamp-2">
                     {currentLesson.content?.blocks?.[0]?.content?.text?.substring(0, 150) || 'Learn essential concepts and apply them in practice through interactive lessons and quizzes.'}...
                   </p>
-
+                  
                   <div className="flex items-center gap-4 text-sm text-slate-500">
                     <div className="flex items-center">
                       <Avatar className="h-6 w-6 mr-2">
@@ -460,13 +460,13 @@ const LessonView = () => {
                       </Avatar>
                       <span>Created by {user?.firstName || 'Instructor'}</span>
                     </div>
-
+                    
                     <div className="flex items-center">
                       <Clock className="h-4 w-4 mr-1" />
                       <span>Updated {formatDistanceToNow(new Date(currentCourse.updatedAt || new Date()), { addSuffix: true })}</span>
                     </div>
                   </div>
-
+                  
                   {isEnrolled && (
                     <div className="mt-5 bg-white rounded-xl border border-slate-200 p-3 max-w-md shadow-sm">
                       <div className="flex items-center justify-between mb-1.5">
@@ -485,7 +485,7 @@ const LessonView = () => {
               </div>
             </div>
           </div>
-
+          
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-8">
               <TabsList className="bg-slate-100/50 p-1 border border-slate-200 rounded-lg">
@@ -498,7 +498,7 @@ const LessonView = () => {
                   Course Structure
                 </TabsTrigger>
               </TabsList>
-
+              
               <TabsContent value="lesson" className="mt-6">
                 <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
                   {/* Sidebar for related info - Only in lesson tab */}
@@ -525,7 +525,7 @@ const LessonView = () => {
                         </Link>
                       </Button>
                     </div>
-
+                    
                     {/* Course resources */}
                     <div className="bg-white rounded-xl border border-slate-200 p-5 mb-6 shadow-sm">
                       <h3 className="font-medium mb-3 flex items-center">
@@ -553,7 +553,7 @@ const LessonView = () => {
                         </li>
                       </ul>
                     </div>
-
+                    
                     {/* Action buttons */}
                     <div className="space-y-2">
                       <Button variant="outline" size="sm" className="w-full justify-start">
@@ -570,7 +570,7 @@ const LessonView = () => {
                       </Button>
                     </div>
                   </div>
-
+                  
                   {/* Main lesson content */}
                   <div className="lg:col-span-3 order-1 lg:order-2">
                     <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mb-8">
@@ -578,7 +578,7 @@ const LessonView = () => {
                         <LessonContent lessonId={currentLesson.id} onComplete={handleLessonComplete} />
                       </div>
                     </div>
-
+                    
                     {/* Enhanced lesson navigation buttons */}
                     <div className="flex justify-between mt-10">
                       {prevLesson ? (
@@ -598,7 +598,7 @@ const LessonView = () => {
                       ) : (
                         <div></div>
                       )}
-
+                      
                       {nextLesson ? (
                         <Button 
                           asChild
@@ -619,7 +619,7 @@ const LessonView = () => {
                               setLocation(`/courses/${courseId}`);
                               return;
                             }
-
+                            
                             if (enrollment?.completed) {
                               setLocation(`/courses/${courseId}`);
                             } else if (enrollment) {
@@ -662,7 +662,7 @@ const LessonView = () => {
                   </div>
                 </div>
               </TabsContent>
-
+              
               <TabsContent value="structure" className="mt-6">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
                   <div className="md:col-span-3">
@@ -740,7 +740,7 @@ const LessonView = () => {
                       </div>
                     </div>
                   </div>
-
+                  
                   <div className="md:col-span-1">
                     <div className="bg-white rounded-xl border border-slate-200 p-5 mb-6 shadow-sm">
                       <h3 className="font-medium mb-4">Course Progress</h3>
@@ -758,9 +758,8 @@ const LessonView = () => {
                               ></div>
                             </div>
                           </div>
-
+                          
                           <div className="grid grid-cols-2 gap-2 text-center">
-```text
                             <div className="bg-slate-50 rounded-lg p-3">
                               <div className="text-2xl font-bold text-indigo-600">
                                 {currentLessonIndex + 1}
@@ -774,7 +773,7 @@ const LessonView = () => {
                               <div className="text-xs text-slate-500">Total Lessons</div>
                             </div>
                           </div>
-
+                          
                           {nextLesson && (
                             <div>
                               <div className="text-sm font-medium mb-2">Next Up:</div>
