@@ -322,6 +322,7 @@ const CourseEditor = () => {
         estimatedTime: formData.estimatedTime?.trim() || null,
         thumbnail: formData.thumbnail?.trim() || null,
         published: formData.published,
+        theme: 'galaxy', // Add the theme field that matches the schema
         lessonTheme: formData.lessonTheme || 'standard',
         authorId: user.id.toString(),
       };

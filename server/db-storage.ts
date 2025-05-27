@@ -182,6 +182,7 @@ export class DbStorage implements IStorage {
         estimatedTime: course.estimatedTime || null,
         thumbnail: course.thumbnail || null,
         published: course.published || false,
+        theme: course.theme || 'galaxy', // This maps to the theme column in the schema
         lessonTheme: course.lessonTheme || 'standard',
         rating: 0,
         enrollmentCount: 0,
