@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRoute, useLocation, Link } from 'wouter';
 import '../styles/editor.css';
 import { useToast } from '@/hooks/use-toast';
@@ -21,6 +21,8 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { queryClient } from '@/lib/queryClient';
 import ContentGenerator from '@/components/ai-tools/ContentGenerator';
+import RichTextEditor from '@/components/RichTextEditor';
+import MediaUploader from '@/components/MediaUploader';
 import {
   AlertCircle,
   ArrowLeft,
@@ -72,29 +74,30 @@ const generateId = () => `block_${Date.now()}_${Math.random().toString(36).subst
 const NewLessonEditor = () => {
   // Get route parameters - editing an existing lesson in a course
   const [matchEditRoute, editParams] = useRoute('/courses/:courseId/edit-lesson/:lessonId?');
-  
+
   const courseId = matchEditRoute ? parseInt(editParams.courseId) : null;
   const lessonId = matchEditRoute && editParams.lessonId ? parseInt(editParams.lessonId) : null;
-  
+
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { user, isAuthenticated } = useAuth();
-  
+
   // State for basic lesson information
   const [lessonTitle, setLessonTitle] = useState('');
   const [lessonDescription, setLessonDescription] = useState('');
-  
+
   // State for content blocks
   const [blocks, setBlocks] = useState<ContentBlock[]>([]);
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
   const selectedBlock = blocks.find(block => block.id === selectedBlockId);
-  
+
   // UI state
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [previewMode, setPreviewMode] = useState(false);
   const [isPublished, setIsPublished] = useState(false);
   const [activeTab, setActiveTab] = useState('editor'); // Added for tabbed interface
+  const [showMediaUploader, setShowMediaUploader] = useState<string | null>(null);
 
   // Fetch course data
   const { data: course, isLoading: isCourseLoading, error: courseError } = useQuery({
@@ -125,7 +128,7 @@ const NewLessonEditor = () => {
     if (lesson) {
       setLessonTitle(lesson.title);
       setLessonDescription(lesson.description || '');
-      
+
       // Check if content exists and has blocks
       if (lesson.content && lesson.content.blocks && Array.isArray(lesson.content.blocks)) {
         setBlocks(lesson.content.blocks);
@@ -160,7 +163,7 @@ const NewLessonEditor = () => {
           order: 0
         }]);
       }
-      
+
       setIsPublished(lesson.published || false);
     } else if (!isLessonLoading) {
       // New lesson, start with an empty text block
@@ -171,7 +174,7 @@ const NewLessonEditor = () => {
         order: 0
       }]);
     }
-    
+
     if (!isLessonLoading && !isCourseLoading) {
       setIsLoading(false);
     }
@@ -209,7 +212,7 @@ const NewLessonEditor = () => {
       content: getDefaultContentForType(type),
       order: blocks.length
     };
-    
+
     setBlocks([...blocks, newBlock]);
     setSelectedBlockId(newBlock.id);
   };
@@ -263,27 +266,27 @@ const NewLessonEditor = () => {
   // Handle drag-and-drop reordering
   const handleDragEnd = (result: any) => {
     if (!result.destination) return;
-    
+
     const items = Array.from(blocks);
     const [reorderedItem] = items.splice(result.source.index, 1);
     items.splice(result.destination.index, 0, reorderedItem);
-    
+
     // Update order property
     const updatedBlocks = items.map((block, index) => ({
       ...block,
       order: index
     }));
-    
+
     setBlocks(updatedBlocks);
   };
 
   // Save the lesson
   const handleSaveLesson = async () => {
     if (!courseId) return;
-    
+
     try {
       setIsSaving(true);
-      
+
       // Prepare lesson data
       const lessonData = {
         title: lessonTitle,
@@ -293,7 +296,7 @@ const NewLessonEditor = () => {
         published: isPublished,
         order: lesson?.order || 0
       };
-      
+
       // Save the lesson
       if (lessonId) {
         // Update existing lesson
@@ -302,22 +305,22 @@ const NewLessonEditor = () => {
         // Create new lesson
         await apiRequest('POST', '/api/lessons', lessonData);
       }
-      
+
       // Show success message
       toast({
         title: lessonId ? "Lesson Updated" : "Lesson Created",
         description: `Your lesson has been ${lessonId ? 'updated' : 'created'} successfully.`,
       });
-      
+
       // Invalidate relevant queries to refresh data
       queryClient.invalidateQueries({ queryKey: ['lessons', courseId] });
       if (lessonId) {
         queryClient.invalidateQueries({ queryKey: ['lesson', lessonId] });
       }
-      
+
       // Navigate back to course editor
       navigate(`/courses/${courseId}/edit`);
-      
+
     } catch (error) {
       console.error("Error saving lesson:", error);
       toast({
@@ -343,7 +346,7 @@ const NewLessonEditor = () => {
     // Simulate AI response after a delay
     setTimeout(() => {
       let generatedContent = '';
-      
+
       if (type === 'text') {
         generatedContent = `Here is some AI-generated content based on your prompt: "${prompt}"\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam in dui mauris. Vivamus hendrerit arcu sed erat molestie vehicula. Sed auctor neque eu tellus rhoncus ut eleifend nibh porttitor. Ut in nulla enim. Phasellus molestie magna non est bibendum non venenatis nisl tempor. Suspendisse dictum feugiat nisl ut dapibus. Mauris iaculis porttitor posuere. Praesent id metus massa, ut blandit odio.`;
       } else if (type === 'quiz') {
@@ -366,7 +369,7 @@ const NewLessonEditor = () => {
           ]
         });
       }
-      
+
       // Update block with generated content
       setBlocks(blocks.map(block => 
         block.id === blockId ? { 
@@ -378,7 +381,7 @@ const NewLessonEditor = () => {
           } 
         } : block
       ));
-      
+
       toast({
         title: "Content Generated",
         description: "AI has created content based on your prompt.",
@@ -442,7 +445,7 @@ const NewLessonEditor = () => {
         };
         setBlocks([...blocks, newBlock]);
       }
-      
+
       // Show success toast
       toast({
         title: "Content Added",
@@ -503,7 +506,7 @@ const NewLessonEditor = () => {
             </div>
           </CardContent>
         </Card>
-        
+
         {/* Content Generator Component */}
         <ContentGenerator 
           courseTitle={course?.title || ''}
@@ -518,7 +521,7 @@ const NewLessonEditor = () => {
   // Render a single content block
   const renderBlock = (block: ContentBlock) => {
     const isSelected = selectedBlockId === block.id;
-    
+
     return (
       <div 
         className={`content-block p-4 border rounded-md ${isSelected ? 'border-primary ring-2 ring-primary-100' : 'border-gray-200'}`}
@@ -536,7 +539,7 @@ const NewLessonEditor = () => {
               {block.type.charAt(0).toUpperCase() + block.type.slice(1)}
             </span>
           </div>
-          
+
           {!previewMode && (
             <Button 
               variant="ghost" 
@@ -551,31 +554,40 @@ const NewLessonEditor = () => {
             </Button>
           )}
         </div>
-        
+
         <div className="block-content">
           {renderBlockContent(block)}
         </div>
       </div>
     );
   };
-  
+
   // Render block content based on type
   const renderBlockContent = (block: ContentBlock) => {
     switch (block.type) {
       case 'text':
-        return previewMode ? (
-          <div className="prose max-w-none">
-            {block.content.text}
+        return (
+          <div className="space-y-3">
+            <Label htmlFor={`text-${block.id}`}>Content</Label>
+            <RichTextEditor
+              value={block.content.richText || [{ type: 'paragraph', children: [{ text: block.content.text || '' }] }]}
+              onChange={(value) => updateBlockContent(block.id, { richText: value, text: value.map(n => n.children?.map(c => c.text).join('') || '').join('\n') })}
+              placeholder="Enter your text content..."
+              className="min-h-[200px]"
+            />
+            <div className="mt-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowMediaUploader(block.id)}
+              >
+                <ImageIcon className="mr-2 h-4 w-4" />
+                Add Media
+              </Button>
+            </div>
           </div>
-        ) : (
-          <textarea
-            value={block.content.text}
-            onChange={(e) => updateBlockContent(block.id, { ...block.content, text: e.target.value })}
-            className="w-full min-h-[100px] p-2 border rounded-md"
-            placeholder="Enter text content here..."
-          />
         );
-        
+
       case 'image':
         return (
           <div className="text-center">
@@ -612,7 +624,7 @@ const NewLessonEditor = () => {
             )}
           </div>
         );
-        
+
       case 'video':
         return (
           <div className="text-center">
@@ -650,7 +662,7 @@ const NewLessonEditor = () => {
             )}
           </div>
         );
-        
+
       case 'quiz':
         if (previewMode) {
           return (
@@ -693,7 +705,7 @@ const NewLessonEditor = () => {
                   className="mt-1"
                 />
               </div>
-              
+
               <div>
                 <Label>Options</Label>
                 <div className="space-y-2 mt-1">
@@ -745,7 +757,7 @@ const NewLessonEditor = () => {
                     </div>
                   ))}
                 </div>
-                
+
                 <Button 
                   variant="outline" 
                   size="sm"
@@ -766,7 +778,7 @@ const NewLessonEditor = () => {
                   Add Option
                 </Button>
               </div>
-              
+
               <div>
                 <Label htmlFor={`explanation-${block.id}`}>Explanation (Optional)</Label>
                 <textarea
@@ -783,7 +795,7 @@ const NewLessonEditor = () => {
             </div>
           );
         }
-        
+
       case 'flashcards':
         if (previewMode) {
           return (
@@ -805,7 +817,7 @@ const NewLessonEditor = () => {
           return (
             <div className="space-y-4 border rounded-md p-4">
               <h3 className="font-medium">Flashcards</h3>
-              
+
               {block.content.cards.map((card: any, index: number) => (
                 <div key={card.id} className="border rounded-md p-3 space-y-2">
                   <div className="flex justify-between items-center">
@@ -827,7 +839,7 @@ const NewLessonEditor = () => {
                       <X size={14} />
                     </Button>
                   </div>
-                  
+
                   <div>
                     <Label htmlFor={`front-${card.id}`}>Front</Label>
                     <Input
@@ -845,7 +857,7 @@ const NewLessonEditor = () => {
                       className="mt-1"
                     />
                   </div>
-                  
+
                   <div>
                     <Label htmlFor={`back-${card.id}`}>Back</Label>
                     <Input
@@ -865,7 +877,7 @@ const NewLessonEditor = () => {
                   </div>
                 </div>
               ))}
-              
+
               <Button 
                 variant="outline" 
                 size="sm"
@@ -887,7 +899,7 @@ const NewLessonEditor = () => {
             </div>
           );
         }
-        
+
       case 'ai':
         return (
           <div className="space-y-4 border rounded-md p-4">
@@ -895,7 +907,7 @@ const NewLessonEditor = () => {
               <Sparkles size={16} className="mr-2" />
               <span className="text-sm font-medium">AI-Generated Content</span>
             </div>
-            
+
             {!previewMode && (
               <div>
                 <Label htmlFor={`prompt-${block.id}`}>Prompt</Label>
@@ -909,7 +921,7 @@ const NewLessonEditor = () => {
                   placeholder="Enter prompt for AI to generate content..."
                   className="w-full h-20 p-2 border rounded-md mt-1"
                 />
-                
+
                 <div className="flex space-x-2 mt-2">
                   <Button 
                     variant="secondary" 
@@ -930,7 +942,7 @@ const NewLessonEditor = () => {
                       </>
                     )}
                   </Button>
-                  
+
                   <Select 
                     value={block.content.type}
                     onValueChange={(value) => updateBlockContent(block.id, { 
@@ -950,7 +962,7 @@ const NewLessonEditor = () => {
                 </div>
               </div>
             )}
-            
+
             {block.content.generated && (
               <div className="border-t pt-3 mt-3">
                 <Label className="text-sm text-gray-500 mb-2">Generated Content</Label>
@@ -961,7 +973,7 @@ const NewLessonEditor = () => {
             )}
           </div>
         );
-        
+
       default:
         return (
           <div className="p-4 text-gray-500 text-center">
@@ -974,7 +986,7 @@ const NewLessonEditor = () => {
   // Render block settings panel
   const renderBlockSettings = () => {
     if (!selectedBlock) return null;
-    
+
     switch (selectedBlock.type) {
       case 'text':
         return (
@@ -993,7 +1005,7 @@ const NewLessonEditor = () => {
                   <option value="heading3">Heading 3</option>
                 </select>
               </div>
-              
+
               <div>
                 <Label>Formatting</Label>
                 <div className="flex space-x-1 mt-1">
@@ -1008,7 +1020,7 @@ const NewLessonEditor = () => {
                   </Button>
                 </div>
               </div>
-              
+
               <div>
                 <Label>Alignment</Label>
                 <div className="flex space-x-1 mt-1">
@@ -1023,7 +1035,7 @@ const NewLessonEditor = () => {
                   </Button>
                 </div>
               </div>
-              
+
               <div>
                 <Label>Lists</Label>
                 <div className="flex space-x-1 mt-1">
@@ -1038,7 +1050,7 @@ const NewLessonEditor = () => {
             </div>
           </div>
         );
-        
+
       case 'image':
         return (
           <div className="block-settings">
@@ -1055,7 +1067,7 @@ const NewLessonEditor = () => {
                   <option value="right">Right</option>
                 </select>
               </div>
-              
+
               <div>
                 <Label htmlFor="image-size">Size</Label>
                 <select
@@ -1068,7 +1080,7 @@ const NewLessonEditor = () => {
                   <option value="full">Full Width</option>
                 </select>
               </div>
-              
+
               <div>
                 <Label>Upload Image</Label>
                 <div className="mt-1 p-3 border-2 border-dashed rounded text-center">
@@ -1079,7 +1091,7 @@ const NewLessonEditor = () => {
             </div>
           </div>
         );
-        
+
       case 'video':
         return (
           <div className="block-settings">
@@ -1096,7 +1108,7 @@ const NewLessonEditor = () => {
                   <option value="upload">Upload Video</option>
                 </select>
               </div>
-              
+
               <div>
                 <Label htmlFor="video-start">Start Time (seconds)</Label>
                 <Input 
@@ -1106,7 +1118,7 @@ const NewLessonEditor = () => {
                   placeholder="0"
                 />
               </div>
-              
+
               <div>
                 <Label>Autoplay</Label>
                 <div className="flex items-center space-x-2 mt-1">
@@ -1117,7 +1129,7 @@ const NewLessonEditor = () => {
             </div>
           </div>
         );
-        
+
       case 'quiz':
         return (
           <div className="block-settings">
@@ -1134,7 +1146,7 @@ const NewLessonEditor = () => {
                   <option value="matching">Matching</option>
                 </select>
               </div>
-              
+
               <div>
                 <Label htmlFor="quiz-points">Points</Label>
                 <Input 
@@ -1144,7 +1156,7 @@ const NewLessonEditor = () => {
                   placeholder="1"
                 />
               </div>
-              
+
               <div>
                 <Label>Options</Label>
                 <div className="flex items-center space-x-2 mt-1">
@@ -1152,7 +1164,7 @@ const NewLessonEditor = () => {
                   <label htmlFor="shuffle-options" className="text-sm">Shuffle answer options</label>
                 </div>
               </div>
-              
+
               <div>
                 <Button variant="outline" size="sm" className="w-full">
                   <Sparkles size={14} className="mr-1" />
@@ -1162,7 +1174,7 @@ const NewLessonEditor = () => {
             </div>
           </div>
         );
-        
+
       case 'flashcards':
         return (
           <div className="block-settings">
@@ -1178,7 +1190,7 @@ const NewLessonEditor = () => {
                   <option value="slide">Slide Cards</option>
                 </select>
               </div>
-              
+
               <div>
                 <Label>Options</Label>
                 <div className="flex flex-col space-y-2 mt-1">
@@ -1192,7 +1204,7 @@ const NewLessonEditor = () => {
                   </div>
                 </div>
               </div>
-              
+
               <div>
                 <Button variant="outline" size="sm" className="w-full">
                   <Sparkles size={14} className="mr-1" />
@@ -1202,7 +1214,7 @@ const NewLessonEditor = () => {
             </div>
           </div>
         );
-        
+
       case 'ai':
         return (
           <div className="block-settings">
@@ -1219,7 +1231,7 @@ const NewLessonEditor = () => {
                   <option value="precise">Precise</option>
                 </select>
               </div>
-              
+
               <div>
                 <Label htmlFor="ai-length">Content Length</Label>
                 <select
@@ -1231,7 +1243,7 @@ const NewLessonEditor = () => {
                   <option value="long">Long</option>
                 </select>
               </div>
-              
+
               <div>
                 <Label>Suggestion Templates</Label>
                 <div className="space-y-2 mt-1">
@@ -1249,7 +1261,7 @@ const NewLessonEditor = () => {
             </div>
           </div>
         );
-        
+
       default:
         return null;
     }
@@ -1348,7 +1360,7 @@ const NewLessonEditor = () => {
             </Button>
           </div>
         </div>
-        
+
         {!previewMode && activeTab === 'editor' && (
           <div className="mt-6">
             <div className="mb-4">
@@ -1375,7 +1387,7 @@ const NewLessonEditor = () => {
           </div>
         )}
       </div>
-      
+
       {/* Main Content */}
       <div className="editor-grid grid grid-cols-1 lg:grid-cols-12 gap-6">
         {activeTab === 'ai-tools' ? (
@@ -1428,9 +1440,9 @@ const NewLessonEditor = () => {
                   <Layers className="mr-2 h-4 w-4" />
                   Flashcards
                 </Button>
-                
+
                 <Separator className="my-4" />
-                
+
                 <Button 
                   variant="secondary" 
                   className="w-full"
@@ -1441,7 +1453,7 @@ const NewLessonEditor = () => {
                 </Button>
               </aside>
             )}
-            
+
             {/* Main Content Editor */}
             <main className={`content-area ${previewMode ? 'lg:col-span-12' : 'lg:col-span-7'}`}>
               {previewMode && (
@@ -1453,7 +1465,7 @@ const NewLessonEditor = () => {
                   <Separator className="my-4" />
                 </div>
               )}
-              
+
               <DragDropContext onDragEnd={handleDragEnd}>
                 <Droppable droppableId="lesson-blocks" isDropDisabled={previewMode}>
                   {(provided) => (
@@ -1493,7 +1505,7 @@ const NewLessonEditor = () => {
                   )}
                 </Droppable>
               </DragDropContext>
-              
+
               {!previewMode && blocks.length === 0 && (
                 <div className="text-center py-12 border-2 border-dashed rounded-md">
                   <p className="text-gray-500">
@@ -1501,7 +1513,7 @@ const NewLessonEditor = () => {
                   </p>
                 </div>
               )}
-              
+
               {!previewMode && (
                 <div className="mt-6 text-center">
                   <Button 
@@ -1514,7 +1526,7 @@ const NewLessonEditor = () => {
                 </div>
               )}
             </main>
-            
+
             {/* Right Sidebar - Block Settings */}
             {!previewMode && (
               <aside className="settings-panel lg:col-span-3 border rounded-md p-4 bg-gray-50 h-fit sticky top-4">
@@ -1524,7 +1536,7 @@ const NewLessonEditor = () => {
                     <SlidersHorizontal size={14} />
                   </Button>
                 </div>
-                
+
                 {selectedBlock ? (
                   renderBlockSettings()
                 ) : (
@@ -1538,7 +1550,7 @@ const NewLessonEditor = () => {
           </>
         )}
       </div>
-      
+
       {/* Footer Actions */}
       <div className="editor-footer mt-8 flex justify-end space-x-3">
         <Button
@@ -1564,6 +1576,23 @@ const NewLessonEditor = () => {
           )}
         </Button>
       </div>
+       {showMediaUploader && (
+        <MediaUploader
+          isOpen={!!showMediaUploader}
+          onClose={() => setShowMediaUploader(null)}
+          onMediaUploaded={(url) => {
+            // Assuming you want to insert the image into the text block
+            if (selectedBlock && selectedBlock.type === 'text') {
+              const newContent = {
+                ...selectedBlock.content,
+                text: `${selectedBlock.content.text || ''} <img src="${url}" alt="Uploaded Image" />`,
+              };
+              updateBlockContent(selectedBlock.id, newContent);
+            }
+            setShowMediaUploader(null);
+          }}
+        />
+      )}
     </div>
   );
 };

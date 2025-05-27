@@ -53,20 +53,24 @@ export const categories = pgTable("categories", {
 });
 
 // Courses table
-export const courses = pgTable("courses", {
-  id: serial("id").primaryKey(),
-  title: text("title").notNull(),
-  description: text("description").notNull(),
-  authorId: varchar("author_id").notNull().references(() => users.id),
-  thumbnail: text("thumbnail"),
-  categoryId: integer("category_id").notNull().references(() => categories.id),
-  price: integer("price").notNull().default(0),
-  rating: integer("rating").notNull().default(0),
-  enrollmentCount: integer("enrollment_count").notNull().default(0),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
-  published: boolean("published").notNull().default(false),
-  estimatedTime: text("estimated_time"),
+export const courses = pgTable('courses', {
+  id: serial('id').primaryKey(),
+  title: varchar('title', { length: 255 }).notNull(),
+  description: text('description').notNull(),
+  categoryId: integer('category_id').notNull().references(() => categories.id),
+  authorId: varchar('author_id', { length: 255 }).notNull(),
+  price: integer('price').notNull().default(0),
+  estimatedTime: varchar('estimated_time', { length: 100 }),
+  thumbnail: text('thumbnail'),
+  published: boolean('published').notNull().default(false),
+  theme: varchar('theme', { length: 50 }).notNull().default('galaxy'),
+  rating: integer('rating').notNull().default(0),
+  enrollmentCount: integer('enrollment_count').notNull().default(0),
+  hashtags: text('hashtags').array().default({}),
+  lessonTheme: varchar('lesson_theme', { length: 50 }).default('standard'),
+  currentVersion: integer('current_version').notNull().default(1),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
 
 // Lessons table
@@ -78,6 +82,57 @@ export const lessons = pgTable("lessons", {
   order: integer("order").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  hashtags: text("hashtags").array().default({}),
+  currentVersion: integer("current_version").notNull().default(1),
+});
+
+// Course versions table for tracking changes
+export const courseVersions = pgTable("course_versions", {
+  id: serial("id").primaryKey(),
+  courseId: integer("course_id").notNull().references(() => courses.id),
+  version: integer("version").notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  thumbnail: text("thumbnail"),
+  categoryId: integer("category_id").notNull(),
+  price: integer("price").notNull().default(0),
+  published: boolean("published").notNull().default(false),
+  estimatedTime: text("estimated_time"),
+  hashtags: text("hashtags").array().default({}),
+  lessonTheme: text("lesson_theme").default('standard'),
+  changes: jsonb("changes"), // JSON describing what changed
+  changeNote: text("change_note"), // User-provided description of changes
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Lesson versions table for tracking changes
+export const lessonVersions = pgTable("lesson_versions", {
+  id: serial("id").primaryKey(),
+  lessonId: integer("lesson_id").notNull().references(() => lessons.id),
+  version: integer("version").notNull(),
+  title: text("title").notNull(),
+  content: json("content").notNull(),
+  order: integer("order").notNull(),
+  hashtags: text("hashtags").array().default({}),
+  changes: jsonb("changes"), // JSON describing what changed
+  changeNote: text("change_note"), // User-provided description of changes
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Media files table
+export const mediaFiles = pgTable("media_files", {
+  id: serial("id").primaryKey(),
+  filename: text("filename").notNull(),
+  originalName: text("original_name").notNull(),
+  mimeType: text("mime_type").notNull(),
+  size: integer("size").notNull(), // in bytes
+  url: text("url").notNull(),
+  uploadedBy: varchar("uploaded_by").notNull().references(() => users.id),
+  courseId: integer("course_id").references(() => courses.id), // Optional: associate with specific course
+  lessonId: integer("lesson_id").references(() => lessons.id), // Optional: associate with specific lesson
+  createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
 // Enrollments table
@@ -230,12 +285,29 @@ export const insertCourseSchema = createInsertSchema(courses).omit({
   updatedAt: true,
   enrollmentCount: true,
   rating: true,
+  currentVersion: true,
 });
 
 export const insertLessonSchema = createInsertSchema(lessons).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+  currentVersion: true,
+});
+
+export const insertCourseVersionSchema = createInsertSchema(courseVersions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertLessonVersionSchema = createInsertSchema(lessonVersions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertMediaFileSchema = createInsertSchema(mediaFiles).omit({
+  id: true,
+  createdAt: true,
 });
 
 export const insertEnrollmentSchema = createInsertSchema(enrollments).omit({
@@ -300,6 +372,15 @@ export type InsertCourse = z.infer<typeof insertCourseSchema>;
 
 export type Lesson = typeof lessons.$inferSelect;
 export type InsertLesson = z.infer<typeof insertLessonSchema>;
+
+export type CourseVersion = typeof courseVersions.$inferSelect;
+export type InsertCourseVersion = z.infer<typeof insertCourseVersionSchema>;
+
+export type LessonVersion = typeof lessonVersions.$inferSelect;
+export type InsertLessonVersion = z.infer<typeof insertLessonVersionSchema>;
+
+export type MediaFile = typeof mediaFiles.$inferSelect;
+export type InsertMediaFile = z.infer<typeof insertMediaFileSchema>;
 
 export type Enrollment = typeof enrollments.$inferSelect;
 export type InsertEnrollment = z.infer<typeof insertEnrollmentSchema>;

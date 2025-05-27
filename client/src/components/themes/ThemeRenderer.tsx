@@ -24,7 +24,9 @@ const ThemeRenderer: React.FC<ThemeRendererProps> = ({
   userProgress,
   unlockAllLessons = false
 }) => {
-  const { theme } = useTheme();
+  // Use course-specific theme if available, fallback to global theme
+  const { theme: globalTheme } = useTheme();
+  const theme = course?.theme || globalTheme;
   
   // Don't render if no lessons or course
   if (!lessons?.length || !course?.id) {

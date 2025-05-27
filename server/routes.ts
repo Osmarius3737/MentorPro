@@ -26,16 +26,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api", apiRouter);
 
   // USER ROUTES
-  
+
   // Auth user endpoint (keeping for backward compatibility)
   apiRouter.get("/auth/user", async (req: Request, res: Response) => {
     console.log("Auth user endpoint called");
     console.log("Is authenticated:", req.isAuthenticated());
-    
+
     if (!req.isAuthenticated() || !req.user) {
       return res.status(401).json({ message: "Unauthorized" });
     }
-    
+
     try {
       // The user object is already in the session
       return res.status(200).json(req.user);
@@ -44,18 +44,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(500).json({ message: "Internal server error" });
     }
   });
-  
+
   // Note: The /api/user endpoint is defined in auth.ts
 
   apiRouter.get("/users/:id", async (req: Request, res: Response) => {
     try {
       const userId = req.params.id;
       const user = await storage.getUser(userId);
-      
+
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
-      
+
       res.status(200).json(user);
     } catch (error) {
       console.error("Error fetching user:", error);
@@ -67,19 +67,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.params.id;
       const userData = req.body;
-      
+
       // Verify that the authenticated user is updating their own profile
       const authenticatedUserId = req.user?.id;
       if (userId !== authenticatedUserId) {
         return res.status(403).json({ message: "Not authorized to update this user" });
       }
-      
+
       const updatedUser = await storage.updateUser(userId, userData);
-      
+
       if (!updatedUser) {
         return res.status(404).json({ message: "User not found" });
       }
-      
+
       res.status(200).json(updatedUser);
     } catch (error) {
       console.error("Error updating user:", error);
@@ -101,11 +101,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const categoryId = parseInt(req.params.id);
       const category = await storage.getCategoryById(categoryId);
-      
+
       if (!category) {
         return res.status(404).json({ message: "Category not found" });
       }
-      
+
       res.status(200).json(category);
     } catch (error) {
       res.status(500).json({ message: "Error fetching category" });
@@ -131,7 +131,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const published = req.query.published === "true" ? true : 
                         req.query.published === "false" ? false : 
                         undefined;
-      
+
       const courses = await storage.getAllCourses(published);
       res.status(200).json(courses);
     } catch (error) {
@@ -145,7 +145,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const published = req.query.published === "true" ? true : 
                         req.query.published === "false" ? false : 
                         undefined;
-      
+
       const courses = await storage.getCoursesByCategory(categoryId, published);
       res.status(200).json(courses);
     } catch (error) {
@@ -170,18 +170,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const courseId = parseInt(req.params.id);
       const course = await storage.getCourseById(courseId);
-      
+
       if (!course) {
         return res.status(404).json({ message: "Course not found" });
       }
-      
+
       res.status(200).json(course);
     } catch (error) {
       res.status(500).json({ message: "Error fetching course" });
     }
   });
 
-  apiRouter.post("/courses", async (req: Request, res: Response) => {
+  apiRouter.post("/courses", requireAuth, async (req: Request, res: Response) => {
     try {
       const courseData = insertCourseSchema.parse(req.body);
       const course = await storage.createCourse(courseData);
@@ -194,16 +194,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  apiRouter.put("/courses/:id", async (req: Request, res: Response) => {
+  apiRouter.put("/courses/:id", requireAuth, async (req: Request, res: Response) => {
     try {
       const courseId = parseInt(req.params.id);
       const courseData = req.body;
       const updatedCourse = await storage.updateCourse(courseId, courseData);
-      
+
       if (!updatedCourse) {
         return res.status(404).json({ message: "Course not found" });
       }
-      
+
       res.status(200).json(updatedCourse);
     } catch (error) {
       res.status(500).json({ message: "Error updating course" });
@@ -213,16 +213,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.delete("/courses/:id", async (req: Request, res: Response) => {
     try {
       const courseId = parseInt(req.params.id);
-      
+
       // First, check if the course exists
       const course = await storage.getCourseById(courseId);
       if (!course) {
         return res.status(404).json({ message: "Course not found" });
       }
-      
+
       // If course exists, proceed with deletion
       const success = await storage.deleteCourse(courseId);
-      
+
       res.status(204).send();
     } catch (error) {
       console.error("Course deletion error:", error);
@@ -247,17 +247,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.get("/lessons/:id", async (req: Request, res: Response) => {
     try {
       const lessonId = parseInt(req.params.id);
-      
+
       if (isNaN(lessonId)) {
         return res.status(400).json({ message: "Invalid lesson ID" });
       }
-      
+
       const lesson = await storage.getLessonById(lessonId);
-      
+
       if (!lesson) {
         return res.status(404).json({ message: "Lesson not found" });
       }
-      
+
       res.status(200).json(lesson);
     } catch (error) {
       console.error("Error fetching lesson:", error);
@@ -283,11 +283,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const lessonId = parseInt(req.params.id);
       const lessonData = req.body;
       const updatedLesson = await storage.updateLesson(lessonId, lessonData);
-      
+
       if (!updatedLesson) {
         return res.status(404).json({ message: "Lesson not found" });
       }
-      
+
       res.status(200).json(updatedLesson);
     } catch (error) {
       res.status(500).json({ message: "Error updating lesson" });
@@ -298,11 +298,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const lessonId = parseInt(req.params.id);
       const success = await storage.deleteLesson(lessonId);
-      
+
       if (!success) {
         return res.status(404).json({ message: "Lesson not found" });
       }
-      
+
       res.status(204).send();
     } catch (error) {
       res.status(500).json({ message: "Error deleting lesson" });
@@ -325,11 +325,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.params.userId;
       const courseId = parseInt(req.params.courseId);
       const enrollment = await storage.getEnrollmentByCourseAndUser(courseId, userId);
-      
+
       if (!enrollment) {
         return res.status(404).json({ message: "Enrollment not found" });
       }
-      
+
       res.status(200).json(enrollment);
     } catch (error) {
       res.status(500).json({ message: "Error fetching enrollment" });
@@ -339,38 +339,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.post("/enrollments", async (req: Request, res: Response) => {
     try {
       const enrollmentData = insertEnrollmentSchema.parse(req.body);
-      
+
       // Check if user already enrolled
       const existingEnrollment = await storage.getEnrollmentByCourseAndUser(
         enrollmentData.courseId, 
         enrollmentData.userId
       );
-      
+
       if (existingEnrollment) {
         return res.status(400).json({ message: "User already enrolled in this course" });
       }
-      
+
       // Check if course exists and get price
       const course = await storage.getCourseById(enrollmentData.courseId);
       if (!course) {
         return res.status(404).json({ message: "Course not found" });
       }
-      
+
       // Check if user has enough currency
       const user = await storage.getUser(enrollmentData.userId);
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
-      
+
       if (user.currency < course.price) {
         return res.status(400).json({ message: "Insufficient currency" });
       }
-      
+
       // Deduct currency from user if course is not free
       if (course.price > 0) {
         await storage.updateUserCurrency(user.id, -course.price);
       }
-      
+
       // Create enrollment
       const enrollment = await storage.createEnrollment(enrollmentData);
       res.status(201).json(enrollment);
@@ -386,17 +386,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const enrollmentId = parseInt(req.params.id);
       const { progress } = req.body;
-      
+
       if (typeof progress !== 'number' || progress < 0 || progress > 100) {
         return res.status(400).json({ message: "Progress must be a number between 0 and 100" });
       }
-      
+
       const updatedEnrollment = await storage.updateEnrollmentProgress(enrollmentId, progress);
-      
+
       if (!updatedEnrollment) {
         return res.status(404).json({ message: "Enrollment not found" });
       }
-      
+
       res.status(200).json(updatedEnrollment);
     } catch (error) {
       res.status(500).json({ message: "Error updating enrollment progress" });
@@ -407,17 +407,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const enrollmentId = parseInt(req.params.id);
       const updatedEnrollment = await storage.completeEnrollment(enrollmentId);
-      
+
       if (!updatedEnrollment) {
         return res.status(404).json({ message: "Enrollment not found" });
       }
-      
+
       // Award currency to user for completing course
       const user = await storage.getUser(updatedEnrollment.userId);
       if (user) {
         await storage.updateUserCurrency(user.id, 100); // Award 100 currency for completion
       }
-      
+
       res.status(200).json(updatedEnrollment);
     } catch (error) {
       res.status(500).json({ message: "Error completing enrollment" });
@@ -430,11 +430,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.params.userId;
       const lessonId = parseInt(req.params.lessonId);
       const progress = await storage.getLessonProgressByUser(userId, lessonId);
-      
+
       if (!progress) {
         return res.status(404).json({ message: "Lesson progress not found" });
       }
-      
+
       res.status(200).json(progress);
     } catch (error) {
       res.status(500).json({ message: "Error fetching lesson progress" });
@@ -444,17 +444,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.post("/lesson-progress", async (req: Request, res: Response) => {
     try {
       const progressData = insertLessonProgressSchema.parse(req.body);
-      
+
       // Check if progress already exists
       const existingProgress = await storage.getLessonProgressByUser(
         progressData.userId as string, 
         progressData.lessonId
       );
-      
+
       if (existingProgress) {
         return res.status(400).json({ message: "Progress already recorded for this lesson" });
       }
-      
+
       const progress = await storage.createLessonProgress(progressData);
       res.status(201).json(progress);
     } catch (error) {
@@ -469,21 +469,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const progressId = parseInt(req.params.id);
       const { completed, rating } = req.body;
-      
+
       if (typeof completed !== 'boolean') {
         return res.status(400).json({ message: "Completed status is required" });
       }
-      
+
       if (rating !== undefined && (typeof rating !== 'number' || rating < 1 || rating > 5)) {
         return res.status(400).json({ message: "Rating must be a number between 1 and 5" });
       }
-      
+
       const updatedProgress = await storage.updateLessonProgress(progressId, completed, rating);
-      
+
       if (!updatedProgress) {
         return res.status(404).json({ message: "Lesson progress not found" });
       }
-      
+
       // Award currency when completing a lesson
       if (completed && !updatedProgress.completed) {
         const userId = updatedProgress.userId;
@@ -492,7 +492,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await storage.updateUserCurrency(userId, 10); // Award 10 currency for completing a lesson
         }
       }
-      
+
       res.status(200).json(updatedProgress);
     } catch (error) {
       res.status(500).json({ message: "Error updating lesson progress" });
@@ -500,13 +500,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // COMMUNITY POST ROUTES
-  
+
   // Get all community posts with optional pagination
   apiRouter.get("/community/posts", async (req: Request, res: Response) => {
     try {
       const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
       const offset = req.query.offset ? parseInt(req.query.offset as string) : undefined;
-      
+
       const posts = await storage.getAllCommunityPosts(limit, offset);
       res.status(200).json(posts);
     } catch (error) {
@@ -514,14 +514,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error fetching community posts" });
     }
   });
-  
+
   // Get posts by category
   apiRouter.get("/community/posts/category/:categoryId", async (req: Request, res: Response) => {
     try {
       const categoryId = parseInt(req.params.categoryId);
       const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
       const offset = req.query.offset ? parseInt(req.query.offset as string) : undefined;
-      
+
       const posts = await storage.getCommunityPostsByCategory(categoryId, limit, offset);
       res.status(200).json(posts);
     } catch (error) {
@@ -529,14 +529,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error fetching posts by category" });
     }
   });
-  
+
   // Get posts by course
   apiRouter.get("/community/posts/course/:courseId", async (req: Request, res: Response) => {
     try {
       const courseId = parseInt(req.params.courseId);
       const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
       const offset = req.query.offset ? parseInt(req.query.offset as string) : undefined;
-      
+
       const posts = await storage.getCommunityPostsByCourse(courseId, limit, offset);
       res.status(200).json(posts);
     } catch (error) {
@@ -544,14 +544,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error fetching posts by course" });
     }
   });
-  
+
   // Get posts by user
   apiRouter.get("/community/posts/user/:userId", async (req: Request, res: Response) => {
     try {
       const userId = req.params.userId;
       const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
       const offset = req.query.offset ? parseInt(req.query.offset as string) : undefined;
-      
+
       const posts = await storage.getCommunityPostsByUser(userId, limit, offset);
       res.status(200).json(posts);
     } catch (error) {
@@ -559,26 +559,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error fetching posts by user" });
     }
   });
-  
+
   // Get a specific post by ID
   apiRouter.get("/community/posts/:id", async (req: Request, res: Response) => {
     try {
       const postId = parseInt(req.params.id);
       const post = await storage.getCommunityPostById(postId);
-      
+
       if (!post) {
         return res.status(404).json({ message: "Post not found" });
       }
-      
+
       // Increment view count
       await storage.incrementPostViews(postId);
-      
+
       // Get tags for this post
       const tags = await storage.getTagsByPost(postId);
-      
+
       // Get comments for this post
       const comments = await storage.getCommentsByPost(postId);
-      
+
       res.status(200).json({
         ...post,
         tags,
@@ -589,31 +589,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error fetching post" });
     }
   });
-  
+
   // Create a new post
   apiRouter.post("/community/posts", requireAuth, async (req: Request, res: Response) => {
     try {
       const postData = insertCommunityPostSchema.parse(req.body);
       const post = await storage.createCommunityPost(postData);
-      
+
       // Handle tags if provided
       if (req.body.tags && Array.isArray(req.body.tags)) {
         for (const tagName of req.body.tags) {
           // Find or create the tag
           let tag = (await storage.getAllTags()).find(t => t.name.toLowerCase() === tagName.toLowerCase());
-          
+
           if (!tag) {
             tag = await storage.createTag({ name: tagName });
           }
-          
+
           // Add tag to post
           await storage.addTagToPost(post.id, tag.id);
         }
       }
-      
+
       // Award currency for creating a post
       await storage.updateUserCurrency(postData.userId, 5);
-      
+
       res.status(201).json(post);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -623,22 +623,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error creating post" });
     }
   });
-  
+
   // Update a post
   apiRouter.put("/community/posts/:id", requireAuth, async (req: Request, res: Response) => {
     try {
       const postId = parseInt(req.params.id);
       const post = await storage.getCommunityPostById(postId);
-      
+
       if (!post) {
         return res.status(404).json({ message: "Post not found" });
       }
-      
+
       // Check if user is the author
       if (req.user?.id !== post.userId) {
         return res.status(403).json({ message: "Not authorized to update this post" });
       }
-      
+
       const updatedPost = await storage.updateCommunityPost(postId, req.body);
       res.status(200).json(updatedPost);
     } catch (error) {
@@ -646,22 +646,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error updating post" });
     }
   });
-  
+
   // Delete a post
   apiRouter.delete("/community/posts/:id", requireAuth, async (req: Request, res: Response) => {
     try {
       const postId = parseInt(req.params.id);
       const post = await storage.getCommunityPostById(postId);
-      
+
       if (!post) {
         return res.status(404).json({ message: "Post not found" });
       }
-      
+
       // Check if user is the author or an admin
       if (req.user?.id !== post.userId && req.user?.role !== 'admin') {
         return res.status(403).json({ message: "Not authorized to delete this post" });
       }
-      
+
       await storage.deleteCommunityPost(postId);
       res.status(204).send();
     } catch (error) {
@@ -669,18 +669,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error deleting post" });
     }
   });
-  
+
   // COMMENT ROUTES
-  
+
   // Create a new comment
   apiRouter.post("/community/comments", requireAuth, async (req: Request, res: Response) => {
     try {
       const commentData = insertCommunityCommentSchema.parse(req.body);
       const comment = await storage.createComment(commentData);
-      
+
       // Award currency for commenting
       await storage.updateUserCurrency(commentData.userId, 2);
-      
+
       res.status(201).json(comment);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -690,22 +690,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error creating comment" });
     }
   });
-  
+
   // Update a comment
   apiRouter.put("/community/comments/:id", requireAuth, async (req: Request, res: Response) => {
     try {
       const commentId = parseInt(req.params.id);
       const comment = await storage.getCommentById(commentId);
-      
+
       if (!comment) {
         return res.status(404).json({ message: "Comment not found" });
       }
-      
+
       // Check if user is the author
       if (req.user?.id !== comment.userId) {
         return res.status(403).json({ message: "Not authorized to update this comment" });
       }
-      
+
       const updatedComment = await storage.updateComment(commentId, req.body);
       res.status(200).json(updatedComment);
     } catch (error) {
@@ -713,22 +713,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error updating comment" });
     }
   });
-  
+
   // Delete a comment
   apiRouter.delete("/community/comments/:id", requireAuth, async (req: Request, res: Response) => {
     try {
       const commentId = parseInt(req.params.id);
       const comment = await storage.getCommentById(commentId);
-      
+
       if (!comment) {
         return res.status(404).json({ message: "Comment not found" });
       }
-      
+
       // Check if user is the author or an admin
       if (req.user?.id !== comment.userId && req.user?.role !== 'admin') {
         return res.status(403).json({ message: "Not authorized to delete this comment" });
       }
-      
+
       await storage.deleteComment(commentId);
       res.status(204).send();
     } catch (error) {
@@ -736,43 +736,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error deleting comment" });
     }
   });
-  
+
   // Mark comment as accepted answer
   apiRouter.put("/community/comments/:id/accept", requireAuth, async (req: Request, res: Response) => {
     try {
       const commentId = parseInt(req.params.id);
       const comment = await storage.getCommentById(commentId);
-      
+
       if (!comment) {
         return res.status(404).json({ message: "Comment not found" });
       }
-      
+
       // Get the post to check if user is the author
       const post = await storage.getCommunityPostById(comment.postId);
-      
+
       if (!post) {
         return res.status(404).json({ message: "Post not found" });
       }
-      
+
       // Only post author or admin can mark a comment as accepted
       if (req.user?.id !== post.userId && req.user?.role !== 'admin') {
         return res.status(403).json({ message: "Not authorized to accept this answer" });
       }
-      
+
       const updatedComment = await storage.markCommentAsAccepted(commentId);
-      
+
       // Award currency to comment author for accepted answer
       await storage.updateUserCurrency(comment.userId, 10);
-      
+
       res.status(200).json(updatedComment);
     } catch (error) {
       console.error("Error accepting comment:", error);
       res.status(500).json({ message: "Error accepting comment" });
     }
   });
-  
+
   // TAG ROUTES
-  
+
   // Get all tags
   apiRouter.get("/community/tags", async (_req: Request, res: Response) => {
     try {
@@ -783,7 +783,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error fetching tags" });
     }
   });
-  
+
   // Create a new tag (admin only)
   apiRouter.post("/community/tags", requireAuth, async (req: Request, res: Response) => {
     try {
@@ -791,7 +791,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (req.user?.role !== 'admin') {
         return res.status(403).json({ message: "Only administrators can create tags" });
       }
-      
+
       const tagData = insertCommunityTagSchema.parse(req.body);
       const tag = await storage.createTag(tagData);
       res.status(201).json(tag);
@@ -803,24 +803,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error creating tag" });
     }
   });
-  
+
   // Add tag to post
   apiRouter.post("/community/posts/:postId/tags/:tagId", requireAuth, async (req: Request, res: Response) => {
     try {
       const postId = parseInt(req.params.postId);
       const tagId = parseInt(req.params.tagId);
-      
+
       const post = await storage.getCommunityPostById(postId);
-      
+
       if (!post) {
         return res.status(404).json({ message: "Post not found" });
       }
-      
+
       // Only post author can add tags
       if (req.user?.id !== post.userId) {
         return res.status(403).json({ message: "Not authorized to add tags to this post" });
       }
-      
+
       const postTag = await storage.addTagToPost(postId, tagId);
       res.status(201).json(postTag);
     } catch (error) {
@@ -828,24 +828,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error adding tag to post" });
     }
   });
-  
+
   // Remove tag from post
   apiRouter.delete("/community/posts/:postId/tags/:tagId", requireAuth, async (req: Request, res: Response) => {
     try {
       const postId = parseInt(req.params.postId);
       const tagId = parseInt(req.params.tagId);
-      
-      const post = await storage.getCommunityPostById(postId);
-      
+
+      const post =await storage.getCommunityPostById(postId);
+
       if (!post) {
         return res.status(404).json({ message: "Post not found" });
       }
-      
+
       // Only post author or admin can remove tags
       if (req.user?.id !== post.userId && req.user?.role !== 'admin') {
         return res.status(403).json({ message: "Not authorized to remove tags from this post" });
       }
-      
+
       await storage.removeTagFromPost(postId, tagId);
       res.status(204).send();
     } catch (error) {
@@ -853,34 +853,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error removing tag from post" });
     }
   });
-  
+
   // INTERACTION ROUTES
-  
+
   // Add post interaction (upvote, bookmark, etc.)
   apiRouter.post("/community/posts/:postId/interactions", requireAuth, async (req: Request, res: Response) => {
     try {
       const postId = parseInt(req.params.postId);
       const userId = req.user?.id as string;
       const { type } = req.body;
-      
+
       if (!type || typeof type !== 'string') {
         return res.status(400).json({ message: "Interaction type is required" });
       }
-      
+
       // Check if interaction already exists
       const existingInteractions = await storage.getPostInteractions(postId, type);
       const hasInteraction = existingInteractions.some(interaction => interaction.userId === userId);
-      
+
       if (hasInteraction) {
         return res.status(400).json({ message: `You have already ${type}d this post` });
       }
-      
+
       const interaction = await storage.addPostInteraction({
         userId,
         postId,
         type
       });
-      
+
       // If upvoting, award currency to post author
       if (type === 'upvote') {
         const post = await storage.getCommunityPostById(postId);
@@ -888,21 +888,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await storage.updateUserCurrency(post.userId, 1);
         }
       }
-      
+
       res.status(201).json(interaction);
     } catch (error) {
       console.error("Error adding post interaction:", error);
       res.status(500).json({ message: "Error adding post interaction" });
     }
   });
-  
+
   // Remove post interaction
   apiRouter.delete("/community/posts/:postId/interactions/:type", requireAuth, async (req: Request, res: Response) => {
     try {
       const postId = parseInt(req.params.postId);
       const userId = req.user?.id as string;
       const { type } = req.params;
-      
+
       await storage.removePostInteraction(userId, postId, type);
       res.status(204).send();
     } catch (error) {
@@ -910,24 +910,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error removing post interaction" });
     }
   });
-  
+
   // Add comment interaction (upvote)
   apiRouter.post("/community/comments/:commentId/interactions", requireAuth, async (req: Request, res: Response) => {
     try {
       const commentId = parseInt(req.params.commentId);
       const userId = req.user?.id as string;
       const { type } = req.body;
-      
+
       if (!type || typeof type !== 'string') {
         return res.status(400).json({ message: "Interaction type is required" });
       }
-      
+
       const interaction = await storage.addCommentInteraction({
         userId,
         commentId,
         type
       });
-      
+
       // If upvoting, award currency to comment author
       if (type === 'upvote') {
         const comment = await storage.getCommentById(commentId);
@@ -935,21 +935,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await storage.updateUserCurrency(comment.userId, 1);
         }
       }
-      
+
       res.status(201).json(interaction);
     } catch (error) {
       console.error("Error adding comment interaction:", error);
       res.status(500).json({ message: "Error adding comment interaction" });
     }
   });
-  
+
   // Remove comment interaction
   apiRouter.delete("/community/comments/:commentId/interactions/:type", requireAuth, async (req: Request, res: Response) => {
     try {
       const commentId = parseInt(req.params.commentId);
       const userId = req.user?.id as string;
       const { type } = req.params;
-      
+
       await storage.removeCommentInteraction(userId, commentId, type);
       res.status(204).send();
     } catch (error) {
@@ -959,16 +959,115 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // AI TOOLS ROUTES
-  
+
   // Register AI routes
   apiRouter.use('/ai', aiRoutes);
-  
+
   // Register Educational Games routes
   apiRouter.use('/games', gameRoutes);
-  
+
   // Register Enrollment routes
   apiRouter.use('/enrollments', enrollmentRoutes);
+
+  // GLOBAL SEARCH ROUTES
   
+  // Global search endpoint
+  apiRouter.get("/search", async (req: Request, res: Response) => {
+    try {
+      const query = req.query.q as string;
+      
+      if (!query || query.trim().length < 2) {
+        return res.status(400).json({ 
+          error: "Search query must be at least 2 characters long",
+          results: []
+        });
+      }
+
+      const searchTerm = query.trim().toLowerCase();
+      const isHashtagSearch = searchTerm.startsWith('#');
+      const cleanQuery = isHashtagSearch ? searchTerm.slice(1) : searchTerm;
+      
+      // Search courses
+      const courses = await storage.searchCourses(cleanQuery, isHashtagSearch);
+      
+      // Search lessons  
+      const lessons = await storage.searchLessons(cleanQuery, isHashtagSearch);
+      
+      // Format results
+      const courseResults = courses.map(course => ({
+        id: course.id,
+        title: course.title,
+        description: course.description,
+        type: 'course' as const,
+        hashtags: course.hashtags || [],
+        matchedHashtags: course.hashtags?.filter(tag => 
+          tag.toLowerCase().includes(cleanQuery)
+        ) || [],
+        authorName: course.authorName,
+        thumbnail: course.thumbnail,
+        rating: course.rating,
+        enrollmentCount: course.enrollmentCount,
+      }));
+
+      const lessonResults = lessons.map(lesson => ({
+        id: lesson.id,
+        title: lesson.title,
+        description: lesson.description,
+        type: 'lesson' as const,
+        hashtags: lesson.hashtags || [],
+        matchedHashtags: lesson.hashtags?.filter(tag => 
+          tag.toLowerCase().includes(cleanQuery)
+        ) || [],
+        courseId: lesson.courseId,
+        courseName: lesson.courseName,
+      }));
+
+      const allResults = [...courseResults, ...lessonResults];
+      
+      // Sort by relevance (exact matches first, then partial matches)
+      allResults.sort((a, b) => {
+        const aExactMatch = a.title.toLowerCase() === cleanQuery || 
+                           a.hashtags.some(tag => tag.toLowerCase() === cleanQuery);
+        const bExactMatch = b.title.toLowerCase() === cleanQuery || 
+                           b.hashtags.some(tag => tag.toLowerCase() === cleanQuery);
+        
+        if (aExactMatch && !bExactMatch) return -1;
+        if (!aExactMatch && bExactMatch) return 1;
+        
+        // Secondary sort by type (courses first)
+        if (a.type === 'course' && b.type === 'lesson') return -1;
+        if (a.type === 'lesson' && b.type === 'course') return 1;
+        
+        return 0;
+      });
+
+      res.status(200).json({
+        success: true,
+        query: query,
+        results: allResults.slice(0, 50), // Limit to 50 results
+        total: allResults.length
+      });
+      
+    } catch (error) {
+      console.error("Search error:", error);
+      res.status(500).json({ 
+        error: "An error occurred while searching. Please try again.",
+        results: []
+      });
+    }
+  });
+
+  // Get popular hashtags
+  apiRouter.get("/search/popular-hashtags", async (_req: Request, res: Response) => {
+    try {
+      const hashtags = await storage.getPopularHashtags();
+      res.status(200).json(hashtags);
+    } catch (error) {
+      console.error("Error fetching popular hashtags:", error);
+      res.status(500).json({ error: "Failed to fetch popular hashtags" });
+    }
+  });
+
   // Analyze content difficulty
   apiRouter.post("/ai/analyze-difficulty", async (req: Request, res: Response) => {
     try {
@@ -1003,7 +1102,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: 'Server error analyzing content difficulty' });
     }
   });
-  
+
   // Adjust content difficulty
   apiRouter.post("/ai/adjust-difficulty", async (req: Request, res: Response) => {
     try {

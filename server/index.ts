@@ -1,7 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
-import { setupAuth } from "./auth";
+import { setupAuth, requireAuth } from "./auth";
 
 const app = express();
 app.use(express.json());
@@ -41,9 +41,26 @@ app.use((req, res, next) => {
   try {
     // Set up authentication
     await setupAuth(app);
-    
+
     // Register routes
     const server = await registerRoutes(app);
+
+    // User endpoint - use the one from auth.ts
+    app.get("/api/auth/user", requireAuth, async (req, res) => {
+      try {
+        const user = req.user;
+        if (!user) {
+          return res.status(401).json({ message: "Not authenticated" });
+        }
+
+        // Return user data without password
+        const { password, ...userWithoutPassword } = user;
+        res.json(userWithoutPassword);
+      } catch (error) {
+        console.error("Error fetching user:", error);
+        res.status(500).json({ message: "Internal server error" });
+      }
+    });
 
     app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
       const status = err.status || err.statusCode || 500;

@@ -942,7 +942,7 @@ const Dashboard = () => {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {createdCourses.map((course: any) => (
+                      {Array.isArray(createdCourses) ? createdCourses.map((course: any) => (
                         <div key={course.id} className="flex items-center justify-between border rounded-lg p-4">
                           <div className="flex items-center gap-4">
                             <div className="w-16 h-16 rounded bg-muted flex-shrink-0 flex items-center justify-center">
@@ -982,7 +982,7 @@ const Dashboard = () => {
                             </Button>
                           </div>
                         </div>
-                      ))}
+                      )) : null}
                       
                       <div className="flex justify-center mt-6">
                         <Button variant="outline" asChild>
@@ -1016,14 +1016,14 @@ const Dashboard = () => {
                       <div className="rounded-full bg-blue-100 p-4 mb-3">
                         <User className="h-8 w-8 text-blue-600" />
                       </div>
-                      <h4 className="text-2xl font-bold">{createdCourses.reduce((total, course) => total + (course.enrollmentCount || 0), 0)}</h4>
+                      <h4 className="text-2xl font-bold">{Array.isArray(createdCourses) ? createdCourses.reduce((total, course) => total + (course.enrollmentCount || 0), 0) : 0}</h4>
                       <p className="text-sm text-muted-foreground">Total Students</p>
                     </div>
                     <div className="flex flex-col items-center p-4 border rounded-lg">
                       <div className="rounded-full bg-green-100 p-4 mb-3">
                         <Star className="h-8 w-8 text-green-600" />
                       </div>
-                      <h4 className="text-2xl font-bold">{createdCourses.length > 0 ? 
+                      <h4 className="text-2xl font-bold">{Array.isArray(createdCourses) && createdCourses.length > 0 ? 
                         (createdCourses.reduce((total, course) => total + (course.rating || 0), 0) / createdCourses.length).toFixed(1) : 
                         '-'}</h4>
                       <p className="text-sm text-muted-foreground">Average Rating</p>

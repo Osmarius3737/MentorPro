@@ -139,7 +139,7 @@ const CourseEditor = () => {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { user, isAuthenticated } = useAuth();
-  
+
   const { 
     currentCourse, 
     currentLessons, 
@@ -159,7 +159,7 @@ const CourseEditor = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [showAddLesson, setShowAddLesson] = useState(false);
   const [activeTab, setActiveTab] = useState('details');
-  
+
   // Course form state
   const [formData, setFormData] = useState({
     title: '',
@@ -171,7 +171,7 @@ const CourseEditor = () => {
     published: false,
     lessonTheme: 'standard',
   });
-  
+
   // Lessons state
   const [lessons, setLessons] = useState<Lesson[]>([]);
 
@@ -214,7 +214,7 @@ const CourseEditor = () => {
         description: "You must be logged in to create or edit courses.",
         variant: "destructive",
       });
-      
+
       // Save current path for redirect after login
       const currentPath = window.location.pathname;
       localStorage.setItem('redirectAfterLogin', currentPath);
@@ -228,7 +228,7 @@ const CourseEditor = () => {
       // Convert to string for proper comparison
       const courseAuthorId = String(currentCourse.authorId);
       const userId = String(user.id);
-      
+
       if (courseAuthorId !== userId) {
         toast({
           title: "Access Denied",
@@ -252,7 +252,7 @@ const CourseEditor = () => {
   const handleSwitchChange = (name: string, checked: boolean) => {
     setFormData(prev => ({ ...prev, [name]: checked }));
   };
-  
+
   const handleThemeChange = (theme: LessonThemeType) => {
     setFormData(prev => ({ ...prev, lessonTheme: theme }));
   };
@@ -265,7 +265,7 @@ const CourseEditor = () => {
       order: lessons.length,
       content: { blocks: [] },
     };
-    
+
     setLessons(prev => [...prev, newLesson as Lesson]);
     setShowAddLesson(false);
   };
@@ -287,32 +287,32 @@ const CourseEditor = () => {
 
   const handleDragEnd = (result: any) => {
     if (!result.destination) return;
-    
+
     const items = Array.from(lessons);
     const [reorderedItem] = items.splice(result.source.index, 1);
     items.splice(result.destination.index, 0, reorderedItem);
-    
+
     // Update order property
     const updatedLessons = items.map((lesson, index) => ({
       ...lesson,
       order: index
     }));
-    
+
     setLessons(updatedLessons);
   };
 
   const handleSaveCourse = async () => {
     if (!user) return;
-    
+
     // Debug logging
     console.log("Saving course with form data:", formData);
     console.log("User:", user);
     console.log("Is creating:", isCreating);
     console.log("Current course:", currentCourse);
-    
+
     try {
       setIsSaving(true);
-      
+
       // Prepare course data
       const courseData = {
         title: formData.title,
@@ -325,14 +325,25 @@ const CourseEditor = () => {
         lessonTheme: formData.lessonTheme,
         authorId: user.id,
       };
-      
+
       let savedCourse: Course;
-      
+
       if (isCreating) {
         // Create new course
         const response = await apiRequest('POST', '/api/courses', courseData);
-        savedCourse = await response.json();
-        
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`Failed to create course: ${errorText}`);
+        }
+
+        try {
+          savedCourse = await response.json();
+        } catch (jsonError) {
+          console.error('Failed to parse JSON response:', jsonError);
+          throw new Error('Server returned invalid response format');
+        }
+
         // Save lessons with the new course ID
         const lessonsToSave = lessons.map((lesson, index) => ({
           title: lesson.title,
@@ -340,70 +351,86 @@ const CourseEditor = () => {
           content: lesson.content,
           order: index,
         }));
-        
+
         for (const lesson of lessonsToSave) {
-          await apiRequest('POST', '/api/lessons', lesson);
+          const lessonResponse = await apiRequest('POST', '/api/lessons', lesson);
+          if (!lessonResponse.ok) {
+            console.error('Failed to create lesson:', lesson.title);
+          }
         }
-        
+
         toast({
           title: "Course Created",
           description: "Your course has been created successfully.",
         });
-        
+
         navigate(`/courses/${savedCourse.id}`);
       } else if (currentCourse) {
         // Update existing course
         const response = await apiRequest('PUT', `/api/courses/${currentCourse.id}`, courseData);
-        savedCourse = await response.json();
-        
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`Failed to update course: ${errorText}`);
+        }
+
+        try {
+          savedCourse = await response.json();
+        } catch (jsonError) {
+          console.error('Failed to parse JSON response:', jsonError);
+          throw new Error('Server returned invalid response format');
+        }
+
         // Update lesson order
         for (const lesson of lessons) {
           if (currentLessons.some(l => l.id === lesson.id)) {
             // Update existing lesson order
-            await apiRequest('PUT', `/api/lessons/${lesson.id}`, {
+            const lessonResponse = await apiRequest('PUT', `/api/lessons/${lesson.id}`, {
               order: lesson.order
             });
+            if (!lessonResponse.ok) {
+              console.error('Failed to update lesson order:', lesson.id);
+            }
           } else {
             // Add new lesson
-            await apiRequest('POST', '/api/lessons', {
+            const lessonResponse = await apiRequest('POST', '/api/lessons', {
               title: lesson.title,
               courseId: currentCourse.id,
               content: lesson.content,
               order: lesson.order,
             });
+            if (!lessonResponse.ok) {
+              console.error('Failed to create new lesson:', lesson.title);
+            }
           }
         }
-        
+
         // Find and delete removed lessons
         const lessonIds = new Set(lessons.map(l => l.id));
         for (const originalLesson of currentLessons) {
           if (!lessonIds.has(originalLesson.id)) {
-            await apiRequest('DELETE', `/api/lessons/${originalLesson.id}`);
+            const deleteResponse = await apiRequest('DELETE', `/api/lessons/${originalLesson.id}`);
+            if (!deleteResponse.ok) {
+              console.error('Failed to delete lesson:', originalLesson.id);
+            }
           }
         }
-        
+
         toast({
           title: "Course Updated",
           description: "Your course has been updated successfully.",
         });
-        
+
         navigate(`/courses/${currentCourse.id}`);
       }
     } catch (error) {
       console.error("Save error:", error);
       let errorMessage = "There was an error saving the course. Please try again.";
-      
-      if (error instanceof Response) {
-        try {
-          const errorData = await error.json();
-          errorMessage = errorData.message || errorMessage;
-        } catch (e) {
-          errorMessage = `Server error: ${error.status} ${error.statusText}`;
-        }
-      } else if (error instanceof Error) {
+
+      if (error instanceof Error) {
         errorMessage = error.message;
       }
-      
+
       toast({
         title: "Save Failed",
         description: errorMessage,
@@ -413,7 +440,7 @@ const CourseEditor = () => {
       setIsSaving(false);
     }
   };
-  
+
   const handlePreviewCourse = () => {
     if (isEditing && courseId) {
       window.open(`/courses/${courseId}`, '_blank');
@@ -479,7 +506,7 @@ const CourseEditor = () => {
                   : 'Make changes to your course and lessons'}
               </p>
             </div>
-            
+
             <div className="flex items-center gap-3">
               {isEditing && (
                 <Button 
@@ -505,7 +532,7 @@ const CourseEditor = () => {
           </div>
         </div>
       </div>
-      
+
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid grid-cols-3 mb-6 p-1 bg-background/50 border border-primary/20 rounded-xl shadow-sm backdrop-blur-sm">
           <TabsTrigger 
@@ -527,7 +554,7 @@ const CourseEditor = () => {
             <Settings className="h-4 w-4" /> Settings
           </TabsTrigger>
         </TabsList>
-        
+
         <TabsContent value="details" className="mt-0">
           <Card className="border border-primary/20 dark:border-primary/10 rounded-xl shadow-lg overflow-hidden backdrop-blur-sm">
             <div className="absolute h-40 w-40 -top-20 -right-20 bg-primary/10 rounded-full blur-3xl"></div>
@@ -561,7 +588,7 @@ const CourseEditor = () => {
                   </div>
                 </div>
               </div>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="description" className="flex items-center gap-2 text-foreground/80 font-medium">
                   Description <span className="text-red-500">*</span>
@@ -582,7 +609,7 @@ const CourseEditor = () => {
                   </div>
                 </div>
               </div>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <Label htmlFor="categoryId">Category<span className="text-red-500">*</span></Label>
@@ -612,7 +639,7 @@ const CourseEditor = () => {
                     </SelectContent>
                   </Select>
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="price">Price (in platform currency)</Label>
                   <Input
@@ -627,7 +654,7 @@ const CourseEditor = () => {
                   />
                 </div>
               </div>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <Label htmlFor="estimatedTime">Estimated Time</Label>
@@ -640,7 +667,7 @@ const CourseEditor = () => {
                     className="border dark:border-gray-700"
                   />
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="thumbnail">Thumbnail URL</Label>
                   <Input
@@ -653,7 +680,7 @@ const CourseEditor = () => {
                   />
                 </div>
               </div>
-              
+
               {formData.thumbnail && (
                 <div className="mt-4">
                   <p className="text-sm font-medium mb-2">Thumbnail Preview:</p>
@@ -679,7 +706,7 @@ const CourseEditor = () => {
             </CardContent>
           </Card>
         </TabsContent>
-        
+
         <TabsContent value="content" className="mt-0">
           <Card className="border border-primary/20 dark:border-primary/10 rounded-xl shadow-lg overflow-hidden backdrop-blur-sm">
             <div className="absolute h-40 w-40 -top-20 -right-20 bg-primary/10 rounded-full blur-3xl"></div>
@@ -701,9 +728,9 @@ const CourseEditor = () => {
                   onChange={handleThemeChange} 
                 />
               </div>
-              
+
               <Separator className="my-6" />
-              
+
               <div className="space-y-6">
                 <div>
                   <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
@@ -711,7 +738,7 @@ const CourseEditor = () => {
                       ? "Your course doesn't have any lessons yet. Add your first lesson to get started."
                       : "Drag and drop to reorder your lessons. Click on edit to modify lesson content."}
                   </p>
-                  
+
                   {showAddLesson ? (
                     <NewLessonForm 
                       onAddLesson={handleAddLesson}
@@ -727,7 +754,7 @@ const CourseEditor = () => {
                     </Button>
                   )}
                 </div>
-                
+
                 {lessons.length === 0 && !showAddLesson ? (
                   <div className="border dark:border-gray-700 rounded-lg p-8 text-center bg-gray-50 dark:bg-gray-800">
                     <Book className="h-12 w-12 mx-auto text-gray-400 mb-4" />
@@ -768,7 +795,7 @@ const CourseEditor = () => {
             </CardContent>
           </Card>
         </TabsContent>
-        
+
         <TabsContent value="settings" className="mt-0">
           <Card className="border dark:border-gray-700 shadow-sm">
             <CardHeader>
@@ -792,9 +819,9 @@ const CourseEditor = () => {
                     onCheckedChange={(checked) => handleSwitchChange('published', checked)}
                   />
                 </div>
-                
+
                 <Separator />
-                
+
                 <div>
                   <h3 className="text-lg font-medium mb-4">Publication Requirements</h3>
                   <div className="space-y-2">
@@ -806,7 +833,7 @@ const CourseEditor = () => {
                     </div>
                     <div className="flex items-start">
                       <div className={`flex-shrink-0 h-5 w-5 rounded-full ${
-                        formData.description ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'
+                        formData.description ? 'bg-green-500' : 'bg-gray-600'
                       } mr-3 mt-0.5`}></div>
                       <p className="text-sm">Course has a description</p>
                     </div>
@@ -829,7 +856,7 @@ const CourseEditor = () => {
           </Card>
         </TabsContent>
       </Tabs>
-      
+
       <div className="flex justify-end mt-8 gap-4">
         <Button
           variant="outline"
