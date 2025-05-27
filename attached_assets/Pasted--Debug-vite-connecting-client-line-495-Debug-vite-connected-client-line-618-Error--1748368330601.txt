@@ -1,0 +1,33 @@
+[Debug] [vite] connecting... (client, line 495)
+[Debug] [vite] connected. (client, line 618)
+[Error] Failed to load resource: the server responded with a status of 401 (Unauthorized) (user, line 0)
+[Error] Failed to load resource: the server responded with a status of 500 (Internal Server Error) (categories, line 0)
+[Error] Failed to load resource: the server responded with a status of 500 (Internal Server Error) (categories, line 0)
+[Error] Failed to load resource: the server responded with a status of 500 (Internal Server Error) (categories, line 0)
+[Error] Failed to load resource: the server responded with a status of 500 (Internal Server Error) (123456, line 0)
+[Error] Failed to load resource: the server responded with a status of 500 (Internal Server Error) (courses, line 0)
+[Error] Failed to load resource: the server responded with a status of 500 (Internal Server Error) (categories, line 0)
+[Error] Failed to load resource: the server responded with a status of 500 (Internal Server Error) (categories, line 0)
+[Log] Saving course with form data: – {title: "hhht", description: "hhtth", categoryId: "1", …} (CourseEditor.tsx, line 368)
+{title: "hhht", description: "hhtth", categoryId: "1", price: "0", estimatedTime: "", …}Object
+[Log] User: – {id: "123456", email: "cesarzoskar@gmail.com", firstName: "Demo", …} (CourseEditor.tsx, line 369)
+{id: "123456", email: "cesarzoskar@gmail.com", firstName: "Demo", lastName: "User", profileImageUrl: "https://github.com/shadcn.png", …}Object
+[Log] Is creating: – true (CourseEditor.tsx, line 370)
+[Log] Current course: – null (CourseEditor.tsx, line 371)
+[Log] Sending course data: – {title: "hhht", description: "hhtth", categoryId: 1, …} (CourseEditor.tsx, line 387)
+{title: "hhht", description: "hhtth", categoryId: 1, price: 0, estimatedTime: null, …}Object
+[Error] Failed to load resource: the server responded with a status of 503 (Service Unavailable) (courses, line 0)
+[Error] Save error: – Error: Failed to create course: Database temporarily unavailable — https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-br…ajbgub.worf.replit.dev/src/pages/CourseEditor.tsx:401
+Error: Failed to create course: Database temporarily unavailable — https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-br…ajbgub.worf.replit.dev/src/pages/CourseEditor.tsx:401(anonimowa funkcja) — CourseEditor.tsx:350asyncFunctionResume(anonimowa funkcja)promiseReactionJobWithoutPromisepromiseReactionJob
+	(anonimowa funkcja) (CourseEditor.tsx:475)
+	asyncFunctionResume
+	(anonimowa funkcja)
+	promiseReactionJobWithoutPromise
+	promiseReactionJob
+[Error] Course creation failed: – {error: Error: Failed to create course: Database temporarily unavailable, courseData: Object, timestamp: "2025-05-27T17:51:34.281Z"}
+{error: Error: Failed to create course: Database temporarily unavailable, courseData: Object, timestamp: "2025-05-27T17:51:34.281Z"}ObjectcourseData: {title: "hhht", description: "hhtth", categoryId: "1", price: "0", estimatedTime: "", …}Objecterror: Error: Failed to create course: Database temporarily unavailable Error: Failed to create course: Database temporarily unavailabletimestamp: "2025-05-27T17:51:34.281Z"Prototyp Object
+	(anonimowa funkcja) (CourseEditor.tsx:506)
+	asyncFunctionResume
+	(anonimowa funkcja)
+	promiseReactionJobWithoutPromise
+	promiseReactionJob
