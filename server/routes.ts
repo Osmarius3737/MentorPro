@@ -183,14 +183,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   apiRouter.post("/courses", requireAuth, async (req: Request, res: Response) => {
     try {
+      console.log('Course creation request body:', req.body);
+      console.log('User:', req.user);
+      
       const courseData = insertCourseSchema.parse(req.body);
+      console.log('Parsed course data:', courseData);
+      
       const course = await storage.createCourse(courseData);
+      console.log('Course created successfully:', course);
+      
       res.status(201).json(course);
     } catch (error) {
+      console.error('Course creation error:', error);
+      
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: error.errors });
+        console.error('Validation errors:', error.errors);
+        return res.status(400).json({ 
+          message: "Validation failed", 
+          errors: error.errors 
+        });
       }
-      res.status(500).json({ message: "Error creating course" });
+      
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ 
+        message: "Error creating course",
+        details: errorMessage 
+      });
     }
   });
 

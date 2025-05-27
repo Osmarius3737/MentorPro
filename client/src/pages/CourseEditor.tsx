@@ -315,16 +315,18 @@ const CourseEditor = () => {
 
       // Prepare course data
       const courseData = {
-        title: formData.title,
-        description: formData.description,
+        title: formData.title.trim(),
+        description: formData.description.trim(),
         categoryId: parseInt(formData.categoryId),
-        price: parseInt(formData.price),
-        estimatedTime: formData.estimatedTime || null,
-        thumbnail: formData.thumbnail || null,
+        price: parseInt(formData.price) || 0,
+        estimatedTime: formData.estimatedTime?.trim() || null,
+        thumbnail: formData.thumbnail?.trim() || null,
         published: formData.published,
-        lessonTheme: formData.lessonTheme,
-        authorId: user.id,
+        lessonTheme: formData.lessonTheme || 'standard',
+        authorId: user.id.toString(),
       };
+
+      console.log('Sending course data:', courseData);
 
       let savedCourse: Course;
 
@@ -333,8 +335,18 @@ const CourseEditor = () => {
         const response = await apiRequest('POST', '/api/courses', courseData);
 
         if (!response.ok) {
-          const errorText = await response.text();
-          throw new Error(`Failed to create course: ${errorText}`);
+          let errorMessage = `HTTP ${response.status}: ${response.statusText}`;
+          try {
+            const errorData = await response.json();
+            errorMessage = errorData.message || errorData.details || errorMessage;
+            if (errorData.errors) {
+              console.error('Validation errors:', errorData.errors);
+            }
+          } catch {
+            // If JSON parsing fails, use the status text
+            errorMessage = await response.text() || errorMessage;
+          }
+          throw new Error(`Failed to create course: ${errorMessage}`);
         }
 
         try {

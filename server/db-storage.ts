@@ -169,12 +169,47 @@ export class DbStorage implements IStorage {
   }
 
   async createCourse(course: InsertCourse): Promise<Course> {
-    const result = await db.insert(courses).values(course).returning();
+    try {
+      console.log('Creating course with data:', course);
+      
+      // Ensure all required fields are present
+      const courseData = {
+        title: course.title,
+        description: course.description,
+        categoryId: course.categoryId,
+        authorId: course.authorId,
+        price: course.price || 0,
+        estimatedTime: course.estimatedTime || null,
+        thumbnail: course.thumbnail || null,
+        published: course.published || false,
+        lessonTheme: course.lessonTheme || 'standard',
+        rating: 0,
+        enrollmentCount: 0,
+        hashtags: course.hashtags || [],
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
 
-    // Update category course count
-    await this.updateCategoryCount(course.categoryId);
+      const result = await db.insert(courses).values(courseData).returning();
 
-    return result[0];
+      if (result.length === 0) {
+        throw new Error('Failed to create course - no result returned');
+      }
+
+      // Update category course count
+      try {
+        await this.updateCategoryCount(course.categoryId);
+      } catch (error) {
+        console.error('Failed to update category count:', error);
+        // Don't fail the entire operation if category count update fails
+      }
+
+      console.log('Course created successfully:', result[0]);
+      return result[0];
+    } catch (error) {
+      console.error('Error in createCourse:', error);
+      throw error;
+    }
   }
 
   async updateCourse(id: number, course: Partial<Course>): Promise<Course | undefined> {
