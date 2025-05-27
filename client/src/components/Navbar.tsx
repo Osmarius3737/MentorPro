@@ -27,7 +27,12 @@ import {
   BookMarked,
   Gamepad2,
   Sparkles,
-  School
+  School,
+  Compass,
+  Book,
+  PlusCircle,
+  Gamepad,
+  Star
 } from 'lucide-react';
 
 const Navbar = () => {
