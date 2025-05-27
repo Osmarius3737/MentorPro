@@ -157,7 +157,7 @@ const CourseEditor = () => {
 
   const [isCreating, setIsCreating] = useState(!courseId);
   const [isSaving, setIsSaving] = useState(false);
-  const [showAddLesson, setShowAddLesson] = useState(showAddLesson);
+  const [showAddLesson, setShowAddLesson] = useState(false);
   const [activeTab, setActiveTab] = useState('details');
 
   // Course form state
