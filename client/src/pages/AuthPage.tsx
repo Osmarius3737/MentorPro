@@ -105,7 +105,7 @@ export default function AuthPage() {
       {/* Decorative background elements */}
       <div className="absolute -top-40 -left-40 w-96 h-96 bg-primary/5 rounded-full blur-3xl -z-10"></div>
       <div className="absolute top-1/3 -right-40 w-96 h-96 bg-accent/5 rounded-full blur-3xl -z-10"></div>
-      
+
       <div className="grid md:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
         {/* Hero Section */}
         <div className="space-y-8">
@@ -117,7 +117,7 @@ export default function AuthPage() {
               Your platform for creating and consuming educational content. Learn new skills, share your knowledge, and earn rewards.
             </p>
           </div>
-          
+
           <div className="space-y-6">
             <div className="flex items-start auth-container">
               <div className="mr-5 auth-hero-icon">
@@ -132,7 +132,7 @@ export default function AuthPage() {
                 <p className="text-foreground/60">Access courses anytime, anywhere with our flexible learning platform that adapts to your schedule</p>
               </div>
             </div>
-            
+
             <div className="flex items-start auth-container">
               <div className="mr-5 auth-hero-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
@@ -145,7 +145,7 @@ export default function AuthPage() {
                 <p className="text-foreground/60">Get rewarded for your progress and share your knowledge to earn even more through our unique currency system</p>
               </div>
             </div>
-            
+
             <div className="flex items-start auth-container">
               <div className="mr-5 auth-hero-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
@@ -167,14 +167,14 @@ export default function AuthPage() {
         <div className="w-full max-w-md mx-auto relative">
           <div className="absolute -top-10 -right-10 w-40 h-40 bg-primary/5 rounded-full blur-2xl -z-10"></div>
           <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-accent/5 rounded-full blur-2xl -z-10"></div>
-          
+
           <Card className="backdrop-blur-sm border border-border/50 shadow-xl">
             <Tabs defaultValue={activeTab} onValueChange={setActiveTab}>
               <TabsList className="grid w-full grid-cols-2 p-1">
                 <TabsTrigger value="login" className="text-base">Login</TabsTrigger>
                 <TabsTrigger value="register" className="text-base">Sign Up</TabsTrigger>
               </TabsList>
-  
+
               {/* Login Tab */}
               <TabsContent value="login">
                 <CardHeader className="pb-3">

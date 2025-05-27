@@ -20,7 +20,7 @@ if (typeof window !== 'undefined') {
     const response = await originalFetch(input, init);
     
     // If we get a 401, notify all components that auth state may have changed
-    if (response.status === 401 && String(input) !== '/api/auth/user') {
+    if (response.status === 401 && String(input) !== '/api/user') {
       console.log('Auth error detected, notifying components');
       notifyAuthStateChanged();
     }
@@ -51,7 +51,7 @@ export function useAuth() {
     refetch,
     isError
   } = useQuery<User>({
-    queryKey: ["/api/auth/user", forceRefresh],
+    queryKey: ["/api/user", forceRefresh],
     staleTime: 5000, // 5 seconds,
     gcTime: 1000 * 60 * 5, // Keep in cache for 5 minutes
     retryDelay: 1000,
