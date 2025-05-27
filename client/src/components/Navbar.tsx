@@ -14,15 +14,20 @@ import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/components/AuthProvider';
 import GlobalSearch from '@/components/GlobalSearch';
 import { 
-  User, 
-  LogOut, 
-  Settings, 
-  PlusCircle, 
-  BookOpen, 
-  Search,
+  User,
   Menu,
   X,
-  Command
+  Home,
+  BookOpen,
+  Trophy,
+  Settings,
+  LogOut,
+  Bell,
+  Search,
+  BookMarked,
+  Gamepad2,
+  Sparkles,
+  School
 } from 'lucide-react';
 
 const Navbar = () => {
