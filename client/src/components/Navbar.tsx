@@ -32,7 +32,10 @@ import {
   Book,
   PlusCircle,
   Gamepad,
-  Star
+  Star,
+  Command,
+  Palette,
+  Loader2
 } from 'lucide-react';
 
 const Navbar = () => {
@@ -40,6 +43,12 @@ const Navbar = () => {
   const { user, logout } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  
+  const isAuthenticated = !!user;
+  const logoutMutation = {
+    mutate: logout,
+    isPending: false
+  };
 
   // Keyboard shortcut for search (Cmd/Ctrl + K)
   useEffect(() => {
