@@ -201,10 +201,10 @@ export class DbStorage implements IStorage {
       // Test database connection first
       try {
         await db.select().from(courses).limit(1);
-        console.log('Database connection successful');
+        console.log('Replit PostgreSQL connection successful');
       } catch (dbError) {
-        console.error('Database connection failed:', dbError);
-        throw new Error('Database connection failed. Please check your database configuration and try again.');
+        console.error('Replit PostgreSQL connection failed:', dbError);
+        throw new Error('Database connection failed. Please ensure PostgreSQL database is set up in Replit.');
       }
 
       const result = await db.insert(courses).values(courseData).returning();
@@ -238,10 +238,10 @@ export class DbStorage implements IStorage {
           throw new Error('A course with this title already exists');
         }
         if (error.message.includes('connect') || error.message.includes('ENOTFOUND') || error.message.includes('getaddrinfo')) {
-          throw new Error('Database server unreachable. Please check your internet connection and database configuration.');
+          throw new Error('Database server unreachable. Please ensure PostgreSQL database is set up in Replit.');
         }
-        if (error.message.includes('endpoint is disabled')) {
-          throw new Error('Database endpoint is disabled. Please check your database configuration.');
+        if (error.message.includes('database') && error.message.includes('does not exist')) {
+          throw new Error('Database does not exist. Please run migrations first.');
         }
       }
       
