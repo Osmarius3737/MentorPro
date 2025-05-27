@@ -7,29 +7,33 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
-export async function apiRequest<T = any>(
-  method: string,
-  url: string,
-  data?: unknown | undefined,
-): Promise<T> {
-  const res = await fetch(url, {
-    method,
-    headers: data ? { "Content-Type": "application/json" } : {},
-    body: data ? JSON.stringify(data) : undefined,
-    credentials: "include",
-  });
-
-  await throwIfResNotOk(res);
-  
-  // Handle different response types safely
+export const apiRequest = async (method: string, url: string, data?: any): Promise<Response> => {
   try {
-    return await res.json();
+    const options: RequestInit = {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+    };
+
+    if (data && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
+      options.body = JSON.stringify(data);
+    }
+
+    const response = await fetch(url, options);
+
+    // Ensure we return a proper Response object
+    if (!response || typeof response.json !== 'function') {
+      throw new Error('Invalid response from server');
+    }
+
+    return response;
   } catch (error) {
-    console.error("Error parsing JSON response:", error);
-    // If JSON parsing fails, return the original response
-    return res as any;
+    console.error('API Request failed:', error);
+    throw error;
   }
-}
+};
 
 type UnauthorizedBehavior = "returnNull" | "throw";
 export const getQueryFn: <T>(options: {
@@ -46,7 +50,7 @@ export const getQueryFn: <T>(options: {
     }
 
     await throwIfResNotOk(res);
-    
+
     // Handle response parsing safely
     try {
       return await res.json();
