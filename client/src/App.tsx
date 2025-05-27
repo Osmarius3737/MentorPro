@@ -32,9 +32,10 @@ function App() {
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Layout>
+          <ThemeProvider>
+            <TooltipProvider>
+              <Toaster />
+              <Layout>
               <Switch>
               <Route path="/" component={Home} />
               <Route path="/auth" component={AuthPage} />
