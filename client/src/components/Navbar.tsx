@@ -1,35 +1,51 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuLabel, 
-  DropdownMenuSeparator, 
-  DropdownMenuTrigger 
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/components/AuthProvider';
+import GlobalSearch from '@/components/GlobalSearch';
 import { 
-  Menu, 
-  School, 
-  Star, 
-  Bell, 
-  User,
-  LogOut,
-  Book, 
+  User, 
+  LogOut, 
+  Settings, 
   PlusCircle, 
-  Compass,
-  Loader2,
-  Gamepad,
-  Palette
+  BookOpen, 
+  Search,
+  Menu,
+  X,
+  Command
 } from 'lucide-react';
 
 const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
   const [location] = useLocation();
-  const { user, isAuthenticated, isLoading, logoutMutation } = useAuth();
+  const { user, logout } = useAuth();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  // Keyboard shortcut for search (Cmd/Ctrl + K)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsSearchOpen(true);
+      }
+      if (e.key === 'Escape') {
+        setIsSearchOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const navItems = [
     { label: 'Home', path: '/', icon: <School className="w-4 h-4 mr-2" /> },
@@ -69,8 +85,21 @@ const Navbar = () => {
               ))}
             </div>
           </div>
-          
+
           <div className="hidden sm:ml-6 sm:flex sm:items-center space-x-4">
+             <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsSearchOpen(true)}
+              className="hidden md:flex items-center gap-2 text-muted-foreground hover:text-foreground"
+            >
+              <Search className="h-4 w-4" />
+              <span>Search...</span>
+              <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
+                <Command className="h-2.5 w-2.5 mr-1" />
+                K
+              </Badge>
+            </Button>
             {isAuthenticated ? (
               <>
                 <button className="rounded-full p-2 text-foreground/70 hover:bg-secondary hover:text-foreground transition-colors duration-200">
@@ -156,21 +185,33 @@ const Navbar = () => {
               </div>
             )}
           </div>
-          
+
           <div className="-mr-2 flex items-center sm:hidden">
-            <Button
-              variant="ghost"
-              className="inline-flex items-center justify-center rounded-md p-2 text-foreground/70 hover:text-foreground hover:bg-secondary transition-colors duration-200"
-              onClick={() => setIsOpen(!isOpen)}
-            >
-              <Menu className="h-6 w-6" />
-            </Button>
+           {/* Mobile search button */}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="md:hidden mr-2"
+            onClick={() => setIsSearchOpen(true)}
+          >
+            <Search className="h-5 w-5" />
+          </Button>
+
+          {/* Mobile menu button */}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="md:hidden"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+          >
+            {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </Button>
           </div>
         </div>
       </div>
 
       {/* Mobile menu */}
-      {isOpen && (
+      {isMenuOpen && (
         <div className="sm:hidden bg-background/95 backdrop-blur-sm">
           <div className="pt-2 pb-3 space-y-0.5 px-2">
             {navItems.map(item => (
@@ -182,7 +223,7 @@ const Navbar = () => {
                     ? 'bg-secondary text-secondary-foreground'
                     : 'text-foreground/70 hover:bg-background hover:text-foreground'
                 }`}
-                onClick={() => setIsOpen(false)}
+                onClick={() => setIsMenuOpen(false)}
               >
                 <div className="flex items-center">
                   {item.icon}
@@ -191,7 +232,7 @@ const Navbar = () => {
               </Link>
             ))}
           </div>
-          
+
           {isAuthenticated ? (
             <div className="pt-4 pb-3 border-t border-border/50">
               <div className="flex items-center px-4">
@@ -224,7 +265,7 @@ const Navbar = () => {
                 <Link
                   href="/profile"
                   className="block px-4 py-2.5 rounded-md text-base font-medium text-foreground/70 hover:bg-background hover:text-foreground transition-all duration-200"
-                  onClick={() => setIsOpen(false)}
+                  onClick={() => setIsMenuOpen(false)}
                 >
                   <div className="flex items-center">
                     <User className="w-4 h-4 mr-2 text-primary" />
@@ -234,7 +275,7 @@ const Navbar = () => {
                 <Link
                   href="/currency"
                   className="block px-4 py-2.5 rounded-md text-base font-medium text-foreground/70 hover:bg-background hover:text-foreground transition-all duration-200"
-                  onClick={() => setIsOpen(false)}
+                  onClick={() => setIsMenuOpen(false)}
                 >
                   <div className="flex items-center">
                     <Star className="w-4 h-4 mr-2 text-primary" />
@@ -244,7 +285,7 @@ const Navbar = () => {
                 <button
                   onClick={() => {
                     logoutMutation.mutate();
-                    setIsOpen(false);
+                    setIsMenuOpen(false);
                   }}
                   className="w-full text-left block px-4 py-2.5 rounded-md text-base font-medium text-foreground/70 hover:bg-background hover:text-foreground transition-all duration-200"
                   disabled={logoutMutation.isPending}
@@ -269,12 +310,12 @@ const Navbar = () => {
             <div className="pt-4 pb-5 border-t border-border/50">
               <div className="flex items-center justify-center space-x-4 px-4">
                 <Button variant="ghost" className="w-full hover:bg-secondary transition-colors duration-200" asChild>
-                  <Link href="/auth" onClick={() => setIsOpen(false)}>
+                  <Link href="/auth" onClick={() => setIsMenuOpen(false)}>
                     Log in
                   </Link>
                 </Button>
                 <Button className="w-full shadow-md btn-pulse" asChild>
-                  <Link href="/auth" onClick={() => setIsOpen(false)}>
+                  <Link href="/auth" onClick={() => setIsMenuOpen(false)}>
                     Sign up
                   </Link>
                 </Button>
@@ -283,6 +324,12 @@ const Navbar = () => {
           )}
         </div>
       )}
+
+      {/* Global Search Modal */}
+      <GlobalSearch 
+        isOpen={isSearchOpen} 
+        onClose={() => setIsSearchOpen(false)} 
+      />
     </nav>
   );
 };

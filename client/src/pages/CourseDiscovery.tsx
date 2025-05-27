@@ -52,12 +52,13 @@ import {
 const CourseDiscovery = () => {
   const [location] = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
+  const [selectedHashtags, setSelectedHashtags] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState('popular'); // 'popular', 'newest', 'rating'
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showFilters, setShowFilters] = useState(false);
   const [selectedDifficulty, setSelectedDifficulty] = useState<string | null>(null);
   const [selectedDuration, setSelectedDuration] = useState<string | null>(null);
+  const [popularHashtags, setPopularHashtags] = useState<string[]>([]);
   
   const { toast } = useToast();
   
@@ -72,14 +73,31 @@ const CourseDiscovery = () => {
     error
   } = useCourseStore();
 
-  // Extract category from URL if present
+  // Extract hashtags from URL if present
   useEffect(() => {
     const params = new URLSearchParams(location.split('?')[1]);
-    const categoryId = params.get('category');
-    if (categoryId) {
-      setSelectedCategory(Number(categoryId));
+    const hashtag = params.get('hashtag');
+    if (hashtag) {
+      setSelectedHashtags([hashtag]);
     }
   }, [location]);
+
+  // Fetch popular hashtags
+  useEffect(() => {
+    const fetchPopularHashtags = async () => {
+      try {
+        const response = await fetch('/api/search/popular-hashtags');
+        if (response.ok) {
+          const hashtags = await response.json();
+          setPopularHashtags(hashtags);
+        }
+      } catch (error) {
+        console.warn('Failed to fetch popular hashtags');
+      }
+    };
+
+    fetchPopularHashtags();
+  }, []);
 
   // Fetch data
   useEffect(() => {

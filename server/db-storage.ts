@@ -1,4 +1,4 @@
-import { eq, and } from "drizzle-orm";
+import { eq, and, sql, or } from "drizzle-orm";
 import { db } from "./db";
 import { 
   users, categories, courses, lessons, enrollments, lessonProgress,
@@ -9,7 +9,7 @@ import {
   UpsertUser, CommunityPost, InsertCommunityPost, CommunityComment, InsertCommunityComment,
   CommunityTag, InsertCommunityTag, CommunityPostTag, InsertCommunityPostTag,
   CommunityPostInteraction, InsertCommunityPostInteraction,
-  CommunityCommentInteraction, InsertCommunityCommentInteraction
+  CommunityCommentInteraction
 } from "@shared/schema";
 import { IStorage } from "./storage";
 
@@ -27,7 +27,7 @@ export class DbStorage implements IStorage {
 
   async upsertUser(userData: UpsertUser): Promise<User> {
     const existingUser = await this.getUser(userData.id);
-    
+
     if (existingUser) {
       // Update existing user
       const updatedUser = {
@@ -44,7 +44,7 @@ export class DbStorage implements IStorage {
         ...(userData.isPublic !== undefined && { isPublic: userData.isPublic }),
         updatedAt: new Date(),
       };
-      
+
       const result = await db.update(users)
         .set(updatedUser)
         .where(eq(users.id, userData.id))
@@ -67,7 +67,7 @@ export class DbStorage implements IStorage {
         createdAt: new Date(),
         updatedAt: new Date(),
       };
-      
+
       const result = await db.insert(users).values(newUser).returning();
       return result[0];
     }
@@ -87,7 +87,7 @@ export class DbStorage implements IStorage {
   async updateUserCurrency(id: string, amount: number): Promise<User | undefined> {
     const user = await this.getUser(id);
     if (!user) return undefined;
-    
+
     const newCurrency = user.currency + amount;
     return this.updateUser(id, { currency: newCurrency });
   }
@@ -110,7 +110,7 @@ export class DbStorage implements IStorage {
   async updateCategoryCount(id: number): Promise<Category | undefined> {
     const category = await this.getCategoryById(id);
     if (!category) return undefined;
-    
+
     const result = await db.update(categories)
       .set({ courseCount: category.courseCount + 1 })
       .where(eq(categories.id, id))
@@ -149,10 +149,10 @@ export class DbStorage implements IStorage {
 
   async createCourse(course: InsertCourse): Promise<Course> {
     const result = await db.insert(courses).values(course).returning();
-    
+
     // Update category course count
     await this.updateCategoryCount(course.categoryId);
-    
+
     return result[0];
   }
 
@@ -172,28 +172,28 @@ export class DbStorage implements IStorage {
       // 1. Get all lessons for this course (we need their IDs)
       const courseLessons = await db.select().from(lessons).where(eq(lessons.courseId, id));
       const lessonIds = courseLessons.map(lesson => lesson.id);
-      
+
       // 2. Delete lesson progress records for all lessons in this course
       if (lessonIds.length > 0) {
         for (const lessonId of lessonIds) {
           await db.delete(lessonProgress).where(eq(lessonProgress.lessonId, lessonId));
         }
       }
-      
+
       // 3. Delete all lessons associated with this course
       await db.delete(lessons).where(eq(lessons.courseId, id));
-      
+
       // 4. Delete any enrollments for this course
       await db.delete(enrollments).where(eq(enrollments.courseId, id));
-      
+
       // 5. Update community posts that reference this course (set courseId to null)
       await db.update(communityPosts)
         .set({ courseId: null })
         .where(eq(communityPosts.courseId, id));
-      
+
       // 6. Finally delete the course itself
       await db.delete(courses).where(eq(courses.id, id));
-      
+
       console.log(`Successfully deleted course ID: ${id} and all related records`);
       return true;
     } catch (error) {
@@ -252,7 +252,7 @@ export class DbStorage implements IStorage {
 
   async createEnrollment(enrollment: InsertEnrollment): Promise<Enrollment> {
     const result = await db.insert(enrollments).values(enrollment).returning();
-    
+
     // Update course enrollment count
     const course = await this.getCourseById(enrollment.courseId);
     if (course) {
@@ -260,7 +260,7 @@ export class DbStorage implements IStorage {
         enrollmentCount: course.enrollmentCount + 1
       });
     }
-    
+
     return result[0];
   }
 
@@ -310,94 +310,94 @@ export class DbStorage implements IStorage {
       completed,
       updatedAt: new Date()
     };
-    
+
     if (rating !== undefined) {
       updates.rating = rating;
     }
-    
+
     const result = await db.update(lessonProgress)
       .set(updates)
       .where(eq(lessonProgress.id, id))
       .returning();
     return result[0];
   }
-  
+
   // Community posts operations
   async getAllCommunityPosts(limit?: number, offset?: number): Promise<CommunityPost[]> {
     let query = db.select().from(communityPosts).orderBy(communityPosts.createdAt);
-    
+
     if (limit !== undefined) {
       query = query.limit(limit);
     }
-    
+
     if (offset !== undefined) {
       query = query.offset(offset);
     }
-    
+
     return await query;
   }
-  
+
   async getCommunityPostsByCategory(categoryId: number, limit?: number, offset?: number): Promise<CommunityPost[]> {
     let query = db.select()
       .from(communityPosts)
       .where(eq(communityPosts.categoryId, categoryId))
       .orderBy(communityPosts.createdAt);
-    
+
     if (limit !== undefined) {
       query = query.limit(limit);
     }
-    
+
     if (offset !== undefined) {
       query = query.offset(offset);
     }
-    
+
     return await query;
   }
-  
+
   async getCommunityPostsByCourse(courseId: number, limit?: number, offset?: number): Promise<CommunityPost[]> {
     let query = db.select()
       .from(communityPosts)
       .where(eq(communityPosts.courseId, courseId))
       .orderBy(communityPosts.createdAt);
-    
+
     if (limit !== undefined) {
       query = query.limit(limit);
     }
-    
+
     if (offset !== undefined) {
       query = query.offset(offset);
     }
-    
+
     return await query;
   }
-  
+
   async getCommunityPostsByUser(userId: string, limit?: number, offset?: number): Promise<CommunityPost[]> {
     let query = db.select()
       .from(communityPosts)
       .where(eq(communityPosts.userId, userId))
       .orderBy(communityPosts.createdAt);
-    
+
     if (limit !== undefined) {
       query = query.limit(limit);
     }
-    
+
     if (offset !== undefined) {
       query = query.offset(offset);
     }
-    
+
     return await query;
   }
-  
+
   async getCommunityPostById(id: number): Promise<CommunityPost | undefined> {
     const result = await db.select().from(communityPosts).where(eq(communityPosts.id, id));
     return result[0];
   }
-  
+
   async createCommunityPost(post: InsertCommunityPost): Promise<CommunityPost> {
     const result = await db.insert(communityPosts).values(post).returning();
     return result[0];
   }
-  
+
   async updateCommunityPost(id: number, post: Partial<CommunityPost>): Promise<CommunityPost | undefined> {
     const result = await db.update(communityPosts)
       .set({
@@ -408,38 +408,38 @@ export class DbStorage implements IStorage {
       .returning();
     return result[0];
   }
-  
+
   async deleteCommunityPost(id: number): Promise<boolean> {
     await db.delete(communityPosts).where(eq(communityPosts.id, id));
     return true;
   }
-  
+
   async incrementPostViews(id: number): Promise<CommunityPost | undefined> {
     const post = await this.getCommunityPostById(id);
     if (!post) return undefined;
-    
+
     const result = await db.update(communityPosts)
       .set({ views: post.views + 1 })
       .where(eq(communityPosts.id, id))
       .returning();
     return result[0];
   }
-  
+
   // Community comments operations
   async getCommentsByPost(postId: number): Promise<CommunityComment[]> {
     return db.select().from(communityComments).where(eq(communityComments.postId, postId));
   }
-  
+
   async getCommentById(id: number): Promise<CommunityComment | undefined> {
     const result = await db.select().from(communityComments).where(eq(communityComments.id, id));
     return result[0];
   }
-  
+
   async createComment(comment: InsertCommunityComment): Promise<CommunityComment> {
     const result = await db.insert(communityComments).values(comment).returning();
     return result[0];
   }
-  
+
   async updateComment(id: number, comment: Partial<CommunityComment>): Promise<CommunityComment | undefined> {
     const result = await db.update(communityComments)
       .set({
@@ -450,12 +450,12 @@ export class DbStorage implements IStorage {
       .returning();
     return result[0];
   }
-  
+
   async deleteComment(id: number): Promise<boolean> {
     await db.delete(communityComments).where(eq(communityComments.id, id));
     return true;
   }
-  
+
   async markCommentAsAccepted(id: number): Promise<CommunityComment | undefined> {
     const result = await db.update(communityComments)
       .set({ isAcceptedAnswer: true })
@@ -463,29 +463,29 @@ export class DbStorage implements IStorage {
       .returning();
     return result[0];
   }
-  
+
   // Community tags operations
   async getAllTags(): Promise<CommunityTag[]> {
     return db.select().from(communityTags);
   }
-  
+
   async getTagById(id: number): Promise<CommunityTag | undefined> {
     const result = await db.select().from(communityTags).where(eq(communityTags.id, id));
     return result[0];
   }
-  
+
   async createTag(tag: InsertCommunityTag): Promise<CommunityTag> {
     const result = await db.insert(communityTags).values(tag).returning();
     return result[0];
   }
-  
+
   // Post-Tag operations
   async addTagToPost(postId: number, tagId: number): Promise<CommunityPostTag> {
     const postTag = { postId, tagId };
     const result = await db.insert(communityPostTags).values(postTag).returning();
     return result[0];
   }
-  
+
   async removeTagFromPost(postId: number, tagId: number): Promise<boolean> {
     await db.delete(communityPostTags)
       .where(
@@ -496,7 +496,7 @@ export class DbStorage implements IStorage {
       );
     return true;
   }
-  
+
   async getTagsByPost(postId: number): Promise<CommunityTag[]> {
     const query = db.select({
       tag: communityTags
@@ -504,15 +504,15 @@ export class DbStorage implements IStorage {
     .from(communityPostTags)
     .innerJoin(communityTags, eq(communityPostTags.tagId, communityTags.id))
     .where(eq(communityPostTags.postId, postId));
-    
+
     const results = await query;
     return results.map(r => r.tag);
   }
-  
+
   // Post interactions
   async addPostInteraction(interaction: InsertCommunityPostInteraction): Promise<CommunityPostInteraction> {
     const result = await db.insert(communityPostInteractions).values(interaction).returning();
-    
+
     // Update post upvotes if this is an upvote interaction
     if (interaction.type === 'upvote') {
       const post = await this.getCommunityPostById(interaction.postId);
@@ -522,10 +522,10 @@ export class DbStorage implements IStorage {
         });
       }
     }
-    
+
     return result[0];
   }
-  
+
   async removePostInteraction(userId: string, postId: number, type: string): Promise<boolean> {
     await db.delete(communityPostInteractions)
       .where(
@@ -535,7 +535,7 @@ export class DbStorage implements IStorage {
           eq(communityPostInteractions.type, type)
         )
       );
-    
+
     // Update post upvotes if this was an upvote interaction
     if (type === 'upvote') {
       const post = await this.getCommunityPostById(postId);
@@ -545,10 +545,10 @@ export class DbStorage implements IStorage {
         });
       }
     }
-    
+
     return true;
   }
-  
+
   async getPostInteractions(postId: number, type: string): Promise<CommunityPostInteraction[]> {
     return db.select()
       .from(communityPostInteractions)
@@ -559,11 +559,11 @@ export class DbStorage implements IStorage {
         )
       );
   }
-  
+
   // Comment interactions
   async addCommentInteraction(interaction: InsertCommunityCommentInteraction): Promise<CommunityCommentInteraction> {
     const result = await db.insert(communityCommentInteractions).values(interaction).returning();
-    
+
     // Update comment upvotes if this is an upvote interaction
     if (interaction.type === 'upvote') {
       const comment = await this.getCommentById(interaction.commentId);
@@ -573,10 +573,10 @@ export class DbStorage implements IStorage {
         });
       }
     }
-    
+
     return result[0];
   }
-  
+
   async removeCommentInteraction(userId: string, commentId: number, type: string): Promise<boolean> {
     await db.delete(communityCommentInteractions)
       .where(
@@ -586,7 +586,7 @@ export class DbStorage implements IStorage {
           eq(communityCommentInteractions.type, type)
         )
       );
-    
+
     // Update comment upvotes if this was an upvote interaction
     if (type === 'upvote') {
       const comment = await this.getCommentById(commentId);
@@ -596,7 +596,154 @@ export class DbStorage implements IStorage {
         });
       }
     }
-    
+
     return true;
+  }
+
+  // SEARCH OPERATIONS
+
+  async searchCourses(query: string, isHashtagSearch: boolean = false): Promise<any[]> {
+    try {
+      if (isHashtagSearch) {
+        // Search by hashtags
+        const result = await db.select({
+          id: courses.id,
+          title: courses.title,
+          description: courses.description,
+          hashtags: courses.hashtags,
+          authorId: courses.authorId,
+          thumbnail: courses.thumbnail,
+          rating: courses.rating,
+          enrollmentCount: courses.enrollmentCount,
+          authorName: users.firstName,
+        })
+        .from(courses)
+        .leftJoin(users, eq(courses.authorId, users.id))
+        .where(
+          and(
+            eq(courses.published, true),
+            sql`${courses.hashtags} && ARRAY[${query}]::text[]`
+          )
+        );
+        return result;
+      } else {
+        // Search by title and description
+        const result = await db.select({
+          id: courses.id,
+          title: courses.title,
+          description: courses.description,
+          hashtags: courses.hashtags,
+          authorId: courses.authorId,
+          thumbnail: courses.thumbnail,
+          rating: courses.rating,
+          enrollmentCount: courses.enrollmentCount,
+          authorName: users.firstName,
+        })
+        .from(courses)
+        .leftJoin(users, eq(courses.authorId, users.id))
+        .where(
+          and(
+            eq(courses.published, true),
+            or(
+              sql`LOWER(${courses.title}) LIKE ${'%' + query + '%'}`,
+              sql`LOWER(${courses.description}) LIKE ${'%' + query + '%'}`,
+              sql`EXISTS (SELECT 1 FROM unnest(${courses.hashtags}) AS tag WHERE LOWER(tag) LIKE ${'%' + query + '%'})`
+            )
+          )
+        );
+        return result;
+      }
+    } catch (error) {
+      console.error("Error searching courses:", error);
+      return [];
+    }
+  }
+
+  async searchLessons(query: string, isHashtagSearch: boolean = false): Promise<any[]> {
+    try {
+      if (isHashtagSearch) {
+        // Search by hashtags
+        const result = await db.select({
+          id: lessons.id,
+          title: lessons.title,
+          description: sql`COALESCE(${lessons.content}->>'description', '')`.as('description'),
+          hashtags: lessons.hashtags,
+          courseId: lessons.courseId,
+          courseName: courses.title,
+        })
+        .from(lessons)
+        .leftJoin(courses, eq(lessons.courseId, courses.id))
+        .where(
+          and(
+            eq(courses.published, true),
+            sql`${lessons.hashtags} && ARRAY[${query}]::text[]`
+          )
+        );
+        return result;
+      } else {
+        // Search by title and content
+        const result = await db.select({
+          id: lessons.id,
+          title: lessons.title,
+          description: sql`COALESCE(${lessons.content}->>'description', '')`.as('description'),
+          hashtags: lessons.hashtags,
+          courseId: lessons.courseId,
+          courseName: courses.title,
+        })
+        .from(lessons)
+        .leftJoin(courses, eq(lessons.courseId, courses.id))
+        .where(
+          and(
+            eq(courses.published, true),
+            or(
+              sql`LOWER(${lessons.title}) LIKE ${'%' + query + '%'}`,
+              sql`LOWER(${lessons.content}::text) LIKE ${'%' + query + '%'}`,
+              sql`EXISTS (SELECT 1 FROM unnest(${lessons.hashtags}) AS tag WHERE LOWER(tag) LIKE ${'%' + query + '%'})`
+            )
+          )
+        );
+        return result;
+      }
+    } catch (error) {
+      console.error("Error searching lessons:", error);
+      return [];
+    }
+  }
+
+  async getPopularHashtags(limit: number = 20): Promise<string[]> {
+    try {
+      // Get hashtags from courses
+      const courseHashtags = await db.select({
+        hashtag: sql`unnest(${courses.hashtags})`.as('hashtag')
+      })
+      .from(courses)
+      .where(eq(courses.published, true));
+
+      // Get hashtags from lessons
+      const lessonHashtags = await db.select({
+        hashtag: sql`unnest(${lessons.hashtags})`.as('hashtag')
+      })
+      .from(lessons)
+      .leftJoin(courses, eq(lessons.courseId, courses.id))
+      .where(eq(courses.published, true));
+
+      // Combine and count hashtags
+      const allHashtags = [...courseHashtags, ...lessonHashtags];
+      const hashtagCounts = allHashtags.reduce((acc, { hashtag }) => {
+        if (hashtag) {
+          acc[hashtag.toLowerCase()] = (acc[hashtag.toLowerCase()] || 0) + 1;
+        }
+        return acc;
+      }, {} as Record<string, number>);
+
+      // Sort by popularity and return top hashtags
+      return Object.entries(hashtagCounts)
+        .sort(([, a], [, b]) => b - a)
+        .slice(0, limit)
+        .map(([tag]) => tag);
+    } catch (error) {
+      console.error("Error fetching popular hashtags:", error);
+      return [];
+    }
   }
 }

@@ -67,6 +67,8 @@ export const courses = pgTable("courses", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
   published: boolean("published").notNull().default(false),
   estimatedTime: text("estimated_time"),
+  hashtags: text("hashtags").array().default({}),
+  lessonTheme: text("lesson_theme").default('standard'),
 });
 
 // Lessons table
@@ -78,6 +80,7 @@ export const lessons = pgTable("lessons", {
   order: integer("order").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  hashtags: text("hashtags").array().default({}),
 });
 
 // Enrollments table

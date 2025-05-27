@@ -969,6 +969,105 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register Enrollment routes
   apiRouter.use('/enrollments', enrollmentRoutes);
 
+  // GLOBAL SEARCH ROUTES
+  
+  // Global search endpoint
+  apiRouter.get("/search", async (req: Request, res: Response) => {
+    try {
+      const query = req.query.q as string;
+      
+      if (!query || query.trim().length < 2) {
+        return res.status(400).json({ 
+          error: "Search query must be at least 2 characters long",
+          results: []
+        });
+      }
+
+      const searchTerm = query.trim().toLowerCase();
+      const isHashtagSearch = searchTerm.startsWith('#');
+      const cleanQuery = isHashtagSearch ? searchTerm.slice(1) : searchTerm;
+      
+      // Search courses
+      const courses = await storage.searchCourses(cleanQuery, isHashtagSearch);
+      
+      // Search lessons  
+      const lessons = await storage.searchLessons(cleanQuery, isHashtagSearch);
+      
+      // Format results
+      const courseResults = courses.map(course => ({
+        id: course.id,
+        title: course.title,
+        description: course.description,
+        type: 'course' as const,
+        hashtags: course.hashtags || [],
+        matchedHashtags: course.hashtags?.filter(tag => 
+          tag.toLowerCase().includes(cleanQuery)
+        ) || [],
+        authorName: course.authorName,
+        thumbnail: course.thumbnail,
+        rating: course.rating,
+        enrollmentCount: course.enrollmentCount,
+      }));
+
+      const lessonResults = lessons.map(lesson => ({
+        id: lesson.id,
+        title: lesson.title,
+        description: lesson.description,
+        type: 'lesson' as const,
+        hashtags: lesson.hashtags || [],
+        matchedHashtags: lesson.hashtags?.filter(tag => 
+          tag.toLowerCase().includes(cleanQuery)
+        ) || [],
+        courseId: lesson.courseId,
+        courseName: lesson.courseName,
+      }));
+
+      const allResults = [...courseResults, ...lessonResults];
+      
+      // Sort by relevance (exact matches first, then partial matches)
+      allResults.sort((a, b) => {
+        const aExactMatch = a.title.toLowerCase() === cleanQuery || 
+                           a.hashtags.some(tag => tag.toLowerCase() === cleanQuery);
+        const bExactMatch = b.title.toLowerCase() === cleanQuery || 
+                           b.hashtags.some(tag => tag.toLowerCase() === cleanQuery);
+        
+        if (aExactMatch && !bExactMatch) return -1;
+        if (!aExactMatch && bExactMatch) return 1;
+        
+        // Secondary sort by type (courses first)
+        if (a.type === 'course' && b.type === 'lesson') return -1;
+        if (a.type === 'lesson' && b.type === 'course') return 1;
+        
+        return 0;
+      });
+
+      res.status(200).json({
+        success: true,
+        query: query,
+        results: allResults.slice(0, 50), // Limit to 50 results
+        total: allResults.length
+      });
+      
+    } catch (error) {
+      console.error("Search error:", error);
+      res.status(500).json({ 
+        error: "An error occurred while searching. Please try again.",
+        results: []
+      });
+    }
+  });
+
+  // Get popular hashtags
+  apiRouter.get("/search/popular-hashtags", async (_req: Request, res: Response) => {
+    try {
+      const hashtags = await storage.getPopularHashtags();
+      res.status(200).json(hashtags);
+    } catch (error) {
+      console.error("Error fetching popular hashtags:", error);
+      res.status(500).json({ error: "Failed to fetch popular hashtags" });
+    }
+  });
+
   // Analyze content difficulty
   apiRouter.post("/ai/analyze-difficulty", async (req: Request, res: Response) => {
     try {
