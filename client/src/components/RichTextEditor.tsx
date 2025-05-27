@@ -1,6 +1,6 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { createEditor, Descendant, Editor, Transforms, Element as SlateElement } from 'slate';
+import { createEditor, Descendant, Editor, Transforms, Element as SlateElement, Range } from 'slate';
 import { Slate, Editable, withReact, useSlate, useSelected, useFocused } from 'slate-react';
 import { withHistory } from 'slate-history';
 import { Button } from '@/components/ui/button';
