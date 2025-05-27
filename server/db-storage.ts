@@ -121,27 +121,10 @@ export class DbStorage implements IStorage {
   // Course operations
   async getAllCourses(published?: boolean): Promise<Course[]> {
     try {
-      const baseSelect = {
-        id: courses.id,
-        title: courses.title,
-        description: courses.description,
-        categoryId: courses.categoryId,
-        authorId: courses.authorId,
-        price: courses.price,
-        estimatedTime: courses.estimatedTime,
-        thumbnail: courses.thumbnail,
-        published: courses.published,
-        theme: courses.theme,
-        createdAt: courses.createdAt,
-        updatedAt: courses.updatedAt,
-        rating: courses.rating,
-        enrollmentCount: courses.enrollmentCount
-      };
-
       if (published !== undefined) {
-        return db.select(baseSelect).from(courses).where(eq(courses.published, published));
+        return db.select().from(courses).where(eq(courses.published, published));
       }
-      return db.select(baseSelect).from(courses);
+      return db.select().from(courses);
     } catch (error) {
       console.error('Error fetching all courses:', error);
       throw error;
@@ -150,32 +133,15 @@ export class DbStorage implements IStorage {
 
   async getCoursesByCategory(categoryId: number, published?: boolean): Promise<Course[]> {
     try {
-      const baseSelect = {
-        id: courses.id,
-        title: courses.title,
-        description: courses.description,
-        categoryId: courses.categoryId,
-        authorId: courses.authorId,
-        price: courses.price,
-        estimatedTime: courses.estimatedTime,
-        thumbnail: courses.thumbnail,
-        published: courses.published,
-        theme: courses.theme,
-        createdAt: courses.createdAt,
-        updatedAt: courses.updatedAt,
-        rating: courses.rating,
-        enrollmentCount: courses.enrollmentCount
-      };
-
       if (published !== undefined) {
-        return db.select(baseSelect)
+        return db.select()
           .from(courses)
           .where(and(
             eq(courses.categoryId, categoryId),
             eq(courses.published, published)
           ));
       }
-      return db.select(baseSelect).from(courses).where(eq(courses.categoryId, categoryId));
+      return db.select().from(courses).where(eq(courses.categoryId, categoryId));
     } catch (error) {
       console.error('Error fetching courses by category:', error);
       throw error;
@@ -184,25 +150,7 @@ export class DbStorage implements IStorage {
 
   async getCoursesByAuthor(authorId: string): Promise<Course[]> {
     try {
-      const result = await db.select({
-        id: courses.id,
-        title: courses.title,
-        description: courses.description,
-        categoryId: courses.categoryId,
-        authorId: courses.authorId,
-        price: courses.price,
-        estimatedTime: courses.estimatedTime,
-        thumbnail: courses.thumbnail,
-        published: courses.published,
-        theme: courses.theme,
-        createdAt: courses.createdAt,
-        updatedAt: courses.updatedAt,
-        rating: courses.rating,
-        enrollmentCount: courses.enrollmentCount
-      })
-      .from(courses)
-      .where(eq(courses.authorId, authorId));
-
+      const result = await db.select().from(courses).where(eq(courses.authorId, authorId));
       return result;
     } catch (error) {
       console.error('Error fetching courses by author:', error);
@@ -212,23 +160,7 @@ export class DbStorage implements IStorage {
 
   async getCourseById(id: number): Promise<Course | undefined> {
     try {
-      const result = await db.select({
-        id: courses.id,
-        title: courses.title,
-        description: courses.description,
-        categoryId: courses.categoryId,
-        authorId: courses.authorId,
-        price: courses.price,
-        estimatedTime: courses.estimatedTime,
-        thumbnail: courses.thumbnail,
-        published: courses.published,
-        theme: courses.theme,
-        createdAt: courses.createdAt,
-        updatedAt: courses.updatedAt,
-        rating: courses.rating,
-        enrollmentCount: courses.enrollmentCount
-      }).from(courses).where(eq(courses.id, id));
-
+      const result = await db.select().from(courses).where(eq(courses.id, id));
       return result[0];
     } catch (error) {
       console.error('Error fetching course by ID:', error);
@@ -294,16 +226,7 @@ export class DbStorage implements IStorage {
   // Lesson operations
   async getLessonsByCourse(courseId: number): Promise<Lesson[]> {
     try {
-      const result = await db.select({
-        id: lessons.id,
-        title: lessons.title,
-        content: lessons.content,
-        courseId: lessons.courseId,
-        order: lessons.order,
-        createdAt: lessons.createdAt,
-        updatedAt: lessons.updatedAt
-      }).from(lessons).where(eq(lessons.courseId, courseId));
-
+      const result = await db.select().from(lessons).where(eq(lessons.courseId, courseId));
       return result;
     } catch (error) {
       console.error('Error fetching lessons by course:', error);
@@ -313,16 +236,7 @@ export class DbStorage implements IStorage {
 
   async getLessonById(id: number): Promise<Lesson | undefined> {
     try {
-      const result = await db.select({
-        id: lessons.id,
-        title: lessons.title,
-        content: lessons.content,
-        courseId: lessons.courseId,
-        order: lessons.order,
-        createdAt: lessons.createdAt,
-        updatedAt: lessons.updatedAt
-      }).from(lessons).where(eq(lessons.id, id));
-
+      const result = await db.select().from(lessons).where(eq(lessons.id, id));
       return result[0];
     } catch (error) {
       console.error('Error fetching lesson by ID:', error);
