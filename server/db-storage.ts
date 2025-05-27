@@ -139,7 +139,30 @@ export class DbStorage implements IStorage {
   }
 
   async getCoursesByAuthor(authorId: string): Promise<Course[]> {
-    return db.select().from(courses).where(eq(courses.authorId, authorId));
+    try {
+      const result = await db.select({
+        id: courses.id,
+        title: courses.title,
+        description: courses.description,
+        categoryId: courses.categoryId,
+        authorId: courses.authorId,
+        price: courses.price,
+        thumbnail: courses.thumbnail,
+        published: courses.published,
+        createdAt: courses.createdAt,
+        updatedAt: courses.updatedAt,
+        estimatedTime: courses.estimatedTime,
+        rating: courses.rating,
+        enrollmentCount: courses.enrollmentCount
+      })
+      .from(courses)
+      .where(eq(courses.authorId, authorId));
+
+      return result;
+    } catch (error) {
+      console.error('Error fetching courses by author:', error);
+      throw error;
+    }
   }
 
   async getCourseById(id: number): Promise<Course | undefined> {
