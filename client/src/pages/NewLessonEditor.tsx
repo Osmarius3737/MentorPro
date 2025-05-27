@@ -893,7 +893,7 @@ const NewLessonEditor = () => {
                   });
                 }}
               >
-                <Plus size={14 className="mr-1" />
+                <Plus size={14} className="mr-1" />
                 Add Card
               </Button>
             </div>
