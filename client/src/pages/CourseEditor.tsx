@@ -169,7 +169,7 @@ const CourseEditor = () => {
     estimatedTime: '',
     thumbnail: '',
     published: false,
-    lessonTheme: 'standard' as LessonThemeType,
+    lessonTheme: 'standard',
   });
   
   // Lessons state
@@ -194,7 +194,7 @@ const CourseEditor = () => {
         estimatedTime: currentCourse.estimatedTime || '',
         thumbnail: currentCourse.thumbnail || '',
         published: currentCourse.published,
-        lessonTheme: (currentCourse.lessonTheme || 'standard') as LessonThemeType,
+        lessonTheme: currentCourse.lessonTheme || 'standard',
       });
     }
   }, [currentCourse]);
