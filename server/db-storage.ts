@@ -289,12 +289,45 @@ export class DbStorage implements IStorage {
 
   // Lesson operations
   async getLessonsByCourse(courseId: number): Promise<Lesson[]> {
-    return db.select().from(lessons).where(eq(lessons.courseId, courseId));
+    try {
+      const result = await db.select({
+        id: lessons.id,
+        title: lessons.title,
+        content: lessons.content,
+        courseId: lessons.courseId,
+        order: lessons.order,
+        duration: lessons.duration,
+        hashtags: lessons.hashtags,
+        createdAt: lessons.createdAt,
+        updatedAt: lessons.updatedAt
+      }).from(lessons).where(eq(lessons.courseId, courseId));
+      
+      return result;
+    } catch (error) {
+      console.error('Error fetching lessons by course:', error);
+      throw error;
+    }
   }
 
   async getLessonById(id: number): Promise<Lesson | undefined> {
-    const result = await db.select().from(lessons).where(eq(lessons.id, id));
-    return result[0];
+    try {
+      const result = await db.select({
+        id: lessons.id,
+        title: lessons.title,
+        content: lessons.content,
+        courseId: lessons.courseId,
+        order: lessons.order,
+        duration: lessons.duration,
+        hashtags: lessons.hashtags,
+        createdAt: lessons.createdAt,
+        updatedAt: lessons.updatedAt
+      }).from(lessons).where(eq(lessons.id, id));
+      
+      return result[0];
+    } catch (error) {
+      console.error('Error fetching lesson by ID:', error);
+      throw error;
+    }
   }
 
   async createLesson(lesson: InsertLesson): Promise<Lesson> {
