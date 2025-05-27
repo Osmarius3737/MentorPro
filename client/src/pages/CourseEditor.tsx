@@ -442,9 +442,15 @@ const CourseEditor = () => {
       let errorTitle = "Save Failed";
 
       if (error instanceof Error) {
-        if (error.message.includes('Database temporarily unavailable')) {
+        if (error.message.includes('Database temporarily unavailable') || 
+            error.message.includes('Database connection failed') ||
+            error.message.includes('Database service unavailable') ||
+            error.message.includes('endpoint is disabled')) {
           errorTitle = "Database Unavailable";
-          errorMessage = "The database is temporarily unavailable. Please try again in a few moments.";
+          errorMessage = "The database is temporarily unavailable. This may happen when the database goes to sleep. Please try again in a few moments.";
+        } else if (error.message.includes('database may be sleeping')) {
+          errorTitle = "Database Sleeping";
+          errorMessage = "The database is sleeping and needs to wake up. Please try again in 10-15 seconds.";
         } else if (error.message.includes('Validation failed')) {
           errorTitle = "Validation Error";
           errorMessage = "Please check all required fields are filled correctly.";

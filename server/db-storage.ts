@@ -198,6 +198,14 @@ export class DbStorage implements IStorage {
 
       console.log('Final course data before insertion:', courseData);
 
+      // Test database connection first
+      try {
+        await db.select().from(courses).limit(1);
+      } catch (dbError) {
+        console.error('Database connection test failed:', dbError);
+        throw new Error('Database is currently unavailable. Please try again in a few moments.');
+      }
+
       const result = await db.insert(courses).values(courseData).returning();
 
       if (!result || result.length === 0) {
@@ -219,14 +227,20 @@ export class DbStorage implements IStorage {
       
       // Provide more specific error messages
       if (error instanceof Error) {
+        if (error.message.includes('Database is currently unavailable')) {
+          throw error; // Re-throw the specific database error
+        }
         if (error.message.includes('foreign key')) {
           throw new Error('Invalid category or author ID provided');
         }
         if (error.message.includes('unique constraint') || error.message.includes('duplicate')) {
           throw new Error('A course with this title already exists');
         }
-        if (error.message.includes('connect') || error.message.includes('ENOTFOUND')) {
-          throw new Error('Database connection failed - please try again');
+        if (error.message.includes('connect') || error.message.includes('ENOTFOUND') || error.message.includes('Control plane request failed')) {
+          throw new Error('Database connection failed - the database may be sleeping. Please try again.');
+        }
+        if (error.message.includes('endpoint is disabled')) {
+          throw new Error('Database endpoint is disabled. Please check your database configuration.');
         }
       }
       

@@ -226,10 +226,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Handle database connection errors
       if (error instanceof Error) {
-        if (error.message.includes('ENOTFOUND') || error.message.includes('connect')) {
+        if (error.message.includes('Database is currently unavailable') || 
+            error.message.includes('Database connection failed') ||
+            error.message.includes('endpoint is disabled')) {
           return res.status(503).json({
             message: "Database temporarily unavailable",
-            details: "Please try again in a few moments"
+            details: error.message
+          });
+        }
+        if (error.message.includes('ENOTFOUND') || error.message.includes('connect')) {
+          return res.status(503).json({
+            message: "Database connection error",
+            details: "Please try again in a few moments. The database may be sleeping."
+          });
+        }
+        if (error.message.includes('Control plane request failed')) {
+          return res.status(503).json({
+            message: "Database service unavailable",
+            details: "The database service is temporarily unavailable. Please try again."
           });
         }
       }
@@ -1016,6 +1030,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Register Enrollment routes
   apiRouter.use('/enrollments', enrollmentRoutes);
+
+  // DATABASE HEALTH CHECK
+  apiRouter.get("/health/database", async (_req: Request, res: Response) => {
+    try {
+      // Simple query to test database connection
+      await storage.getAllCategories();
+      res.status(200).json({ status: "healthy", message: "Database connection successful" });
+    } catch (error) {
+      console.error("Database health check failed:", error);
+      res.status(503).json({ 
+        status: "unhealthy", 
+        message: "Database connection failed",
+        details: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
 
   // GLOBAL SEARCH ROUTES
   
