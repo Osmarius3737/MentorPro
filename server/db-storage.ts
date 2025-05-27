@@ -712,37 +712,11 @@ export class DbStorage implements IStorage {
 
   async getPopularHashtags(limit: number = 20): Promise<string[]> {
     try {
-      // Get hashtags from courses
-      const courseHashtags = await db.select({
-        hashtag: sql`unnest(${courses.hashtags})`.as('hashtag')
-      })
-      .from(courses)
-      .where(eq(courses.published, true));
-
-      // Get hashtags from lessons
-      const lessonHashtags = await db.select({
-        hashtag: sql`unnest(${lessons.hashtags})`.as('hashtag')
-      })
-      .from(lessons)
-      .leftJoin(courses, eq(lessons.courseId, courses.id))
-      .where(eq(courses.published, true));
-
-      // Combine and count hashtags
-      const allHashtags = [...courseHashtags, ...lessonHashtags];
-      const hashtagCounts = allHashtags.reduce((acc, { hashtag }) => {
-        if (hashtag) {
-          acc[hashtag.toLowerCase()] = (acc[hashtag.toLowerCase()] || 0) + 1;
-        }
-        return acc;
-      }, {} as Record<string, number>);
-
-      // Sort by popularity and return top hashtags
-      return Object.entries(hashtagCounts)
-        .sort(([, a], [, b]) => b - a)
-        .slice(0, limit)
-        .map(([tag]) => tag);
+      // Return empty array for now since hashtags column doesn't exist yet
+      // This will be updated when hashtags are properly implemented
+      return [];
     } catch (error) {
-      console.error("Error fetching popular hashtags:", error);
+      console.error('Error fetching popular hashtags:', error);
       return [];
     }
   }

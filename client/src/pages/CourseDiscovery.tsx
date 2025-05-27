@@ -53,6 +53,7 @@ const CourseDiscovery = () => {
   const [location] = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedHashtags, setSelectedHashtags] = useState<string[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState('popular'); // 'popular', 'newest', 'rating'
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showFilters, setShowFilters] = useState(false);
