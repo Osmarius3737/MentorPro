@@ -296,8 +296,6 @@ export class DbStorage implements IStorage {
         content: lessons.content,
         courseId: lessons.courseId,
         order: lessons.order,
-        duration: lessons.duration,
-        hashtags: lessons.hashtags,
         createdAt: lessons.createdAt,
         updatedAt: lessons.updatedAt
       }).from(lessons).where(eq(lessons.courseId, courseId));
@@ -317,8 +315,6 @@ export class DbStorage implements IStorage {
         content: lessons.content,
         courseId: lessons.courseId,
         order: lessons.order,
-        duration: lessons.duration,
-        hashtags: lessons.hashtags,
         createdAt: lessons.createdAt,
         updatedAt: lessons.updatedAt
       }).from(lessons).where(eq(lessons.id, id));
