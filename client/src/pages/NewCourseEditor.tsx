@@ -168,6 +168,7 @@ const CourseEditor = () => {
     estimatedTime: '',
     thumbnail: '',
     published: false,
+    theme: 'galaxy', // Default theme
   });
   
   // Lessons state
@@ -192,6 +193,7 @@ const CourseEditor = () => {
         estimatedTime: currentCourse.estimatedTime || '',
         thumbnail: currentCourse.thumbnail || '',
         published: currentCourse.published,
+        theme: currentCourse.theme || 'galaxy',
       });
     }
   }, [currentCourse]);
@@ -605,6 +607,38 @@ const CourseEditor = () => {
                   </div>
                 </div>
               )}
+              
+              <Separator />
+              
+              <div className="space-y-4">
+                <Label className="text-base font-medium">Course Visual Theme</Label>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  Choose how your course content will be displayed to students. This affects the visual style of lessons and progress tracking.
+                </p>
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {[
+                    { id: 'galaxy', name: '🪐 Galactic Explorer', desc: 'Space-themed with stars and gradients', color: 'bg-indigo-600' },
+                    { id: 'pixelrpg', name: '🎮 Pixel Dungeon', desc: 'Retro gaming inspired visuals', color: 'bg-green-600' },
+                    { id: 'dna', name: '🔬 Lab Experiment', desc: 'Science and biology theme', color: 'bg-cyan-600' },
+                    { id: 'standard', name: '📚 Standard', desc: 'Clean, classic layout', color: 'bg-blue-600' }
+                  ].map((theme) => (
+                    <div
+                      key={theme.id}
+                      onClick={() => handleSelectChange('theme', theme.id)}
+                      className={`cursor-pointer border-2 rounded-lg p-4 transition-all ${
+                        formData.theme === theme.id 
+                          ? 'border-primary bg-primary/5' 
+                          : 'border-gray-200 dark:border-gray-700 hover:border-primary/50'
+                      }`}
+                    >
+                      <div className={`w-full h-16 ${theme.color} rounded-md mb-3`}></div>
+                      <h4 className="font-medium text-sm">{theme.name}</h4>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{theme.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>

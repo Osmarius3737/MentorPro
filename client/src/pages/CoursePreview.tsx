@@ -46,7 +46,7 @@ const CoursePreview = () => {
   const { toast } = useToast();
   const { user, isAuthenticated } = useAuth();
   const [joining, setJoining] = useState(false);
-  
+
   const { 
     currentCourse, 
     currentLessons, 
@@ -56,7 +56,7 @@ const CoursePreview = () => {
     error,
     clearCurrentCourse
   } = useCourseStore();
-  
+
   const { 
     enrolledCourses, 
     fetchEnrolledCourses 
@@ -79,17 +79,17 @@ const CoursePreview = () => {
     if (courseId) {
       fetchCourseWithDetails(courseId);
       fetchLessonsForCourse(courseId);
-      
+
       if (isAuthenticated) {
         fetchEnrolledCourses();
       }
     }
-    
+
     return () => {
       clearCurrentCourse();
     };
   }, [courseId, isAuthenticated, fetchCourseWithDetails, fetchLessonsForCourse, fetchEnrolledCourses, clearCurrentCourse]);
-  
+
   // Simplified join course function that replaces enrollment
   const handleJoinCourse = async () => {
     if (!isAuthenticated) {
@@ -111,22 +111,22 @@ const CoursePreview = () => {
 
     try {
       setJoining(true);
-      
+
       // Use the API directly instead of the enrollment store
       if (user) {
         await apiRequest('POST', '/api/enrollments', {
           userId: user.id,
           courseId
         });
-        
+
         toast({
           title: "You've joined the course!",
           description: "Ready to start learning? Let's go!",
         });
-        
+
         // Refresh enrollments
         fetchEnrolledCourses();
-        
+
         // Redirect to first lesson
         if (currentLessons && currentLessons.length > 0) {
           navigate(`/courses/${courseId}/lessons/${currentLessons[0].id}`);
@@ -140,7 +140,7 @@ const CoursePreview = () => {
           title: "You're already in this course",
           description: "Let's continue learning!",
         });
-        
+
         // Redirect to first lesson
         if (currentLessons && currentLessons.length > 0) {
           navigate(`/courses/${courseId}/lessons/${currentLessons[0].id}`);
@@ -202,23 +202,23 @@ const CoursePreview = () => {
           <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 px-3 py-1">
             {currentCourse.categoryId ? `Category ${currentCourse.categoryId}` : "Course"}
           </Badge>
-          
+
           {currentCourse.rating > 0 && (
             <div className="flex items-center text-sm text-muted-foreground">
               <Star className="mr-1 h-4 w-4 fill-yellow-400 text-yellow-400" /> 
               <span>{currentCourse.rating.toFixed(1)}</span>
             </div>
           )}
-          
+
           <div className="flex items-center text-sm text-muted-foreground">
             <UserIcon className="mr-1 h-4 w-4" />
             <span>{currentCourse.enrollmentCount} learners</span>
           </div>
         </div>
-        
+
         {/* Course title */}
         <h1 className="text-3xl md:text-4xl font-bold mb-3">{currentCourse.title}</h1>
-        
+
         {/* Author information */}
         <div className="flex items-center mb-6">
           <Avatar className="h-8 w-8 mr-2 border-2 border-background">
@@ -227,7 +227,7 @@ const CoursePreview = () => {
           <span className="text-sm text-muted-foreground">Created by <span className="font-medium text-foreground">Instructor</span></span>
         </div>
       </div>
-      
+
       {/* Course image */}
       {currentCourse.thumbnail && (
         <div className="mb-8 aspect-video rounded-2xl overflow-hidden shadow-lg border border-border/40">
@@ -238,13 +238,13 @@ const CoursePreview = () => {
           />
         </div>
       )}
-      
+
       {/* Course description */}
       <Card className="mb-8 bg-white border-border/40 shadow-sm overflow-hidden">
         <CardContent className="p-6">
           <h2 className="text-xl font-semibold mb-3">About This Course</h2>
           <p className="text-muted-foreground">{currentCourse.description}</p>
-          
+
           {/* Course stats */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-6">
             <div className="flex items-center">
@@ -254,7 +254,7 @@ const CoursePreview = () => {
                 <div className="text-xs text-muted-foreground">Complete curriculum</div>
               </div>
             </div>
-            
+
             <div className="flex items-center">
               <Trophy className="h-5 w-5 text-primary mr-2" />
               <div>
@@ -262,7 +262,7 @@ const CoursePreview = () => {
                 <div className="text-xs text-muted-foreground">Beginner friendly</div>
               </div>
             </div>
-            
+
             <div className="flex items-center">
               <Star className="h-5 w-5 text-primary mr-2" />
               <div>
@@ -275,7 +275,7 @@ const CoursePreview = () => {
           </div>
         </CardContent>
       </Card>
-      
+
       {/* Progress and join button */}
       <Card className="mb-8 border-border/40 shadow-sm overflow-hidden bg-white">
         <CardContent className="p-6">
@@ -288,7 +288,7 @@ const CoursePreview = () => {
                 </div>
                 <Progress value={completionPercentage} className="h-2" />
               </div>
-              
+
               <Button 
                 className="w-full py-6 text-lg bg-primary hover:bg-primary/90 transition-all" 
                 onClick={handleJoinCourse}
@@ -318,7 +318,7 @@ const CoursePreview = () => {
           )}
         </CardContent>
       </Card>
-      
+
       {/* Lesson list with Theme Visualization */}
       <div className="mb-20 md:mb-8">
         {/* Theme Settings Link - only visible when enrolled */}
@@ -337,20 +337,22 @@ const CoursePreview = () => {
             </Button>
           </div>
         )}
-        
+
         <h2 className="text-xl font-semibold mb-4">Course Content</h2>
-        
+
         {isJoined ? (
-          <ThemeRenderer 
-            course={currentCourse}
-            lessons={currentLessons}
-            currentLessonId={undefined}
-            userProgress={{
-              completedLessons: progressDetails?.lessonProgress?.filter(p => p.completed).map(p => p.lessonId) || [],
-              currentLessonId: undefined
-            }}
-            unlockAllLessons={currentCourse.authorId === user?.id}
-          />
+          <div className="theme-container" data-course-theme={currentCourse.theme}>
+            <ThemeRenderer 
+              course={currentCourse}
+              lessons={currentLessons}
+              currentLessonId={undefined}
+              userProgress={{
+                completedLessons: progressDetails?.lessonProgress?.filter(p => p.completed).map(p => p.lessonId) || [],
+                currentLessonId: undefined
+              }}
+              unlockAllLessons={currentCourse.authorId === user?.id}
+            />
+          </div>
         ) : (
           <div className="space-y-3">
             {currentLessons.map((lesson, index) => {
@@ -373,7 +375,7 @@ const CoursePreview = () => {
                         </p>
                       </div>
                     </div>
-                    
+
                     <Button 
                       asChild
                       variant="outline" 
@@ -391,7 +393,7 @@ const CoursePreview = () => {
           </div>
         )}
       </div>
-      
+
       {/* Start button - bottom fixed on mobile */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 p-4 bg-background border-t border-border z-10">
         <Button 

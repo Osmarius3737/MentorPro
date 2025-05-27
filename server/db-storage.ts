@@ -128,11 +128,12 @@ export class DbStorage implements IStorage {
         categoryId: courses.categoryId,
         authorId: courses.authorId,
         price: courses.price,
+        estimatedTime: courses.estimatedTime,
         thumbnail: courses.thumbnail,
         published: courses.published,
+        theme: courses.theme,
         createdAt: courses.createdAt,
         updatedAt: courses.updatedAt,
-        estimatedTime: courses.estimatedTime,
         rating: courses.rating,
         enrollmentCount: courses.enrollmentCount
       };
@@ -156,11 +157,12 @@ export class DbStorage implements IStorage {
         categoryId: courses.categoryId,
         authorId: courses.authorId,
         price: courses.price,
+        estimatedTime: courses.estimatedTime,
         thumbnail: courses.thumbnail,
         published: courses.published,
+        theme: courses.theme,
         createdAt: courses.createdAt,
         updatedAt: courses.updatedAt,
-        estimatedTime: courses.estimatedTime,
         rating: courses.rating,
         enrollmentCount: courses.enrollmentCount
       };
@@ -189,11 +191,12 @@ export class DbStorage implements IStorage {
         categoryId: courses.categoryId,
         authorId: courses.authorId,
         price: courses.price,
+        estimatedTime: courses.estimatedTime,
         thumbnail: courses.thumbnail,
         published: courses.published,
+        theme: courses.theme,
         createdAt: courses.createdAt,
         updatedAt: courses.updatedAt,
-        estimatedTime: courses.estimatedTime,
         rating: courses.rating,
         enrollmentCount: courses.enrollmentCount
       })
@@ -216,15 +219,16 @@ export class DbStorage implements IStorage {
         categoryId: courses.categoryId,
         authorId: courses.authorId,
         price: courses.price,
+        estimatedTime: courses.estimatedTime,
         thumbnail: courses.thumbnail,
         published: courses.published,
+        theme: courses.theme,
         createdAt: courses.createdAt,
         updatedAt: courses.updatedAt,
-        estimatedTime: courses.estimatedTime,
         rating: courses.rating,
         enrollmentCount: courses.enrollmentCount
       }).from(courses).where(eq(courses.id, id));
-      
+
       return result[0];
     } catch (error) {
       console.error('Error fetching course by ID:', error);
@@ -299,7 +303,7 @@ export class DbStorage implements IStorage {
         createdAt: lessons.createdAt,
         updatedAt: lessons.updatedAt
       }).from(lessons).where(eq(lessons.courseId, courseId));
-      
+
       return result;
     } catch (error) {
       console.error('Error fetching lessons by course:', error);
@@ -318,7 +322,7 @@ export class DbStorage implements IStorage {
         createdAt: lessons.createdAt,
         updatedAt: lessons.updatedAt
       }).from(lessons).where(eq(lessons.id, id));
-      
+
       return result[0];
     } catch (error) {
       console.error('Error fetching lesson by ID:', error);

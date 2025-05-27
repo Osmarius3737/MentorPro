@@ -1,4 +1,3 @@
-
 import { 
   pgTable, 
   text, 
@@ -54,23 +53,19 @@ export const categories = pgTable("categories", {
 });
 
 // Courses table
-export const courses = pgTable("courses", {
-  id: serial("id").primaryKey(),
-  title: text("title").notNull(),
-  description: text("description").notNull(),
-  authorId: varchar("author_id").notNull().references(() => users.id),
-  thumbnail: text("thumbnail"),
-  categoryId: integer("category_id").notNull().references(() => categories.id),
-  price: integer("price").notNull().default(0),
-  rating: integer("rating").notNull().default(0),
-  enrollmentCount: integer("enrollment_count").notNull().default(0),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
-  published: boolean("published").notNull().default(false),
-  estimatedTime: text("estimated_time"),
-  hashtags: text("hashtags").array().default({}),
-  lessonTheme: text("lesson_theme").default('standard'),
-  currentVersion: integer("current_version").notNull().default(1),
+export const courses = pgTable('courses', {
+  id: serial('id').primaryKey(),
+  title: varchar('title', { length: 255 }).notNull(),
+  description: text('description').notNull(),
+  categoryId: integer('category_id').notNull().references(() => categories.id),
+  authorId: varchar('author_id', { length: 255 }).notNull(),
+  price: integer('price').notNull().default(0),
+  estimatedTime: varchar('estimated_time', { length: 100 }),
+  thumbnail: text('thumbnail'),
+  published: boolean('published').notNull().default(false),
+  theme: varchar('theme', { length: 50 }).notNull().default('galaxy'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
 
 // Lessons table
