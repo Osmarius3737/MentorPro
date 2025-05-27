@@ -40,15 +40,11 @@ import {
 
 const Navbar = () => {
   const [location] = useLocation();
-  const { user, logout } = useAuth();
+  const { user, logoutMutation } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   
   const isAuthenticated = !!user;
-  const logoutMutation = {
-    mutate: logout,
-    isPending: false
-  };
 
   // Keyboard shortcut for search (Cmd/Ctrl + K)
   useEffect(() => {

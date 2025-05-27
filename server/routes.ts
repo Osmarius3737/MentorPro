@@ -183,14 +183,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   apiRouter.post("/courses", requireAuth, async (req: Request, res: Response) => {
     try {
-      const courseData = insertCourseSchema.parse(req.body);
+      console.log('Course creation request body:', req.body);
+      console.log('User:', req.user);
+
+      // Validate required fields
+      if (!req.body.title || !req.body.description || !req.body.categoryId) {
+        return res.status(400).json({
+          message: "Missing required fields",
+          details: "Title, description, and categoryId are required"
+        });
+      }
+
+      // Ensure user is authenticated
+      if (!req.user || !req.user.id) {
+        return res.status(401).json({
+          message: "User not authenticated",
+          details: "User session is invalid"
+        });
+      }
+
+      const courseData = insertCourseSchema.parse({
+        ...req.body,
+        authorId: req.user.id // Ensure authorId is set from authenticated user
+      });
+      console.log('Parsed course data:', courseData);
+
       const course = await storage.createCourse(courseData);
+      console.log('Course created successfully:', course);
+
       res.status(201).json(course);
     } catch (error) {
+      console.error('Course creation error:', error);
+
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: error.errors });
+        console.error('Validation errors:', error.errors);
+        return res.status(400).json({ 
+          message: "Validation failed", 
+          errors: error.errors,
+          details: "Please check your input data"
+        });
       }
-      res.status(500).json({ message: "Error creating course" });
+
+      // Handle database connection errors
+      if (error instanceof Error) {
+        if (error.message.includes('Database is currently unavailable') || 
+            error.message.includes('Database connection failed') ||
+            error.message.includes('endpoint is disabled')) {
+          return res.status(503).json({
+            message: "Database temporarily unavailable",
+            details: error.message
+          });
+        }
+        if (error.message.includes('ENOTFOUND') || error.message.includes('connect')) {
+          return res.status(503).json({
+            message: "Database connection error",
+            details: "Please try again in a few moments. The database may be sleeping."
+          });
+        }
+        if (error.message.includes('Control plane request failed')) {
+          return res.status(503).json({
+            message: "Database service unavailable",
+            details: "The database service is temporarily unavailable. Please try again."
+          });
+        }
+      }
+
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      res.status(500).json({ 
+        message: "Error creating course",
+        details: errorMessage 
+      });
     }
   });
 
@@ -969,13 +1031,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register Enrollment routes
   apiRouter.use('/enrollments', enrollmentRoutes);
 
+  // DATABASE HEALTH CHECK
+  apiRouter.get("/health/database", async (_req: Request, res: Response) => {
+    try {
+      // Simple query to test database connection
+      await storage.getAllCategories();
+      res.status(200).json({ status: "healthy", message: "Database connection successful" });
+    } catch (error) {
+      console.error("Database health check failed:", error);
+      res.status(503).json({ 
+        status: "unhealthy", 
+        message: "Database connection failed",
+        details: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
   // GLOBAL SEARCH ROUTES
-  
+
   // Global search endpoint
   apiRouter.get("/search", async (req: Request, res: Response) => {
     try {
       const query = req.query.q as string;
-      
+
       if (!query || query.trim().length < 2) {
         return res.status(400).json({ 
           error: "Search query must be at least 2 characters long",
@@ -986,13 +1064,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const searchTerm = query.trim().toLowerCase();
       const isHashtagSearch = searchTerm.startsWith('#');
       const cleanQuery = isHashtagSearch ? searchTerm.slice(1) : searchTerm;
-      
+
       // Search courses
       const courses = await storage.searchCourses(cleanQuery, isHashtagSearch);
-      
+
       // Search lessons  
       const lessons = await storage.searchLessons(cleanQuery, isHashtagSearch);
-      
+
       // Format results
       const courseResults = courses.map(course => ({
         id: course.id,
@@ -1023,21 +1101,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }));
 
       const allResults = [...courseResults, ...lessonResults];
-      
+
       // Sort by relevance (exact matches first, then partial matches)
       allResults.sort((a, b) => {
         const aExactMatch = a.title.toLowerCase() === cleanQuery || 
                            a.hashtags.some(tag => tag.toLowerCase() === cleanQuery);
         const bExactMatch = b.title.toLowerCase() === cleanQuery || 
                            b.hashtags.some(tag => tag.toLowerCase() === cleanQuery);
-        
+
         if (aExactMatch && !bExactMatch) return -1;
         if (!aExactMatch && bExactMatch) return 1;
-        
+
         // Secondary sort by type (courses first)
         if (a.type === 'course' && b.type === 'lesson') return -1;
         if (a.type === 'lesson' && b.type === 'course') return 1;
-        
+
         return 0;
       });
 
@@ -1047,7 +1125,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         results: allResults.slice(0, 50), // Limit to 50 results
         total: allResults.length
       });
-      
+
     } catch (error) {
       console.error("Search error:", error);
       res.status(500).json({ 
@@ -1135,6 +1213,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error in adjust-difficulty endpoint:", error);
       res.status(500).json({ error: 'Server error adjusting content difficulty' });
+    }
+  });
+
+  // Database status endpoint
+  apiRouter.get("/database/status", async (req: Request, res: Response) => {
+    try {
+      console.log('Checking database status...');
+      const start = Date.now();
+
+      // Simple test query
+      await storage.getAllCategories();
+      const responseTime = Date.now() - start;
+
+      res.status(200).json({
+        status: 'connected',
+        message: 'Database is online and responsive',
+        responseTime: `${responseTime}ms`,
+        timestamp: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error('Database status check failed:', error);
+      res.status(503).json({
+        status: 'disconnected',
+        message: 'Database is not responding',
+        error: error instanceof Error ? error.message : String(error),
+        timestamp: new Date().toISOString()
+      });
     }
   });
 

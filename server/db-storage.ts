@@ -169,12 +169,100 @@ export class DbStorage implements IStorage {
   }
 
   async createCourse(course: InsertCourse): Promise<Course> {
-    const result = await db.insert(courses).values(course).returning();
+    try {
+      console.log('Creating course with data:', course);
+      
+      // Validate required fields
+      if (!course.title || !course.description || !course.categoryId || !course.authorId) {
+        throw new Error('Missing required fields: title, description, categoryId, and authorId are required');
+      }
+      
+      // Ensure all required fields are present
+      const courseData = {
+        title: course.title.trim(),
+        description: course.description.trim(),
+        categoryId: Number(course.categoryId),
+        authorId: course.authorId.toString(),
+        price: Number(course.price) || 0,
+        estimatedTime: course.estimatedTime?.trim() || null,
+        thumbnail: course.thumbnail?.trim() || null,
+        published: Boolean(course.published),
+        theme: course.theme || 'galaxy',
+        lessonTheme: course.lessonTheme || 'standard',
+        rating: 0,
+        enrollmentCount: 0,
+        hashtags: Array.isArray(course.hashtags) ? course.hashtags : [],
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
 
-    // Update category course count
-    await this.updateCategoryCount(course.categoryId);
+      console.log('Final course data before insertion:', courseData);
 
-    return result[0];
+      // Wake up database with retry logic
+      let retryCount = 0;
+      const maxRetries = 3;
+      
+      while (retryCount < maxRetries) {
+        try {
+          console.log(`Database connection attempt ${retryCount + 1}/${maxRetries}`);
+          
+          // Simple wake-up query
+          await db.select().from(courses).limit(1);
+          console.log('Database is awake and ready');
+          break;
+        } catch (dbError) {
+          retryCount++;
+          console.log(`Database wake-up attempt ${retryCount} failed:`, dbError.message);
+          
+          if (retryCount >= maxRetries) {
+            throw new Error('Database is sleeping and could not be awakened. Please wait 30 seconds and try again.');
+          }
+          
+          // Wait 2 seconds before retry
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        }
+      }
+
+      const result = await db.insert(courses).values(courseData).returning();
+
+      if (!result || result.length === 0) {
+        throw new Error('Failed to create course - database insert returned no results');
+      }
+
+      // Update category course count (non-blocking)
+      try {
+        await this.updateCategoryCount(courseData.categoryId);
+      } catch (error) {
+        console.error('Failed to update category count (non-critical):', error);
+        // Don't fail the entire operation if category count update fails
+      }
+
+      console.log('Course created successfully:', result[0]);
+      return result[0];
+    } catch (error) {
+      console.error('Error in createCourse method:', error);
+      
+      // Provide more specific error messages
+      if (error instanceof Error) {
+        if (error.message.includes('Database is currently unavailable')) {
+          throw error; // Re-throw the specific database error
+        }
+        if (error.message.includes('foreign key')) {
+          throw new Error('Invalid category or author ID provided');
+        }
+        if (error.message.includes('unique constraint') || error.message.includes('duplicate')) {
+          throw new Error('A course with this title already exists');
+        }
+        if (error.message.includes('connect') || error.message.includes('ENOTFOUND') || error.message.includes('Control plane request failed')) {
+          throw new Error('Database connection failed - the database may be sleeping. Please try again.');
+        }
+        if (error.message.includes('endpoint is disabled')) {
+          throw new Error('Database endpoint is disabled. Please check your database configuration.');
+        }
+      }
+      
+      throw error;
+    }
   }
 
   async updateCourse(id: number, course: Partial<Course>): Promise<Course | undefined> {

@@ -315,16 +315,19 @@ const CourseEditor = () => {
 
       // Prepare course data
       const courseData = {
-        title: formData.title,
-        description: formData.description,
+        title: formData.title.trim(),
+        description: formData.description.trim(),
         categoryId: parseInt(formData.categoryId),
-        price: parseInt(formData.price),
-        estimatedTime: formData.estimatedTime || null,
-        thumbnail: formData.thumbnail || null,
+        price: parseInt(formData.price) || 0,
+        estimatedTime: formData.estimatedTime?.trim() || null,
+        thumbnail: formData.thumbnail?.trim() || null,
         published: formData.published,
-        lessonTheme: formData.lessonTheme,
-        authorId: user.id,
+        theme: 'galaxy', // Add the theme field that matches the schema
+        lessonTheme: formData.lessonTheme || 'standard',
+        authorId: user.id.toString(),
       };
+
+      console.log('Sending course data:', courseData);
 
       let savedCourse: Course;
 
@@ -333,8 +336,18 @@ const CourseEditor = () => {
         const response = await apiRequest('POST', '/api/courses', courseData);
 
         if (!response.ok) {
-          const errorText = await response.text();
-          throw new Error(`Failed to create course: ${errorText}`);
+          let errorMessage = `HTTP ${response.status}: ${response.statusText}`;
+          try {
+            const errorData = await response.json();
+            errorMessage = errorData.message || errorData.details || errorMessage;
+            if (errorData.errors) {
+              console.error('Validation errors:', errorData.errors);
+            }
+          } catch {
+            // If JSON parsing fails, use the status text
+            errorMessage = await response.text() || errorMessage;
+          }
+          throw new Error(`Failed to create course: ${errorMessage}`);
         }
 
         try {
@@ -426,13 +439,36 @@ const CourseEditor = () => {
     } catch (error) {
       console.error("Save error:", error);
       let errorMessage = "There was an error saving the course. Please try again.";
+      let errorTitle = "Save Failed";
 
       if (error instanceof Error) {
-        errorMessage = error.message;
+        if (error.message.includes('Database temporarily unavailable') || 
+            error.message.includes('Database connection failed') ||
+            error.message.includes('Database service unavailable') ||
+            error.message.includes('endpoint is disabled')) {
+          errorTitle = "Database Unavailable";
+          errorMessage = "The database is temporarily unavailable. This may happen when the database goes to sleep. Please try again in a few moments.";
+        } else if (error.message.includes('database may be sleeping')) {
+          errorTitle = "Database Sleeping";
+          errorMessage = "The database is sleeping and needs to wake up. Please try again in 10-15 seconds.";
+        } else if (error.message.includes('Validation failed')) {
+          errorTitle = "Validation Error";
+          errorMessage = "Please check all required fields are filled correctly.";
+        } else if (error.message.includes('Missing required fields')) {
+          errorTitle = "Missing Information";
+          errorMessage = "Please fill in all required fields (title, description, category).";
+        } else if (error.message.includes('User not authenticated')) {
+          errorTitle = "Authentication Error";
+          errorMessage = "Your session has expired. Please log in again.";
+          // Redirect to login after a short delay
+          setTimeout(() => navigate('/login'), 2000);
+        } else {
+          errorMessage = error.message;
+        }
       }
 
       toast({
-        title: "Save Failed",
+        title: errorTitle,
         description: errorMessage,
         variant: "destructive",
       });

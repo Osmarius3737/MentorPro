@@ -10,21 +10,42 @@ dotenv.config();
 // Required for Neon serverless with WebSockets
 neonConfig.webSocketConstructor = ws;
 
-// Build database connection URL from environment variables
-const pgUser = process.env.PGUSER || '';
-const pgPassword = process.env.PGPASSWORD || '';
-const pgHost = process.env.PGHOST || '';
-const pgPort = process.env.PGPORT || '5432';
-const pgDatabase = process.env.PGDATABASE || '';
+// Use DATABASE_URL directly if available, otherwise build from components
+const connectionString = process.env.DATABASE_URL || 
+  `postgresql://${process.env.PGUSER}:${process.env.PGPASSWORD}@${process.env.PGHOST}:${process.env.PGPORT || '5432'}/${process.env.PGDATABASE}`;
 
-const connectionString = `postgresql://${pgUser}:${pgPassword}@${pgHost}:${pgPort}/${pgDatabase}`;
-
-console.log(`Connecting to database: ${pgHost}:${pgPort}/${pgDatabase}`);
+console.log(`Connecting to database: ${connectionString.replace(/:[^:@]+@/, ':***@')}`);
 
 export const pool = new Pool({ 
   connectionString: connectionString,
   ssl: {
-    rejectUnauthorized: false // This is needed for some PostgreSQL services
-  }
+    rejectUnauthorized: false
+  },
+  // Add connection settings to handle Neon's sleep behavior
+  max: 5, // Maximum number of connections
+  idleTimeoutMillis: 30000, // Close idle connections after 30 seconds
+  connectionTimeoutMillis: 10000, // Wait 10 seconds before timing out
 });
+
+// Test the connection and handle wake-up
+let connectionReady = false;
+
+async function initializeDatabase() {
+  try {
+    console.log('Testing database connection...');
+    const testClient = await pool.connect();
+    await testClient.query('SELECT 1');
+    testClient.release();
+    connectionReady = true;
+    console.log('Database connection successful!');
+  } catch (error) {
+    console.log('Database connection failed, but will retry on first query:', error.message);
+    connectionReady = false;
+  }
+}
+
+// Initialize connection test
+initializeDatabase();
+
 export const db = drizzle(pool, { schema });
+export { connectionReady };
