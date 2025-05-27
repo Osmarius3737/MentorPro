@@ -247,6 +247,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.get("/lessons/:id", async (req: Request, res: Response) => {
     try {
       const lessonId = parseInt(req.params.id);
+      
+      if (isNaN(lessonId)) {
+        return res.status(400).json({ message: "Invalid lesson ID" });
+      }
+      
       const lesson = await storage.getLessonById(lessonId);
       
       if (!lesson) {
@@ -255,7 +260,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.status(200).json(lesson);
     } catch (error) {
-      res.status(500).json({ message: "Error fetching lesson" });
+      console.error("Error fetching lesson:", error);
+      res.status(500).json({ message: "Error fetching lesson", details: error instanceof Error ? error.message : String(error) });
     }
   });
 

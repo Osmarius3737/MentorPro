@@ -304,6 +304,12 @@ const CourseEditor = () => {
   const handleSaveCourse = async () => {
     if (!user) return;
     
+    // Debug logging
+    console.log("Saving course with form data:", formData);
+    console.log("User:", user);
+    console.log("Is creating:", isCreating);
+    console.log("Current course:", currentCourse);
+    
     try {
       setIsSaving(true);
       
@@ -317,7 +323,7 @@ const CourseEditor = () => {
         thumbnail: formData.thumbnail || null,
         published: formData.published,
         lessonTheme: formData.lessonTheme,
-        authorId: user.id.toString(),
+        authorId: user.id,
       };
       
       let savedCourse: Course;
@@ -385,9 +391,22 @@ const CourseEditor = () => {
       }
     } catch (error) {
       console.error("Save error:", error);
+      let errorMessage = "There was an error saving the course. Please try again.";
+      
+      if (error instanceof Response) {
+        try {
+          const errorData = await error.json();
+          errorMessage = errorData.message || errorMessage;
+        } catch (e) {
+          errorMessage = `Server error: ${error.status} ${error.statusText}`;
+        }
+      } else if (error instanceof Error) {
+        errorMessage = error.message;
+      }
+      
       toast({
         title: "Save Failed",
-        description: "There was an error saving the course. Please try again.",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
