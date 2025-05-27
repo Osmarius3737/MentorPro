@@ -198,12 +198,29 @@ export class DbStorage implements IStorage {
 
       console.log('Final course data before insertion:', courseData);
 
-      // Test database connection first
-      try {
-        await db.select().from(courses).limit(1);
-      } catch (dbError) {
-        console.error('Database connection test failed:', dbError);
-        throw new Error('Database is currently unavailable. Please try again in a few moments.');
+      // Wake up database with retry logic
+      let retryCount = 0;
+      const maxRetries = 3;
+      
+      while (retryCount < maxRetries) {
+        try {
+          console.log(`Database connection attempt ${retryCount + 1}/${maxRetries}`);
+          
+          // Simple wake-up query
+          await db.select().from(courses).limit(1);
+          console.log('Database is awake and ready');
+          break;
+        } catch (dbError) {
+          retryCount++;
+          console.log(`Database wake-up attempt ${retryCount} failed:`, dbError.message);
+          
+          if (retryCount >= maxRetries) {
+            throw new Error('Database is sleeping and could not be awakened. Please wait 30 seconds and try again.');
+          }
+          
+          // Wait 2 seconds before retry
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        }
       }
 
       const result = await db.insert(courses).values(courseData).returning();
