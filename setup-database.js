@@ -1,6 +1,8 @@
 
-const { Pool } = require('pg');
+const pg = require('pg');
 require('dotenv').config();
+
+const { Pool } = pg;
 
 async function setupDatabase() {
   if (!process.env.DATABASE_URL) {

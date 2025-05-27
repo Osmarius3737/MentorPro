@@ -1,8 +1,10 @@
 
-import { Pool } from 'pg';
+import pg from 'pg';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from "@shared/schema";
 import * as dotenv from 'dotenv';
+
+const { Pool } = pg;
 
 // Load environment variables from .env file
 dotenv.config();
