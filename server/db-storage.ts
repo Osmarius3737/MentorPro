@@ -172,43 +172,64 @@ export class DbStorage implements IStorage {
     try {
       console.log('Creating course with data:', course);
       
+      // Validate required fields
+      if (!course.title || !course.description || !course.categoryId || !course.authorId) {
+        throw new Error('Missing required fields: title, description, categoryId, and authorId are required');
+      }
+      
       // Ensure all required fields are present
       const courseData = {
-        title: course.title,
-        description: course.description,
-        categoryId: course.categoryId,
-        authorId: course.authorId,
-        price: course.price || 0,
-        estimatedTime: course.estimatedTime || null,
-        thumbnail: course.thumbnail || null,
-        published: course.published || false,
-        theme: course.theme || 'galaxy', // This maps to the theme column in the schema
+        title: course.title.trim(),
+        description: course.description.trim(),
+        categoryId: Number(course.categoryId),
+        authorId: course.authorId.toString(),
+        price: Number(course.price) || 0,
+        estimatedTime: course.estimatedTime?.trim() || null,
+        thumbnail: course.thumbnail?.trim() || null,
+        published: Boolean(course.published),
+        theme: course.theme || 'galaxy',
         lessonTheme: course.lessonTheme || 'standard',
         rating: 0,
         enrollmentCount: 0,
-        hashtags: course.hashtags || [],
+        hashtags: Array.isArray(course.hashtags) ? course.hashtags : [],
         createdAt: new Date(),
         updatedAt: new Date()
       };
 
+      console.log('Final course data before insertion:', courseData);
+
       const result = await db.insert(courses).values(courseData).returning();
 
-      if (result.length === 0) {
-        throw new Error('Failed to create course - no result returned');
+      if (!result || result.length === 0) {
+        throw new Error('Failed to create course - database insert returned no results');
       }
 
-      // Update category course count
+      // Update category course count (non-blocking)
       try {
-        await this.updateCategoryCount(course.categoryId);
+        await this.updateCategoryCount(courseData.categoryId);
       } catch (error) {
-        console.error('Failed to update category count:', error);
+        console.error('Failed to update category count (non-critical):', error);
         // Don't fail the entire operation if category count update fails
       }
 
       console.log('Course created successfully:', result[0]);
       return result[0];
     } catch (error) {
-      console.error('Error in createCourse:', error);
+      console.error('Error in createCourse method:', error);
+      
+      // Provide more specific error messages
+      if (error instanceof Error) {
+        if (error.message.includes('foreign key')) {
+          throw new Error('Invalid category or author ID provided');
+        }
+        if (error.message.includes('unique constraint') || error.message.includes('duplicate')) {
+          throw new Error('A course with this title already exists');
+        }
+        if (error.message.includes('connect') || error.message.includes('ENOTFOUND')) {
+          throw new Error('Database connection failed - please try again');
+        }
+      }
+      
       throw error;
     }
   }

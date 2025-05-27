@@ -439,13 +439,30 @@ const CourseEditor = () => {
     } catch (error) {
       console.error("Save error:", error);
       let errorMessage = "There was an error saving the course. Please try again.";
+      let errorTitle = "Save Failed";
 
       if (error instanceof Error) {
-        errorMessage = error.message;
+        if (error.message.includes('Database temporarily unavailable')) {
+          errorTitle = "Database Unavailable";
+          errorMessage = "The database is temporarily unavailable. Please try again in a few moments.";
+        } else if (error.message.includes('Validation failed')) {
+          errorTitle = "Validation Error";
+          errorMessage = "Please check all required fields are filled correctly.";
+        } else if (error.message.includes('Missing required fields')) {
+          errorTitle = "Missing Information";
+          errorMessage = "Please fill in all required fields (title, description, category).";
+        } else if (error.message.includes('User not authenticated')) {
+          errorTitle = "Authentication Error";
+          errorMessage = "Your session has expired. Please log in again.";
+          // Redirect to login after a short delay
+          setTimeout(() => navigate('/login'), 2000);
+        } else {
+          errorMessage = error.message;
+        }
       }
 
       toast({
-        title: "Save Failed",
+        title: errorTitle,
         description: errorMessage,
         variant: "destructive",
       });

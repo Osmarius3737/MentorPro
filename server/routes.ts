@@ -186,7 +186,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('Course creation request body:', req.body);
       console.log('User:', req.user);
       
-      const courseData = insertCourseSchema.parse(req.body);
+      // Validate required fields
+      if (!req.body.title || !req.body.description || !req.body.categoryId) {
+        return res.status(400).json({
+          message: "Missing required fields",
+          details: "Title, description, and categoryId are required"
+        });
+      }
+
+      // Ensure user is authenticated
+      if (!req.user || !req.user.id) {
+        return res.status(401).json({
+          message: "User not authenticated",
+          details: "User session is invalid"
+        });
+      }
+      
+      const courseData = insertCourseSchema.parse({
+        ...req.body,
+        authorId: req.user.id // Ensure authorId is set from authenticated user
+      });
       console.log('Parsed course data:', courseData);
       
       const course = await storage.createCourse(courseData);
@@ -200,8 +219,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.error('Validation errors:', error.errors);
         return res.status(400).json({ 
           message: "Validation failed", 
-          errors: error.errors 
+          errors: error.errors,
+          details: "Please check your input data"
         });
+      }
+      
+      // Handle database connection errors
+      if (error instanceof Error) {
+        if (error.message.includes('ENOTFOUND') || error.message.includes('connect')) {
+          return res.status(503).json({
+            message: "Database temporarily unavailable",
+            details: "Please try again in a few moments"
+          });
+        }
       }
       
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
