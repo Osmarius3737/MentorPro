@@ -198,29 +198,13 @@ export class DbStorage implements IStorage {
 
       console.log('Final course data before insertion:', courseData);
 
-      // Wake up database with retry logic
-      let retryCount = 0;
-      const maxRetries = 3;
-      
-      while (retryCount < maxRetries) {
-        try {
-          console.log(`Database connection attempt ${retryCount + 1}/${maxRetries}`);
-          
-          // Simple wake-up query
-          await db.select().from(courses).limit(1);
-          console.log('Database is awake and ready');
-          break;
-        } catch (dbError) {
-          retryCount++;
-          console.log(`Database wake-up attempt ${retryCount} failed:`, dbError.message);
-          
-          if (retryCount >= maxRetries) {
-            throw new Error('Database is sleeping and could not be awakened. Please wait 30 seconds and try again.');
-          }
-          
-          // Wait 2 seconds before retry
-          await new Promise(resolve => setTimeout(resolve, 2000));
-        }
+      // Test database connection first
+      try {
+        await db.select().from(courses).limit(1);
+        console.log('Database connection successful');
+      } catch (dbError) {
+        console.error('Database connection failed:', dbError);
+        throw new Error('Database connection failed. Please check your database configuration and try again.');
       }
 
       const result = await db.insert(courses).values(courseData).returning();
@@ -244,7 +228,7 @@ export class DbStorage implements IStorage {
       
       // Provide more specific error messages
       if (error instanceof Error) {
-        if (error.message.includes('Database is currently unavailable')) {
+        if (error.message.includes('Database connection failed')) {
           throw error; // Re-throw the specific database error
         }
         if (error.message.includes('foreign key')) {
@@ -253,15 +237,15 @@ export class DbStorage implements IStorage {
         if (error.message.includes('unique constraint') || error.message.includes('duplicate')) {
           throw new Error('A course with this title already exists');
         }
-        if (error.message.includes('connect') || error.message.includes('ENOTFOUND') || error.message.includes('Control plane request failed')) {
-          throw new Error('Database connection failed - the database may be sleeping. Please try again.');
+        if (error.message.includes('connect') || error.message.includes('ENOTFOUND') || error.message.includes('getaddrinfo')) {
+          throw new Error('Database server unreachable. Please check your internet connection and database configuration.');
         }
         if (error.message.includes('endpoint is disabled')) {
           throw new Error('Database endpoint is disabled. Please check your database configuration.');
         }
       }
       
-      throw error;
+      throw new Error(`Failed to create course: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   }
 

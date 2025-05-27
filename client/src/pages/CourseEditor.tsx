@@ -471,6 +471,14 @@ const CourseEditor = () => {
         title: errorTitle,
         description: errorMessage,
         variant: "destructive",
+        duration: 10000, // Show error longer
+      });
+      
+      // Log additional details for debugging
+      console.error('Course creation failed:', {
+        error,
+        courseData: formData,
+        timestamp: new Date().toISOString()
       });
     } finally {
       setIsSaving(false);
