@@ -204,17 +204,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Check if it's a database connectivity issue
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      
-      if (errorMessage.includes('Control plane request failed') || errorMessage.includes('endpoint is disabled')) {
-        return res.status(503).json({ 
-          message: "Database temporarily unavailable. Please try again in a moment.",
-          details: "The database connection is currently disabled. Your session will work with temporary data.",
-          fallback: true
-        });
-      }
-      
       res.status(500).json({ 
         message: "Error creating course",
         details: errorMessage 

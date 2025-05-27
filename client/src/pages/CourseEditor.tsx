@@ -337,13 +337,9 @@ const CourseEditor = () => {
 
         if (!response.ok) {
           let errorMessage = `HTTP ${response.status}: ${response.statusText}`;
-          let isFallback = false;
-
           try {
             const errorData = await response.json();
             errorMessage = errorData.message || errorData.details || errorMessage;
-            isFallback = errorData.fallback || false;
-
             if (errorData.errors) {
               console.error('Validation errors:', errorData.errors);
             }
@@ -351,18 +347,6 @@ const CourseEditor = () => {
             // If JSON parsing fails, use the status text
             errorMessage = await response.text() || errorMessage;
           }
-
-          // Handle database unavailable case
-          if (response.status === 503 || isFallback) {
-            toast({
-              title: "Database Temporarily Unavailable",
-              description: "Working with temporary data. Your course will be saved when the database reconnects.",
-              variant: "destructive",
-            });
-            // Still throw error to be caught below, but with a more specific message
-            throw new Error(`Database temporarily unavailable: ${errorMessage}`);
-          }
-
           throw new Error(`Failed to create course: ${errorMessage}`);
         }
 
@@ -838,7 +822,6 @@ const CourseEditor = () => {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label htmlFor="published" className="text-base">Publish Course</Label>
-                    <```text
                     <p className="text-sm text-gray-500 dark:text-gray-400">
                       Make your course visible to students
                     </p>

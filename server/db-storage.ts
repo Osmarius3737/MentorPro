@@ -14,37 +14,6 @@ import {
 import { IStorage } from "./storage";
 
 export class DbStorage implements IStorage {
-  private async retryDatabaseOperation<T>(
-    operation: () => Promise<T>,
-    maxRetries: number = 3,
-    delayMs: number = 1000
-  ): Promise<T> {
-    let lastError: Error;
-    
-    for (let attempt = 1; attempt <= maxRetries; attempt++) {
-      try {
-        return await operation();
-      } catch (error) {
-        lastError = error as Error;
-        console.log(`Database operation attempt ${attempt} failed:`, error);
-        
-        // If it's a connection issue and we have more retries, wait and try again
-        if (attempt < maxRetries && (
-          lastError.message.includes('Control plane request failed') ||
-          lastError.message.includes('endpoint is disabled') ||
-          lastError.message.includes('connection')
-        )) {
-          console.log(`Retrying in ${delayMs}ms...`);
-          await new Promise(resolve => setTimeout(resolve, delayMs));
-          delayMs *= 2; // Exponential backoff
-        } else {
-          throw lastError;
-        }
-      }
-    }
-    
-    throw lastError!;
-  }
   // User operations
   async getUser(id: string): Promise<User | undefined> {
     const result = await db.select().from(users).where(eq(users.id, id));
@@ -125,19 +94,7 @@ export class DbStorage implements IStorage {
 
   // Category operations
   async getAllCategories(): Promise<Category[]> {
-    try {
-      return await db.select().from(categories);
-    } catch (error) {
-      console.log('Database unavailable for categories, using fallback');
-      // Return fallback categories when database is unavailable
-      return [
-        { id: 1, name: 'Languages', description: 'Language learning courses', courseCount: 0, createdAt: new Date(), updatedAt: new Date() },
-        { id: 2, name: 'Programming', description: 'Programming and software development', courseCount: 0, createdAt: new Date(), updatedAt: new Date() },
-        { id: 3, name: 'Arts & Design', description: 'Creative arts and design courses', courseCount: 0, createdAt: new Date(), updatedAt: new Date() },
-        { id: 4, name: 'Science', description: 'Science and mathematics courses', courseCount: 0, createdAt: new Date(), updatedAt: new Date() },
-        { id: 5, name: 'Health & Fitness', description: 'Health, fitness and wellness', courseCount: 0, createdAt: new Date(), updatedAt: new Date() }
-      ];
-    }
+    return db.select().from(categories);
   }
 
   async getCategoryById(id: number): Promise<Category | undefined> {
@@ -165,13 +122,12 @@ export class DbStorage implements IStorage {
   async getAllCourses(published?: boolean): Promise<Course[]> {
     try {
       if (published !== undefined) {
-        return await db.select().from(courses).where(eq(courses.published, published));
+        return db.select().from(courses).where(eq(courses.published, published));
       }
-      return await db.select().from(courses);
+      return db.select().from(courses);
     } catch (error) {
-      console.log('Database unavailable for courses, using fallback');
-      // Return empty array when database is unavailable
-      return [];
+      console.error('Error fetching all courses:', error);
+      throw error;
     }
   }
 
@@ -235,38 +191,22 @@ export class DbStorage implements IStorage {
         updatedAt: new Date()
       };
 
-      // Try database with retry logic, fallback to mock data if unavailable
-      try {
-        const result = await this.retryDatabaseOperation(async () => {
-          return await db.insert(courses).values(courseData).returning();
-        });
+      const result = await db.insert(courses).values(courseData).returning();
 
-        if (result.length === 0) {
-          throw new Error('Failed to create course - no result returned');
-        }
-
-        // Update category course count
-        try {
-          await this.updateCategoryCount(course.categoryId);
-        } catch (error) {
-          console.error('Failed to update category count:', error);
-          // Don't fail the entire operation if category count update fails
-        }
-
-        console.log('Course created successfully:', result[0]);
-        return result[0];
-      } catch (dbError) {
-        console.log('Database unavailable for course creation after retries, using fallback');
-        
-        // Create a fallback course with a unique ID
-        const fallbackCourse: Course = {
-          ...courseData,
-          id: Date.now(), // Use timestamp as unique ID for fallback
-        };
-
-        console.log('Fallback course created:', fallbackCourse);
-        return fallbackCourse;
+      if (result.length === 0) {
+        throw new Error('Failed to create course - no result returned');
       }
+
+      // Update category course count
+      try {
+        await this.updateCategoryCount(course.categoryId);
+      } catch (error) {
+        console.error('Failed to update category count:', error);
+        // Don't fail the entire operation if category count update fails
+      }
+
+      console.log('Course created successfully:', result[0]);
+      return result[0];
     } catch (error) {
       console.error('Error in createCourse:', error);
       throw error;
