@@ -331,6 +331,12 @@ const CourseEditor = () => {
       if (isCreating) {
         // Create new course
         const response = await apiRequest('POST', '/api/courses', courseData);
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`Failed to create course: ${errorText}`);
+        }
+        
         savedCourse = await response.json();
         
         // Save lessons with the new course ID
@@ -342,7 +348,10 @@ const CourseEditor = () => {
         }));
         
         for (const lesson of lessonsToSave) {
-          await apiRequest('POST', '/api/lessons', lesson);
+          const lessonResponse = await apiRequest('POST', '/api/lessons', lesson);
+          if (!lessonResponse.ok) {
+            console.error('Failed to create lesson:', lesson.title);
+          }
         }
         
         toast({
@@ -354,23 +363,35 @@ const CourseEditor = () => {
       } else if (currentCourse) {
         // Update existing course
         const response = await apiRequest('PUT', `/api/courses/${currentCourse.id}`, courseData);
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`Failed to update course: ${errorText}`);
+        }
+        
         savedCourse = await response.json();
         
         // Update lesson order
         for (const lesson of lessons) {
           if (currentLessons.some(l => l.id === lesson.id)) {
             // Update existing lesson order
-            await apiRequest('PUT', `/api/lessons/${lesson.id}`, {
+            const lessonResponse = await apiRequest('PUT', `/api/lessons/${lesson.id}`, {
               order: lesson.order
             });
+            if (!lessonResponse.ok) {
+              console.error('Failed to update lesson order:', lesson.id);
+            }
           } else {
             // Add new lesson
-            await apiRequest('POST', '/api/lessons', {
+            const lessonResponse = await apiRequest('POST', '/api/lessons', {
               title: lesson.title,
               courseId: currentCourse.id,
               content: lesson.content,
               order: lesson.order,
             });
+            if (!lessonResponse.ok) {
+              console.error('Failed to create new lesson:', lesson.title);
+            }
           }
         }
         
@@ -378,7 +399,10 @@ const CourseEditor = () => {
         const lessonIds = new Set(lessons.map(l => l.id));
         for (const originalLesson of currentLessons) {
           if (!lessonIds.has(originalLesson.id)) {
-            await apiRequest('DELETE', `/api/lessons/${originalLesson.id}`);
+            const deleteResponse = await apiRequest('DELETE', `/api/lessons/${originalLesson.id}`);
+            if (!deleteResponse.ok) {
+              console.error('Failed to delete lesson:', originalLesson.id);
+            }
           }
         }
         
@@ -393,14 +417,7 @@ const CourseEditor = () => {
       console.error("Save error:", error);
       let errorMessage = "There was an error saving the course. Please try again.";
       
-      if (error instanceof Response) {
-        try {
-          const errorData = await error.json();
-          errorMessage = errorData.message || errorMessage;
-        } catch (e) {
-          errorMessage = `Server error: ${error.status} ${error.statusText}`;
-        }
-      } else if (error instanceof Error) {
+      if (error instanceof Error) {
         errorMessage = error.message;
       }
       
