@@ -16,15 +16,14 @@ if (!connectionString) {
   throw new Error('DATABASE_URL environment variable is required. Please set up PostgreSQL database in Replit.');
 }
 
-console.log(`Connecting to Replit PostgreSQL database...`);
+console.log(`Connecting to database: ${connectionString?.split('@')[1]?.split('/')[0] || 'DATABASE_URL'}`);
 
 export const pool = new Pool({ 
   connectionString: connectionString,
-  // Replit PostgreSQL connection settings
+  ssl: connectionString?.includes('neon.tech') || connectionString?.includes('supabase.co') ? { rejectUnauthorized: false } : false,
   max: 10, // Maximum number of connections in the pool
   idleTimeoutMillis: 30000, // Close idle connections after 30 seconds
   connectionTimeoutMillis: 10000, // Wait 10 seconds before timing out
-  // No SSL required for Replit's internal PostgreSQL
 });
 
 // Test the connection
