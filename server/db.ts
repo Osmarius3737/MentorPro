@@ -9,9 +9,8 @@ const { Pool } = pg;
 // Load environment variables from .env file
 dotenv.config();
 
-// Use DATABASE_URL from environment or construct from PG environment variables
-const connectionString = process.env.DATABASE_URL || 
-  `postgresql://${process.env.PGUSER}:${process.env.PGPASSWORD}@${process.env.PGHOST}:${process.env.PGPORT}/${process.env.PGDATABASE}`;
+// Use Neon database connection
+const connectionString = `postgresql://${process.env.PGUSER}:${process.env.PGPASSWORD}@${process.env.PGHOST}:${process.env.PGPORT}/${process.env.PGDATABASE}`;
 
 if (!connectionString) {
   throw new Error('DATABASE_URL environment variable is required. Please set up PostgreSQL database.');
