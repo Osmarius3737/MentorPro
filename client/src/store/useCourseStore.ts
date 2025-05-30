@@ -169,18 +169,20 @@ const useCourseStore = create<CourseState>((set, get) => ({
   },
   
   fetchLessonsForCourse: async (courseId) => {
-    set({ isLoading: true, error: null });
     try {
       const response = await fetch(`/api/courses/${courseId}/lessons`);
-      if (!response.ok) throw new Error('Failed to fetch lessons');
+      if (!response.ok) {
+        console.warn('Failed to fetch lessons:', response.status);
+        set({ currentLessons: [] });
+        return;
+      }
       
-      const lessons = await response.json();
-      set({ currentLessons: lessons, isLoading: false });
+      const lessonsText = await response.text();
+      const lessons = lessonsText ? JSON.parse(lessonsText) : [];
+      set({ currentLessons: lessons });
     } catch (error) {
-      set({ 
-        error: error instanceof Error ? error.message : 'Failed to fetch lessons', 
-        isLoading: false
-      });
+      console.warn('Error fetching lessons:', error);
+      set({ currentLessons: [] });
     }
   },
   

@@ -257,11 +257,21 @@ const CourseDetail = () => {
             <Card>
               <CardHeader>
                 <CardTitle>Course Content</CardTitle>
+                <p className="text-sm text-neutral-500">
+                  {currentLessons.length} lesson{currentLessons.length !== 1 ? 's' : ''} in this course
+                </p>
               </CardHeader>
               <CardContent>
-                {currentLessons.length === 0 ? (
+                {isLoading ? (
                   <div className="text-center py-6">
-                    <p className="text-neutral-500">No lessons available yet.</p>
+                    <div className="animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full mx-auto mb-2"></div>
+                    <p className="text-neutral-500">Loading lessons...</p>
+                  </div>
+                ) : currentLessons.length === 0 ? (
+                  <div className="text-center py-8">
+                    <BookOpen className="h-12 w-12 text-neutral-300 mx-auto mb-3" />
+                    <p className="text-neutral-500 font-medium">No lessons available yet</p>
+                    <p className="text-neutral-400 text-sm">The instructor is still working on the course content.</p>
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -269,8 +279,18 @@ const CourseDetail = () => {
                       <div key={lesson.id}>
                         <div className="flex justify-between items-center p-3 hover:bg-gray-50 rounded-md transition-colors">
                           <div className="flex items-center">
-                            <span className="text-neutral-500 mr-3">{index + 1}.</span>
-                            <span>{lesson.title}</span>
+                            <div className="w-8 h-8 rounded-full bg-primary-100 text-primary text-sm font-medium flex items-center justify-center mr-3">
+                              {index + 1}
+                            </div>
+                            <div>
+                              <div className="font-medium">{lesson.title}</div>
+                              {lesson.estimatedTime && (
+                                <div className="text-sm text-neutral-500">
+                                  <Clock className="inline h-3 w-3 mr-1" />
+                                  {lesson.estimatedTime}
+                                </div>
+                              )}
+                            </div>
                           </div>
                           {isEnrolled ? (
                             <Button variant="ghost" size="sm" asChild>

@@ -299,9 +299,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   apiRouter.get("/courses/:courseId/lessons", async (req: Request, res: Response) => {
     try {
       const courseId = parseInt(req.params.courseId);
+      
+      if (isNaN(courseId)) {
+        return res.status(400).json({ message: "Invalid course ID" });
+      }
+
+      // First check if course exists
+      const course = await storage.getCourseById(courseId);
+      if (!course) {
+        return res.status(404).json({ message: "Course not found" });
+      }
+
       const lessons = await storage.getLessonsByCourse(courseId);
-      res.status(200).json(lessons);
+      res.status(200).json(lessons || []);
     } catch (error) {
+      console.error("Error fetching lessons for course:", courseId, error);
       res.status(500).json({ message: "Error fetching lessons" });
     }
   });
