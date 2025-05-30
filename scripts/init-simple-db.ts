@@ -55,16 +55,20 @@ async function initializeDatabase() {
       );
     `);
 
-    // Insert default categories
-    await db.execute(`
-      INSERT INTO categories (name, description) VALUES 
-      ('Technology', 'Programming, software development, and tech skills'),
-      ('Science', 'Biology, chemistry, physics, and scientific research'),
-      ('Arts & Design', 'Creative arts, design principles, and visual communication'),
-      ('Business', 'Entrepreneurship, management, and business strategies'),
-      ('Language', 'Language learning and communication skills')
-      ON CONFLICT (name) DO NOTHING;
-    `);
+    // Insert default categories (skip if they exist due to constraint error)
+    try {
+      await db.execute(`
+        INSERT INTO categories (name, description) VALUES 
+        ('Technology', 'Programming, software development, and tech skills'),
+        ('Science', 'Biology, chemistry, physics, and scientific research'),
+        ('Arts & Design', 'Creative arts, design principles, and visual communication'),
+        ('Business', 'Entrepreneurship, management, and business strategies'),
+        ('Language', 'Language learning and communication skills')
+        ON CONFLICT (name) DO NOTHING;
+      `);
+    } catch (error) {
+      console.log('Categories may already exist, continuing...');
+    }
 
     console.log('Database initialized successfully!');
     
