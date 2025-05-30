@@ -20,7 +20,7 @@ async function startServer() {
 
     // Setup Vite in development
     if (app.get("env") === "development") {
-      await setupVite(app, null);
+      await setupVite(app);
     } else {
       serveStatic(app);
     }
