@@ -51,7 +51,7 @@ export const lessons = pgTable("lessons", {
   courseId: integer("course_id").notNull().references(() => courses.id),
   title: text("title").notNull(),
   content: json("content").notNull(),
-  order: integer("order").notNull(),
+  lessonOrder: integer("lesson_order").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
