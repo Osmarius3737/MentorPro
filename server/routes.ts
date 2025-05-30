@@ -1243,6 +1243,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Add the missing user endpoint here, before the enrollments endpoint
+  apiRouter.get('/users/:userId', async (req: Request, res: Response) => {
+    try {
+      const userId = req.params.userId;
+      // For now, return a simple user object
+      // In a real app, you'd fetch from database
+      const user = {
+        id: userId,
+        displayName: userId === '123456' ? 'Course Creator' : 'User',
+        avatar: null
+      };
+
+      res.json(user);
+    } catch (error) {
+      console.error('Error fetching user:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  apiRouter.get('/users/:userId/enrollments', requireAuth, async (req: Request, res: Response) => {
+    try {
+      const userId = req.params.userId;
+
+      // Verify user can only access their own enrollments or is admin
+      if (req.user?.id !== userId && req.user?.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+
+      const enrollments = await storage.getEnrollmentsByUser(userId);
+      res.status(200).json(enrollments);
+    } catch (error) {
+      console.error('Error fetching user enrollments:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

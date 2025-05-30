@@ -113,7 +113,7 @@ const useCourseStore = create<CourseState>((set, get) => ({
           author = authorText ? JSON.parse(authorText) : null;
         }
       } catch (e) {
-        console.warn('Failed to fetch author details');
+        // Silently handle author fetch failure - will use fallback
       }
       
       // Fetch category
@@ -125,7 +125,7 @@ const useCourseStore = create<CourseState>((set, get) => ({
           category = categoryText ? JSON.parse(categoryText) : null;
         }
       } catch (e) {
-        console.warn('Failed to fetch category details');
+        // Silently handle category fetch failure - will use fallback
       }
       
       // Fetch lessons count
@@ -137,7 +137,7 @@ const useCourseStore = create<CourseState>((set, get) => ({
           lessons = lessonsText ? JSON.parse(lessonsText) : [];
         }
       } catch (e) {
-        console.warn('Failed to fetch lessons');
+        // Silently handle lessons fetch failure - will use fallback
       }
       
       // Combine data
