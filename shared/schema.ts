@@ -63,7 +63,7 @@ export const courses = pgTable('courses', {
   estimatedTime: varchar('estimated_time', { length: 100 }),
   thumbnail: text('thumbnail'),
   published: boolean('published').notNull().default(false),
-  theme: varchar('theme', { length: 50 }).notNull().default('galaxy'),
+
   rating: integer('rating').notNull().default(0),
   enrollmentCount: integer('enrollment_count').notNull().default(0),
   hashtags: text('hashtags').array().default({}),
