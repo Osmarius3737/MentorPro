@@ -76,7 +76,7 @@ export async function registerSimpleRoutes(app: Express) {
         title: req.body.title,
         description: req.body.description,
         categoryId: parseInt(req.body.categoryId),
-        authorId: req.body.authorId,
+        authorId: req.body.authorId || 'demo-user-1', // Default author for testing
         published: Boolean(req.body.published),
         lessonTheme: req.body.lessonTheme || 'standard'
       });
