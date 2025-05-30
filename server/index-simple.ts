@@ -8,8 +8,11 @@ app.use(express.urlencoded({ extended: false }));
 
 async function startServer() {
   try {
+    console.log('Starting simplified server...');
+    
     // Register simplified routes
     await registerSimpleRoutes(app);
+    console.log('Routes registered successfully');
 
     // Error handling
     app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
@@ -19,7 +22,9 @@ async function startServer() {
     });
 
     // Setup Vite in development
-    if (app.get("env") === "development") {
+    if (process.env.NODE_ENV === "development") {
+      console.log('Setting up Vite...');
+      const { setupVite } = await import("./vite");
       await setupVite(app);
     } else {
       serveStatic(app);
@@ -28,7 +33,7 @@ async function startServer() {
     // Start server
     const port = 5000;
     app.listen(port, "0.0.0.0", () => {
-      log(`serving on port ${port}`);
+      console.log(`Server running on port ${port}`);
     });
 
   } catch (error) {
