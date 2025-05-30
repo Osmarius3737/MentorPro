@@ -1,0 +1,196 @@
+import { db } from './db';
+import { users, categories, courses, lessons } from '@shared/schema-simple';
+import type { User, InsertUser, Category, InsertCategory, Course, InsertCourse, Lesson, InsertLesson } from '@shared/schema-simple';
+import { eq } from 'drizzle-orm';
+
+export class SimpleDbStorage {
+  // User methods
+  async getUser(id: string): Promise<User | undefined> {
+    try {
+      const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+      return result[0];
+    } catch (error) {
+      console.error('Error getting user:', error);
+      return undefined;
+    }
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    try {
+      const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+      return result[0];
+    } catch (error) {
+      console.error('Error getting user by email:', error);
+      return undefined;
+    }
+  }
+
+  async createUser(userData: InsertUser): Promise<User> {
+    try {
+      const result = await db.insert(users).values(userData).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error creating user:', error);
+      throw new Error('Failed to create user');
+    }
+  }
+
+  // Category methods
+  async getAllCategories(): Promise<Category[]> {
+    try {
+      return await db.select().from(categories);
+    } catch (error) {
+      console.error('Error getting categories:', error);
+      throw new Error('Failed to fetch categories');
+    }
+  }
+
+  async getCategoryById(id: number): Promise<Category | undefined> {
+    try {
+      const result = await db.select().from(categories).where(eq(categories.id, id)).limit(1);
+      return result[0];
+    } catch (error) {
+      console.error('Error getting category by id:', error);
+      return undefined;
+    }
+  }
+
+  async createCategory(categoryData: InsertCategory): Promise<Category> {
+    try {
+      const result = await db.insert(categories).values(categoryData).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error creating category:', error);
+      throw new Error('Failed to create category');
+    }
+  }
+
+  // Course methods
+  async getAllCourses(): Promise<Course[]> {
+    try {
+      return await db.select().from(courses);
+    } catch (error) {
+      console.error('Error getting courses:', error);
+      throw new Error('Failed to fetch courses');
+    }
+  }
+
+  async getCourseById(id: number): Promise<Course | undefined> {
+    try {
+      const result = await db.select().from(courses).where(eq(courses.id, id)).limit(1);
+      return result[0];
+    } catch (error) {
+      console.error('Error getting course by id:', error);
+      return undefined;
+    }
+  }
+
+  async getCoursesByAuthor(authorId: string): Promise<Course[]> {
+    try {
+      return await db.select().from(courses).where(eq(courses.authorId, authorId));
+    } catch (error) {
+      console.error('Error getting courses by author:', error);
+      return [];
+    }
+  }
+
+  async createCourse(courseData: InsertCourse): Promise<Course> {
+    try {
+      console.log('Creating course with data:', courseData);
+      
+      const result = await db.insert(courses).values(courseData).returning();
+      
+      if (!result || result.length === 0) {
+        throw new Error('Failed to create course - no result returned');
+      }
+
+      console.log('Course created successfully:', result[0]);
+      return result[0];
+    } catch (error) {
+      console.error('Error creating course:', error);
+      throw new Error('Failed to create course');
+    }
+  }
+
+  async updateCourse(id: number, courseData: Partial<Course>): Promise<Course | undefined> {
+    try {
+      const result = await db.update(courses)
+        .set({ ...courseData, updatedAt: new Date() })
+        .where(eq(courses.id, id))
+        .returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error updating course:', error);
+      return undefined;
+    }
+  }
+
+  async deleteCourse(id: number): Promise<boolean> {
+    try {
+      // First delete associated lessons
+      await db.delete(lessons).where(eq(lessons.courseId, id));
+      
+      // Then delete the course
+      const result = await db.delete(courses).where(eq(courses.id, id));
+      return true;
+    } catch (error) {
+      console.error('Error deleting course:', error);
+      return false;
+    }
+  }
+
+  // Lesson methods
+  async getLessonsByCourse(courseId: number): Promise<Lesson[]> {
+    try {
+      return await db.select().from(lessons).where(eq(lessons.courseId, courseId));
+    } catch (error) {
+      console.error('Error getting lessons by course:', error);
+      return [];
+    }
+  }
+
+  async getLessonById(id: number): Promise<Lesson | undefined> {
+    try {
+      const result = await db.select().from(lessons).where(eq(lessons.id, id)).limit(1);
+      return result[0];
+    } catch (error) {
+      console.error('Error getting lesson by id:', error);
+      return undefined;
+    }
+  }
+
+  async createLesson(lessonData: InsertLesson): Promise<Lesson> {
+    try {
+      const result = await db.insert(lessons).values(lessonData).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error creating lesson:', error);
+      throw new Error('Failed to create lesson');
+    }
+  }
+
+  async updateLesson(id: number, lessonData: Partial<Lesson>): Promise<Lesson | undefined> {
+    try {
+      const result = await db.update(lessons)
+        .set({ ...lessonData, updatedAt: new Date() })
+        .where(eq(lessons.id, id))
+        .returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error updating lesson:', error);
+      return undefined;
+    }
+  }
+
+  async deleteLesson(id: number): Promise<boolean> {
+    try {
+      await db.delete(lessons).where(eq(lessons.id, id));
+      return true;
+    } catch (error) {
+      console.error('Error deleting lesson:', error);
+      return false;
+    }
+  }
+}
+
+export const simpleDbStorage = new SimpleDbStorage();
