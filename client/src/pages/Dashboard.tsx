@@ -87,12 +87,30 @@ const Dashboard = () => {
       try {
         // Fetch enrolled courses
         const enrollmentsRes = await fetch(`/api/users/${user.id}/enrollments`);
-        const enrollmentsData = await enrollmentsRes.json();
+        let enrollmentsData = [];
+        try {
+          if (enrollmentsRes.ok) {
+            const text = await enrollmentsRes.text();
+            enrollmentsData = text ? JSON.parse(text) : [];
+          }
+        } catch (parseError) {
+          console.warn('Failed to parse enrollments response:', parseError);
+          enrollmentsData = [];
+        }
         setEnrolledCourses(enrollmentsData);
 
         // Fetch authored courses
         const createdCoursesRes = await fetch(`/api/courses/author/${user.id}`);
-        const createdCoursesData = await createdCoursesRes.json();
+        let createdCoursesData = [];
+        try {
+          if (createdCoursesRes.ok) {
+            const text = await createdCoursesRes.text();
+            createdCoursesData = text ? JSON.parse(text) : [];
+          }
+        } catch (parseError) {
+          console.warn('Failed to parse created courses response:', parseError);
+          createdCoursesData = [];
+        }
         setCreatedCourses(createdCoursesData);
 
         // Set statistics
@@ -144,7 +162,16 @@ const Dashboard = () => {
 
         // Generate recommended courses
         const allCoursesRes = await fetch('/api/courses');
-        let allCourses = await allCoursesRes.json();
+        let allCourses = [];
+        try {
+          if (allCoursesRes.ok) {
+            const text = await allCoursesRes.text();
+            allCourses = text ? JSON.parse(text) : [];
+          }
+        } catch (parseError) {
+          console.warn('Failed to parse courses response:', parseError);
+          allCourses = [];
+        }
         
         // Filter out already enrolled courses
         const enrolledIds = enrollmentsData.map((e: any) => e.courseId);
@@ -217,6 +244,13 @@ const Dashboard = () => {
 
       } catch (error) {
         console.error('Error fetching dashboard data:', error);
+        
+        // Set default values to prevent UI crashes
+        setEnrolledCourses([]);
+        setCreatedCourses([]);
+        setRecommendations([]);
+        setRecentActivity([]);
+        
         toast({
           title: 'Error',
           description: 'Failed to load dashboard data. Please try again.',
