@@ -136,15 +136,34 @@ const CourseDetail = () => {
     );
   }
 
-  if (error || !currentCourse) {
+  if (error && !isLoading) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <Card>
           <CardContent className="pt-6 flex flex-col items-center">
             <AlertCircle className="h-16 w-16 text-red-500 mb-4" />
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">Error Loading Course</h1>
+            <h1 className="text-2xl font-bold text-gray-900 mb-2">Oops! Course Not Found</h1>
             <p className="text-gray-600 mb-6">
-              There was an error loading the course details. Please try again later.
+              We couldn't find the course you're looking for.
+            </p>
+            <Button asChild>
+              <Link href="/explore">Return to Course Discovery</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!currentCourse && !isLoading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <Card>
+          <CardContent className="pt-6 flex flex-col items-center">
+            <AlertCircle className="h-16 w-16 text-red-500 mb-4" />
+            <h1 className="text-2xl font-bold text-gray-900 mb-2">Oops! Course Not Found</h1>
+            <p className="text-gray-600 mb-6">
+              We couldn't find the course you're looking for.
             </p>
             <Button asChild>
               <Link href="/explore">Return to Course Discovery</Link>
