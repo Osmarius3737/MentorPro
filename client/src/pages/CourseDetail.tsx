@@ -165,7 +165,7 @@ const CourseDetail = () => {
             <div className="flex flex-wrap gap-4 mb-4">
               <div className="flex items-center text-sm text-neutral-500">
                 <User className="mr-1 h-4 w-4" />
-                <span>{currentCourse.author.displayName}</span>
+                <span>{currentCourse.author?.displayName || 'Unknown Author'}</span>
               </div>
               <div className="flex items-center text-sm text-neutral-500">
                 <Clock className="mr-1 h-4 w-4" />
@@ -180,11 +180,11 @@ const CourseDetail = () => {
                 <span>Created {new Date(currentCourse.createdAt).toLocaleDateString()}</span>
               </div>
               <Badge variant="outline" className="bg-primary-50 text-primary-700">
-                {currentCourse.category.name}
+                {currentCourse.category?.name || 'General'}
               </Badge>
-              {currentCourse.rating > 0 && (
+              {(currentCourse.rating || 0) > 0 && (
                 <Badge variant="outline" className="bg-accent-50 text-accent-700 flex items-center">
-                  <Star className="mr-1 h-3 w-3 fill-accent-500" /> {currentCourse.rating.toFixed(1)}
+                  <Star className="mr-1 h-3 w-3 fill-accent-500" /> {(currentCourse.rating || 0).toFixed(1)}
                 </Badge>
               )}
             </div>
@@ -294,11 +294,11 @@ const CourseDetail = () => {
               <div className="space-y-4">
                 <div className="flex items-center">
                   <Avatar className="h-10 w-10 mr-3">
-                    <AvatarImage src={currentCourse.author.avatar} />
-                    <AvatarFallback>{currentCourse.author.displayName[0]}</AvatarFallback>
+                    <AvatarImage src={currentCourse.author?.avatar} />
+                    <AvatarFallback>{(currentCourse.author?.displayName || 'U')[0]}</AvatarFallback>
                   </Avatar>
                   <div>
-                    <div className="font-medium">{currentCourse.author.displayName}</div>
+                    <div className="font-medium">{currentCourse.author?.displayName || 'Unknown Author'}</div>
                     <div className="text-sm text-neutral-500">Course Instructor</div>
                   </div>
                 </div>
@@ -316,7 +316,7 @@ const CourseDetail = () => {
                     </li>
                     <li className="flex items-center text-sm">
                       <User className="h-4 w-4 mr-2 text-neutral-500" />
-                      {currentCourse.enrollmentCount} students enrolled
+                      {currentCourse.enrollmentCount || 0} students enrolled
                     </li>
                   </ul>
                 </div>
