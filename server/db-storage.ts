@@ -187,7 +187,7 @@ export class DbStorage implements IStorage {
         estimatedTime: course.estimatedTime?.trim() || null,
         thumbnail: course.thumbnail?.trim() || null,
         published: Boolean(course.published),
-        theme: course.theme || 'galaxy',
+
         lessonTheme: course.lessonTheme || 'standard',
         rating: 0,
         enrollmentCount: 0,
