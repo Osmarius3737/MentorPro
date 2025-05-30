@@ -1,0 +1,73 @@
+[Error] Warning: Connect(Droppable): Support for defaultProps will be removed from memo components in a future major release. Use JavaScript default parameters instead.
+Provider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-beautiful-dnd.js?v=95f4a54c:945:19
+App@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-beautiful-dnd.js?v=95f4a54c:7462:24
+ErrorBoundary2@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-beautiful-dnd.js?v=95f4a54c:1959:40
+DragDropContext@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-beautiful-dnd.js?v=95f4a54c:7582:35
+div
+div
+_c9@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/ui/card.tsx:114:21
+div
+_c@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/ui/card.tsx:20:20
+div
+Primitive.div@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-AXMZZQ2X.js?v=95f4a54c:42:49
+Presence@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-LUE5KDWX.js?v=95f4a54c:24:38
+TabsContent@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tabs.js?v=95f4a54c:174:80
+_c5@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/ui/tabs.tsx:72:21
+div
+Primitive.div@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-AXMZZQ2X.js?v=95f4a54c:42:49
+TabsProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-OXZDJRWN.js?v=95f4a54c:38:52
+Tabs@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tabs.js?v=95f4a54c:60:14
+div
+CourseEditor@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/pages/CourseEditor.tsx:233:53
+ProtectedRoute@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/ProtectedRoute.tsx:23:42
+Route@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=95f4a54c:323:20
+Switch@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=95f4a54c:379:25
+main
+div
+Layout@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/Layout.tsx:19:27
+TooltipProviderProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-OXZDJRWN.js?v=95f4a54c:38:52
+TooltipProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=95f4a54c:67:12
+ThemeProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/themes/ThemeContext.tsx:39:41
+AuthProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/AuthProvider.tsx:141:40
+QueryClientProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=95f4a54c:2805:9
+ErrorBoundary@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/ErrorBoundary.tsx:10:10
+App
+	printWarning (chunk-RPCDYKBN.js:521)
+	error (chunk-RPCDYKBN.js:505)
+	updateMemoComponent (chunk-RPCDYKBN.js:14382)
+	beginWork$1 (chunk-RPCDYKBN.js:19753)
+	performUnitOfWork (chunk-RPCDYKBN.js:19198)
+	workLoopSync (chunk-RPCDYKBN.js:19137)
+	renderRootSync (chunk-RPCDYKBN.js:19116)
+	performSyncWorkOnRoot (chunk-RPCDYKBN.js:18874)
+	performSyncWorkOnRoot
+	flushSyncCallbacks (chunk-RPCDYKBN.js:9119)
+	(anonimowa funkcja) (chunk-RPCDYKBN.js:18627)
+[Log] Saving course with form data: – {title: "j", description: "jj", categoryId: "4", …} (CourseEditor.tsx, line 368)
+{title: "j", description: "jj", categoryId: "4", price: "0", estimatedTime: "", …}Object
+[Log] User: – {id: "f9ba1c61d171951e", email: "cesarzoskar@gmail.com", firstName: "oskar", …} (CourseEditor.tsx, line 369)
+{id: "f9ba1c61d171951e", email: "cesarzoskar@gmail.com", firstName: "oskar", lastName: "siruk", profileImageUrl: "https://github.com/shadcn.png", …}Object
+[Log] Is creating: – true (CourseEditor.tsx, line 370)
+[Log] Current course: – null (CourseEditor.tsx, line 371)
+[Log] Sending course data: – {title: "j", description: "jj", categoryId: 4, …} (CourseEditor.tsx, line 387)
+{title: "j", description: "jj", categoryId: 4, price: 0, estimatedTime: null, …}Object
+[Error] Failed to load resource: the server responded with a status of 503 (Service Unavailable) (courses, line 0)
+[Error] Save error:
+Error: Failed to create course: Database temporarily unavailable
+(anonimowa funkcja) — CourseEditor.tsx:350
+asyncFunctionResume
+(anonimowa funkcja)
+promiseReactionJobWithoutPromise
+promiseReactionJob
+	(anonimowa funkcja) (CourseEditor.tsx:475)
+	asyncFunctionResume
+	(anonimowa funkcja)
+	promiseReactionJobWithoutPromise
+	promiseReactionJob
+[Error] Course creation failed: – {error: Error: Failed to create course: Database temporarily unavailable, courseData: Object, timestamp: "2025-05-30T16:32:08.246Z"}
+{error: Error: Failed to create course: Database temporarily unavailable, courseData: Object, timestamp: "2025-05-30T16:32:08.246Z"}Object
+	(anonimowa funkcja) (CourseEditor.tsx:506)
+	asyncFunctionResume
+	(anonimowa funkcja)
+	promiseReactionJobWithoutPromise
+	promiseReactionJob
