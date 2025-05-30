@@ -1,5 +1,5 @@
 import express, { type Request, Response, NextFunction } from "express";
-import { registerRoutes } from "./routes";
+import { registerSimpleRoutes } from "./routes-simple";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth, requireAuth } from "./auth";
 
@@ -43,7 +43,7 @@ app.use((req, res, next) => {
     await setupAuth(app);
 
     // Register routes
-    const server = await registerRoutes(app);
+    await registerSimpleRoutes(app);
 
     // User endpoint - use the one from auth.ts
     app.get("/api/auth/user", requireAuth, async (req, res) => {
