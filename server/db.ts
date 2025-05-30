@@ -20,10 +20,12 @@ console.log(`Connecting to database: ${connectionString?.split('@')[1]?.split('/
 
 export const pool = new Pool({ 
   connectionString: connectionString,
-  ssl: connectionString?.includes('neon.tech') || connectionString?.includes('supabase.co') || connectionString?.includes('postgres://') ? { rejectUnauthorized: false } : false,
+  ssl: { rejectUnauthorized: false },
   max: 10,
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 2000,
+  connectionTimeoutMillis: 10000,
+  query_timeout: 30000,
+  statement_timeout: 30000,
 });
 
 // Test the connection
