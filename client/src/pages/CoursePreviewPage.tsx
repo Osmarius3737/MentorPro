@@ -143,118 +143,137 @@ export default function CoursePreviewPage() {
             </div>
           </div>
 
-          {/* Course Info Card */}
-          <Card className="mb-8 bg-white/70 backdrop-blur-sm border-0 shadow-xl">
-            <CardHeader className="text-center pb-6">
-              <CardTitle className="text-4xl font-bold text-gray-800 mb-4">
-                {course.title}
-              </CardTitle>
-              <p className="text-lg text-gray-600 leading-relaxed max-w-2xl mx-auto">
-                {course.description}
-              </p>
-              
-              <div className="flex items-center justify-center space-x-8 mt-6 text-sm text-gray-500">
-                <div className="flex items-center space-x-2">
-                  <BookOpen className="w-5 h-5" />
-                  <span>{lessonCount} lesson{lessonCount !== 1 ? 's' : ''}</span>
-                </div>
-                {lessonCount > 0 && (
-                  <div className="flex items-center space-x-2">
-                    <Clock className="w-5 h-5" />
-                    <span>{estimatedDuration} min</span>
-                  </div>
-                )}
-                <div className="flex items-center space-x-2">
-                  <User className="w-5 h-5" />
-                  <span>All levels</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Star className="w-5 h-5 text-yellow-500" />
-                  <span>New course</span>
-                </div>
-              </div>
-            </CardHeader>
-          </Card>
+          {/* Course Info Header */}
+          <div className="text-center mb-8">
+            <h1 className="text-5xl font-bold text-gray-800 mb-3">
+              {course.title}
+            </h1>
+            <div className="flex items-center justify-center space-x-6 text-lg text-gray-600 mb-2">
+              <span>{lessonCount} lesson{lessonCount !== 1 ? 's' : ''}</span>
+              {lessonCount > 0 && (
+                <>
+                  <span>•</span>
+                  <span>{estimatedDuration} min</span>
+                </>
+              )}
+            </div>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+              {course.description}
+            </p>
+          </div>
 
-          {/* Lesson Map - Duolingo Style */}
-          <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-xl">
-            <CardHeader className="text-center pb-6">
-              <CardTitle className="text-2xl font-bold text-gray-800 mb-2">
-                Learn by doing
+          {/* Main Learning Path */}
+          <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-2xl">
+            <CardHeader className="text-center pb-8">
+              <CardTitle className="text-4xl font-bold text-gray-800 mb-3">
+                📚 Learn by doing
               </CardTitle>
-              <p className="text-gray-600">
-                Tap the circles to start your learning journey
+              <p className="text-xl text-gray-600">
+                Tap a circle to begin!
               </p>
             </CardHeader>
             
-            <CardContent className="px-8 pb-8">
+            <CardContent className="px-8 pb-12">
               {lessonsLoading ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-8 justify-items-center">
-                  {Array.from({ length: 12 }).map((_, i) => (
-                    <Skeleton key={i} className="w-16 h-16 rounded-full" />
+                <div className="flex justify-center items-center space-x-4 mb-12">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <div key={i} className="flex flex-col items-center space-y-2">
+                      <Skeleton className="w-16 h-16 rounded-full" />
+                      <Skeleton className="w-12 h-4" />
+                    </div>
                   ))}
                 </div>
               ) : lessonCount === 0 ? (
-                <div className="text-center py-16">
-                  <div className="text-6xl mb-6">🎓</div>
-                  <h3 className="text-2xl font-bold text-gray-700 mb-3">
+                <div className="text-center py-20">
+                  <div className="text-8xl mb-6">🎓</div>
+                  <h3 className="text-3xl font-bold text-gray-700 mb-4">
                     Coming Soon
                   </h3>
-                  <p className="text-gray-500 text-lg">
+                  <p className="text-gray-500 text-xl">
                     This course is being prepared. Lessons will appear here soon!
                   </p>
                 </div>
               ) : (
                 <>
-                  {/* Lesson Circles */}
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-10 justify-items-center mb-12">
+                  {/* Path-based Lesson Layout */}
+                  <div className="flex flex-wrap justify-center items-center gap-4 mb-16">
                     {lessons
                       .sort((a: Lesson, b: Lesson) => a.lessonOrder - b.lessonOrder)
                       .map((lesson: Lesson, index: number) => {
                         const status = getLessonStatus(index, lessons.length);
+                        const isLast = index === lessons.length - 1;
+                        
                         return (
-                          <div key={lesson.id} className="flex flex-col items-center space-y-3">
-                            <CircleButton
-                              status={status}
-                              onClick={() => handleLessonClick(lesson.id, status)}
-                              className="w-20 h-20 text-xl shadow-lg"
-                            >
-                              {index + 1}
-                            </CircleButton>
-                            <span className="text-sm font-medium text-gray-700 text-center max-w-24 leading-tight">
-                              {lesson.title}
-                            </span>
+                          <div key={lesson.id} className="flex items-center">
+                            {/* Lesson Circle */}
+                            <div className="flex flex-col items-center space-y-3 relative">
+                              <div className="relative">
+                                <CircleButton
+                                  status={status}
+                                  onClick={() => handleLessonClick(lesson.id, status)}
+                                  className="w-20 h-20 text-xl shadow-lg relative z-10"
+                                >
+                                  {status === 'completed' ? '✓' : index + 1}
+                                </CircleButton>
+                                
+                                {/* Status Icon */}
+                                <div className="absolute -top-2 -right-2 z-20">
+                                  {status === 'completed' && (
+                                    <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center shadow-lg">
+                                      <span className="text-white text-sm font-bold">✓</span>
+                                    </div>
+                                  )}
+                                  {status === 'inProgress' && (
+                                    <div className="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center shadow-lg animate-pulse">
+                                      <span className="text-white text-sm">⏳</span>
+                                    </div>
+                                  )}
+                                  {status === 'locked' && (
+                                    <div className="w-8 h-8 bg-gray-500 rounded-full flex items-center justify-center shadow-lg">
+                                      <span className="text-white text-sm">🔒</span>
+                                    </div>
+                                  )}
+                                </div>
+
+                                {/* Progress Ring */}
+                                {status === 'completed' && (
+                                  <div className="absolute inset-0 w-20 h-20 border-4 border-green-400 rounded-full opacity-30 animate-ping"></div>
+                                )}
+                              </div>
+                              
+                              <div className="text-center">
+                                <span className="text-sm font-semibold text-gray-700 capitalize leading-tight block max-w-20">
+                                  {lesson.title}
+                                </span>
+                                <span className="text-xs text-gray-500">10 min</span>
+                              </div>
+                            </div>
+                            
+                            {/* Connection Line */}
+                            {!isLast && (
+                              <div className="w-8 h-1 bg-gray-300 mx-2 relative">
+                                <div 
+                                  className={`h-full transition-all duration-500 ${
+                                    status === 'completed' ? 'bg-green-400 w-full' : 'bg-gray-300 w-0'
+                                  }`}
+                                ></div>
+                              </div>
+                            )}
                           </div>
                         );
                       })}
                   </div>
 
-                  {/* Legend */}
-                  <div className="flex justify-center space-x-12 text-sm mb-8">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-5 h-5 rounded-full bg-green-500"></div>
-                      <span className="text-gray-600 font-medium">Completed</span>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <div className="w-5 h-5 rounded-full bg-yellow-400 animate-pulse"></div>
-                      <span className="text-gray-600 font-medium">Ready to learn</span>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <div className="w-5 h-5 rounded-full bg-gray-300"></div>
-                      <span className="text-gray-600 font-medium">Locked</span>
-                    </div>
-                  </div>
-
-                  {/* Start Button */}
+                  {/* Enhanced CTA Button */}
                   <div className="text-center">
                     <Button 
                       size="lg" 
                       onClick={handleStartCourse}
-                      className="bg-green-500 hover:bg-green-600 text-white px-8 py-4 text-lg font-semibold shadow-lg"
+                      className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white px-12 py-6 text-xl font-bold shadow-xl rounded-full transform hover:scale-105 transition-all duration-200"
                     >
-                      <Play className="w-5 h-5 mr-2" />
-                      Start Learning
+                      🎯 Let's Begin!
                     </Button>
+                    <p className="text-sm text-gray-500 mt-3">+10 XP per lesson completed</p>
                   </div>
                 </>
               )}
