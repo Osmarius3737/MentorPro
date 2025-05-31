@@ -156,12 +156,7 @@ const Navbar = () => {
                         <span>Profile</span>
                       </Link>
                     </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/theme-settings" className="cursor-pointer flex w-full">
-                        <Palette className="mr-2 h-4 w-4 text-primary" />
-                        <span>Visualization Themes</span>
-                      </Link>
-                    </DropdownMenuItem>
+
                     <DropdownMenuItem asChild>
                       <Link href="/currency" className="cursor-pointer flex w-full">
                         <Star className="mr-2 h-4 w-4 text-primary" />
