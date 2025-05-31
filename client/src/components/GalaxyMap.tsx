@@ -20,6 +20,7 @@ interface Course {
   title: string;
   description: string;
   categoryId: number;
+  lessonTheme?: string;
 }
 
 interface GalaxyMapProps {
