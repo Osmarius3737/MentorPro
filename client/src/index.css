@@ -35,6 +35,19 @@
   100% { opacity: 0.2; }
 }
 
+/* Flashcard 3D flip animations */
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
 :root {
   /* Modern, vibrant palette with cleaner colors */
   --background: 220 33% 98%; /* Slightly blue-tinted white */

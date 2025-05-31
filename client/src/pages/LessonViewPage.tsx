@@ -162,27 +162,122 @@ export default function LessonViewPage() {
         );
 
       case 'flashcards':
-        return (
-          <div className="space-y-6">
-            <h3 className="text-2xl font-bold text-gray-800 mb-4">Flashcards</h3>
-            <div className="grid gap-4">
-              {(block.content?.cards || []).map((card: any, index: number) => (
-                <Card key={index} className="cursor-pointer hover:shadow-lg transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="text-center">
-                      <div className="text-lg font-semibold mb-2">{card.front}</div>
-                      <Separator className="my-3" />
-                      <div className="text-gray-600">{card.back}</div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+        const FlashcardComponent = () => {
+          const [currentCardIndex, setCurrentCardIndex] = useState(0);
+          const [isFlipped, setIsFlipped] = useState(false);
+          const [reviewedCards, setReviewedCards] = useState<Set<number>>(new Set());
+          
+          const cards = block.content?.cards || [];
+          const currentCard = cards[currentCardIndex];
+          
+          const handleNext = () => {
+            setReviewedCards(prev => new Set(prev).add(currentCardIndex));
+            if (currentCardIndex < cards.length - 1) {
+              setCurrentCardIndex(prev => prev + 1);
+              setIsFlipped(false);
+            }
+          };
+          
+          const handlePrevious = () => {
+            if (currentCardIndex > 0) {
+              setCurrentCardIndex(prev => prev - 1);
+              setIsFlipped(false);
+            }
+          };
+          
+          const allCardsReviewed = reviewedCards.size === cards.length;
+          
+          if (!currentCard) return <div>No flashcards available</div>;
+          
+          return (
+            <div className="space-y-6">
+              <div className="text-center">
+                <h3 className="text-2xl font-bold text-gray-800 mb-2">Flashcards</h3>
+                <p className="text-gray-600">Card {currentCardIndex + 1} of {cards.length}</p>
+              </div>
+              
+              <div className="flex justify-center">
+                <div 
+                  className="relative w-full max-w-md h-64 cursor-pointer"
+                  onClick={() => setIsFlipped(!isFlipped)}
+                >
+                  <Card className={`absolute inset-0 transition-transform duration-500 ${isFlipped ? 'rotate-y-180' : ''} preserve-3d`}>
+                    <CardContent className="h-full flex items-center justify-center p-6 backface-hidden">
+                      <div className="text-center">
+                        <div className="text-lg font-semibold">{currentCard.front}</div>
+                        <div className="text-sm text-gray-500 mt-4">Click to reveal answer</div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                  
+                  <Card className={`absolute inset-0 transition-transform duration-500 ${isFlipped ? '' : 'rotate-y-180'} preserve-3d rotate-y-180`}>
+                    <CardContent className="h-full flex items-center justify-center p-6 backface-hidden">
+                      <div className="text-center">
+                        <div className="text-lg text-gray-700">{currentCard.back}</div>
+                        <div className="text-sm text-gray-500 mt-4">Click to flip back</div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+              
+              <div className="flex justify-between items-center">
+                <Button 
+                  variant="outline" 
+                  onClick={handlePrevious}
+                  disabled={currentCardIndex === 0}
+                >
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Previous
+                </Button>
+                
+                <div className="flex space-x-1">
+                  {cards.map((_: any, index: number) => (
+                    <div 
+                      key={index} 
+                      className={`w-2 h-2 rounded-full ${
+                        index === currentCardIndex 
+                          ? 'bg-blue-500' 
+                          : reviewedCards.has(index) 
+                            ? 'bg-green-500' 
+                            : 'bg-gray-300'
+                      }`} 
+                    />
+                  ))}
+                </div>
+                
+                {currentCardIndex < cards.length - 1 ? (
+                  <Button onClick={handleNext}>
+                    Next
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                ) : (
+                  <Button 
+                    onClick={() => {
+                      setReviewedCards(prev => new Set(prev).add(currentCardIndex));
+                      handleBlockComplete();
+                    }}
+                    className="bg-green-600 hover:bg-green-700"
+                  >
+                    <CheckCircle className="w-4 h-4 mr-2" />
+                    Complete
+                  </Button>
+                )}
+              </div>
+              
+              {allCardsReviewed && (
+                <div className="text-center p-4 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="flex items-center justify-center text-green-700">
+                    <CheckCircle className="w-4 h-4 mr-2" />
+                    <span className="font-medium">All flashcards reviewed!</span>
+                  </div>
+                </div>
+              )}
             </div>
-            <Button onClick={handleBlockComplete} className="w-full">
-              Continue
-            </Button>
-          </div>
-        );
+          );
+        };
+        
+        return <FlashcardComponent />;
 
       default:
         return (
