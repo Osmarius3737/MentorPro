@@ -1,0 +1,108 @@
+Absolutely! Here's a full **English description** of your idea, structured for clarity — perfect for documentation, a pitch, or dev notes:
+
+---
+
+## 🎯 **Core Concept: "Circle-Based Lesson Map" (Default Theme)**
+
+This is the **default visual style** for navigating lessons in the *Mentor* app — simple, intuitive, and inspired by Duolingo's successful progression UI.
+
+---
+
+### ✅ **Why Circles?**
+
+* **Universal visual language** — circles imply completeness and progress.
+* **Clean, mobile-friendly** — compact layout works across screen sizes.
+* **Scalable** — can easily expand to hundreds of lessons.
+* **Theme-agnostic** — this acts as the core layout from which alternative themes can be derived (e.g., RPG, Galaxy, Garden).
+
+---
+
+## 🧱 **Structure Overview**
+
+Each **lesson** is represented by a **circle**:
+
+| Status       | Appearance                      | Behavior          |
+| ------------ | ------------------------------- | ----------------- |
+| `locked`     | Gray circle                     | Non-clickable     |
+| `inProgress` | Yellow circle, slight animation | Click to continue |
+| `completed`  | Green circle                    | Click to revisit  |
+
+---
+
+### 🧩 **Component Example (React + Tailwind)**
+
+```tsx
+function CircleButton({ status, children, onClick }) {
+  const colors = {
+    locked: "bg-gray-300 text-gray-600",
+    inProgress: "bg-yellow-300 text-yellow-900 animate-pulse",
+    completed: "bg-green-400 text-white",
+  };
+
+  return (
+    <button
+      className={`w-12 h-12 rounded-full flex items-center justify-center shadow-md ${colors[status]}`}
+      onClick={onClick}
+      disabled={status === "locked"}
+    >
+      {children}
+    </button>
+  );
+}
+```
+
+```tsx
+<LessonMap>
+  {lessons.map((lesson, index) => (
+    <CircleButton
+      key={lesson.id}
+      status={lesson.status} // "locked" | "inProgress" | "completed"
+      onClick={() => startLesson(lesson.id)}
+    >
+      {index + 1}
+    </CircleButton>
+  ))}
+</LessonMap>
+```
+
+---
+
+## 🎨 **Theme System**
+
+To allow future flexibility, the visual representation of the lesson map is abstracted into a **theme system**:
+
+```tsx
+const themes = {
+  default: renderAsCircles,
+  rpg: renderAsPixelMap,
+  galaxy: renderAsGalaxy,
+  garden: renderAsFlowerGrid,
+  dna: renderAsHelix,
+};
+```
+
+This structure means that **lesson logic is shared**, and only the **presentation layer changes** — so users can **unlock new themes** as rewards or choose their favorite UX style.
+
+---
+
+## 🛠️ **Development Phases**
+
+1. **Phase 1 – MVP (Now):**
+   Implement the basic circle-based layout, with support for:
+
+   * Progress status
+   * Click to start/revisit lessons
+
+2. **Phase 2 – Skin Switching (Later):**
+   Add a theme toggle feature and build additional representations like:
+
+   * RPG Pixel Map
+   * Galaxy Map
+   * Garden (Spaced Repetition)
+
+3. **Phase 3 – Personalization & Animation:**
+   Animate transitions, add emotional feedback (emoji), and support avatar/NPC interactions.
+
+---
+
+Let me know if you want a Figma mockup, more advanced layout (e.g. zig-zag or wave pattern), or the theme switcher logic.
