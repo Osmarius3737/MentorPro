@@ -66,13 +66,13 @@ export default function CoursePreviewPage() {
 
   const handleLessonClick = (lessonId: number, status: LessonStatus) => {
     if (status !== 'locked') {
-      setLocation(`/lesson/${lessonId}`);
+      setLocation(`/courses/${id}/lessons/${lessonId}`);
     }
   };
 
   const handleStartCourse = () => {
     if (lessons && lessons.length > 0) {
-      setLocation(`/lesson/${lessons[0].id}`);
+      setLocation(`/courses/${id}/lessons/${lessons[0].id}`);
     }
   };
 
