@@ -41,6 +41,7 @@ export default function GalaxyCoursePreview() {
 
   // Debug logging
   console.log('Galaxy Course Preview - Course:', course);
+  console.log('Galaxy Course Preview - Course lessonTheme:', course?.lessonTheme);
   console.log('Galaxy Course Preview - Lessons:', lessons);
   console.log('Galaxy Course Preview - Course ID:', courseId);
 
