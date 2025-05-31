@@ -27,7 +27,7 @@ export function CircleButton({ status, children, onClick, className, icon }: Cir
     return colors[(index - 1) % colors.length];
   };
 
-  const lessonColor = status !== 'locked' ? getLessonColor(children) : null;
+  const lessonColor = status !== 'locked' ? getLessonColor(children?.toString() || '1') : null;
 
   const statusConfig = {
     locked: {
@@ -42,8 +42,8 @@ export function CircleButton({ status, children, onClick, className, icon }: Cir
       gradient: lessonColor?.gradient || "bg-gradient-to-br from-yellow-400 via-yellow-500 to-orange-400",
       textColor: "text-white",
       shadow: `shadow-xl ${lessonColor?.shadow || "shadow-yellow-500/30"}`,
-      ring: `ring-4 ${lessonColor?.ring || "ring-yellow-300/50"} animate-pulse`,
-      hover: "hover:shadow-2xl hover:scale-110 hover:ring-6 transition-all duration-300",
+      ring: `ring-4 ${lessonColor?.ring || "ring-yellow-300/50"}`,
+      hover: "hover:shadow-2xl hover:scale-105 transition-all duration-200",
       interactive: true
     },
     completed: {
@@ -60,51 +60,54 @@ export function CircleButton({ status, children, onClick, className, icon }: Cir
 
   return (
     <div className="relative">
+      {/* Bottom shadow layer for Duolingo-style depth */}
+      <div className={cn(
+        "absolute inset-0 rounded-full translate-y-2",
+        status === 'locked' ? "bg-gray-500/40" : 
+        status === 'completed' ? "bg-green-700/40" : 
+        "bg-black/20"
+      )} />
+      
+      {/* Main button with authentic Duolingo styling */}
       <button
         className={cn(
           "relative rounded-full flex items-center justify-center font-bold text-lg",
-          "transform transition-all duration-300 ease-out",
+          "border-b-4 active:border-b-2 active:translate-y-1",
+          "transform transition-all duration-150 ease-out",
           config.gradient,
           config.textColor,
           config.shadow,
-          config.ring,
           config.interactive && config.hover,
           config.interactive && "active:scale-95",
           !config.interactive && "cursor-not-allowed",
+          // Duolingo-style borders
+          status === 'locked' ? "border-gray-600" : 
+          status === 'completed' ? "border-green-700" : 
+          "border-black/20",
           className
         )}
         onClick={config.interactive ? onClick : undefined}
         disabled={!config.interactive}
         aria-label={`Lesson ${children} - ${status}`}
       >
-        {/* Inner highlight for depth */}
-        <div className="absolute inset-1 rounded-full bg-gradient-to-t from-transparent to-white/20 pointer-events-none" />
+        {/* Top highlight for 3D effect */}
+        <div className="absolute inset-2 rounded-full bg-gradient-to-t from-transparent via-white/10 to-white/30 pointer-events-none" />
         
         {/* Content */}
-        <div className="relative z-10 drop-shadow-sm flex flex-col items-center justify-center">
+        <div className="relative z-10 flex flex-col items-center justify-center">
           {icon && status !== 'locked' ? (
             <>
               {(() => {
                 const IconComponent = getIconByName(icon);
-                return <IconComponent className="w-5 h-5 mb-0.5" />;
+                return <IconComponent className="w-5 h-5 mb-0.5 drop-shadow-sm" />;
               })()}
-              <span className="text-xs font-bold">{children}</span>
+              <span className="text-xs font-bold drop-shadow-sm">{children}</span>
             </>
           ) : (
-            <span className="text-lg font-bold">{children}</span>
+            <span className="text-lg font-bold drop-shadow-sm">{children}</span>
           )}
         </div>
-        
-        {/* Pulsing animation for in-progress */}
-        {status === 'inProgress' && (
-          <div className="absolute inset-0 rounded-full bg-yellow-400 animate-ping opacity-20" />
-        )}
       </button>
-      
-      {/* Completion glow effect */}
-      {status === 'completed' && (
-        <div className="absolute inset-0 rounded-full bg-green-400 opacity-20 animate-pulse blur-sm" />
-      )}
     </div>
   );
 }
