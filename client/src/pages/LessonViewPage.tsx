@@ -102,6 +102,17 @@ export default function LessonViewPage() {
   const isLessonComplete = completedBlocks.size === totalBlocks && totalBlocks > 0;
   const currentBlock = blocks[currentBlockIndex];
 
+  // Mark text blocks as completed automatically when viewed
+  useEffect(() => {
+    if (currentBlock?.type === 'text' && !completedBlocks.has(currentBlockIndex)) {
+      // Auto-complete text blocks after a short delay to simulate reading time
+      const timer = setTimeout(() => {
+        setCompletedBlocks(prev => new Set(Array.from(prev).concat([currentBlockIndex])));
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [currentBlockIndex, currentBlock, completedBlocks]);
+
   const renderBlockContent = (block: ContentBlock) => {
     if (!block) return null;
 
@@ -115,6 +126,14 @@ export default function LessonViewPage() {
                 : block.content?.text || 'No content available'
               }
             </div>
+            {completedBlocks.has(currentBlockIndex) && (
+              <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+                <div className="flex items-center text-green-700">
+                  <CheckCircle className="w-4 h-4 mr-2" />
+                  <span className="text-sm font-medium">Section completed</span>
+                </div>
+              </div>
+            )}
           </div>
         );
 
