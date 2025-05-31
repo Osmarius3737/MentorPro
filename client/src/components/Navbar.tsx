@@ -99,16 +99,6 @@ const Navbar = () => {
                 </Link>
               ))}
             </div>
-            
-            {/* Galaxy Test Button */}
-            <div className="hidden sm:ml-4 sm:flex">
-              <Link href="/galaxy/4">
-                <Button variant="outline" size="sm" className="bg-gradient-to-r from-purple-600 to-blue-600 text-white border-none hover:from-purple-700 hover:to-blue-700">
-                  <Sparkles className="w-4 h-4 mr-2" />
-                  Test Galaxy
-                </Button>
-              </Link>
-            </div>
           </div>
 
           <div className="hidden sm:ml-6 sm:flex sm:items-center space-x-4">
