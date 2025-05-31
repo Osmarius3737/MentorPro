@@ -96,13 +96,13 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
             </div>
           </div>
           
-          {/* Galaxy View Button */}
-          <div className="mt-3 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
+          {/* Galaxy View Button - Always visible */}
+          <div className="mt-3">
             <Button
               onClick={handleGalaxyView}
               variant="outline"
               size="sm"
-              className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white border-none hover:from-purple-700 hover:to-blue-700"
+              className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white border-none hover:from-purple-700 hover:to-blue-700 transition-all duration-200"
             >
               <Sparkles className="w-4 h-4 mr-2" />
               Explore Galaxy
