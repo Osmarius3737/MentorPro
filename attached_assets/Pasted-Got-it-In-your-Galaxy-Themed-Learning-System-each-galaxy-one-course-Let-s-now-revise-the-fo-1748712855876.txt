@@ -1,0 +1,115 @@
+Got it! In your Galaxy-Themed Learning System, **each galaxy = one course**. Let’s now revise the foundation accordingly:
+
+---
+
+## 🌌 GALAXY THEME: COURSE-CENTERED STRUCTURE
+
+### 🧱 DATA STRUCTURE
+
+#### Entity: `GalaxyCourse`
+
+Represents a full course (the galaxy)
+
+```json
+{
+  id: "galaxy_001",
+  name: "Intro to Biology",
+  description: "Explore the living world, cell by cell.",
+  themeBackground: "milky-way.png",
+  difficulty: "beginner",
+  xpRequiredToUnlock: 0,
+  planetCount: 8
+}
+```
+
+#### Entity: `PlanetLesson`
+
+Each lesson = a planet orbiting the galaxy
+
+```json
+{
+  id: "planet_003",
+  courseId: "galaxy_001",
+  name: "Mitochondria 101",
+  order: 3,
+  type: "theory",
+  xpReward: 50,
+  unlockAfter: ["planet_002"],
+  status: "locked" // or "unlocked", "completed"
+}
+```
+
+#### Entity: `ActivitySatellite`
+
+Interactive content around each lesson
+
+```json
+{
+  lessonId: "planet_003",
+  type: "flashcard",
+  data: {...},
+  rewards: {
+    xp: 10,
+    badge: "cell-explorer"
+  }
+}
+```
+
+---
+
+## 🗺 UI STRUCTURE (FRONTEND)
+
+### Course Preview (Galaxy Map)
+
+* **Galaxy** = center hub with stars/planets around it
+* Each **Planet** = lesson node
+* Animate planetary orbit using Framer Motion or SVG
+
+Example structure:
+
+```tsx
+<GalaxyMap course={galaxy}>
+  {galaxy.lessons.map((lesson, i) => (
+    <PlanetNode 
+      key={lesson.id} 
+      orbitIndex={i} 
+      status={lesson.status}
+      onClick={() => openLesson(lesson.id)}
+    />
+  ))}
+</GalaxyMap>
+```
+
+### Lessons View
+
+Clicking a planet opens a modal or page with:
+
+* Lesson title
+* Activities (flashcards, quizzes, puzzles)
+* Progress tracker
+* AI Assistant (optional)
+
+---
+
+## 🚀 NEXT STEPS TO BUILD MVP
+
+1. **Backend Structure:**
+
+   * One `galaxy` (course) with 3–5 planets (lessons)
+   * Each planet with 1–2 `satellites` (activities)
+
+2. **Frontend:**
+
+   * `GalaxyMap` React component
+   * Animated `PlanetNode`s with progress indicators (color, glow, orbit)
+   * Basic `LessonView` with list of activities
+
+3. **Gamification:**
+
+   * Track XP
+   * Lock/unlock planets
+   * Streaks, badges, boosters
+
+---
+
+Would you like help designing the React components and state logic to support this? I can sketch the full `GalaxyMap` component structure with orbit animation, XP logic, and dynamic lesson rendering.
