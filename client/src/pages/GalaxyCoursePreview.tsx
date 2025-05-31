@@ -39,7 +39,7 @@ export default function GalaxyCoursePreview() {
   });
 
   const handleLessonClick = (lessonId: number) => {
-    setLocation(`/lesson/${lessonId}`);
+    setLocation(`/galaxy-lesson/${lessonId}`);
   };
 
   const handleBackToCourses = () => {
