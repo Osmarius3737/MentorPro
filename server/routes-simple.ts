@@ -1,6 +1,7 @@
 import express, { Express, Request, Response } from "express";
 import { simpleDbStorage } from './db-storage-simple';
 import { insertCourseSchema, insertLessonSchema } from '@shared/schema-simple';
+import { generateContent } from './ai-content';
 
 export async function registerSimpleRoutes(app: Express) {
   const apiRouter = express.Router();
@@ -211,6 +212,19 @@ export async function registerSimpleRoutes(app: Express) {
   // User routes (basic authentication)
   apiRouter.get("/auth/user", async (req: Request, res: Response) => {
     res.status(401).json({ message: "Not authenticated" });
+  });
+
+  // AI Content Generation routes
+  apiRouter.post("/ai/generate-content", async (req: Request, res: Response) => {
+    try {
+      await generateContent(req, res);
+    } catch (error) {
+      console.error('AI content generation error:', error);
+      res.status(500).json({ 
+        error: 'Failed to generate content', 
+        message: error.message 
+      });
+    }
   });
 
   // Health check
