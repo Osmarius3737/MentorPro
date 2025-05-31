@@ -19,9 +19,7 @@ interface CourseCardProps {
 const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) => {
   const [, setLocation] = useLocation();
   
-  // Debug logging to check course data
-  console.log('CourseCard - Course data:', course);
-  console.log('CourseCard - Course lessonTheme:', course.lessonTheme);
+
   
   const handleGalaxyView = (e: React.MouseEvent) => {
     e.preventDefault();
