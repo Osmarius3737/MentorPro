@@ -38,12 +38,17 @@ export interface User {
 
 export interface Lesson {
   id: number;
-  courseId: number;
   title: string;
-  content: LessonContent;
-  order: number;
-  createdAt: string;
-  updatedAt: string;
+  description?: string;
+  content?: any;
+  courseId: number;
+  order?: number;
+  estimatedTime?: string;
+  contentType?: 'video' | 'text' | 'quiz' | 'reading' | 'interactive';
+  difficulty?: 'beginner' | 'intermediate' | 'advanced';
+  published: boolean;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface Enrollment {
