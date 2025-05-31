@@ -420,8 +420,21 @@ const NewLessonEditor = () => {
         };
         setBlocks([...blocks, newBlock]);
       } else if (type === 'quiz') {
+        // Handle different quiz content structures
+        let quizQuestions = [];
+        if (Array.isArray(content)) {
+          quizQuestions = content;
+        } else if (content?.quiz && Array.isArray(content.quiz)) {
+          quizQuestions = content.quiz;
+        } else if (content?.questions && Array.isArray(content.questions)) {
+          quizQuestions = content.questions;
+        } else {
+          // Fallback for single question
+          quizQuestions = [content];
+        }
+
         // Insert quiz questions as quiz blocks
-        const newBlocks = content.map((question: any, index: number) => {
+        const newBlocks = quizQuestions.map((question: any, index: number) => {
           return {
             id: generateId(),
             type: 'quiz',
