@@ -22,6 +22,7 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
   const handleGalaxyView = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    console.log('Galaxy button clicked, navigating to:', `/galaxy/${course.id}`);
     setLocation(`/galaxy/${course.id}`);
   };
   
