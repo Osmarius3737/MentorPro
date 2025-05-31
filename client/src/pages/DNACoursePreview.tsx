@@ -125,42 +125,166 @@ const LabStatsPanel = ({ course, lessons }: { course: Course, lessons: Lesson[] 
   );
 };
 
-// DNA Lab Navigation
-const DNALabNavigation = ({ onNavigate }: { onNavigate: (route: string) => void }) => {
-  const navItems = [
-    { icon: FlaskConical, label: 'Lab Home', route: '/dashboard', color: 'text-cyan-400' },
-    { icon: Atom, label: 'DNA Explorer', route: '/explore', color: 'text-emerald-400' },
-    { icon: Microscope, label: 'Genome Dashboard', route: '/dashboard', color: 'text-purple-400' },
-    { icon: Target, label: 'Create Experiment', route: '/create', color: 'text-orange-400' },
-  ];
-
-  return (
-    <Card className="bg-black/60 border-teal-500/30 backdrop-blur-sm">
+// Enhanced DNA Lab Tool Component
+const LabTool = ({ 
+  icon: Icon, 
+  name, 
+  description, 
+  onClick, 
+  color, 
+  delay = 0 
+}: { 
+  icon: any, 
+  name: string, 
+  description: string, 
+  onClick: () => void, 
+  color: string,
+  delay?: number 
+}) => (
+  <motion.div
+    className="lab-tool-card group cursor-pointer"
+    onClick={onClick}
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay }}
+    whileHover={{ 
+      scale: 1.05,
+      boxShadow: '0 0 20px rgba(6, 182, 212, 0.3)'
+    }}
+    whileTap={{ scale: 0.95 }}
+  >
+    <Card className="bg-gray-800/80 border-gray-700/50 hover:border-cyan-400/50 transition-all duration-300 h-full">
       <CardContent className="p-4">
-        <div className="flex items-center gap-3 mb-4">
-          <Atom className="w-5 h-5 text-teal-400" />
-          <h3 className="text-white font-semibold">DNA Lab Tools</h3>
-        </div>
-        
-        <div className="space-y-2">
-          {navItems.map((item, index) => (
-            <motion.button
-              key={item.route}
-              onClick={() => onNavigate(item.route)}
-              className="w-full flex items-center gap-3 p-3 rounded-lg bg-gray-800/50 hover:bg-gray-700/50 transition-colors group"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: index * 0.1 }}
-            >
-              <item.icon className={`w-5 h-5 ${item.color} group-hover:scale-110 transition-transform`} />
-              <span className="text-gray-300 group-hover:text-white transition-colors">{item.label}</span>
-            </motion.button>
-          ))}
+        <div className="flex flex-col items-center text-center space-y-3">
+          <motion.div
+            className={`w-12 h-12 rounded-full bg-gradient-to-br from-gray-700 to-gray-800 flex items-center justify-center group-hover:from-cyan-500/20 group-hover:to-teal-500/20 transition-all duration-300`}
+            whileHover={{ rotate: 360 }}
+            transition={{ duration: 0.6 }}
+          >
+            <Icon className={`w-6 h-6 ${color} group-hover:scale-110 transition-transform`} />
+          </motion.div>
+          
+          <div>
+            <h4 className="text-white font-semibold text-sm group-hover:text-cyan-400 transition-colors">
+              {name}
+            </h4>
+            <p className="text-gray-400 text-xs mt-1 group-hover:text-gray-300 transition-colors">
+              {description}
+            </p>
+          </div>
+          
+          {/* Lab safety indicator */}
+          <div className="w-full h-1 bg-gray-700 rounded-full overflow-hidden">
+            <motion.div 
+              className="h-full bg-gradient-to-r from-cyan-400 to-teal-400 rounded-full"
+              initial={{ width: 0 }}
+              whileInView={{ width: '100%' }}
+              transition={{ duration: 1, delay: delay + 0.5 }}
+            />
+          </div>
         </div>
       </CardContent>
     </Card>
+  </motion.div>
+);
+
+// Enhanced DNA Lab Navigation
+const DNALabNavigation = ({ onNavigate }: { onNavigate: (route: string) => void }) => {
+  const labTools = [
+    { 
+      icon: FlaskConical, 
+      name: 'Lab Home', 
+      description: 'Course overview & microscope view',
+      route: '/dashboard', 
+      color: 'text-cyan-400' 
+    },
+    { 
+      icon: Atom, 
+      name: 'DNA Explorer', 
+      description: 'Browse lesson sequences',
+      route: '/explore', 
+      color: 'text-emerald-400' 
+    },
+    { 
+      icon: Microscope, 
+      name: 'Genome Dashboard', 
+      description: 'Progress analytics & chromosome map',
+      route: '/dashboard', 
+      color: 'text-purple-400' 
+    },
+    { 
+      icon: Target, 
+      name: 'Create Experiment', 
+      description: 'Course editor & lab flask UI',
+      route: '/create', 
+      color: 'text-orange-400' 
+    },
+  ];
+
+  return (
+    <div className="space-y-4">
+      {/* Lab Header */}
+      <Card className="bg-black/60 border-teal-500/30 backdrop-blur-sm">
+        <CardContent className="p-4">
+          <div className="flex items-center gap-3 mb-2">
+            <motion.div
+              className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 to-teal-400 flex items-center justify-center"
+              animate={{ 
+                boxShadow: [
+                  '0 0 10px rgba(6, 182, 212, 0.5)',
+                  '0 0 20px rgba(6, 182, 212, 0.8)',
+                  '0 0 10px rgba(6, 182, 212, 0.5)'
+                ]
+              }}
+              transition={{ duration: 2, repeat: Infinity }}
+            >
+              <Atom className="w-4 h-4 text-white" />
+            </motion.div>
+            <h3 className="text-white font-semibold">DNA Lab Tools</h3>
+          </div>
+          <p className="text-gray-400 text-xs">
+            Interactive molecular biology laboratory
+          </p>
+        </CardContent>
+      </Card>
+
+      {/* Lab Tools Grid */}
+      <div className="grid grid-cols-1 gap-3">
+        {labTools.map((tool, index) => (
+          <LabTool
+            key={tool.route}
+            icon={tool.icon}
+            name={tool.name}
+            description={tool.description}
+            onClick={() => onNavigate(tool.route)}
+            color={tool.color}
+            delay={index * 0.1}
+          />
+        ))}
+      </div>
+
+      {/* Lab Notebook Section */}
+      <Card className="bg-black/60 border-amber-500/30 backdrop-blur-sm">
+        <CardContent className="p-4">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-6 h-6 rounded bg-amber-400/20 flex items-center justify-center">
+              <span className="text-amber-400 text-xs">📓</span>
+            </div>
+            <h4 className="text-white font-medium text-sm">Lab Notebook</h4>
+          </div>
+          <div className="space-y-2 text-xs">
+            <div className="flex justify-between text-gray-400">
+              <span>Current experiment:</span>
+              <span className="text-cyan-400">DNA Sequencing</span>
+            </div>
+            <div className="flex justify-between text-gray-400">
+              <span>Lab safety status:</span>
+              <span className="text-green-400">✓ Cleared</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   );
 };
 
