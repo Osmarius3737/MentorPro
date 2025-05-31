@@ -10,6 +10,7 @@ interface Course {
   title: string;
   description: string;
   categoryId: number;
+  lessonTheme?: string;
 }
 
 interface Lesson {
@@ -37,6 +38,11 @@ export default function GalaxyCoursePreview() {
     queryKey: ['/api/courses', courseId, 'lessons'],
     enabled: !!courseId,
   });
+
+  // Debug logging
+  console.log('Galaxy Course Preview - Course:', course);
+  console.log('Galaxy Course Preview - Lessons:', lessons);
+  console.log('Galaxy Course Preview - Course ID:', courseId);
 
   const handleLessonClick = (lessonId: number) => {
     setLocation(`/galaxy-lesson/${lessonId}`);
@@ -69,6 +75,22 @@ export default function GalaxyCoursePreview() {
           <Button onClick={handleBackToCourses} variant="outline" className="border-white/20 text-white">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Return to Galaxy Map
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  // Only allow Galaxy-themed courses to use this view
+  if (course.lessonTheme !== 'galaxy') {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-indigo-950 via-purple-900 to-black flex items-center justify-center">
+        <div className="text-white text-center">
+          <h2 className="text-2xl font-bold mb-4">Access Denied</h2>
+          <p className="text-gray-300 mb-6">This course is not configured for Galaxy theme.</p>
+          <Button onClick={() => setLocation(`/courses/${courseId}`)} variant="outline" className="border-white/20 text-white">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            View Standard Course
           </Button>
         </div>
       </div>
