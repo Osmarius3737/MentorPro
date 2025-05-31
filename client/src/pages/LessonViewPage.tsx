@@ -198,23 +198,29 @@ export default function LessonViewPage() {
               
               <div className="flex justify-center">
                 <div 
-                  className="relative w-full max-w-md h-64 cursor-pointer"
+                  className="relative w-full max-w-md h-64 cursor-pointer perspective-1000"
                   onClick={() => setIsFlipped(!isFlipped)}
                 >
-                  <Card className={`absolute inset-0 transition-transform duration-500 ${isFlipped ? 'rotate-y-180' : ''} preserve-3d`}>
-                    <CardContent className="h-full flex items-center justify-center p-6 backface-hidden">
+                  {/* Front of card */}
+                  <Card className={`absolute inset-0 transition-all duration-700 preserve-3d backface-hidden ${isFlipped ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+                    <CardContent className="h-full flex items-center justify-center p-6 bg-gradient-to-br from-blue-50 to-indigo-100 border-2 border-blue-200">
                       <div className="text-center">
-                        <div className="text-lg font-semibold">{currentCard.front}</div>
-                        <div className="text-sm text-gray-500 mt-4">Click to reveal answer</div>
+                        <div className="text-xl font-bold text-gray-800 mb-4">{currentCard.front}</div>
+                        <div className="text-sm text-blue-600 font-medium">
+                          👆 Click to reveal answer
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
                   
-                  <Card className={`absolute inset-0 transition-transform duration-500 ${isFlipped ? '' : 'rotate-y-180'} preserve-3d rotate-y-180`}>
-                    <CardContent className="h-full flex items-center justify-center p-6 backface-hidden">
+                  {/* Back of card */}
+                  <Card className={`absolute inset-0 transition-all duration-700 preserve-3d backface-hidden ${isFlipped ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                    <CardContent className="h-full flex items-center justify-center p-6 bg-gradient-to-br from-green-50 to-emerald-100 border-2 border-green-200">
                       <div className="text-center">
-                        <div className="text-lg text-gray-700">{currentCard.back}</div>
-                        <div className="text-sm text-gray-500 mt-4">Click to flip back</div>
+                        <div className="text-lg text-gray-800 leading-relaxed">{currentCard.back}</div>
+                        <div className="text-sm text-green-600 font-medium mt-4">
+                          👆 Click to flip back
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
