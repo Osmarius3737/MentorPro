@@ -192,12 +192,12 @@ export default function GalaxyLessonView() {
   const lessonId = params?.lessonId ? parseInt(params.lessonId) : null;
 
   const { data: lesson, isLoading: lessonLoading } = useQuery<Lesson>({
-    queryKey: ['/api/lessons', lessonId],
+    queryKey: [`/api/lessons/${lessonId}`],
     enabled: !!lessonId,
   });
 
   const { data: course, isLoading: courseLoading } = useQuery<Course>({
-    queryKey: ['/api/courses', lesson?.courseId],
+    queryKey: [`/api/courses/${lesson?.courseId}`],
     enabled: !!lesson?.courseId,
   });
 
