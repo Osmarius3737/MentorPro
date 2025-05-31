@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useRoute, useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { ArrowLeft, Star, Play, CheckCircle, Lock, Trophy } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { ArrowLeft, Star, Play, CheckCircle, Lock, Trophy, X } from 'lucide-react';
 
 interface Lesson {
   id: number;
@@ -188,6 +189,8 @@ export default function GalaxyLessonView() {
   const [, params] = useRoute('/galaxy-lesson/:lessonId');
   const [, setLocation] = useLocation();
   const [currentBlockIndex, setCurrentBlockIndex] = useState(0);
+  const [selectedBlock, setSelectedBlock] = useState<ContentBlock | null>(null);
+  const [showContentModal, setShowContentModal] = useState(false);
   
   const lessonId = params?.lessonId ? parseInt(params.lessonId) : null;
 
@@ -207,7 +210,8 @@ export default function GalaxyLessonView() {
 
   const handleBlockClick = (blockIndex: number) => {
     setCurrentBlockIndex(blockIndex);
-    // Navigate to the specific content block or open in modal
+    setSelectedBlock(contentBlocks[blockIndex]);
+    setShowContentModal(true);
   };
 
   const handleBackToGalaxy = () => {
@@ -383,6 +387,70 @@ export default function GalaxyLessonView() {
           </CardContent>
         </Card>
       </motion.div>
+
+      {/* Content Modal */}
+      <Dialog open={showContentModal} onOpenChange={setShowContentModal}>
+        <DialogContent className="max-w-4xl max-h-[80vh] bg-gray-900 border-gray-700 text-white overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold text-white">
+              {selectedBlock?.type?.charAt(0)?.toUpperCase() + selectedBlock?.type?.slice(1)} Content
+            </DialogTitle>
+          </DialogHeader>
+          <div className="mt-4">
+            {selectedBlock && (
+              <div className="space-y-4">
+                {selectedBlock.type === 'text' && (
+                  <div 
+                    className="prose prose-invert max-w-none"
+                    dangerouslySetInnerHTML={{ __html: selectedBlock.content?.text || selectedBlock.content || 'No content available' }}
+                  />
+                )}
+                {selectedBlock.type === 'image' && (
+                  <div className="text-center">
+                    <img 
+                      src={selectedBlock.content?.url || selectedBlock.content} 
+                      alt="Content"
+                      className="max-w-full h-auto rounded-lg"
+                    />
+                    {selectedBlock.content?.caption && (
+                      <p className="mt-2 text-gray-400 text-sm">{selectedBlock.content.caption}</p>
+                    )}
+                  </div>
+                )}
+                {selectedBlock.type === 'video' && (
+                  <div className="text-center">
+                    <video 
+                      controls 
+                      className="max-w-full h-auto rounded-lg"
+                      src={selectedBlock.content?.url || selectedBlock.content}
+                    >
+                      Your browser does not support the video tag.
+                    </video>
+                  </div>
+                )}
+                {selectedBlock.type === 'quiz' && (
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold">Quiz</h3>
+                    <p className="text-gray-300">Interactive quiz content would be displayed here</p>
+                    <pre className="bg-gray-800 p-4 rounded text-sm overflow-x-auto">
+                      {JSON.stringify(selectedBlock.content, null, 2)}
+                    </pre>
+                  </div>
+                )}
+                {selectedBlock.type === 'flashcards' && (
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold">Flashcards</h3>
+                    <p className="text-gray-300">Interactive flashcard content would be displayed here</p>
+                    <pre className="bg-gray-800 p-4 rounded text-sm overflow-x-auto">
+                      {JSON.stringify(selectedBlock.content, null, 2)}
+                    </pre>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
