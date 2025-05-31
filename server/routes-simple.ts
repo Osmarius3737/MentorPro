@@ -154,7 +154,7 @@ export async function registerSimpleRoutes(app: Express) {
         title: req.body.title,
         courseId: parseInt(req.body.courseId),
         content: req.body.content || { blocks: [] },
-        order: parseInt(req.body.order) || 0,
+        lessonOrder: parseInt(req.body.lessonOrder) || 0,
       });
 
       console.log('Validated lesson data:', validatedData);

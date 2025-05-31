@@ -271,7 +271,7 @@ const CourseEditor = () => {
         title: title.trim(),
         courseId: courseId,
         content: { blocks: [] },
-        order: lessons.length,
+        lessonOrder: lessons.length,
       };
 
       console.log('Creating lesson with data:', lessonData);
@@ -376,7 +376,7 @@ const CourseEditor = () => {
       try {
         for (const lesson of updatedLessons) {
           await apiRequest('PUT', `/api/lessons/${lesson.id}`, {
-            order: lesson.order
+            lessonOrder: lesson.order
           });
         }
         
@@ -456,7 +456,7 @@ const CourseEditor = () => {
           title: lesson.title,
           courseId: savedCourse.id,
           content: lesson.content,
-          order: index,
+          lessonOrder: index,
         }));
 
         for (const lesson of lessonsToSave) {
@@ -493,7 +493,7 @@ const CourseEditor = () => {
           if (currentLessons.some(l => l.id === lesson.id)) {
             // Update existing lesson order
             const lessonResponse = await apiRequest('PUT', `/api/lessons/${lesson.id}`, {
-              order: lesson.order
+              lessonOrder: lesson.order
             });
             if (!lessonResponse.ok) {
               console.error('Failed to update lesson order:', lesson.id);
@@ -504,7 +504,7 @@ const CourseEditor = () => {
               title: lesson.title,
               courseId: currentCourse.id,
               content: lesson.content,
-              order: lesson.order,
+              lessonOrder: lesson.order,
             });
             if (!lessonResponse.ok) {
               console.error('Failed to create new lesson:', lesson.title);
