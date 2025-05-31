@@ -800,7 +800,7 @@ const Dashboard = () => {
                         </CardContent>
                         <CardFooter className="p-4 pt-0 flex justify-end">
                           <Button asChild size="sm">
-                            <Link href={`/courses/${course.id}`}>
+                            <Link href={course.lessonTheme === 'galaxy' ? `/galaxy/${course.id}` : `/courses/${course.id}`}>
                               View Course
                             </Link>
                           </Button>
@@ -1005,7 +1005,7 @@ const Dashboard = () => {
                           </div>
                           <div className="flex gap-2">
                             <Button variant="outline" size="sm" asChild>
-                              <Link href={`/courses/${course.id}`}>
+                              <Link href={course.lessonTheme === 'galaxy' ? `/galaxy/${course.id}` : `/courses/${course.id}`}>
                                 View
                               </Link>
                             </Button>
