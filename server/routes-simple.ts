@@ -147,12 +147,36 @@ export async function registerSimpleRoutes(app: Express) {
 
   apiRouter.post("/lessons", async (req: Request, res: Response) => {
     try {
-      const validatedData = insertLessonSchema.parse(req.body);
+      console.log('Lesson creation request received:', req.body);
+      
+      // Validate the request body
+      const validatedData = insertLessonSchema.parse({
+        title: req.body.title,
+        courseId: parseInt(req.body.courseId),
+        content: req.body.content || { blocks: [] },
+        order: parseInt(req.body.order) || 0,
+      });
+
+      console.log('Validated lesson data:', validatedData);
+      
       const newLesson = await simpleDbStorage.createLesson(validatedData);
+      console.log('Created lesson successfully:', newLesson);
+      
       res.status(201).json(newLesson);
     } catch (error) {
       console.error('Error creating lesson:', error);
-      res.status(500).json({ message: "Failed to create lesson" });
+      
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ 
+          message: "Validation failed", 
+          errors: error.errors 
+        });
+      }
+      
+      res.status(500).json({ 
+        message: "Failed to create lesson",
+        error: error.message 
+      });
     }
   });
 

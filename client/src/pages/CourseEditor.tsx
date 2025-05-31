@@ -268,26 +268,41 @@ const CourseEditor = () => {
 
     try {
       const lessonData = {
-        title,
+        title: title.trim(),
         courseId: courseId,
         content: { blocks: [] },
         order: lessons.length,
       };
 
-      const response = await apiRequest('POST', '/api/lessons', lessonData);
+      console.log('Creating lesson with data:', lessonData);
+
+      const response = await fetch('/api/lessons', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(lessonData),
+      });
+
+      console.log('Lesson creation response status:', response.status);
       
       if (!response.ok) {
-        throw new Error('Failed to create lesson');
+        const errorText = await response.text();
+        console.error('Lesson creation error response:', errorText);
+        throw new Error(`Failed to create lesson: ${response.status} ${errorText}`);
       }
 
       const newLesson = await response.json();
+      console.log('Created lesson:', newLesson);
       
       // Add the new lesson to local state
       setLessons(prev => [...prev, newLesson]);
       setShowAddLesson(false);
       
       // Refresh lessons from server to ensure consistency
-      fetchLessonsForCourse(courseId);
+      if (fetchLessonsForCourse) {
+        fetchLessonsForCourse(courseId);
+      }
       
       toast({
         title: "Lesson Created",
@@ -297,7 +312,7 @@ const CourseEditor = () => {
       console.error('Error creating lesson:', error);
       toast({
         title: "Error",
-        description: "Failed to create lesson. Please try again.",
+        description: error.message || "Failed to create lesson. Please try again.",
         variant: "destructive",
       });
     }
