@@ -257,26 +257,82 @@ const CourseEditor = () => {
     setFormData(prev => ({ ...prev, lessonTheme: theme }));
   };
 
-  const handleAddLesson = (title: string) => {
-    const newLesson: Partial<Lesson> = {
-      id: Date.now(), // Temporary ID, will be replaced when saved
-      title,
-      courseId: courseId || 0,
-      order: lessons.length,
-      content: { blocks: [] },
-    };
+  const handleAddLesson = async (title: string) => {
+    if (!courseId) {
+      toast({
+        title: "Save Course First",
+        description: "You need to save the course before adding lessons.",
+      });
+      return;
+    }
 
-    setLessons(prev => [...prev, newLesson as Lesson]);
-    setShowAddLesson(false);
+    try {
+      const lessonData = {
+        title,
+        courseId: courseId,
+        content: { blocks: [] },
+        order: lessons.length,
+      };
+
+      const response = await apiRequest('POST', '/api/lessons', lessonData);
+      
+      if (!response.ok) {
+        throw new Error('Failed to create lesson');
+      }
+
+      const newLesson = await response.json();
+      
+      // Add the new lesson to local state
+      setLessons(prev => [...prev, newLesson]);
+      setShowAddLesson(false);
+      
+      // Refresh lessons from server to ensure consistency
+      fetchLessonsForCourse(courseId);
+      
+      toast({
+        title: "Lesson Created",
+        description: "Your lesson has been created successfully.",
+      });
+    } catch (error) {
+      console.error('Error creating lesson:', error);
+      toast({
+        title: "Error",
+        description: "Failed to create lesson. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
-  const handleDeleteLesson = (lessonId: number) => {
-    setLessons(prev => prev.filter(lesson => lesson.id !== lessonId));
+  const handleDeleteLesson = async (lessonId: number) => {
+    if (!courseId) return;
+
+    try {
+      const response = await apiRequest('DELETE', `/api/lessons/${lessonId}`);
+      
+      if (!response.ok) {
+        throw new Error('Failed to delete lesson');
+      }
+
+      // Remove from local state
+      setLessons(prev => prev.filter(lesson => lesson.id !== lessonId));
+      
+      toast({
+        title: "Lesson Deleted",
+        description: "The lesson has been deleted successfully.",
+      });
+    } catch (error) {
+      console.error('Error deleting lesson:', error);
+      toast({
+        title: "Error",
+        description: "Failed to delete lesson. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleEditLesson = (lessonId: number) => {
     if (isEditing && courseId) {
-      navigate(`/courses/${courseId}/lessons/${lessonId}/edit`);
+      navigate(`/courses/${courseId}/edit-lesson/${lessonId}`);
     } else {
       toast({
         title: "Save Course First",
@@ -285,7 +341,7 @@ const CourseEditor = () => {
     }
   };
 
-  const handleDragEnd = (result: any) => {
+  const handleDragEnd = async (result: any) => {
     if (!result.destination) return;
 
     const items = Array.from(lessons);
@@ -299,6 +355,29 @@ const CourseEditor = () => {
     }));
 
     setLessons(updatedLessons);
+
+    // Save the new order to database
+    if (courseId) {
+      try {
+        for (const lesson of updatedLessons) {
+          await apiRequest('PUT', `/api/lessons/${lesson.id}`, {
+            order: lesson.order
+          });
+        }
+        
+        toast({
+          title: "Order Updated",
+          description: "Lesson order has been saved.",
+        });
+      } catch (error) {
+        console.error('Error updating lesson order:', error);
+        toast({
+          title: "Error",
+          description: "Failed to save lesson order. Please try again.",
+          variant: "destructive",
+        });
+      }
+    }
   };
 
   const handleSaveCourse = async () => {
