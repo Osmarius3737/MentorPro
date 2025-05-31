@@ -297,6 +297,7 @@ const NewLessonEditor = () => {
         content: { blocks },
         courseId: courseId,
         published: isPublished,
+        icon: lessonIcon,
         order: lesson?.order || 0
       };
 
