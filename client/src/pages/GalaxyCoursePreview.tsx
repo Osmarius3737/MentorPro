@@ -30,12 +30,12 @@ export default function GalaxyCoursePreview() {
   console.log('Galaxy page loaded with courseId:', courseId, 'params:', params);
 
   const { data: course, isLoading: courseLoading } = useQuery<Course>({
-    queryKey: ['/api/courses', courseId],
+    queryKey: [`/api/courses/${courseId}`],
     enabled: !!courseId,
   });
 
   const { data: lessons = [], isLoading: lessonsLoading } = useQuery<Lesson[]>({
-    queryKey: ['/api/courses', courseId, 'lessons'],
+    queryKey: [`/api/courses/${courseId}/lessons`],
     enabled: !!courseId,
   });
 
