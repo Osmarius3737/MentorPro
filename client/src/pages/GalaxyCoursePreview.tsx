@@ -46,21 +46,6 @@ export default function GalaxyCoursePreview() {
     setLocation('/courses');
   };
 
-  // Always show Galaxy theme first to test
-  return (
-    <div className="min-h-screen bg-gradient-to-b from-indigo-950 via-purple-900 to-black flex items-center justify-center">
-      <motion.div
-        className="text-white text-center"
-        animate={{ opacity: [0.5, 1, 0.5] }}
-        transition={{ duration: 2, repeat: Infinity }}
-      >
-        <h1 className="text-4xl font-bold mb-4">🌌 GALAXY MODE ACTIVE 🌌</h1>
-        <p className="text-xl">Course ID: {courseId}</p>
-        <p className="text-lg">Loading: {courseLoading ? 'Yes' : 'No'}</p>
-      </motion.div>
-    </div>
-  );
-
   if (courseLoading || lessonsLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-indigo-950 via-purple-900 to-black flex items-center justify-center">
@@ -110,11 +95,13 @@ export default function GalaxyCoursePreview() {
       </motion.div>
 
       {/* Galaxy Map */}
-      <GalaxyMap
-        course={course}
-        lessons={lessons}
-        onLessonClick={handleLessonClick}
-      />
+      {course && (
+        <GalaxyMap
+          course={course}
+          lessons={lessons}
+          onLessonClick={handleLessonClick}
+        />
+      )}
     </div>
   );
 }
