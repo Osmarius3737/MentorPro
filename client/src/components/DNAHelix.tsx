@@ -48,105 +48,105 @@ const NucleotidePair = ({ lesson, position, totalLessons, onClick, isCompleted =
   const pairIndex = position % basePairs.length;
   const [leftBase, rightBase] = basePairs[pairIndex];
   
-  // Calculate helix positions
-  const angle = (position / totalLessons) * 720; // Two full rotations
-  const helixRadius = 120;
+  // Calculate helix positions to match backbone
+  const angle = (position / (totalLessons - 1)) * 720; // Two full rotations
+  const helixRadius = 60;
   const verticalSpacing = 80;
-  const yPos = position * verticalSpacing;
+  const yPos = position * verticalSpacing + 50;
   
   // Left strand position
-  const leftX = Math.cos((angle * Math.PI) / 180) * helixRadius;
-  const leftZ = Math.sin((angle * Math.PI) / 180) * helixRadius;
+  const leftX = 200 + Math.cos((angle * Math.PI) / 180) * helixRadius;
   
   // Right strand position (180 degrees offset)
-  const rightX = Math.cos(((angle + 180) * Math.PI) / 180) * helixRadius;
-  const rightZ = Math.sin(((angle + 180) * Math.PI) / 180) * helixRadius;
+  const rightX = 200 + Math.cos(((angle + 180) * Math.PI) / 180) * helixRadius;
 
   return (
-    <motion.div
-      className="absolute"
-      style={{
-        left: '50%',
-        top: `${yPos + 100}px`,
-        transform: 'translateX(-50%)',
-      }}
-      initial={{ opacity: 0, scale: 0 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay: position * 0.1 }}
-    >
-      {/* Connecting bond between nucleotides */}
-      <motion.div
-        className="absolute h-1 bg-gradient-to-r from-white/20 to-white/40 rounded-full"
-        style={{
-          width: `${helixRadius * 2}px`,
-          left: `${leftX}px`,
-          top: '20px',
-          transformOrigin: 'left center',
-          transform: `rotate(${Math.atan2(rightZ - leftZ, rightX - leftX) * 180 / Math.PI}deg)`,
-        }}
-        whileHover={{ scale: 1.1 }}
-      />
-      
-      {/* Left nucleotide */}
-      <motion.div
-        className={`absolute w-10 h-10 rounded-full bg-gradient-to-br ${nucleotideColors[leftBase as keyof typeof nucleotideColors]} cursor-pointer shadow-lg border-2 border-white/20`}
-        style={{
-          left: `${leftX}px`,
-          transform: `translateZ(${leftZ}px)`,
-        }}
-        onClick={onClick}
-        whileHover={{ scale: 1.2, boxShadow: '0 0 20px rgba(255,255,255,0.5)' }}
-        whileTap={{ scale: 0.9 }}
-      >
-        <div className="flex items-center justify-center h-full text-white font-bold text-sm">
-          {leftBase}
-        </div>
-        {isCompleted && (
-          <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border border-white"></div>
-        )}
-        {isLocked && (
-          <div className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center">
-            <div className="w-3 h-3 bg-gray-400 rounded"></div>
-          </div>
-        )}
-      </motion.div>
-      
-      {/* Right nucleotide */}
-      <motion.div
-        className={`absolute w-10 h-10 rounded-full bg-gradient-to-br ${nucleotideColors[rightBase as keyof typeof nucleotideColors]} cursor-pointer shadow-lg border-2 border-white/20`}
-        style={{
-          left: `${rightX}px`,
-          transform: `translateZ(${rightZ}px)`,
-        }}
-        onClick={onClick}
-        whileHover={{ scale: 1.2, boxShadow: '0 0 20px rgba(255,255,255,0.5)' }}
-        whileTap={{ scale: 0.9 }}
-      >
-        <div className="flex items-center justify-center h-full text-white font-bold text-sm">
-          {rightBase}
-        </div>
-        {isCompleted && (
-          <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border border-white"></div>
-        )}
-        {isLocked && (
-          <div className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center">
-            <div className="w-3 h-3 bg-gray-400 rounded"></div>
-          </div>
-        )}
-      </motion.div>
-      
-      {/* Lesson title */}
-      <motion.div
-        className="absolute top-12 left-1/2 transform -translate-x-1/2 text-center"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: position * 0.1 + 0.5 }}
-      >
-        <div className="bg-black/80 text-white px-3 py-1 rounded text-xs whitespace-nowrap max-w-32 truncate">
-          {lesson.title}
-        </div>
-      </motion.div>
-    </motion.div>
+    <div className="absolute inset-0 flex justify-center">
+      <div className="relative w-[400px]">
+        <motion.div
+          className="absolute"
+          style={{
+            top: `${yPos}px`,
+          }}
+          initial={{ opacity: 0, scale: 0 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: position * 0.1 }}
+        >
+          {/* Connecting bond between nucleotides */}
+          <motion.div
+            className="absolute h-0.5 bg-gradient-to-r from-cyan-400/60 via-white/40 to-cyan-400/60 rounded-full z-10"
+            style={{
+              width: `${Math.abs(rightX - leftX)}px`,
+              left: `${Math.min(leftX, rightX)}px`,
+              top: '20px',
+            }}
+            whileHover={{ scale: 1.1, opacity: 0.8 }}
+          />
+          
+          {/* Left nucleotide */}
+          <motion.div
+            className={`absolute w-10 h-10 rounded-full bg-gradient-to-br ${nucleotideColors[leftBase as keyof typeof nucleotideColors]} cursor-pointer shadow-lg border-2 border-white/30 z-20`}
+            style={{
+              left: `${leftX - 20}px`,
+            }}
+            onClick={onClick}
+            whileHover={{ scale: 1.2, boxShadow: '0 0 20px rgba(6, 182, 212, 0.6)' }}
+            whileTap={{ scale: 0.9 }}
+          >
+            <div className="flex items-center justify-center h-full text-white font-bold text-sm">
+              {leftBase}
+            </div>
+            {isCompleted && (
+              <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border border-white"></div>
+            )}
+            {isLocked && (
+              <div className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center">
+                <div className="w-3 h-3 bg-gray-400 rounded"></div>
+              </div>
+            )}
+          </motion.div>
+          
+          {/* Right nucleotide */}
+          <motion.div
+            className={`absolute w-10 h-10 rounded-full bg-gradient-to-br ${nucleotideColors[rightBase as keyof typeof nucleotideColors]} cursor-pointer shadow-lg border-2 border-white/30 z-20`}
+            style={{
+              left: `${rightX - 20}px`,
+            }}
+            onClick={onClick}
+            whileHover={{ scale: 1.2, boxShadow: '0 0 20px rgba(6, 182, 212, 0.6)' }}
+            whileTap={{ scale: 0.9 }}
+          >
+            <div className="flex items-center justify-center h-full text-white font-bold text-sm">
+              {rightBase}
+            </div>
+            {isCompleted && (
+              <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border border-white"></div>
+            )}
+            {isLocked && (
+              <div className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center">
+                <div className="w-3 h-3 bg-gray-400 rounded"></div>
+              </div>
+            )}
+          </motion.div>
+          
+          {/* Lesson title */}
+          <motion.div
+            className="absolute top-14 text-center"
+            style={{
+              left: `${(leftX + rightX) / 2 - 50}px`,
+              width: '100px',
+            }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: position * 0.1 + 0.5 }}
+          >
+            <div className="bg-black/80 text-white px-2 py-1 rounded text-xs whitespace-nowrap max-w-full truncate">
+              {lesson.title}
+            </div>
+          </motion.div>
+        </motion.div>
+      </div>
+    </div>
   );
 };
 
@@ -187,56 +187,91 @@ const MolecularBackground = () => {
 };
 
 const HelixBackbone = ({ lessons }: { lessons: Lesson[] }) => {
-  const points = lessons.map((_, index) => {
-    const angle = (index / lessons.length) * 720;
-    const helixRadius = 120;
-    const verticalSpacing = 80;
-    const yPos = index * verticalSpacing + 100;
-    
-    const leftX = Math.cos((angle * Math.PI) / 180) * helixRadius + window.innerWidth / 2;
-    const rightX = Math.cos(((angle + 180) * Math.PI) / 180) * helixRadius + window.innerWidth / 2;
-    
-    return { leftX, rightX, y: yPos };
-  });
-
-  const leftPath = points.map((point, index) => 
-    `${index === 0 ? 'M' : 'L'} ${point.leftX} ${point.y}`
-  ).join(' ');
+  const helixRadius = 60;
+  const verticalSpacing = 80;
+  const containerWidth = 400;
   
-  const rightPath = points.map((point, index) => 
-    `${index === 0 ? 'M' : 'L'} ${point.rightX} ${point.y}`
-  ).join(' ');
+  // Generate more points for smoother curves
+  const numPoints = Math.max(lessons.length * 6, 30);
+  const leftPoints = [];
+  const rightPoints = [];
+  
+  for (let i = 0; i < numPoints; i++) {
+    const progress = i / (numPoints - 1);
+    const angle = progress * 720; // Two full rotations
+    const yPos = progress * (lessons.length * verticalSpacing) + 50;
+    
+    const leftX = 200 + Math.cos((angle * Math.PI) / 180) * helixRadius;
+    const rightX = 200 + Math.cos(((angle + 180) * Math.PI) / 180) * helixRadius;
+    
+    leftPoints.push({ x: leftX, y: yPos });
+    rightPoints.push({ x: rightX, y: yPos });
+  }
+
+  // Create smooth curves using cubic bezier
+  const createSmoothPath = (points: { x: number; y: number }[]) => {
+    if (points.length < 2) return '';
+    
+    let path = `M ${points[0].x} ${points[0].y}`;
+    
+    for (let i = 1; i < points.length; i++) {
+      const current = points[i];
+      const previous = points[i - 1];
+      
+      // Control points for smooth curve
+      const cpx1 = previous.x + (current.x - previous.x) * 0.25;
+      const cpy1 = previous.y + (current.y - previous.y) * 0.25;
+      const cpx2 = previous.x + (current.x - previous.x) * 0.75;
+      const cpy2 = previous.y + (current.y - previous.y) * 0.75;
+      
+      path += ` C ${cpx1} ${cpy1} ${cpx2} ${cpy2} ${current.x} ${current.y}`;
+    }
+    
+    return path;
+  };
+
+  const leftPath = createSmoothPath(leftPoints);
+  const rightPath = createSmoothPath(rightPoints);
 
   return (
-    <svg className="absolute inset-0 w-full h-full pointer-events-none">
-      <defs>
-        <linearGradient id="helixGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="rgba(34, 197, 94, 0.6)" />
-          <stop offset="50%" stopColor="rgba(59, 130, 246, 0.4)" />
-          <stop offset="100%" stopColor="rgba(34, 197, 94, 0.6)" />
-        </linearGradient>
-      </defs>
-      
-      <motion.path
-        d={leftPath}
-        stroke="url(#helixGradient)"
-        strokeWidth="3"
-        fill="none"
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 2, delay: 0.5 }}
-      />
-      
-      <motion.path
-        d={rightPath}
-        stroke="url(#helixGradient)"
-        strokeWidth="3"
-        fill="none"
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 2, delay: 0.7 }}
-      />
-    </svg>
+    <div className="absolute inset-0 pointer-events-none flex justify-center">
+      <svg width={containerWidth} height="100%" className="overflow-visible">
+        <defs>
+          <linearGradient id="helixGradientLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="rgba(6, 182, 212, 0.7)" />
+            <stop offset="50%" stopColor="rgba(20, 184, 166, 0.5)" />
+            <stop offset="100%" stopColor="rgba(34, 197, 94, 0.7)" />
+          </linearGradient>
+          <linearGradient id="helixGradientRight" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="rgba(34, 197, 94, 0.7)" />
+            <stop offset="50%" stopColor="rgba(20, 184, 166, 0.5)" />
+            <stop offset="100%" stopColor="rgba(6, 182, 212, 0.7)" />
+          </linearGradient>
+        </defs>
+        
+        <motion.path
+          d={leftPath}
+          stroke="url(#helixGradientLeft)"
+          strokeWidth="2"
+          fill="none"
+          strokeLinecap="round"
+          initial={{ pathLength: 0, opacity: 0 }}
+          animate={{ pathLength: 1, opacity: 1 }}
+          transition={{ duration: 2, delay: 0.5 }}
+        />
+        
+        <motion.path
+          d={rightPath}
+          stroke="url(#helixGradientRight)"
+          strokeWidth="2"
+          fill="none"
+          strokeLinecap="round"
+          initial={{ pathLength: 0, opacity: 0 }}
+          animate={{ pathLength: 1, opacity: 1 }}
+          transition={{ duration: 2, delay: 0.7 }}
+        />
+      </svg>
+    </div>
   );
 };
 
