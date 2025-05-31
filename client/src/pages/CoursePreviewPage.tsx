@@ -206,57 +206,78 @@ export default function CoursePreviewPage() {
                         return (
                           <div key={lesson.id} className="flex items-center">
                             {/* Lesson Circle */}
-                            <div className="flex flex-col items-center space-y-3 relative">
+                            <div className="flex flex-col items-center space-y-4 relative">
                               <div className="relative">
                                 <CircleButton
                                   status={status}
                                   onClick={() => handleLessonClick(lesson.id, status)}
-                                  className="w-20 h-20 text-xl shadow-lg relative z-10"
+                                  className="w-24 h-24 text-xl relative z-10"
                                 >
                                   {status === 'completed' ? '✓' : index + 1}
                                 </CircleButton>
                                 
-                                {/* Status Icon */}
-                                <div className="absolute -top-2 -right-2 z-20">
+                                {/* Status Badge */}
+                                <div className="absolute -top-1 -right-1 z-20">
                                   {status === 'completed' && (
-                                    <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center shadow-lg">
-                                      <span className="text-white text-sm font-bold">✓</span>
+                                    <div className="w-7 h-7 bg-gradient-to-br from-emerald-400 to-green-500 rounded-full flex items-center justify-center shadow-lg border-2 border-white">
+                                      <span className="text-white text-xs font-bold">✓</span>
                                     </div>
                                   )}
                                   {status === 'inProgress' && (
-                                    <div className="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center shadow-lg animate-pulse">
-                                      <span className="text-white text-sm">⏳</span>
+                                    <div className="w-7 h-7 bg-gradient-to-br from-orange-400 to-yellow-500 rounded-full flex items-center justify-center shadow-lg border-2 border-white animate-pulse">
+                                      <span className="text-white text-xs font-bold">!</span>
                                     </div>
                                   )}
                                   {status === 'locked' && (
-                                    <div className="w-8 h-8 bg-gray-500 rounded-full flex items-center justify-center shadow-lg">
-                                      <span className="text-white text-sm">🔒</span>
+                                    <div className="w-7 h-7 bg-gradient-to-br from-gray-400 to-gray-500 rounded-full flex items-center justify-center shadow-lg border-2 border-white">
+                                      <span className="text-white text-xs">🔒</span>
                                     </div>
                                   )}
                                 </div>
-
-                                {/* Progress Ring */}
-                                {status === 'completed' && (
-                                  <div className="absolute inset-0 w-20 h-20 border-4 border-green-400 rounded-full opacity-30 animate-ping"></div>
-                                )}
                               </div>
                               
-                              <div className="text-center">
-                                <span className="text-sm font-semibold text-gray-700 capitalize leading-tight block max-w-20">
+                              <div className="text-center max-w-24">
+                                <span className="text-sm font-bold text-gray-800 capitalize leading-tight block mb-1 tracking-wide">
                                   {lesson.title}
                                 </span>
-                                <span className="text-xs text-gray-500">10 min</span>
+                                <div className="flex items-center justify-center space-x-1 text-xs text-gray-500">
+                                  <span>⏱️</span>
+                                  <span>10 min</span>
+                                </div>
+                                {/* Progress stars */}
+                                <div className="flex justify-center mt-1 space-x-1">
+                                  {[1, 2, 3].map((star) => (
+                                    <span 
+                                      key={star}
+                                      className={`text-xs ${
+                                        status === 'completed' ? 'text-yellow-400' : 
+                                        status === 'inProgress' && star <= 1 ? 'text-yellow-400' : 
+                                        'text-gray-300'
+                                      }`}
+                                    >
+                                      ⭐
+                                    </span>
+                                  ))}
+                                </div>
                               </div>
                             </div>
                             
-                            {/* Connection Line */}
+                            {/* Enhanced Connection Line */}
                             {!isLast && (
-                              <div className="w-8 h-1 bg-gray-300 mx-2 relative">
+                              <div className="w-12 h-2 bg-gray-200 mx-3 relative rounded-full overflow-hidden">
                                 <div 
-                                  className={`h-full transition-all duration-500 ${
-                                    status === 'completed' ? 'bg-green-400 w-full' : 'bg-gray-300 w-0'
+                                  className={`h-full transition-all duration-700 ease-out rounded-full ${
+                                    status === 'completed' 
+                                      ? 'bg-gradient-to-r from-green-400 to-emerald-500 w-full shadow-sm' 
+                                      : 'bg-gray-200 w-0'
                                   }`}
                                 ></div>
+                                {/* Connection dots */}
+                                <div className="absolute inset-0 flex items-center justify-center">
+                                  <div className={`w-1 h-1 rounded-full ${
+                                    status === 'completed' ? 'bg-white' : 'bg-gray-400'
+                                  }`}></div>
+                                </div>
                               </div>
                             )}
                           </div>

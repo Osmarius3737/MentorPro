@@ -11,28 +11,72 @@ interface CircleButtonProps {
 }
 
 export function CircleButton({ status, children, onClick, className }: CircleButtonProps) {
-  const statusStyles = {
-    locked: "bg-gray-300 text-gray-600 cursor-not-allowed shadow-sm",
-    inProgress: "bg-yellow-400 text-yellow-900 animate-pulse shadow-lg hover:bg-yellow-500 transition-colors cursor-pointer",
-    completed: "bg-green-500 text-white shadow-lg hover:bg-green-600 transition-colors cursor-pointer",
+  const statusConfig = {
+    locked: {
+      gradient: "bg-gradient-to-br from-gray-300 to-gray-400",
+      textColor: "text-gray-600",
+      shadow: "shadow-inner",
+      ring: "ring-2 ring-gray-200",
+      hover: "",
+      interactive: false
+    },
+    inProgress: {
+      gradient: "bg-gradient-to-br from-yellow-400 via-yellow-500 to-orange-400",
+      textColor: "text-white",
+      shadow: "shadow-xl shadow-yellow-500/30",
+      ring: "ring-4 ring-yellow-300/50",
+      hover: "hover:shadow-2xl hover:shadow-yellow-500/40 hover:scale-110",
+      interactive: true
+    },
+    completed: {
+      gradient: "bg-gradient-to-br from-green-500 via-green-600 to-emerald-500",
+      textColor: "text-white",
+      shadow: "shadow-xl shadow-green-500/30",
+      ring: "ring-4 ring-green-300/50",
+      hover: "hover:shadow-2xl hover:shadow-green-500/40 hover:scale-105",
+      interactive: true
+    }
   };
 
-  const isInteractive = status !== 'locked';
+  const config = statusConfig[status];
 
   return (
-    <button
-      className={cn(
-        "w-16 h-16 rounded-full flex items-center justify-center font-semibold text-lg",
-        "transform transition-all duration-200",
-        isInteractive && "hover:scale-105 active:scale-95",
-        statusStyles[status],
-        className
+    <div className="relative">
+      <button
+        className={cn(
+          "relative rounded-full flex items-center justify-center font-bold text-lg",
+          "transform transition-all duration-300 ease-out",
+          config.gradient,
+          config.textColor,
+          config.shadow,
+          config.ring,
+          config.interactive && config.hover,
+          config.interactive && "active:scale-95",
+          !config.interactive && "cursor-not-allowed",
+          className
+        )}
+        onClick={config.interactive ? onClick : undefined}
+        disabled={!config.interactive}
+        aria-label={`Lesson ${children} - ${status}`}
+      >
+        {/* Inner highlight for depth */}
+        <div className="absolute inset-1 rounded-full bg-gradient-to-t from-transparent to-white/20 pointer-events-none" />
+        
+        {/* Content */}
+        <span className="relative z-10 drop-shadow-sm">
+          {children}
+        </span>
+        
+        {/* Pulsing animation for in-progress */}
+        {status === 'inProgress' && (
+          <div className="absolute inset-0 rounded-full bg-yellow-400 animate-ping opacity-20" />
+        )}
+      </button>
+      
+      {/* Completion glow effect */}
+      {status === 'completed' && (
+        <div className="absolute inset-0 rounded-full bg-green-400 opacity-20 animate-pulse blur-sm" />
       )}
-      onClick={isInteractive ? onClick : undefined}
-      disabled={!isInteractive}
-      aria-label={`Lesson ${children} - ${status}`}
-    >
-      {children}
-    </button>
+    </div>
   );
 }
