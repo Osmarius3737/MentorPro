@@ -185,6 +185,93 @@ const OrbitRing = ({ radius }: { radius: number }) => (
   />
 );
 
+interface QuizComponentProps {
+  quizData: any;
+}
+
+const QuizComponent = ({ quizData }: QuizComponentProps) => {
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [showResult, setShowResult] = useState(false);
+  const [isCorrect, setIsCorrect] = useState(false);
+
+  const handleAnswerSelect = (option: string) => {
+    setSelectedAnswer(option);
+  };
+
+  const handleSubmit = () => {
+    if (selectedAnswer) {
+      const correct = selectedAnswer === quizData.correct_answer;
+      setIsCorrect(correct);
+      setShowResult(true);
+    }
+  };
+
+  const handleReset = () => {
+    setSelectedAnswer(null);
+    setShowResult(false);
+    setIsCorrect(false);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-gray-800 rounded-lg p-6">
+        <h3 className="text-xl font-semibold text-white mb-4">{quizData.question}</h3>
+        
+        <div className="space-y-3 mb-6">
+          {quizData.options?.map((option: string, index: number) => (
+            <button
+              key={index}
+              onClick={() => handleAnswerSelect(option)}
+              disabled={showResult}
+              className={`w-full text-left p-4 rounded-lg border transition-all ${
+                selectedAnswer === option
+                  ? showResult
+                    ? option === quizData.correct_answer
+                      ? 'bg-green-600 border-green-500 text-white'
+                      : 'bg-red-600 border-red-500 text-white'
+                    : 'bg-blue-600 border-blue-500 text-white'
+                  : showResult && option === quizData.correct_answer
+                  ? 'bg-green-600 border-green-500 text-white'
+                  : 'bg-gray-700 border-gray-600 text-gray-300 hover:bg-gray-600'
+              }`}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
+
+        {!showResult ? (
+          <Button
+            onClick={handleSubmit}
+            disabled={!selectedAnswer}
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+          >
+            Submit Answer
+          </Button>
+        ) : (
+          <div className="space-y-4">
+            <div className={`p-4 rounded-lg ${isCorrect ? 'bg-green-900/50 border border-green-600' : 'bg-red-900/50 border border-red-600'}`}>
+              <p className={`font-semibold ${isCorrect ? 'text-green-300' : 'text-red-300'}`}>
+                {isCorrect ? '✓ Correct!' : '✗ Incorrect'}
+              </p>
+              {quizData.explanation && (
+                <p className="text-gray-300 mt-2">{quizData.explanation}</p>
+              )}
+            </div>
+            <Button
+              onClick={handleReset}
+              variant="outline"
+              className="w-full border-gray-600 text-gray-300 hover:bg-gray-700"
+            >
+              Try Again
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 export default function GalaxyLessonView() {
   const [, params] = useRoute('/galaxy-lesson/:lessonId');
   const [, setLocation] = useLocation();
@@ -393,7 +480,7 @@ export default function GalaxyLessonView() {
         <DialogContent className="max-w-4xl max-h-[80vh] bg-gray-900 border-gray-700 text-white overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-white">
-              {selectedBlock?.type?.charAt(0)?.toUpperCase() + selectedBlock?.type?.slice(1)} Content
+              {selectedBlock?.type ? selectedBlock.type.charAt(0).toUpperCase() + selectedBlock.type.slice(1) : ''} Content
             </DialogTitle>
           </DialogHeader>
           <div className="mt-4">
@@ -429,13 +516,7 @@ export default function GalaxyLessonView() {
                   </div>
                 )}
                 {selectedBlock.type === 'quiz' && (
-                  <div className="space-y-4">
-                    <h3 className="text-lg font-semibold">Quiz</h3>
-                    <p className="text-gray-300">Interactive quiz content would be displayed here</p>
-                    <pre className="bg-gray-800 p-4 rounded text-sm overflow-x-auto">
-                      {JSON.stringify(selectedBlock.content, null, 2)}
-                    </pre>
-                  </div>
+                  <QuizComponent quizData={selectedBlock.content} />
                 )}
                 {selectedBlock.type === 'flashcards' && (
                   <div className="space-y-4">
