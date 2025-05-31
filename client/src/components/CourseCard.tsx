@@ -1,11 +1,13 @@
-import { Link } from 'wouter';
+import { useState } from 'react';
+import { Link, useLocation } from 'wouter';
 import { 
   Card, 
   CardContent, 
   CardHeader,
   CardFooter 
 } from '@/components/ui/card';
-import { User, Clock, Star, PlayCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { User, Clock, Star, PlayCircle, Sparkles } from 'lucide-react';
 import { Course } from '@/types';
 
 interface CourseCardProps {
@@ -15,9 +17,17 @@ interface CourseCardProps {
 }
 
 const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) => {
+  const [, setLocation] = useLocation();
+  
+  const handleGalaxyView = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setLocation(`/galaxy/${course.id}`);
+  };
+  
   return (
     <Link href={`/courses/${course.id}`}>
-      <Card className="card-hover flex flex-col overflow-hidden border border-border/40 shadow-sm transition-all duration-300 h-full cursor-pointer bg-background/80 backdrop-blur-sm">
+      <Card className="card-hover flex flex-col overflow-hidden border border-border/40 shadow-sm transition-all duration-300 h-full cursor-pointer bg-background/80 backdrop-blur-sm group">
         <div className="flex-shrink-0 h-48 w-full relative group">
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"></div>
           <img 
@@ -80,9 +90,22 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
             
             <div className="text-sm font-medium flex items-center">
               <span className="bg-primary/10 text-primary text-xs px-2 py-0.5 rounded-full">
-                {course.category?.name || "Course"}
+                Course
               </span>
             </div>
+          </div>
+          
+          {/* Galaxy View Button */}
+          <div className="mt-3 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
+            <Button
+              onClick={handleGalaxyView}
+              variant="outline"
+              size="sm"
+              className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white border-none hover:from-purple-700 hover:to-blue-700"
+            >
+              <Sparkles className="w-4 h-4 mr-2" />
+              Explore Galaxy
+            </Button>
           </div>
         </CardContent>
       </Card>
