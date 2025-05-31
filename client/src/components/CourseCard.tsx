@@ -26,8 +26,11 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
     setLocation(`/galaxy/${course.id}`);
   };
   
+  // Determine the correct URL based on course theme
+  const courseUrl = course.lessonTheme === 'galaxy' ? `/galaxy/${course.id}` : `/courses/${course.id}`;
+  
   return (
-    <Link href={`/courses/${course.id}`}>
+    <Link href={courseUrl}>
       <Card className="card-hover flex flex-col overflow-hidden border border-border/40 shadow-sm transition-all duration-300 h-full cursor-pointer bg-background/80 backdrop-blur-sm group">
         <div className="flex-shrink-0 h-48 w-full relative group">
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"></div>
@@ -90,24 +93,33 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
             </div>
             
             <div className="text-sm font-medium flex items-center">
-              <span className="bg-primary/10 text-primary text-xs px-2 py-0.5 rounded-full">
-                Course
-              </span>
+              {course.lessonTheme === 'galaxy' ? (
+                <span className="bg-gradient-to-r from-purple-600 to-blue-600 text-white text-xs px-2 py-0.5 rounded-full flex items-center">
+                  <Sparkles className="w-3 h-3 mr-1" />
+                  Galaxy Course
+                </span>
+              ) : (
+                <span className="bg-primary/10 text-primary text-xs px-2 py-0.5 rounded-full">
+                  Course
+                </span>
+              )}
             </div>
           </div>
           
-          {/* Galaxy View Button - Always visible */}
-          <div className="mt-3">
-            <Button
-              onClick={handleGalaxyView}
-              variant="outline"
-              size="sm"
-              className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white border-none hover:from-purple-700 hover:to-blue-700 transition-all duration-200"
-            >
-              <Sparkles className="w-4 h-4 mr-2" />
-              Explore Galaxy
-            </Button>
-          </div>
+          {/* Galaxy View Button - Only show for non-galaxy courses */}
+          {course.lessonTheme !== 'galaxy' && (
+            <div className="mt-3">
+              <Button
+                onClick={handleGalaxyView}
+                variant="outline"
+                size="sm"
+                className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white border-none hover:from-purple-700 hover:to-blue-700 transition-all duration-200"
+              >
+                <Sparkles className="w-4 h-4 mr-2" />
+                Explore Galaxy
+              </Button>
+            </div>
+          )}
         </CardContent>
       </Card>
     </Link>
