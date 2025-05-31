@@ -165,118 +165,191 @@ export default function LessonViewPage() {
         const FlashcardComponent = () => {
           const [currentCardIndex, setCurrentCardIndex] = useState(0);
           const [isFlipped, setIsFlipped] = useState(false);
-          const [reviewedCards, setReviewedCards] = useState<Set<number>>(new Set());
+          const [cardRatings, setCardRatings] = useState<Map<number, 'again' | 'hard' | 'good' | 'easy'>>(new Map());
+          const [showRating, setShowRating] = useState(false);
+          const [cardQueue, setCardQueue] = useState<number[]>([]);
           
           const cards = block.content?.cards || [];
-          const currentCard = cards[currentCardIndex];
           
-          const handleNext = () => {
-            setReviewedCards(prev => new Set(prev).add(currentCardIndex));
-            if (currentCardIndex < cards.length - 1) {
+          // Initialize card queue on first load
+          useEffect(() => {
+            if (cardQueue.length === 0 && cards.length > 0) {
+              setCardQueue(Array.from({ length: cards.length }, (_, i) => i));
+            }
+          }, [cards.length, cardQueue.length]);
+          
+          const currentCard = cards[cardQueue[currentCardIndex]];
+          
+          const handleRating = (rating: 'again' | 'hard' | 'good' | 'easy') => {
+            const cardId = cardQueue[currentCardIndex];
+            setCardRatings(prev => new Map(prev).set(cardId, rating));
+            
+            // Handle spaced repetition logic
+            if (rating === 'again' || rating === 'hard') {
+              // Add card back to queue for review (spaced repetition)
+              const newQueue = [...cardQueue];
+              const reviewPosition = Math.min(currentCardIndex + 3, newQueue.length);
+              newQueue.splice(reviewPosition, 0, cardId);
+              setCardQueue(newQueue);
+            }
+            
+            // Move to next card
+            if (currentCardIndex < cardQueue.length - 1) {
               setCurrentCardIndex(prev => prev + 1);
-              setIsFlipped(false);
+            } else {
+              // All cards reviewed
+              handleBlockComplete();
             }
+            
+            setIsFlipped(false);
+            setShowRating(false);
           };
           
-          const handlePrevious = () => {
-            if (currentCardIndex > 0) {
-              setCurrentCardIndex(prev => prev - 1);
-              setIsFlipped(false);
-            }
+          const handleRevealAnswer = () => {
+            setIsFlipped(true);
+            setShowRating(true);
           };
           
-          const allCardsReviewed = reviewedCards.size === cards.length;
+          const allCardsReviewed = cardRatings.size >= cards.length;
           
           if (!currentCard) return <div>No flashcards available</div>;
           
           return (
             <div className="space-y-6">
               <div className="text-center">
-                <h3 className="text-2xl font-bold text-gray-800 mb-2">Flashcards</h3>
-                <p className="text-gray-600">Card {currentCardIndex + 1} of {cards.length}</p>
+                <h3 className="text-2xl font-bold text-gray-800 mb-2">Active Recall Study</h3>
+                <p className="text-gray-600">Card {currentCardIndex + 1} of {cardQueue.length}</p>
+                <div className="text-sm text-gray-500">
+                  {cardRatings.size} cards reviewed • {cardQueue.length - currentCardIndex - 1} remaining
+                </div>
               </div>
               
               <div className="flex justify-center">
-                <div 
-                  className="relative w-full max-w-md h-64 cursor-pointer perspective-1000"
-                  onClick={() => setIsFlipped(!isFlipped)}
-                >
-                  {/* Front of card */}
-                  <Card className={`absolute inset-0 transition-all duration-700 preserve-3d backface-hidden ${isFlipped ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-                    <CardContent className="h-full flex items-center justify-center p-6 bg-gradient-to-br from-blue-50 to-indigo-100 border-2 border-blue-200">
-                      <div className="text-center">
-                        <div className="text-xl font-bold text-gray-800 mb-4">{currentCard.front}</div>
-                        <div className="text-sm text-blue-600 font-medium">
-                          👆 Click to reveal answer
+                <Card className="w-full max-w-lg h-80 border-2 border-gray-200 shadow-lg">
+                  <CardContent className="h-full flex flex-col justify-between p-8">
+                    {!isFlipped ? (
+                      // Question side
+                      <div className="flex-1 flex items-center justify-center">
+                        <div className="text-center">
+                          <div className="text-2xl font-bold text-gray-800 mb-6 leading-relaxed">
+                            {currentCard.front}
+                          </div>
                         </div>
                       </div>
-                    </CardContent>
-                  </Card>
-                  
-                  {/* Back of card */}
-                  <Card className={`absolute inset-0 transition-all duration-700 preserve-3d backface-hidden ${isFlipped ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                    <CardContent className="h-full flex items-center justify-center p-6 bg-gradient-to-br from-green-50 to-emerald-100 border-2 border-green-200">
-                      <div className="text-center">
-                        <div className="text-lg text-gray-800 leading-relaxed">{currentCard.back}</div>
-                        <div className="text-sm text-green-600 font-medium mt-4">
-                          👆 Click to flip back
+                    ) : (
+                      // Answer side
+                      <div className="flex-1 flex items-center justify-center">
+                        <div className="text-center">
+                          <div className="text-lg text-gray-600 mb-4 leading-relaxed">
+                            {currentCard.front}
+                          </div>
+                          <Separator className="my-4" />
+                          <div className="text-xl font-semibold text-gray-800 leading-relaxed">
+                            {currentCard.back}
+                          </div>
                         </div>
                       </div>
-                    </CardContent>
-                  </Card>
-                </div>
+                    )}
+                    
+                    <div className="mt-6">
+                      {!isFlipped ? (
+                        <Button 
+                          onClick={handleRevealAnswer}
+                          className="w-full bg-blue-600 hover:bg-blue-700 text-lg py-6"
+                        >
+                          Show Answer
+                        </Button>
+                      ) : showRating ? (
+                        <div className="space-y-4">
+                          <p className="text-center text-sm text-gray-600 font-medium">
+                            How well did you know this?
+                          </p>
+                          <div className="grid grid-cols-2 gap-2">
+                            <Button 
+                              variant="outline"
+                              className="border-red-300 text-red-700 hover:bg-red-50 py-4"
+                              onClick={() => handleRating('again')}
+                            >
+                              <div className="text-center">
+                                <div className="font-semibold">Again</div>
+                                <div className="text-xs">Review soon</div>
+                              </div>
+                            </Button>
+                            <Button 
+                              variant="outline"
+                              className="border-orange-300 text-orange-700 hover:bg-orange-50 py-4"
+                              onClick={() => handleRating('hard')}
+                            >
+                              <div className="text-center">
+                                <div className="font-semibold">Hard</div>
+                                <div className="text-xs">Difficult</div>
+                              </div>
+                            </Button>
+                            <Button 
+                              variant="outline"
+                              className="border-green-300 text-green-700 hover:bg-green-50 py-4"
+                              onClick={() => handleRating('good')}
+                            >
+                              <div className="text-center">
+                                <div className="font-semibold">Good</div>
+                                <div className="text-xs">Remembered</div>
+                              </div>
+                            </Button>
+                            <Button 
+                              variant="outline"
+                              className="border-blue-300 text-blue-700 hover:bg-blue-50 py-4"
+                              onClick={() => handleRating('easy')}
+                            >
+                              <div className="text-center">
+                                <div className="font-semibold">Easy</div>
+                                <div className="text-xs">Too easy</div>
+                              </div>
+                            </Button>
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
               
-              <div className="flex justify-between items-center">
-                <Button 
-                  variant="outline" 
-                  onClick={handlePrevious}
-                  disabled={currentCardIndex === 0}
-                >
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  Previous
-                </Button>
-                
+              <div className="flex justify-center">
                 <div className="flex space-x-1">
-                  {cards.map((_: any, index: number) => (
-                    <div 
-                      key={index} 
-                      className={`w-2 h-2 rounded-full ${
-                        index === currentCardIndex 
-                          ? 'bg-blue-500' 
-                          : reviewedCards.has(index) 
-                            ? 'bg-green-500' 
-                            : 'bg-gray-300'
-                      }`} 
-                    />
-                  ))}
+                  {Array.from({ length: Math.min(cardQueue.length, 20) }).map((_, index) => {
+                    const cardId = cardQueue[index];
+                    const rating = cardRatings.get(cardId);
+                    return (
+                      <div 
+                        key={index} 
+                        className={`w-3 h-3 rounded-full ${
+                          index === currentCardIndex 
+                            ? 'bg-blue-500 ring-2 ring-blue-200' 
+                            : rating === 'again' || rating === 'hard'
+                              ? 'bg-orange-400'
+                              : rating === 'good' || rating === 'easy'
+                                ? 'bg-green-400'
+                                : 'bg-gray-300'
+                        }`} 
+                      />
+                    );
+                  })}
+                  {cardQueue.length > 20 && (
+                    <span className="text-xs text-gray-500 ml-2">
+                      +{cardQueue.length - 20} more
+                    </span>
+                  )}
                 </div>
-                
-                {currentCardIndex < cards.length - 1 ? (
-                  <Button onClick={handleNext}>
-                    Next
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                ) : (
-                  <Button 
-                    onClick={() => {
-                      setReviewedCards(prev => new Set(prev).add(currentCardIndex));
-                      handleBlockComplete();
-                    }}
-                    className="bg-green-600 hover:bg-green-700"
-                  >
-                    <CheckCircle className="w-4 h-4 mr-2" />
-                    Complete
-                  </Button>
-                )}
               </div>
               
               {allCardsReviewed && (
-                <div className="text-center p-4 bg-green-50 border border-green-200 rounded-lg">
-                  <div className="flex items-center justify-center text-green-700">
-                    <CheckCircle className="w-4 h-4 mr-2" />
-                    <span className="font-medium">All flashcards reviewed!</span>
+                <div className="text-center p-6 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg">
+                  <div className="flex items-center justify-center text-green-700 mb-2">
+                    <Trophy className="w-6 h-6 mr-2" />
+                    <span className="text-lg font-bold">Study Session Complete!</span>
                   </div>
+                  <p className="text-green-600">
+                    You've reviewed all {cards.length} flashcards using active recall.
+                  </p>
                 </div>
               )}
             </div>
