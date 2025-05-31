@@ -14,6 +14,7 @@ import CourseDetail from "@/pages/CourseDetail";
 import CoursePreview from "@/pages/CoursePreview";
 import CoursePreviewPage from "@/pages/CoursePreviewPage";
 import GalaxyCoursePreview from "@/pages/GalaxyCoursePreview";
+import GalaxyLessonView from "@/pages/GalaxyLessonView";
 import CourseEditor from "@/pages/CourseEditor";
 import LessonViewPage from "@/pages/LessonViewPage";
 import LessonEditor from "@/pages/NewLessonEditor";
@@ -42,6 +43,7 @@ function App() {
               <Route path="/explore" component={CourseDiscovery} />
               <Route path="/courses/:id" component={CoursePreviewPage} />
               <Route path="/galaxy/:courseId" component={GalaxyCoursePreview} />
+              <Route path="/galaxy-lesson/:lessonId" component={GalaxyLessonView} />
               <Route path="/courses/:id/detail" component={CourseDetail} />
               <Route path="/courses/:courseId/lessons/:lessonId" component={LessonViewPage} />
               <Route path="/dashboard">

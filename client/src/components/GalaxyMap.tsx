@@ -4,7 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Star, Lock, CheckCircle, Play, Trophy } from 'lucide-react';
+import { Star, Lock, CheckCircle, Play, Trophy, Sparkles } from 'lucide-react';
 
 interface Lesson {
   id: number;
@@ -28,7 +28,7 @@ interface GalaxyMapProps {
   onLessonClick: (lessonId: number) => void;
 }
 
-interface PlanetNodeProps {
+interface StarNodeProps {
   lesson: Lesson;
   orbitIndex: number;
   totalLessons: number;
@@ -37,24 +37,11 @@ interface PlanetNodeProps {
   isLocked?: boolean;
 }
 
-const PlanetNode = ({ lesson, orbitIndex, totalLessons, onClick, isCompleted = false, isLocked = false }: PlanetNodeProps) => {
-  const radius = 150 + (orbitIndex * 40);
+const StarNode = ({ lesson, orbitIndex, totalLessons, onClick, isCompleted = false, isLocked = false }: StarNodeProps) => {
+  const radius = 180 + (orbitIndex * 50);
   const angle = (orbitIndex / totalLessons) * 360;
   const x = Math.cos((angle - 90) * Math.PI / 180) * radius;
   const y = Math.sin((angle - 90) * Math.PI / 180) * radius;
-  
-  const planetColors = [
-    'from-blue-400 to-blue-600',
-    'from-red-400 to-red-600', 
-    'from-green-400 to-green-600',
-    'from-purple-400 to-purple-600',
-    'from-yellow-400 to-yellow-600',
-    'from-pink-400 to-pink-600',
-    'from-indigo-400 to-indigo-600',
-    'from-orange-400 to-orange-600'
-  ];
-  
-  const planetColor = planetColors[orbitIndex % planetColors.length];
   
   return (
     <motion.div
@@ -68,58 +55,110 @@ const PlanetNode = ({ lesson, orbitIndex, totalLessons, onClick, isCompleted = f
       animate={{ 
         scale: 1, 
         opacity: 1,
-        rotate: isLocked ? 0 : 360
+        rotate: 360
       }}
       transition={{ 
-        delay: orbitIndex * 0.2,
-        duration: 0.6,
-        rotate: { duration: 20, repeat: Infinity, ease: "linear" }
+        delay: orbitIndex * 0.3,
+        duration: 0.8,
+        rotate: { duration: 30, repeat: Infinity, ease: "linear" }
       }}
-      whileHover={{ scale: 1.1 }}
-      whileTap={{ scale: 0.95 }}
+      whileHover={{ scale: 1.15 }}
+      whileTap={{ scale: 0.9 }}
     >
       <motion.div
-        className={`relative w-16 h-16 rounded-full bg-gradient-to-br ${planetColor} cursor-pointer shadow-lg border-2 ${
-          isCompleted ? 'border-green-300 shadow-green-400/50' :
-          isLocked ? 'border-gray-400 shadow-gray-400/50' :
-          'border-white shadow-blue-400/50'
-        }`}
+        className="relative cursor-pointer"
         onClick={onClick}
         whileHover={{ 
-          boxShadow: '0 0 20px rgba(59, 130, 246, 0.6)',
-          scale: 1.05
+          filter: 'brightness(1.3)',
         }}
       >
-        {/* Planet surface details */}
-        <div className="absolute inset-1 rounded-full bg-black/10" />
-        <div className="absolute top-2 left-3 w-2 h-2 rounded-full bg-white/30" />
-        <div className="absolute bottom-3 right-2 w-1 h-1 rounded-full bg-white/20" />
+        {/* Star glow effect */}
+        <motion.div
+          className={`absolute inset-0 w-24 h-24 rounded-full ${
+            isCompleted ? 'bg-green-400' :
+            isLocked ? 'bg-gray-400' : 'bg-yellow-300'
+          } opacity-30 blur-xl`}
+          animate={{
+            scale: [1, 1.2, 1],
+            opacity: [0.3, 0.6, 0.3]
+          }}
+          transition={{
+            duration: 2,
+            repeat: Infinity,
+            ease: "easeInOut"
+          }}
+        />
         
-        {/* Status icon */}
-        <div className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-white flex items-center justify-center">
-          {isCompleted ? (
-            <CheckCircle className="w-4 h-4 text-green-600" />
-          ) : isLocked ? (
-            <Lock className="w-3 h-3 text-gray-600" />
-          ) : (
-            <Play className="w-3 h-3 text-blue-600" />
-          )}
-        </div>
+        {/* Star core */}
+        <motion.div
+          className={`relative w-20 h-20 rounded-full flex items-center justify-center ${
+            isCompleted ? 'bg-green-500 shadow-green-400/70' :
+            isLocked ? 'bg-gray-500 shadow-gray-400/70' : 'bg-yellow-400 shadow-yellow-300/70'
+          } shadow-2xl border-2 border-white/30`}
+          animate={{
+            boxShadow: [
+              '0 0 20px rgba(255, 235, 59, 0.7)',
+              '0 0 30px rgba(255, 235, 59, 1)',
+              '0 0 20px rgba(255, 235, 59, 0.7)'
+            ]
+          }}
+          transition={{
+            duration: 3,
+            repeat: Infinity
+          }}
+        >
+          {/* Star points */}
+          <Star className="w-8 h-8 text-white fill-white" />
+          
+          {/* Status indicator */}
+          <div className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-white flex items-center justify-center shadow-lg">
+            {isCompleted ? (
+              <CheckCircle className="w-4 h-4 text-green-600" />
+            ) : isLocked ? (
+              <Lock className="w-3 h-3 text-gray-600" />
+            ) : (
+              <Sparkles className="w-3 h-3 text-blue-600" />
+            )}
+          </div>
+          
+          {/* Lesson number */}
+          <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 bg-black/80 text-white px-2 py-0.5 rounded-full text-xs font-bold">
+            {lesson.lessonOrder}
+          </div>
+        </motion.div>
         
-        {/* Lesson number */}
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-white font-bold text-sm">{lesson.lessonOrder}</span>
-        </div>
+        {/* Star rays */}
+        {Array.from({ length: 8 }).map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute w-1 bg-white/60 origin-bottom"
+            style={{
+              height: '15px',
+              left: '50%',
+              top: '50%',
+              transform: `translate(-50%, -50%) rotate(${i * 45}deg) translateY(-25px)`,
+            }}
+            animate={{
+              opacity: [0.3, 0.8, 0.3],
+              scaleY: [0.8, 1.2, 0.8]
+            }}
+            transition={{
+              duration: 2,
+              repeat: Infinity,
+              delay: i * 0.1
+            }}
+          />
+        ))}
       </motion.div>
       
-      {/* Planet name */}
+      {/* Star name */}
       <motion.div 
-        className="absolute top-20 left-1/2 transform -translate-x-1/2 text-center"
+        className="absolute top-28 left-1/2 transform -translate-x-1/2 text-center"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: orbitIndex * 0.2 + 0.3 }}
+        transition={{ delay: orbitIndex * 0.3 + 0.5 }}
       >
-        <div className="bg-black/80 text-white px-2 py-1 rounded text-xs whitespace-nowrap">
+        <div className="bg-black/90 text-white px-3 py-1 rounded-lg text-sm font-medium whitespace-nowrap border border-white/20">
           {lesson.title}
         </div>
       </motion.div>
@@ -241,9 +280,9 @@ export default function GalaxyMap({ course, lessons, onLessonClick }: GalaxyMapP
         <OrbitRing key={index} radius={150 + (index * 40)} />
       ))}
       
-      {/* Planet lessons */}
+      {/* Star lessons */}
       {lessons.map((lesson, index) => (
-        <PlanetNode
+        <StarNode
           key={lesson.id}
           lesson={lesson}
           orbitIndex={index}
