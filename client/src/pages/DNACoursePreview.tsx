@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ArrowLeft } from 'lucide-react';
-import DNAHelix from '@/components/DNAHelix';
+import DNAHelix from '../components/DNAHelix';
 
 interface Course {
   id: number;

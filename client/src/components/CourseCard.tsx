@@ -27,9 +27,18 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
     console.log('Galaxy button clicked, navigating to:', `/galaxy/${course.id}`);
     setLocation(`/galaxy/${course.id}`);
   };
+
+  const handleDNAView = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    console.log('DNA button clicked, navigating to:', `/dna/${course.id}`);
+    setLocation(`/dna/${course.id}`);
+  };
   
   // Determine the correct URL based on course theme
-  const courseUrl = course.lessonTheme === 'galaxy' ? `/galaxy/${course.id}` : `/courses/${course.id}`;
+  const courseUrl = course.lessonTheme === 'galaxy' ? `/galaxy/${course.id}` :
+                   course.lessonTheme === 'dna' ? `/dna/${course.id}` :
+                   `/courses/${course.id}`;
   
   return (
     <Link href={courseUrl}>
