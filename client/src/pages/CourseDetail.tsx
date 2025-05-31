@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useRoute, Link } from 'wouter';
+import { useRoute, Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { 
   Card, 
   CardContent, 
-  CardFooter, 
   CardHeader, 
   CardTitle 
 } from '@/components/ui/card';
@@ -16,6 +15,8 @@ import { useToast } from '@/hooks/use-toast';
 import useCourseStore from '@/store/useCourseStore';
 import useUserStore from '@/store/useUserStore';
 import useAuthStore from '@/store/useAuthStore';
+import CoursePathPreview from '@/components/CoursePathPreview';
+import LessonPreviewModal from '@/components/LessonPreviewModal';
 import { 
   Clock, 
   BookOpen, 
@@ -32,7 +33,7 @@ const CourseDetail = () => {
   const { toast } = useToast();
   const { user, isAuthenticated } = useAuthStore();
   const [enrolling, setEnrolling] = useState(false);
-  
+
   const { 
     currentCourse, 
     currentLessons, 
@@ -42,7 +43,7 @@ const CourseDetail = () => {
     error,
     clearCurrentCourse
   } = useCourseStore();
-  
+
   const { 
     enrolledCourses, 
     fetchEnrolledCourses, 
@@ -63,12 +64,12 @@ const CourseDetail = () => {
     if (courseId) {
       fetchCourseWithDetails(courseId);
       fetchLessonsForCourse(courseId);
-      
+
       if (isAuthenticated) {
         fetchEnrolledCourses();
       }
     }
-    
+
     return () => {
       clearCurrentCourse();
     };
@@ -83,9 +84,9 @@ const CourseDetail = () => {
       });
       return;
     }
-    
+
     if (!currentCourse) return;
-    
+
     if (user && user.currency < (currentCourse?.price || 0)) {
       toast({
         title: "Insufficient Currency",
@@ -94,9 +95,9 @@ const CourseDetail = () => {
       });
       return;
     }
-    
+
     setEnrolling(true);
-    
+
     try {
       const success = await enrollInCourse(courseId!);
       if (success) {
@@ -207,7 +208,7 @@ const CourseDetail = () => {
                 </Badge>
               )}
             </div>
-            
+
             {isEnrolled && enrollmentDetails && (
               <Card className="mb-6">
                 <CardContent className="pt-4">
@@ -216,7 +217,7 @@ const CourseDetail = () => {
                     <span className="text-sm text-gray-500">{enrollmentDetails.progress}% Complete</span>
                   </div>
                   <Progress value={enrollmentDetails.progress} className="h-2" />
-                  
+
                   {enrollmentDetails.completed ? (
                     <div className="mt-4 text-center bg-green-50 p-2 rounded text-green-700 text-sm font-medium">
                       Course Completed! Well done!
@@ -234,7 +235,7 @@ const CourseDetail = () => {
                 </CardContent>
               </Card>
             )}
-            
+
             {currentCourse?.thumbnail && (
               <div className="aspect-video rounded-lg overflow-hidden mb-6">
                 <img 
@@ -244,7 +245,7 @@ const CourseDetail = () => {
                 />
               </div>
             )}
-            
+
             <Card className="mb-8">
               <CardHeader>
                 <CardTitle>About This Course</CardTitle>
@@ -253,67 +254,84 @@ const CourseDetail = () => {
                 <p className="whitespace-pre-line">{currentCourse?.description || 'No description available.'}</p>
               </CardContent>
             </Card>
-            
-            <Card>
-              <CardHeader>
-                <CardTitle>Course Content</CardTitle>
-                <p className="text-sm text-neutral-500">
-                  {currentLessons.length} lesson{currentLessons.length !== 1 ? 's' : ''} in this course
+
+            <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-lg">
+              <CardHeader className="text-center pb-6">
+                <CardTitle className="text-2xl font-bold text-gray-800 mb-2">Course Content</CardTitle>
+                <p className="text-gray-600">
+                  {currentLessons.length} lesson{currentLessons.length !== 1 ? 's' : ''} • Tap circles to navigate
                 </p>
               </CardHeader>
-              <CardContent>
+              <CardContent className="px-8 pb-8">
                 {isLoading ? (
                   <div className="text-center py-6">
                     <div className="animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full mx-auto mb-2"></div>
                     <p className="text-neutral-500">Loading lessons...</p>
                   </div>
                 ) : currentLessons.length === 0 ? (
-                  <div className="text-center py-8">
-                    <BookOpen className="h-12 w-12 text-neutral-300 mx-auto mb-3" />
-                    <p className="text-neutral-500 font-medium">No lessons available yet</p>
-                    <p className="text-neutral-400 text-sm">The instructor is still working on the course content.</p>
+                  <div className="text-center py-12">
+                    <div className="text-6xl mb-4">📚</div>
+                    <h3 className="text-xl font-semibold text-gray-700 mb-2">
+                      No lessons yet
+                    </h3>
+                    <p className="text-gray-500">
+                      Lessons will appear here once they're added to this course.
+                    </p>
                   </div>
                 ) : (
-                  <div className="space-y-2">
-                    {currentLessons.map((lesson, index) => (
-                      <div key={lesson.id}>
-                        <div className="flex justify-between items-center p-3 hover:bg-gray-50 rounded-md transition-colors">
-                          <div className="flex items-center">
-                            <div className="w-8 h-8 rounded-full bg-primary-100 text-primary text-sm font-medium flex items-center justify-center mr-3">
+                  <>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-8 justify-items-center">
+                      {currentLessons.map((lesson, index) => {
+                        const status = index === 0 ? 'inProgress' : index < Math.floor(currentLessons.length * 0.3) ? 'completed' : 'locked';
+                        return (
+                          <div key={lesson.id} className="flex flex-col items-center space-y-2">
+                            <button
+                              className={`w-16 h-16 rounded-full flex items-center justify-center font-semibold text-lg transform transition-all duration-200 ${
+                                status === 'locked' 
+                                  ? 'bg-gray-300 text-gray-600 cursor-not-allowed shadow-sm'
+                                  : status === 'inProgress'
+                                  ? 'bg-yellow-400 text-yellow-900 animate-pulse shadow-lg hover:bg-yellow-500 hover:scale-105 active:scale-95 cursor-pointer'
+                                  : 'bg-green-500 text-white shadow-lg hover:bg-green-600 hover:scale-105 active:scale-95 cursor-pointer'
+                              }`}
+                              onClick={() => {
+                                if (status !== 'locked' && (isEnrolled || index === 0)) {
+                                  window.location.href = `/courses/${courseId}/lessons/${lesson.id}`;
+                                }
+                              }}
+                              disabled={status === 'locked' && !isEnrolled && index !== 0}
+                              aria-label={`Lesson ${index + 1} - ${status}`}
+                            >
                               {index + 1}
-                            </div>
-                            <div>
-                              <div className="font-medium">{lesson.title}</div>
-                              {lesson.estimatedTime && (
-                                <div className="text-sm text-neutral-500">
-                                  <Clock className="inline h-3 w-3 mr-1" />
-                                  {lesson.estimatedTime}
-                                </div>
-                              )}
-                            </div>
+                            </button>
+                            <span className="text-sm text-gray-700 text-center max-w-20 truncate">
+                              {lesson.title}
+                            </span>
                           </div>
-                          {isEnrolled ? (
-                            <Button variant="ghost" size="sm" asChild>
-                              <Link href={`/courses/${courseId}/lessons/${lesson.id}`}>
-                                <ChevronRight className="h-4 w-4" />
-                              </Link>
-                            </Button>
-                          ) : (
-                            <Badge variant="outline">
-                              {index === 0 ? 'Free Preview' : 'Locked'}
-                            </Badge>
-                          )}
-                        </div>
-                        {index < currentLessons.length - 1 && <Separator />}
+                        );
+                      })}
+                    </div>
+
+                    <div className="mt-8 flex justify-center space-x-8 text-sm">
+                      <div className="flex items-center space-x-2">
+                        <div className="w-4 h-4 rounded-full bg-green-500"></div>
+                        <span className="text-gray-600">Completed</span>
                       </div>
-                    ))}
-                  </div>
+                      <div className="flex items-center space-x-2">
+                        <div className="w-4 h-4 rounded-full bg-yellow-400 animate-pulse"></div>
+                        <span className="text-gray-600">In Progress</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <div className="w-4 h-4 rounded-full bg-gray-300"></div>
+                        <span className="text-gray-600">Locked</span>
+                      </div>
+                    </div>
+                  </>
                 )}
               </CardContent>
             </Card>
           </div>
         </div>
-        
+
         {/* Sidebar */}
         <div>
           <Card className="sticky top-6">
@@ -341,7 +359,7 @@ const CourseDetail = () => {
                     <div className="text-sm text-neutral-500">Course Instructor</div>
                   </div>
                 </div>
-                
+
                 <div className="bg-gray-50 p-4 rounded-md">
                   <h4 className="font-medium mb-2">This course includes:</h4>
                   <ul className="space-y-2">
@@ -379,7 +397,7 @@ const CourseDetail = () => {
                   {enrolling ? 'Enrolling...' : 'Enroll Now'}
                 </Button>
               )}
-              
+
               {/* Edit course button - only visible to the course author */}
               {user && user.id === currentCourse?.authorId && (
                 <Button 

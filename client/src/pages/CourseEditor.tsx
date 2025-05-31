@@ -859,6 +859,34 @@ const CourseEditor = () => {
               </CardDescription>
             </CardHeader>
             <CardContent className="relative z-10 space-y-8">
+              {/* Student Preview Section */}
+              {lessons.length > 0 && (
+                <div className="p-5 border border-primary/10 rounded-lg bg-primary/5 shadow-sm">
+                  <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
+                    <Eye className="h-5 w-5" />
+                    Student Preview
+                  </h3>
+                  <div className="bg-white dark:bg-gray-800 rounded-lg p-4">
+                    <CoursePathPreview
+                      course={{
+                        ...formData,
+                        id: courseId || 0,
+                        categoryId: parseInt(formData.categoryId) || 1,
+                        authorId: user?.id || '',
+                        published: formData.published,
+                        enrollmentCount: 0,
+                        rating: 5,
+                        createdAt: new Date(),
+                        updatedAt: new Date(),
+                      }}
+                      lessons={lessons}
+                      isEnrolled={false}
+                      onEnroll={() => {}}
+                      onLessonClick={() => {}}
+                    />
+                  </div>
+                </div>
+              )}
               {/* Lesson Theme Selector */}
               <div className="mb-6 p-5 border border-primary/10 rounded-lg bg-primary/5 shadow-sm">
                 <LessonThemeSelector 
