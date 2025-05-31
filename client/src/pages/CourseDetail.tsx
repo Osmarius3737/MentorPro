@@ -86,10 +86,10 @@ const CourseDetail = () => {
     
     if (!currentCourse) return;
     
-    if (user && user.currency < currentCourse.price) {
+    if (user && user.currency < (currentCourse?.price || 0)) {
       toast({
         title: "Insufficient Currency",
-        description: `You need ${currentCourse.price} currency to enroll in this course. You currently have ${user.currency}.`,
+        description: `You need ${currentCourse.price || 0} currency to enroll in this course. You currently have ${user.currency}.`,
         variant: "destructive",
       });
       return;
@@ -180,30 +180,30 @@ const CourseDetail = () => {
         {/* Main Content */}
         <div className="col-span-2">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold mb-2">{currentCourse.title}</h1>
+            <h1 className="text-3xl font-bold mb-2">{currentCourse?.title || 'Course Title'}</h1>
             <div className="flex flex-wrap gap-4 mb-4">
               <div className="flex items-center text-sm text-neutral-500">
                 <User className="mr-1 h-4 w-4" />
-                <span>{currentCourse.author?.displayName || 'Unknown Author'}</span>
+                <span>{currentCourse?.author?.displayName || 'Unknown Author'}</span>
               </div>
               <div className="flex items-center text-sm text-neutral-500">
                 <Clock className="mr-1 h-4 w-4" />
-                <span>{currentCourse.estimatedTime || 'Self-paced'}</span>
+                <span>{currentCourse?.estimatedTime || 'Self-paced'}</span>
               </div>
               <div className="flex items-center text-sm text-neutral-500">
                 <BookOpen className="mr-1 h-4 w-4" />
-                <span>{currentCourse.lessonCount} lessons</span>
+                <span>{currentCourse?.lessonCount || 0} lessons</span>
               </div>
               <div className="flex items-center text-sm text-neutral-500">
                 <Calendar className="mr-1 h-4 w-4" />
-                <span>Created {new Date(currentCourse.createdAt).toLocaleDateString()}</span>
+                <span>Created {new Date(currentCourse?.createdAt || new Date()).toLocaleDateString()}</span>
               </div>
               <Badge variant="outline" className="bg-primary-50 text-primary-700">
-                {currentCourse.category?.name || 'General'}
+                {currentCourse?.category?.name || 'General'}
               </Badge>
-              {(currentCourse.rating || 0) > 0 && (
+              {(currentCourse?.rating || 0) > 0 && (
                 <Badge variant="outline" className="bg-accent-50 text-accent-700 flex items-center">
-                  <Star className="mr-1 h-3 w-3 fill-accent-500" /> {(currentCourse.rating || 0).toFixed(1)}
+                  <Star className="mr-1 h-3 w-3 fill-accent-500" /> {(currentCourse?.rating || 0).toFixed(1)}
                 </Badge>
               )}
             </div>
@@ -235,11 +235,11 @@ const CourseDetail = () => {
               </Card>
             )}
             
-            {currentCourse.thumbnail && (
+            {currentCourse?.thumbnail && (
               <div className="aspect-video rounded-lg overflow-hidden mb-6">
                 <img 
                   src={currentCourse.thumbnail} 
-                  alt={currentCourse.title} 
+                  alt={currentCourse?.title || 'Course thumbnail'} 
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -250,7 +250,7 @@ const CourseDetail = () => {
                 <CardTitle>About This Course</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="whitespace-pre-line">{currentCourse.description}</p>
+                <p className="whitespace-pre-line">{currentCourse?.description || 'No description available.'}</p>
               </CardContent>
             </Card>
             
@@ -319,7 +319,7 @@ const CourseDetail = () => {
           <Card className="sticky top-6">
             <CardHeader>
               <CardTitle>
-                {currentCourse.price > 0 ? (
+                {(currentCourse?.price || 0) > 0 ? (
                   <div className="flex items-center">
                     <span className="text-2xl font-bold mr-2">{currentCourse.price}</span>
                     <Star className="h-5 w-5 text-accent-500" />
@@ -333,11 +333,11 @@ const CourseDetail = () => {
               <div className="space-y-4">
                 <div className="flex items-center">
                   <Avatar className="h-10 w-10 mr-3">
-                    <AvatarImage src={currentCourse.author?.avatar} />
-                    <AvatarFallback>{(currentCourse.author?.displayName || 'U')[0]}</AvatarFallback>
+                    <AvatarImage src={currentCourse?.author?.avatar} />
+                    <AvatarFallback>{(currentCourse?.author?.displayName || 'U')[0]}</AvatarFallback>
                   </Avatar>
                   <div>
-                    <div className="font-medium">{currentCourse.author?.displayName || 'Unknown Author'}</div>
+                    <div className="font-medium">{currentCourse?.author?.displayName || 'Unknown Author'}</div>
                     <div className="text-sm text-neutral-500">Course Instructor</div>
                   </div>
                 </div>
@@ -347,15 +347,15 @@ const CourseDetail = () => {
                   <ul className="space-y-2">
                     <li className="flex items-center text-sm">
                       <BookOpen className="h-4 w-4 mr-2 text-neutral-500" />
-                      {currentCourse.lessonCount} lessons
+                      {currentCourse?.lessonCount || 0} lessons
                     </li>
                     <li className="flex items-center text-sm">
                       <Clock className="h-4 w-4 mr-2 text-neutral-500" />
-                      {currentCourse.estimatedTime || 'Self-paced learning'}
+                      {currentCourse?.estimatedTime || 'Self-paced learning'}
                     </li>
                     <li className="flex items-center text-sm">
                       <User className="h-4 w-4 mr-2 text-neutral-500" />
-                      {currentCourse.enrollmentCount || 0} students enrolled
+                      {currentCourse?.enrollmentCount || 0} students enrolled
                     </li>
                   </ul>
                 </div>
@@ -381,7 +381,7 @@ const CourseDetail = () => {
               )}
               
               {/* Edit course button - only visible to the course author */}
-              {user && user.id === currentCourse.authorId && (
+              {user && user.id === currentCourse?.authorId && (
                 <Button 
                   variant="outline" 
                   className="w-full"
