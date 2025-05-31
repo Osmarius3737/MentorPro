@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRoute, useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -185,24 +185,160 @@ const OrbitRing = ({ radius }: { radius: number }) => (
   />
 );
 
+interface FlashcardComponentProps {
+  flashcardData: any;
+}
+
+const FlashcardComponent = ({ flashcardData }: FlashcardComponentProps) => {
+  // Handle both single flashcard and array of flashcards
+  const flashcards = Array.isArray(flashcardData) ? flashcardData.map(f => f.content) : [flashcardData];
+  const [currentCardIndex, setCurrentCardIndex] = useState(0);
+  const [isFlipped, setIsFlipped] = useState(false);
+
+  const currentCard = flashcards[currentCardIndex];
+
+  const handleNext = () => {
+    if (currentCardIndex < flashcards.length - 1) {
+      setCurrentCardIndex(currentCardIndex + 1);
+      setIsFlipped(false);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentCardIndex > 0) {
+      setCurrentCardIndex(currentCardIndex - 1);
+      setIsFlipped(false);
+    }
+  };
+
+  const handleFlip = () => {
+    setIsFlipped(!isFlipped);
+  };
+
+  if (!currentCard) {
+    return <div className="text-white">No flashcard data available</div>;
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Flashcard progress indicator */}
+      {flashcards.length > 1 && (
+        <div className="bg-gray-800 rounded-lg p-4">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-gray-300 text-sm">Flashcard Progress</span>
+            <span className="text-gray-300 text-sm">{currentCardIndex + 1} of {flashcards.length}</span>
+          </div>
+          <div className="w-full bg-gray-700 rounded-full h-2">
+            <div 
+              className="bg-purple-600 h-2 rounded-full transition-all duration-300"
+              style={{ width: `${((currentCardIndex + 1) / flashcards.length) * 100}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Flashcard */}
+      <div className="perspective-1000">
+        <motion.div
+          className="relative w-full h-64 bg-gray-800 rounded-lg cursor-pointer transform-style-preserve-3d"
+          animate={{ rotateY: isFlipped ? 180 : 0 }}
+          transition={{ duration: 0.6 }}
+          onClick={handleFlip}
+        >
+          {/* Front of card */}
+          <div className="absolute inset-0 backface-hidden flex items-center justify-center p-6">
+            <div className="text-center">
+              <h3 className="text-xl font-semibold text-white mb-4">Question</h3>
+              <p className="text-gray-300 text-lg">{currentCard.front || currentCard.question || 'Click to reveal answer'}</p>
+            </div>
+          </div>
+          
+          {/* Back of card */}
+          <div className="absolute inset-0 backface-hidden rotate-y-180 flex items-center justify-center p-6 bg-purple-800">
+            <div className="text-center">
+              <h3 className="text-xl font-semibold text-white mb-4">Answer</h3>
+              <p className="text-gray-100 text-lg">{currentCard.back || currentCard.answer || 'No answer provided'}</p>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Instructions */}
+      <div className="text-center">
+        <p className="text-gray-400 text-sm">Click the card to flip it</p>
+      </div>
+
+      {/* Navigation */}
+      {flashcards.length > 1 && (
+        <div className="flex gap-2">
+          <Button
+            onClick={handlePrevious}
+            disabled={currentCardIndex === 0}
+            variant="outline"
+            className="flex-1 border-gray-600 text-gray-300 hover:bg-gray-700"
+          >
+            Previous
+          </Button>
+          <Button
+            onClick={handleNext}
+            disabled={currentCardIndex === flashcards.length - 1}
+            className="flex-1 bg-purple-600 hover:bg-purple-700 text-white"
+          >
+            Next
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+};
+
 interface QuizComponentProps {
   quizData: any;
 }
 
 const QuizComponent = ({ quizData }: QuizComponentProps) => {
+  // Handle both single quiz and array of quizzes
+  const quizzes = Array.isArray(quizData) ? quizData.map(q => q.content) : [quizData];
+  const [currentQuizIndex, setCurrentQuizIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
+  const [completedQuizzes, setCompletedQuizzes] = useState<boolean[]>(new Array(quizzes.length).fill(false));
+
+  const currentQuiz = quizzes[currentQuizIndex];
 
   const handleAnswerSelect = (option: string) => {
     setSelectedAnswer(option);
   };
 
   const handleSubmit = () => {
-    if (selectedAnswer) {
-      const correct = selectedAnswer === quizData.correct_answer;
+    if (selectedAnswer && currentQuiz) {
+      const correct = selectedAnswer === currentQuiz.correct_answer;
       setIsCorrect(correct);
       setShowResult(true);
+      
+      // Mark current quiz as completed
+      const newCompleted = [...completedQuizzes];
+      newCompleted[currentQuizIndex] = true;
+      setCompletedQuizzes(newCompleted);
+    }
+  };
+
+  const handleNextQuiz = () => {
+    if (currentQuizIndex < quizzes.length - 1) {
+      setCurrentQuizIndex(currentQuizIndex + 1);
+      setSelectedAnswer(null);
+      setShowResult(false);
+      setIsCorrect(false);
+    }
+  };
+
+  const handlePreviousQuiz = () => {
+    if (currentQuizIndex > 0) {
+      setCurrentQuizIndex(currentQuizIndex - 1);
+      setSelectedAnswer(null);
+      setShowResult(false);
+      setIsCorrect(false);
     }
   };
 
@@ -212,13 +348,33 @@ const QuizComponent = ({ quizData }: QuizComponentProps) => {
     setIsCorrect(false);
   };
 
+  if (!currentQuiz) {
+    return <div className="text-white">No quiz data available</div>;
+  }
+
   return (
     <div className="space-y-6">
+      {/* Quiz progress indicator */}
+      {quizzes.length > 1 && (
+        <div className="bg-gray-800 rounded-lg p-4">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-gray-300 text-sm">Quiz Progress</span>
+            <span className="text-gray-300 text-sm">{currentQuizIndex + 1} of {quizzes.length}</span>
+          </div>
+          <div className="w-full bg-gray-700 rounded-full h-2">
+            <div 
+              className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+              style={{ width: `${((currentQuizIndex + 1) / quizzes.length) * 100}%` }}
+            />
+          </div>
+        </div>
+      )}
+
       <div className="bg-gray-800 rounded-lg p-6">
-        <h3 className="text-xl font-semibold text-white mb-4">{quizData.question}</h3>
+        <h3 className="text-xl font-semibold text-white mb-4">{currentQuiz.question}</h3>
         
         <div className="space-y-3 mb-6">
-          {quizData.options?.map((option: string, index: number) => (
+          {currentQuiz.options?.map((option: string, index: number) => (
             <button
               key={index}
               onClick={() => handleAnswerSelect(option)}
@@ -226,11 +382,11 @@ const QuizComponent = ({ quizData }: QuizComponentProps) => {
               className={`w-full text-left p-4 rounded-lg border transition-all ${
                 selectedAnswer === option
                   ? showResult
-                    ? option === quizData.correct_answer
+                    ? option === currentQuiz.correct_answer
                       ? 'bg-green-600 border-green-500 text-white'
                       : 'bg-red-600 border-red-500 text-white'
                     : 'bg-blue-600 border-blue-500 text-white'
-                  : showResult && option === quizData.correct_answer
+                  : showResult && option === currentQuiz.correct_answer
                   ? 'bg-green-600 border-green-500 text-white'
                   : 'bg-gray-700 border-gray-600 text-gray-300 hover:bg-gray-600'
               }`}
@@ -254,17 +410,51 @@ const QuizComponent = ({ quizData }: QuizComponentProps) => {
               <p className={`font-semibold ${isCorrect ? 'text-green-300' : 'text-red-300'}`}>
                 {isCorrect ? '✓ Correct!' : '✗ Incorrect'}
               </p>
-              {quizData.explanation && (
-                <p className="text-gray-300 mt-2">{quizData.explanation}</p>
+              {currentQuiz.explanation && (
+                <p className="text-gray-300 mt-2">{currentQuiz.explanation}</p>
               )}
             </div>
-            <Button
-              onClick={handleReset}
-              variant="outline"
-              className="w-full border-gray-600 text-gray-300 hover:bg-gray-700"
-            >
-              Try Again
-            </Button>
+            
+            {/* Navigation buttons */}
+            <div className="flex gap-2">
+              {quizzes.length > 1 && (
+                <>
+                  <Button
+                    onClick={handlePreviousQuiz}
+                    disabled={currentQuizIndex === 0}
+                    variant="outline"
+                    className="flex-1 border-gray-600 text-gray-300 hover:bg-gray-700"
+                  >
+                    Previous
+                  </Button>
+                  {currentQuizIndex < quizzes.length - 1 ? (
+                    <Button
+                      onClick={handleNextQuiz}
+                      className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+                    >
+                      Next Quiz
+                    </Button>
+                  ) : (
+                    <Button
+                      onClick={handleReset}
+                      variant="outline"
+                      className="flex-1 border-gray-600 text-gray-300 hover:bg-gray-700"
+                    >
+                      Try Again
+                    </Button>
+                  )}
+                </>
+              )}
+              {quizzes.length === 1 && (
+                <Button
+                  onClick={handleReset}
+                  variant="outline"
+                  className="w-full border-gray-600 text-gray-300 hover:bg-gray-700"
+                >
+                  Try Again
+                </Button>
+              )}
+            </div>
           </div>
         )}
       </div>
@@ -291,7 +481,49 @@ export default function GalaxyLessonView() {
     enabled: !!lesson?.courseId,
   });
 
-  const contentBlocks: ContentBlock[] = lesson?.content?.blocks || [];
+  const allContentBlocks: ContentBlock[] = lesson?.content?.blocks || [];
+  
+  // Group content blocks by type for better organization
+  const groupedBlocks = React.useMemo(() => {
+    const groups: { [key: string]: ContentBlock[] } = {};
+    const individual: ContentBlock[] = [];
+    
+    allContentBlocks.forEach(block => {
+      if (block.type === 'quiz' || block.type === 'flashcards') {
+        if (!groups[block.type]) {
+          groups[block.type] = [];
+        }
+        groups[block.type].push(block);
+      } else {
+        individual.push(block);
+      }
+    });
+    
+    // Create grouped content blocks for display
+    const contentBlocks: ContentBlock[] = [...individual];
+    
+    if (groups.quiz && groups.quiz.length > 0) {
+      contentBlocks.push({
+        id: 'grouped-quiz',
+        type: 'quiz',
+        content: groups.quiz,
+        order: Math.max(...groups.quiz.map(q => q.order)) + 1
+      });
+    }
+    
+    if (groups.flashcards && groups.flashcards.length > 0) {
+      contentBlocks.push({
+        id: 'grouped-flashcards',
+        type: 'flashcards',
+        content: groups.flashcards,
+        order: Math.max(...groups.flashcards.map(f => f.order)) + 1
+      });
+    }
+    
+    return contentBlocks.sort((a, b) => a.order - b.order);
+  }, [allContentBlocks]);
+  
+  const contentBlocks = groupedBlocks;
   const completedBlocks = 0; // TODO: Get from user progress
   const progressPercentage = contentBlocks.length > 0 ? (completedBlocks / contentBlocks.length) * 100 : 0;
 
@@ -519,13 +751,7 @@ export default function GalaxyLessonView() {
                   <QuizComponent quizData={selectedBlock.content} />
                 )}
                 {selectedBlock.type === 'flashcards' && (
-                  <div className="space-y-4">
-                    <h3 className="text-lg font-semibold">Flashcards</h3>
-                    <p className="text-gray-300">Interactive flashcard content would be displayed here</p>
-                    <pre className="bg-gray-800 p-4 rounded text-sm overflow-x-auto">
-                      {JSON.stringify(selectedBlock.content, null, 2)}
-                    </pre>
-                  </div>
+                  <FlashcardComponent flashcardData={selectedBlock.content} />
                 )}
               </div>
             )}
