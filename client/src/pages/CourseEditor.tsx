@@ -36,6 +36,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import useCourseStore from '@/store/useCourseStore';
+import CoursePathPreview from '@/components/CoursePathPreview';
 import { Lesson, Course } from '@/types';
 import { apiRequest } from '@/lib/queryClient';
 import { useQuery } from '@tanstack/react-query';
