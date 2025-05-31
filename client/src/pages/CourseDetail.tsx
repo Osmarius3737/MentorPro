@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useRoute, Link } from 'wouter';
+import { useRoute, Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { 
   Card, 
   CardContent, 
-  CardFooter, 
   CardHeader, 
   CardTitle 
 } from '@/components/ui/card';
@@ -16,6 +15,8 @@ import { useToast } from '@/hooks/use-toast';
 import useCourseStore from '@/store/useCourseStore';
 import useUserStore from '@/store/useUserStore';
 import useAuthStore from '@/store/useAuthStore';
+import CoursePathPreview from '@/components/CoursePathPreview';
+import LessonPreviewModal from '@/components/LessonPreviewModal';
 import { 
   Clock, 
   BookOpen, 
@@ -32,7 +33,7 @@ const CourseDetail = () => {
   const { toast } = useToast();
   const { user, isAuthenticated } = useAuthStore();
   const [enrolling, setEnrolling] = useState(false);
-  
+
   const { 
     currentCourse, 
     currentLessons, 
@@ -42,7 +43,7 @@ const CourseDetail = () => {
     error,
     clearCurrentCourse
   } = useCourseStore();
-  
+
   const { 
     enrolledCourses, 
     fetchEnrolledCourses, 
@@ -63,12 +64,12 @@ const CourseDetail = () => {
     if (courseId) {
       fetchCourseWithDetails(courseId);
       fetchLessonsForCourse(courseId);
-      
+
       if (isAuthenticated) {
         fetchEnrolledCourses();
       }
     }
-    
+
     return () => {
       clearCurrentCourse();
     };
@@ -83,9 +84,9 @@ const CourseDetail = () => {
       });
       return;
     }
-    
+
     if (!currentCourse) return;
-    
+
     if (user && user.currency < (currentCourse?.price || 0)) {
       toast({
         title: "Insufficient Currency",
@@ -94,9 +95,9 @@ const CourseDetail = () => {
       });
       return;
     }
-    
+
     setEnrolling(true);
-    
+
     try {
       const success = await enrollInCourse(courseId!);
       if (success) {
@@ -207,7 +208,7 @@ const CourseDetail = () => {
                 </Badge>
               )}
             </div>
-            
+
             {isEnrolled && enrollmentDetails && (
               <Card className="mb-6">
                 <CardContent className="pt-4">
@@ -216,7 +217,7 @@ const CourseDetail = () => {
                     <span className="text-sm text-gray-500">{enrollmentDetails.progress}% Complete</span>
                   </div>
                   <Progress value={enrollmentDetails.progress} className="h-2" />
-                  
+
                   {enrollmentDetails.completed ? (
                     <div className="mt-4 text-center bg-green-50 p-2 rounded text-green-700 text-sm font-medium">
                       Course Completed! Well done!
@@ -234,7 +235,7 @@ const CourseDetail = () => {
                 </CardContent>
               </Card>
             )}
-            
+
             {currentCourse?.thumbnail && (
               <div className="aspect-video rounded-lg overflow-hidden mb-6">
                 <img 
@@ -244,7 +245,7 @@ const CourseDetail = () => {
                 />
               </div>
             )}
-            
+
             <Card className="mb-8">
               <CardHeader>
                 <CardTitle>About This Course</CardTitle>
@@ -253,7 +254,7 @@ const CourseDetail = () => {
                 <p className="whitespace-pre-line">{currentCourse?.description || 'No description available.'}</p>
               </CardContent>
             </Card>
-            
+
             <Card>
               <CardHeader>
                 <CardTitle>Course Content</CardTitle>
@@ -313,7 +314,7 @@ const CourseDetail = () => {
             </Card>
           </div>
         </div>
-        
+
         {/* Sidebar */}
         <div>
           <Card className="sticky top-6">
@@ -341,7 +342,7 @@ const CourseDetail = () => {
                     <div className="text-sm text-neutral-500">Course Instructor</div>
                   </div>
                 </div>
-                
+
                 <div className="bg-gray-50 p-4 rounded-md">
                   <h4 className="font-medium mb-2">This course includes:</h4>
                   <ul className="space-y-2">
@@ -379,7 +380,7 @@ const CourseDetail = () => {
                   {enrolling ? 'Enrolling...' : 'Enroll Now'}
                 </Button>
               )}
-              
+
               {/* Edit course button - only visible to the course author */}
               {user && user.id === currentCourse?.authorId && (
                 <Button 
