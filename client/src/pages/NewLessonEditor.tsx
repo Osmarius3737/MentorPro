@@ -57,6 +57,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { IconPicker, getIconByName } from '@/components/IconPicker';
 
 // Define content block types
 type BlockType = 'text' | 'image' | 'video' | 'quiz' | 'flashcards' | 'ai';
@@ -1385,6 +1386,25 @@ const NewLessonEditor = () => {
                 rows={2}
                 className="w-full p-2 border rounded mt-1"
               />
+            </div>
+            <div className="mt-4">
+              <Label className="text-base font-medium">Lesson Icon</Label>
+              <div className="mt-2">
+                <IconPicker
+                  selectedIcon={lessonIcon}
+                  onIconSelect={setLessonIcon}
+                >
+                  <Button variant="outline" className="w-full justify-start">
+                    <div className="flex items-center">
+                      {(() => {
+                        const IconComponent = getIconByName(lessonIcon);
+                        return <IconComponent className="w-4 h-4 mr-2" />;
+                      })()}
+                      {lessonIcon || 'Select an icon'}
+                    </div>
+                  </Button>
+                </IconPicker>
+              </div>
             </div>
           </div>
         )}

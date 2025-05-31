@@ -30,6 +30,7 @@ interface Lesson {
   courseId: number;
   lessonOrder: number;
   content: any;
+  icon?: string;
 }
 
 type LessonStatus = 'locked' | 'inProgress' | 'completed';
@@ -212,6 +213,7 @@ export default function CoursePreviewPage() {
                                   status={status}
                                   onClick={() => handleLessonClick(lesson.id, status)}
                                   className="w-24 h-24 text-xl relative z-10"
+                                  icon={lesson.icon}
                                 >
                                   {status === 'completed' ? '✓' : index + 1}
                                 </CircleButton>
