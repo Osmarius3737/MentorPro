@@ -187,13 +187,13 @@ const CourseEditor = () => {
     // Populate form with current course data if available
     if (currentCourse) {
       setFormData({
-        title: currentCourse.title,
-        description: currentCourse.description,
-        categoryId: currentCourse.categoryId.toString(),
-        price: currentCourse.price.toString(),
+        title: currentCourse.title || '',
+        description: currentCourse.description || '',
+        categoryId: currentCourse.categoryId ? currentCourse.categoryId.toString() : '',
+        price: currentCourse.price !== undefined ? currentCourse.price.toString() : '0',
         estimatedTime: currentCourse.estimatedTime || '',
         thumbnail: currentCourse.thumbnail || '',
-        published: currentCourse.published,
+        published: currentCourse.published || false,
         lessonTheme: currentCourse.lessonTheme || 'standard',
       });
     }
