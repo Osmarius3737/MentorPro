@@ -54,7 +54,9 @@ import {
   ListOrdered,
   SlidersHorizontal,
   CheckCircle,
-  ArrowRight
+  ArrowRight,
+  ChevronUp,
+  ChevronDown
 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { IconPicker, getIconByName } from '@/components/IconPicker';
@@ -281,6 +283,40 @@ const NewLessonEditor = () => {
     }));
 
     setBlocks(updatedBlocks);
+  };
+
+  // Move block up in order
+  const moveBlockUp = (blockId: string) => {
+    const blockIndex = blocks.findIndex(block => block.id === blockId);
+    if (blockIndex > 0) {
+      const newBlocks = [...blocks];
+      [newBlocks[blockIndex], newBlocks[blockIndex - 1]] = [newBlocks[blockIndex - 1], newBlocks[blockIndex]];
+      
+      // Update order property
+      const updatedBlocks = newBlocks.map((block, index) => ({
+        ...block,
+        order: index
+      }));
+      
+      setBlocks(updatedBlocks);
+    }
+  };
+
+  // Move block down in order
+  const moveBlockDown = (blockId: string) => {
+    const blockIndex = blocks.findIndex(block => block.id === blockId);
+    if (blockIndex < blocks.length - 1) {
+      const newBlocks = [...blocks];
+      [newBlocks[blockIndex], newBlocks[blockIndex + 1]] = [newBlocks[blockIndex + 1], newBlocks[blockIndex]];
+      
+      // Update order property
+      const updatedBlocks = newBlocks.map((block, index) => ({
+        ...block,
+        order: index
+      }));
+      
+      setBlocks(updatedBlocks);
+    }
   };
 
   // Save the lesson
@@ -558,17 +594,46 @@ const NewLessonEditor = () => {
           </div>
 
           {!previewMode && (
-            <Button 
-              variant="ghost" 
-              size="icon"
-              className="h-6 w-6 text-gray-400 hover:text-red-500"
-              onClick={(e) => {
-                e.stopPropagation();
-                removeBlock(block.id);
-              }}
-            >
-              <X size={14} />
-            </Button>
+            <div className="flex items-center space-x-1">
+              <Button 
+                variant="ghost" 
+                size="icon"
+                className="h-6 w-6 text-gray-400 hover:text-blue-500"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  moveBlockUp(block.id);
+                }}
+                disabled={blocks.findIndex(b => b.id === block.id) === 0}
+                title="Move up"
+              >
+                <ChevronUp size={14} />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="icon"
+                className="h-6 w-6 text-gray-400 hover:text-blue-500"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  moveBlockDown(block.id);
+                }}
+                disabled={blocks.findIndex(b => b.id === block.id) === blocks.length - 1}
+                title="Move down"
+              >
+                <ChevronDown size={14} />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="icon"
+                className="h-6 w-6 text-gray-400 hover:text-red-500"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  removeBlock(block.id);
+                }}
+                title="Delete block"
+              >
+                <X size={14} />
+              </Button>
+            </div>
           )}
         </div>
 
