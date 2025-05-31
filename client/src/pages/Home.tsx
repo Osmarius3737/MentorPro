@@ -31,7 +31,7 @@ const Home = () => {
     isLoading,
     error
   } = useCourseStore();
-  
+
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState('trending');
 
@@ -57,7 +57,7 @@ const Home = () => {
             <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-white rounded-full mix-blend-overlay blur-3xl animate-blob animation-delay-2000"></div>
             <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-72 h-72 bg-white rounded-full mix-blend-overlay blur-3xl animate-blob animation-delay-4000"></div>
           </div>
-          
+
           <div className="relative grid grid-cols-1 lg:grid-cols-2 gap-8 p-8 lg:p-12">
             <div className="text-white space-y-6 lg:pr-12">
               {/* Modern badge - TikTok style */}
@@ -65,18 +65,18 @@ const Home = () => {
                 <Flame className="h-4 w-4 mr-2 text-blue-200" />
                 <span>Learning reimagined</span>
               </div>
-              
+
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
                 <span className="block">Level Up Your</span>
                 <span className="block bg-clip-text text-transparent bg-gradient-to-r from-slate-100 to-white">
                   Skills & Knowledge
                 </span>
               </h1>
-              
+
               <p className="text-xl text-white/90">
                 The platform where knowledge meets aesthetic. Learn, create, and share in your own unique style.
               </p>
-              
+
               <div className="flex flex-wrap gap-3 pt-2">
                 {/* Trending hashtags - TikTok style */}
                 {trendingHashtags.slice(0, 5).map(tag => (
@@ -90,7 +90,7 @@ const Home = () => {
                   </Badge>
                 ))}
               </div>
-              
+
               {/* Search with modern styling */}
               <div className="pt-4 max-w-md">
                 <div className="relative flex items-center">
@@ -109,7 +109,7 @@ const Home = () => {
                   </Button>
                 </div>
               </div>
-              
+
               {/* Stats with modern styling */}
               <div className="grid grid-cols-3 gap-4 pt-4">
                 <div className="flex flex-col items-center p-3 rounded-xl bg-white/10 backdrop-blur-sm">
@@ -126,7 +126,7 @@ const Home = () => {
                 </div>
               </div>
             </div>
-            
+
             {/* Modern image collage - TikTok/Instagram inspired */}
             <div className="relative flex items-center justify-center p-4">
               <div className="relative w-full max-w-md aspect-[4/5] bg-gradient-to-br from-violet-600 to-fuchsia-600 rounded-3xl overflow-hidden shadow-2xl">
@@ -140,14 +140,14 @@ const Home = () => {
                 <div className="absolute bottom-6 right-8 bg-white/20 backdrop-blur-md rounded-xl p-2 shadow-lg animate-float animation-delay-2000">
                   <Lightbulb className="h-5 w-5 text-amber-300" />
                 </div>
-                
+
                 {/* Main image */}
                 <img 
                   src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=1000" 
                   alt="Students collaborating" 
                   className="absolute inset-0 w-full h-full object-cover opacity-90 mix-blend-overlay"
                 />
-                
+
                 {/* Content overlay */}
                 <div className="absolute inset-0 bg-gradient-to-t from-purple-900/80 via-fuchsia-900/30 to-transparent">
                   <div className="absolute bottom-8 left-0 right-0 p-6 text-white">
@@ -160,7 +160,7 @@ const Home = () => {
                         <div className="text-white/70 text-sm">3-minute setup</div>
                       </div>
                     </div>
-                    
+
                     <Button className="w-full bg-white hover:bg-white/90 text-purple-800 font-medium py-6 rounded-xl flex items-center justify-center">
                       Get Started
                       <MoveRight className="ml-2 h-5 w-5" />
@@ -186,13 +186,13 @@ const Home = () => {
               Find your perfect learning path
             </p>
           </div>
-          
+
           <Link href="/explore" className="mt-4 md:mt-0 group flex items-center text-base font-medium px-4 py-2 rounded-full bg-indigo-500/90 text-white hover:bg-indigo-600 transition-all">
             See all categories
             <MoveRight className="ml-2 h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
           </Link>
         </div>
-        
+
         {/* Scrollable category row - TikTok/IG style */}
         <div className="relative -mx-4 px-4 pb-4">
           <div className="flex overflow-x-auto py-2 px-2 -mx-2 space-x-4 no-scrollbar">
@@ -231,10 +231,10 @@ const Home = () => {
                         category.color === 'rose' ? 'from-rose-500 to-rose-700' :
                         'from-gray-500 to-gray-700'
                       }`}></div>
-                      
+
                       {/* Blob decoration */}
                       <div className="absolute top-0 right-0 w-20 h-20 rounded-full bg-white/10 blur-xl transform translate-x-1/3 -translate-y-1/3"></div>
-                      
+
                       {/* Content */}
                       <div className="absolute inset-0 p-4 flex flex-col justify-between">
                         <div className="flex justify-between items-start">
@@ -248,12 +248,12 @@ const Home = () => {
                             {category.icon === 'math' && <Hash className="h-6 w-6 text-white" />}
                             {category.icon === 'music' && <Sparkles className="h-6 w-6 text-white" />}
                           </div>
-                          
+
                           <Badge className="bg-white/20 backdrop-blur-sm border-none text-white">
                             {category.courseCount} {category.courseCount === 1 ? 'course' : 'courses'}
                           </Badge>
                         </div>
-                        
+
                         <div>
                           <h3 className="text-white font-bold text-lg">{category.name}</h3>
                           <div className="w-1/4 h-1 bg-white/50 rounded-full mt-1 group-hover:w-1/2 transition-all"></div>
@@ -265,7 +265,7 @@ const Home = () => {
               ))
             )}
           </div>
-          
+
           {/* Gradient fades on sides for scrolling effect */}
           <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-background to-transparent pointer-events-none"></div>
           <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-background to-transparent pointer-events-none"></div>
@@ -280,7 +280,7 @@ const Home = () => {
             <h2 className="text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-indigo-800">
               Trending Now
             </h2>
-            
+
             <Link 
               href="/explore" 
               className="group flex items-center text-base font-medium px-4 py-2 rounded-full bg-white/90 shadow-md hover:shadow-lg transition-all"
@@ -291,7 +291,7 @@ const Home = () => {
               <MoveRight className="ml-2 h-4 w-4 text-indigo-400 group-hover:translate-x-0.5 transition-transform" />
             </Link>
           </div>
-          
+
           {/* Scrollable tabs - Modern style */}
           <div className="mt-6 flex space-x-3 overflow-x-auto no-scrollbar pb-2">
             <Button 
@@ -328,7 +328,7 @@ const Home = () => {
             </Button>
           </div>
         </div>
-        
+
         {/* Modern course grid with hover effects */}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {isLoading ? (
@@ -358,13 +358,14 @@ const Home = () => {
               </Button>
             </div>
           ) : (
-            featuredCourses.slice(0, 8).map(course => (
+            featuredCourses.slice(0, 8).map(course => {
+              return (
               <div key={course.id} className="group relative overflow-hidden rounded-2xl transition-all duration-300 hover:shadow-xl">
                 {/* Course card with modern styling */}
                 <div className="relative aspect-[3/4] overflow-hidden rounded-2xl">
                   {/* Course thumbnail */}
                   <div className="absolute inset-0 bg-gradient-to-br from-indigo-400/90 to-indigo-600/90 opacity-80"></div>
-                  
+
                   {/* Course overlay with details */}
                   <div className="absolute inset-0 p-6 flex flex-col justify-between">
                     <div className="flex justify-between">
@@ -372,26 +373,26 @@ const Home = () => {
                       <Badge className="bg-white/20 backdrop-blur-sm border-none text-white">
                         {categories.find(c => c.id === course.categoryId)?.name || 'Course'}
                       </Badge>
-                      
+
                       {/* Rating */}
                       <div className="flex items-center bg-white/20 backdrop-blur-sm px-2 py-1 rounded-full">
                         <Star className="h-3.5 w-3.5 text-slate-100 mr-1 fill-slate-100" />
-                        <span className="text-white text-xs font-medium">{course.rating.toFixed(1)}</span>
+                        <span className="text-white text-xs font-medium">{course.rating ? course.rating.toFixed(1) : 'N/A'}</span>
                       </div>
                     </div>
-                    
+
                     <div>
                       <h3 className="text-white font-bold text-xl mb-2 line-clamp-2">{course.title}</h3>
                       <p className="text-white/80 text-sm line-clamp-2 mb-3">{course.description}</p>
-                      
+
                       <div className="flex justify-between items-center">
                         <div className="flex items-center">
                           <div className="bg-white/20 backdrop-blur-sm h-8 w-8 rounded-full flex items-center justify-center mr-2">
                             <Users className="h-4 w-4 text-white" />
                           </div>
-                          <span className="text-white text-sm">{course.enrollmentCount} enrolled</span>
+                          <span className="text-white text-sm">{course.enrollmentCount || 0} enrolled</span>
                         </div>
-                        
+
                         <Link href={`/courses/${course.id}`}>
                           <Button size="sm" className="bg-white text-indigo-600 hover:bg-white/90 border-none">
                             View
@@ -400,12 +401,13 @@ const Home = () => {
                       </div>
                     </div>
                   </div>
-                  
+
                   {/* Hover effect overlay - more subtle */}
                   <div className="absolute inset-0 bg-gradient-to-t from-indigo-800/70 to-indigo-700/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 </div>
               </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>
@@ -421,7 +423,7 @@ const Home = () => {
               className="w-full h-full object-cover opacity-50"
             />
             <div className="absolute inset-0 bg-gradient-to-tr from-indigo-900/90 via-indigo-800/80 to-slate-900/80"></div>
-            
+
             {/* Animated decorative elements */}
             <div className="absolute inset-0 overflow-hidden">
               <div className="absolute top-1/4 left-1/4 w-64 h-64 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 mix-blend-overlay blur-3xl opacity-20 animate-blob"></div>
@@ -429,7 +431,7 @@ const Home = () => {
               <div className="absolute top-1/2 right-1/3 w-72 h-72 rounded-full bg-gradient-to-r from-slate-500 to-blue-500 mix-blend-overlay blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
             </div>
           </div>
-          
+
           <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center py-16 px-6 sm:px-12">
             {/* Content section */}
             <div className="lg:col-span-7 lg:pr-8">
@@ -438,12 +440,12 @@ const Home = () => {
                 <Sparkles className="h-4 w-4 mr-2 text-blue-300" />
                 <span>Creator Program</span>
               </div>
-              
+
               <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-6 leading-tight">
                 Share Your <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-200 to-white">Skills</span> &<br />
                 Earn <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-200 to-white">Recognition</span>
               </h2>
-              
+
               <div className="space-y-6 text-white/90">
                 <div className="flex items-start">
                   <div className="bg-white/10 backdrop-blur-sm p-2 rounded-lg mr-4 mt-1">
@@ -454,7 +456,7 @@ const Home = () => {
                     <p className="text-white/80">Build your brand while helping others learn new skills</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-start">
                   <div className="bg-white/10 backdrop-blur-sm p-2 rounded-lg mr-4 mt-1">
                     <Flame className="h-6 w-6 text-indigo-300" />
@@ -464,7 +466,7 @@ const Home = () => {
                     <p className="text-white/80">Get paid for your knowledge and expertise</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-start">
                   <div className="bg-white/10 backdrop-blur-sm p-2 rounded-lg mr-4 mt-1">
                     <Users className="h-6 w-6 text-slate-300" />
@@ -475,7 +477,7 @@ const Home = () => {
                   </div>
                 </div>
               </div>
-              
+
               <div className="mt-10 flex flex-wrap gap-4">
                 <Button 
                   size="lg"
@@ -489,7 +491,7 @@ const Home = () => {
                     <span className="absolute inset-0 -translate-y-full group-hover:translate-y-0 bg-indigo-50 transition-transform duration-300"></span>
                   </Link>
                 </Button>
-                
+
                 <Button 
                   variant="outline"
                   size="lg"
@@ -502,7 +504,7 @@ const Home = () => {
                 </Button>
               </div>
             </div>
-            
+
             {/* Phone mockup - TikTok style */}
             <div className="lg:col-span-5 mt-10 lg:mt-0">
               <div className="relative mx-auto max-w-[280px]">
@@ -513,7 +515,7 @@ const Home = () => {
                     {/* App content */}
                     <div className="absolute inset-0 overflow-hidden">
                       <div className="absolute inset-0 bg-gradient-to-br from-indigo-500 to-violet-600"></div>
-                      
+
                       {/* Mockup content */}
                       <div className="relative h-full flex flex-col">
                         {/* Status bar */}
@@ -525,7 +527,7 @@ const Home = () => {
                             <div className="w-2 h-2 bg-white rounded-sm"></div>
                           </div>
                         </div>
-                        
+
                         {/* Content area */}
                         <div className="flex-1 relative">
                           {/* Profile header */}
@@ -541,7 +543,7 @@ const Home = () => {
                               Follow
                             </Button>
                           </div>
-                          
+
                           {/* Course preview */}
                           <div className="absolute inset-0 flex items-center justify-center">
                             <div className="text-center text-white">
@@ -550,7 +552,7 @@ const Home = () => {
                               <div className="opacity-80 text-sm">20K enrolled</div>
                             </div>
                           </div>
-                          
+
                           {/* Bottom action bar */}
                           <div className="absolute bottom-0 left-0 right-0 p-4 flex justify-between items-end">
                             <div className="w-3/4">
@@ -571,7 +573,7 @@ const Home = () => {
                     </div>
                   </div>
                 </div>
-                
+
                 {/* Decorative elements around phone */}
                 <div className="absolute -top-6 -right-6 w-12 h-12 bg-gradient-to-br from-amber-400 to-pink-400 rounded-full p-1">
                   <div className="w-full h-full rounded-full bg-white flex items-center justify-center">

@@ -90,33 +90,68 @@ const useCourseStore = create<CourseState>((set, get) => ({
     try {
       // Fetch course
       const courseResponse = await fetch(`/api/courses/${courseId}`);
-      if (!courseResponse.ok) throw new Error('Failed to fetch course details');
-      const course = await courseResponse.json();
+      if (courseResponse.status === 404) {
+        throw new Error('Course not found');
+      }
+      if (!courseResponse.ok) {
+        throw new Error('Failed to fetch course details');
+      }
+      
+      const courseText = await courseResponse.text();
+      const course = courseText ? JSON.parse(courseText) : null;
+      
+      if (!course) {
+        throw new Error('Course not found');
+      }
       
       // Fetch author
-      const authorResponse = await fetch(`/api/users/${course.authorId}`);
-      if (!authorResponse.ok) throw new Error('Failed to fetch author');
-      const author = await authorResponse.json();
+      let author = null;
+      try {
+        const authorResponse = await fetch(`/api/users/${course.authorId}`);
+        if (authorResponse.ok) {
+          const authorText = await authorResponse.text();
+          author = authorText ? JSON.parse(authorText) : null;
+        }
+      } catch (e) {
+        // Silently handle author fetch failure - will use fallback
+      }
       
       // Fetch category
-      const categoryResponse = await fetch(`/api/categories/${course.categoryId}`);
-      if (!categoryResponse.ok) throw new Error('Failed to fetch category');
-      const category = await categoryResponse.json();
+      let category = null;
+      try {
+        const categoryResponse = await fetch(`/api/categories/${course.categoryId}`);
+        if (categoryResponse.ok) {
+          const categoryText = await categoryResponse.text();
+          category = categoryText ? JSON.parse(categoryText) : null;
+        }
+      } catch (e) {
+        // Silently handle category fetch failure - will use fallback
+      }
       
       // Fetch lessons count
-      const lessonsResponse = await fetch(`/api/courses/${courseId}/lessons`);
-      if (!lessonsResponse.ok) throw new Error('Failed to fetch lessons');
-      const lessons = await lessonsResponse.json();
+      let lessons = [];
+      try {
+        const lessonsResponse = await fetch(`/api/courses/${courseId}/lessons`);
+        if (lessonsResponse.ok) {
+          const lessonsText = await lessonsResponse.text();
+          lessons = lessonsText ? JSON.parse(lessonsText) : [];
+        }
+      } catch (e) {
+        // Silently handle lessons fetch failure - will use fallback
+      }
       
       // Combine data
       const courseWithDetails: CourseWithDetails = {
         ...course,
-        author: {
-          id: author.id,
-          displayName: author.displayName,
-          avatar: author.avatar
+        author: author || {
+          id: course.authorId,
+          displayName: 'Unknown Author',
+          avatar: null
         },
-        category,
+        category: category || {
+          id: course.categoryId,
+          name: 'General'
+        },
         lessonCount: lessons.length
       };
       
@@ -127,24 +162,27 @@ const useCourseStore = create<CourseState>((set, get) => ({
     } catch (error) {
       set({ 
         error: error instanceof Error ? error.message : 'Failed to fetch course details', 
-        isLoading: false
+        isLoading: false,
+        currentCourse: null
       });
     }
   },
   
   fetchLessonsForCourse: async (courseId) => {
-    set({ isLoading: true, error: null });
     try {
       const response = await fetch(`/api/courses/${courseId}/lessons`);
-      if (!response.ok) throw new Error('Failed to fetch lessons');
+      if (!response.ok) {
+        console.warn('Failed to fetch lessons:', response.status);
+        set({ currentLessons: [] });
+        return;
+      }
       
-      const lessons = await response.json();
-      set({ currentLessons: lessons, isLoading: false });
+      const lessonsText = await response.text();
+      const lessons = lessonsText ? JSON.parse(lessonsText) : [];
+      set({ currentLessons: lessons });
     } catch (error) {
-      set({ 
-        error: error instanceof Error ? error.message : 'Failed to fetch lessons', 
-        isLoading: false
-      });
+      console.warn('Error fetching lessons:', error);
+      set({ currentLessons: [] });
     }
   },
   

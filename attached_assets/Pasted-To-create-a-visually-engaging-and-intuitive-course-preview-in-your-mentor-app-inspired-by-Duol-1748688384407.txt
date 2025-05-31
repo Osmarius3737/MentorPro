@@ -1,0 +1,119 @@
+To create a **visually engaging and intuitive course preview** in your mentor app—inspired by **Duolingo’s circular lesson design**—follow this structure:
+
+---
+
+### **1. UI Layout (Duolingo-Style)**
+- **Lessons as Connected Circles**  
+  - Each lesson is a **circle** with an icon (e.g., 📖, 🎥, ✏️) indicating type (video, reading, quiz).  
+  - Circles are **linked by a path** (like a flowchart or game level map) to show progression.  
+  - **Preview lessons** are unlocked (colored), while locked ones are grayed out (🔒).  
+
+- **Course Editor View** (For Mentors):  
+  - Drag-and-drop to **reorder circles**.  
+  - Click a circle to **edit lesson details** (title, content type, duration).  
+
+---
+
+### **2. Key Components**  
+#### **A. Student-Facing Preview**  
+![Duolingo-Style Preview](https://example.com/duolingo-path.png) *(Example: Connected circles with progress indicators)*  
+
+1. **Top Section:**  
+   - Course title, instructor, rating.  
+   - **"Preview Mode"** banner.  
+
+2. **Lesson Path:**  
+   - **First 1-2 lessons** are open (colored circles).  
+   - Hovering shows:  
+     - Lesson title (e.g., "Intro to Python").  
+     - Duration (e.g., "5 min video").  
+   - Clicking opens a **limited preview** (e.g., first 2 mins of video).  
+
+3. **Locked Lessons:**  
+   - Grayed-out circles with "🔒 Enroll to unlock."  
+
+4. **CTA Button:**  
+   - *"Enroll ($X)"* or *"Start Free Trial"* at the bottom.  
+
+---
+
+#### **B. Mentor Editor View**  
+![Course Editor](https://example.com/editor-path.png) *(Example: Editable circles with connectors)*  
+
+1. **Add/Edit Lessons:**  
+   - **"+" button** to insert new circles (lessons).  
+   - Click a circle to:  
+     - Upload video/PDF.  
+     - Set duration.  
+     - Add quizzes.  
+
+2. **Connecting Paths:**  
+   - Automatically generated lines between circles.  
+   - Toggle **branching paths** (optional: for advanced courses).  
+
+3. **Preview Toggle:**  
+   - Switch between *editor* and *student preview* modes.  
+
+---
+
+### **3. Technical Implementation**  
+#### **Frontend (React Example)**  
+```jsx
+// Lesson Circle Component
+const LessonCircle = ({ lesson, isPreview, onClick }) => (
+  <div 
+    className={`lesson-circle ${isPreview ? "unlocked" : "locked"}`}
+    onClick={onClick}
+  >
+    {isPreview ? lesson.emoji : "🔒"}
+  </div>
+);
+
+// Course Path (Student View)
+const CoursePreview = ({ course }) => (
+  <div className="course-path">
+    {course.lessons.map((lesson, index) => (
+      <LessonCircle 
+        key={index}
+        lesson={lesson}
+        isPreview={index < 2} // First 2 lessons previewable
+        onClick={() => openPreview(lesson)}
+      />
+    ))}
+  </div>
+);
+```
+
+#### **Backend Requirements**  
+- Store lesson order and connections (e.g., `course.lessons: [{id: 1, nextId: 2}, ...]`).  
+- API to fetch previewable lessons:  
+  ```json
+  GET /api/courses/{id}/preview
+  Response: { 
+    previewLessons: [lesson1, lesson2], 
+    lockedLessons: [lesson3, ...] 
+  }
+  ```
+
+---
+
+### **4. Design Tips**  
+- **Color Coding:** Use green for completed, blue for preview, gray for locked.  
+- **Animations:** Smooth hover effects on circles (e.g., glow).  
+- **Mobile-Friendly:** Horizontal scroll for long paths.  
+
+---
+
+### **5. Example Flow**  
+1. Student opens course → sees 2 unlocked circles.  
+2. Clicks Circle 1 → watches a 2-min video preview.  
+3. Hits "Enroll" to unlock the full path.  
+
+---
+
+### **Tools to Build This**  
+- **Drag-and-Drop Editor:** React DnD, Beautiful DND.  
+- **Path Design:** SVG lines (`<path>`) or CSS flexbox.  
+- **Icons:** Font Awesome, Material Icons.  
+
+Would you like a **Figma wireframe** or more details on the drag-and-drop editor? 🎨

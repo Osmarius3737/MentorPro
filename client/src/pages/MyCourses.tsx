@@ -50,22 +50,46 @@ const MyCourses = () => {
       try {
         const response = await fetch(`/api/courses/author/${user.id}`);
         if (response.ok) {
-          fetchedCourses = await response.json();
+          const text = await response.text();
+          fetchedCourses = text ? JSON.parse(text) : [];
         }
       } catch (e) {
         console.log('Error fetching courses by author, trying alternative method');
+        fetchedCourses = [];
       }
       
       // If no courses found or error occurred, get all courses and filter by author
       if (fetchedCourses.length === 0) {
         const allCoursesResponse = await fetch('/api/courses');
         if (allCoursesResponse.ok) {
-          const allCourses = await allCoursesResponse.json();
+          const text = await allCoursesResponse.text();
+          const allCourses = text ? JSON.parse(text) : [];
           fetchedCourses = allCourses.filter(course => course.authorId === user.id);
         }
       }
       
-      setCourses(fetchedCourses);
+      // Ensure each course has all required fields with defaults
+      const processedCourses = fetchedCourses.map(course => ({
+        ...course,
+        rating: course.rating || 0,
+        lessonCount: course.lessonCount || 0,
+        enrollmentCount: course.enrollmentCount || 0,
+        estimatedTime: course.estimatedTime || 'Self-paced',
+        thumbnail: course.thumbnail || null,
+        category: course.category || { id: course.categoryId, name: 'General' },
+        author: course.author || {
+          id: user.id,
+          displayName: user.displayName || user.email || 'Unknown Author',
+          avatar: user.avatar || null
+        },
+        authorName: course.authorName || user.displayName || user.email || 'Unknown Author',
+        authorId: course.authorId || user.id,
+        published: course.published !== undefined ? course.published : false,
+        createdAt: course.createdAt || new Date().toISOString(),
+        updatedAt: course.updatedAt || new Date().toISOString()
+      }));
+      
+      setCourses(processedCourses);
     } catch (error) {
       toast({
         title: "Error",

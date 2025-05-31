@@ -97,9 +97,9 @@ export class SimpleDbStorage {
   async createCourse(courseData: InsertCourse): Promise<Course> {
     try {
       console.log('Creating course with data:', courseData);
-      
+
       const result = await db.insert(courses).values(courseData).returning();
-      
+
       if (!result || result.length === 0) {
         throw new Error('Failed to create course - no result returned');
       }
@@ -129,7 +129,7 @@ export class SimpleDbStorage {
     try {
       // First delete associated lessons
       await db.delete(lessons).where(eq(lessons.courseId, id));
-      
+
       // Then delete the course
       const result = await db.delete(courses).where(eq(courses.id, id));
       return true;
@@ -161,7 +161,9 @@ export class SimpleDbStorage {
 
   async createLesson(lessonData: InsertLesson): Promise<Lesson> {
     try {
+      console.log('Creating lesson with data:', lessonData);
       const result = await db.insert(lessons).values(lessonData).returning();
+      console.log('Lesson created successfully:', result[0]);
       return result[0];
     } catch (error) {
       console.error('Error creating lesson:', error);
