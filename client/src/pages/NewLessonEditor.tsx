@@ -85,6 +85,7 @@ const NewLessonEditor = () => {
   // State for basic lesson information
   const [lessonTitle, setLessonTitle] = useState('');
   const [lessonDescription, setLessonDescription] = useState('');
+  const [lessonIcon, setLessonIcon] = useState('book');
 
   // State for content blocks
   const [blocks, setBlocks] = useState<ContentBlock[]>([]);
@@ -128,6 +129,7 @@ const NewLessonEditor = () => {
     if (lesson) {
       setLessonTitle(lesson.title);
       setLessonDescription(lesson.description || '');
+      setLessonIcon(lesson.icon || 'book');
 
       // Check if content exists and has blocks
       if (lesson.content && lesson.content.blocks && Array.isArray(lesson.content.blocks)) {
