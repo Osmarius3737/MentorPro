@@ -22,9 +22,7 @@ import CurrencyStore from "@/pages/CurrencyStore";
 import Profile from "@/pages/Profile";
 import AuthPage from "@/pages/AuthPage";
 import AIContentAdjuster from "@/pages/AIContentAdjuster";
-import AISettings from "@/pages/AISettings";
 import GameGenerator from "@/pages/GameGenerator";
-import ThemeSettings from "@/pages/ThemeSettings";
 
 import NotFound from "@/pages/not-found";
 
@@ -107,13 +105,7 @@ function App() {
                   </ProtectedRoute>
                 )}
               </Route>
-              <Route path="/ai-settings">
-                {() => (
-                  <ProtectedRoute>
-                    <AISettings />
-                  </ProtectedRoute>
-                )}
-              </Route>
+
               <Route path="/games">
                 {() => (
                   <ProtectedRoute>
