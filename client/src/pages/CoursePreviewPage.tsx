@@ -144,33 +144,43 @@ export default function CoursePreviewPage() {
             </div>
           </div>
 
-          {/* Course Info Header */}
+          {/* Course Info Header - Enhanced with Avatar */}
           <div className="text-center mb-8">
-            <h1 className="text-5xl font-bold text-gray-800 mb-3">
-              {course.title}
-            </h1>
-            <div className="flex items-center justify-center space-x-6 text-lg text-gray-600 mb-2">
-              <span>{lessonCount} lesson{lessonCount !== 1 ? 's' : ''}</span>
-              {lessonCount > 0 && (
-                <>
-                  <span>•</span>
-                  <span>{estimatedDuration} min</span>
-                </>
-              )}
+            <div className="flex items-center justify-center mb-4">
+              <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-xl mr-4">
+                <span className="text-white text-2xl">🎓</span>
+              </div>
+              <div className="text-left">
+                <h1 className="text-4xl font-display font-bold tracking-tight text-gray-800">
+                  {course.title}
+                </h1>
+                <div className="flex items-center space-x-4 text-sm text-gray-600 mt-1">
+                  <span className="flex items-center gap-1">
+                    <span className="w-2 h-2 bg-green-400 rounded-full"></span>
+                    {lessonCount} lesson{lessonCount !== 1 ? 's' : ''}
+                  </span>
+                  {lessonCount > 0 && (
+                    <>
+                      <span>•</span>
+                      <span>{estimatedDuration} min</span>
+                    </>
+                  )}
+                </div>
+              </div>
             </div>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
               {course.description}
             </p>
           </div>
 
-          {/* Main Learning Path */}
-          <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-2xl">
-            <CardHeader className="text-center pb-8">
-              <CardTitle className="text-4xl font-bold text-gray-800 mb-3">
-                📚 Learn by doing
+          {/* Main Learning Path - Enhanced Glassmorphism */}
+          <Card className="bg-white/30 backdrop-blur-xl border border-white/20 shadow-2xl rounded-3xl overflow-hidden">
+            <CardHeader className="text-center pb-8 bg-gradient-to-br from-white/10 to-transparent">
+              <CardTitle className="text-2xl font-bold tracking-tight flex items-center justify-center gap-2 mb-3">
+                📚 Learn by Doing
               </CardTitle>
-              <p className="text-xl text-gray-600">
-                Tap a circle to begin!
+              <p className="text-gray-500 text-sm">
+                Earn XP and unlock new challenges!
               </p>
             </CardHeader>
             
@@ -196,8 +206,8 @@ export default function CoursePreviewPage() {
                 </div>
               ) : (
                 <>
-                  {/* Path-based Lesson Layout */}
-                  <div className="flex flex-wrap justify-center items-center gap-4 mb-16">
+                  {/* Path-based Lesson Layout - Improved Responsive Grid */}
+                  <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6 mb-16 justify-items-center">
                     {lessons
                       .sort((a: Lesson, b: Lesson) => a.lessonOrder - b.lessonOrder)
                       .map((lesson: Lesson, index: number) => {
@@ -296,7 +306,18 @@ export default function CoursePreviewPage() {
                     >
                       🎯 Let's Begin!
                     </Button>
-                    <p className="text-sm text-gray-500 mt-3">+10 XP per lesson completed</p>
+                    
+                    {/* XP Progress Bar */}
+                    <div className="mt-6 max-w-md mx-auto">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-semibold text-gray-700">Course Progress</span>
+                        <span className="text-sm text-gray-500">0/{lessonCount * 10} XP</span>
+                      </div>
+                      <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+                        <div className="h-full bg-gradient-to-r from-green-400 to-green-500 rounded-full w-0 transition-all duration-500"></div>
+                      </div>
+                      <p className="text-xs text-gray-500 mt-1 text-center">Complete lessons to earn XP and unlock achievements!</p>
+                    </div>
                   </div>
                 </>
               )}
