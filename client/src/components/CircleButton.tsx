@@ -13,6 +13,22 @@ interface CircleButtonProps {
 }
 
 export function CircleButton({ status, children, onClick, className, icon }: CircleButtonProps) {
+  // Generate unique pastel colors based on lesson number
+  const getLessonColor = (lessonNumber: string | number) => {
+    const colors = [
+      { gradient: "bg-gradient-to-br from-blue-400 via-blue-500 to-indigo-500", shadow: "shadow-blue-500/30", ring: "ring-blue-300/50" },
+      { gradient: "bg-gradient-to-br from-purple-400 via-purple-500 to-violet-500", shadow: "shadow-purple-500/30", ring: "ring-purple-300/50" },
+      { gradient: "bg-gradient-to-br from-pink-400 via-pink-500 to-rose-500", shadow: "shadow-pink-500/30", ring: "ring-pink-300/50" },
+      { gradient: "bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-500", shadow: "shadow-emerald-500/30", ring: "ring-emerald-300/50" },
+      { gradient: "bg-gradient-to-br from-amber-400 via-yellow-500 to-orange-500", shadow: "shadow-amber-500/30", ring: "ring-amber-300/50" },
+      { gradient: "bg-gradient-to-br from-cyan-400 via-cyan-500 to-sky-500", shadow: "shadow-cyan-500/30", ring: "ring-cyan-300/50" }
+    ];
+    const index = typeof lessonNumber === 'string' ? parseInt(lessonNumber) || 1 : lessonNumber;
+    return colors[(index - 1) % colors.length];
+  };
+
+  const lessonColor = status !== 'locked' ? getLessonColor(children) : null;
+
   const statusConfig = {
     locked: {
       gradient: "bg-gradient-to-br from-gray-300 to-gray-400",
@@ -23,11 +39,11 @@ export function CircleButton({ status, children, onClick, className, icon }: Cir
       interactive: false
     },
     inProgress: {
-      gradient: "bg-gradient-to-br from-yellow-400 via-yellow-500 to-orange-400",
+      gradient: lessonColor?.gradient || "bg-gradient-to-br from-yellow-400 via-yellow-500 to-orange-400",
       textColor: "text-white",
-      shadow: "shadow-xl shadow-yellow-500/30",
-      ring: "ring-4 ring-yellow-300/50",
-      hover: "hover:shadow-2xl hover:shadow-yellow-500/40 hover:scale-110",
+      shadow: `shadow-xl ${lessonColor?.shadow || "shadow-yellow-500/30"}`,
+      ring: `ring-4 ${lessonColor?.ring || "ring-yellow-300/50"} animate-pulse`,
+      hover: "hover:shadow-2xl hover:scale-110 hover:ring-6 transition-all duration-300",
       interactive: true
     },
     completed: {
@@ -35,7 +51,7 @@ export function CircleButton({ status, children, onClick, className, icon }: Cir
       textColor: "text-white",
       shadow: "shadow-xl shadow-green-500/30",
       ring: "ring-4 ring-green-300/50",
-      hover: "hover:shadow-2xl hover:shadow-green-500/40 hover:scale-105",
+      hover: "hover:shadow-2xl hover:shadow-green-500/40 hover:scale-105 hover:ring-6 transition-all duration-300",
       interactive: true
     }
   };
