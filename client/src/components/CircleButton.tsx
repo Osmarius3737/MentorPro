@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { getIconByName } from './IconPicker';
 
 type LessonStatus = 'locked' | 'inProgress' | 'completed';
 
@@ -8,9 +9,10 @@ interface CircleButtonProps {
   children: ReactNode;
   onClick?: () => void;
   className?: string;
+  icon?: string;
 }
 
-export function CircleButton({ status, children, onClick, className }: CircleButtonProps) {
+export function CircleButton({ status, children, onClick, className, icon }: CircleButtonProps) {
   const statusConfig = {
     locked: {
       gradient: "bg-gradient-to-br from-gray-300 to-gray-400",
@@ -63,9 +65,19 @@ export function CircleButton({ status, children, onClick, className }: CircleBut
         <div className="absolute inset-1 rounded-full bg-gradient-to-t from-transparent to-white/20 pointer-events-none" />
         
         {/* Content */}
-        <span className="relative z-10 drop-shadow-sm">
-          {children}
-        </span>
+        <div className="relative z-10 drop-shadow-sm flex flex-col items-center justify-center">
+          {icon && status !== 'locked' ? (
+            <>
+              {(() => {
+                const IconComponent = getIconByName(icon);
+                return <IconComponent className="w-5 h-5 mb-0.5" />;
+              })()}
+              <span className="text-xs font-bold">{children}</span>
+            </>
+          ) : (
+            <span className="text-lg font-bold">{children}</span>
+          )}
+        </div>
         
         {/* Pulsing animation for in-progress */}
         {status === 'inProgress' && (
