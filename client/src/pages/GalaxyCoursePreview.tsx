@@ -25,6 +25,8 @@ export default function GalaxyCoursePreview() {
   const [, params] = useRoute('/galaxy/:courseId');
   const [, setLocation] = useLocation();
   const courseId = params?.courseId ? parseInt(params.courseId) : null;
+  
+  console.log('Galaxy page loaded with courseId:', courseId, 'params:', params);
 
   const { data: course, isLoading: courseLoading } = useQuery<Course>({
     queryKey: ['/api/courses', courseId],
