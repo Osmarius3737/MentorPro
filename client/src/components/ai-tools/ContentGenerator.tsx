@@ -624,20 +624,35 @@ print(my_counter.reset())      # 0`;
           </div>
         );
       case 'quiz':
+        // Safely handle different quiz content structures
+        const quizContent = (() => {
+          if (Array.isArray(generatedContent.content)) {
+            return generatedContent.content;
+          } else if (generatedContent.content?.quiz && Array.isArray(generatedContent.content.quiz)) {
+            return generatedContent.content.quiz;
+          } else if (generatedContent.content?.questions && Array.isArray(generatedContent.content.questions)) {
+            return generatedContent.content.questions;
+          } else {
+            return [];
+          }
+        })();
+
         return (
           <div className="border rounded-md p-4 bg-gray-50 mt-4">
             <h3 className="font-medium mb-2">Generated Quiz</h3>
             <div className="space-y-4">
-              {generatedContent.content.map((question: any, index: number) => (
+              {quizContent.length > 0 ? quizContent.map((question: any, index: number) => (
                 <div key={index} className="border rounded p-3 bg-white">
                   <p className="font-medium mb-2">{index + 1}. {question.question}</p>
                   <div className="space-y-1 ml-4">
-                    {question.options.map((option: any) => (
-                      <div key={option.id} className="flex items-center">
+                    {question.options && Array.isArray(question.options) ? question.options.map((option: any, optIndex: number) => (
+                      <div key={option.id || optIndex} className="flex items-center">
                         <div className={`w-4 h-4 rounded-full mr-2 ${option.isCorrect ? 'bg-green-500' : 'bg-gray-200'}`}></div>
                         <span>{option.text}</span>
                       </div>
-                    ))}
+                    )) : (
+                      <div className="text-gray-500">No options available</div>
+                    )}
                   </div>
                   {question.explanation && (
                     <div className="mt-2 text-sm text-gray-600">
@@ -645,7 +660,9 @@ print(my_counter.reset())      # 0`;
                     </div>
                   )}
                 </div>
-              ))}
+              )) : (
+                <div className="text-gray-500">No quiz questions generated</div>
+              )}
             </div>
           </div>
         );
