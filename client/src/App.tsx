@@ -12,6 +12,7 @@ import Home from "@/pages/Home";
 import CourseDiscovery from "@/pages/CourseDiscovery";
 import CourseDetail from "@/pages/CourseDetail";
 import CoursePreview from "@/pages/CoursePreview";
+import CoursePreviewPage from "@/pages/CoursePreviewPage";
 import CourseEditor from "@/pages/CourseEditor";
 import LessonView from "@/pages/LessonView";
 import LessonEditor from "@/pages/NewLessonEditor";
@@ -40,7 +41,7 @@ function App() {
               <Route path="/" component={Home} />
               <Route path="/auth" component={AuthPage} />
               <Route path="/explore" component={CourseDiscovery} />
-              <Route path="/courses/:id" component={CoursePreview} />
+              <Route path="/courses/:id" component={CoursePreviewPage} />
               <Route path="/courses/:id/detail" component={CourseDetail} />
               <Route path="/courses/:courseId/lessons/:lessonId" component={LessonView} />
               <Route path="/dashboard">
