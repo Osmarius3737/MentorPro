@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ArrowLeft, Play, CheckCircle, Lock } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { ArrowLeft, Play, CheckCircle, Lock, Atom, FlaskConical, Microscope, Target } from 'lucide-react';
 
 interface Lesson {
   id: number;

@@ -246,11 +246,11 @@ export default function DNAHelix({ course, lessons, onLessonClick }: DNAHelixPro
   const completedLessons = 0; // TODO: Get from user progress
   const progressPercentage = (completedLessons / lessons.length) * 100;
   
-  const containerHeight = Math.max(lessons.length * 80 + 200, window.innerHeight);
+  const containerHeight = Math.max(lessons.length * 80 + 200, 600);
 
   return (
     <div 
-      className="relative w-full bg-gradient-to-b from-emerald-950 via-teal-900 to-black overflow-hidden"
+      className="relative w-full bg-transparent overflow-hidden rounded-lg"
       style={{ height: `${containerHeight}px` }}
     >
       {/* Molecular background */}
@@ -258,20 +258,6 @@ export default function DNAHelix({ course, lessons, onLessonClick }: DNAHelixPro
       
       {/* Helix backbone */}
       <HelixBackbone lessons={lessons} />
-      
-      {/* Course title */}
-      <motion.div
-        className="absolute top-8 left-1/2 transform -translate-x-1/2 z-20 text-center"
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1 }}
-      >
-        <h1 className="text-4xl font-bold text-white mb-2">{course.title}</h1>
-        <p className="text-emerald-200 text-lg">DNA Learning Sequence</p>
-        <div className="mt-4 px-4 py-2 bg-black/50 rounded-lg backdrop-blur-sm">
-          <p className="text-white text-sm">Progress: {progressPercentage.toFixed(0)}% Complete</p>
-        </div>
-      </motion.div>
       
       {/* Nucleotide pairs (lessons) */}
       {lessons.map((lesson, index) => (
