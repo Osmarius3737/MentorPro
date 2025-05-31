@@ -14,7 +14,7 @@ import CourseDetail from "@/pages/CourseDetail";
 import CoursePreview from "@/pages/CoursePreview";
 import CoursePreviewPage from "@/pages/CoursePreviewPage";
 import CourseEditor from "@/pages/CourseEditor";
-import LessonView from "@/pages/LessonView";
+import LessonViewPage from "@/pages/LessonViewPage";
 import LessonEditor from "@/pages/NewLessonEditor";
 import Dashboard from "@/pages/Dashboard";
 import MyCourses from "@/pages/MyCourses";
@@ -43,7 +43,7 @@ function App() {
               <Route path="/explore" component={CourseDiscovery} />
               <Route path="/courses/:id" component={CoursePreviewPage} />
               <Route path="/courses/:id/detail" component={CourseDetail} />
-              <Route path="/courses/:courseId/lessons/:lessonId" component={LessonView} />
+              <Route path="/courses/:courseId/lessons/:lessonId" component={LessonViewPage} />
               <Route path="/dashboard">
                 {() => (
                   <ProtectedRoute>
