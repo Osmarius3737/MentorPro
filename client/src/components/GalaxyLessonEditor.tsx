@@ -454,33 +454,33 @@ export default function GalaxyLessonEditor({
               <Tabs value={activeTab} onValueChange={setActiveTab}>
                 <TabsList className="grid w-full grid-cols-3 bg-purple-900/50 border border-purple-700">
                   <TabsTrigger value="content" className="data-[state=active]:bg-cyan-600 space-font">
-                    📝 Content
+                    📊 Mission Log
                   </TabsTrigger>
                   <TabsTrigger value="objectives" className="data-[state=active]:bg-cyan-600 space-font">
-                    🎯 Goals
+                    🎯 Objectives
                   </TabsTrigger>
                   <TabsTrigger value="settings" className="data-[state=active]:bg-cyan-600 space-font">
-                    ⚙️ Settings
+                    ⚙️ Parameters
                   </TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="content" className="mt-6 space-y-6">
                   <div>
-                    <Label className="text-purple-200 space-font mb-2 block">Lesson Title</Label>
+                    <Label className="text-purple-200 space-font mb-2 block">Mission Title</Label>
                     <Input
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      placeholder="Enter lesson title..."
+                      placeholder="Enter an epic mission title..."
                       className="bg-purple-900/30 border-cyan-500/30 text-purple-100 space-font"
                     />
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <Label className="text-purple-200 space-font">Lesson Content</Label>
+                      <Label className="text-purple-200 space-font">Mission Logs</Label>
                       <div className="flex gap-2">
                         <Button size="sm" onClick={() => addBlock('text')} className="bg-blue-600 hover:bg-blue-700 space-font">
-                          📝 Text
+                          📝 Log Entry
                         </Button>
                         <Button size="sm" onClick={() => addBlock('quiz')} className="bg-green-600 hover:bg-green-700 space-font">
                           🧠 Quiz
