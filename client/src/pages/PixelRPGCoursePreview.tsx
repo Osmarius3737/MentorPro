@@ -426,28 +426,31 @@ export default function PixelRPGCoursePreview() {
                           repeat: Infinity 
                         }}
                       >
-                        <div className="text-2xl">{courseHero.avatar.sprite}</div>
+                        <div className="relative z-20">
+                          <div className="text-3xl drop-shadow-lg">{courseHero.avatar.sprite}</div>
+                          <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-8 h-2 bg-black/40 rounded-full blur-sm"></div>
+                        </div>
                       </motion.div>
                     )}
                     </div>
 
-                    <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-                    <div>
-                      <div className="text-lg font-bold text-green-400 pixel-font">{completedQuests}</div>
-                      <div className="text-xs text-gray-400 pixel-font">Completed</div>
-                    </div>
-                    <div>
-                      <div className="text-lg font-bold text-yellow-400 pixel-font">{totalQuests - completedQuests}</div>
-                      <div className="text-xs text-gray-400 pixel-font">Remaining</div>
-                    </div>
-                    <div>
-                      <div className="text-lg font-bold text-purple-400 pixel-font">{heroLevel}</div>
-                      <div className="text-xs text-gray-400 pixel-font">Hero Level</div>
-                    </div>
-                    <div>
-                      <div className="text-lg font-bold text-blue-400 pixel-font">{heroXP}</div>
-                      <div className="text-xs text-gray-400 pixel-font">Total XP</div>
-                    </div>
+                    <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+                      <div className="text-center p-3 bg-gradient-to-br from-green-900/40 to-emerald-900/40 rounded-lg border border-green-500/30 rpg-glow-gold">
+                        <div className="text-xl font-bold text-green-400 pixel-font">{completedQuests}</div>
+                        <div className="text-xs text-green-300 pixel-font">⚔️ Completed</div>
+                      </div>
+                      <div className="text-center p-3 bg-gradient-to-br from-orange-900/40 to-yellow-900/40 rounded-lg border border-orange-500/30">
+                        <div className="text-xl font-bold text-yellow-400 pixel-font">{totalQuests - completedQuests}</div>
+                        <div className="text-xs text-yellow-300 pixel-font">🗡️ Remaining</div>
+                      </div>
+                      <div className="text-center p-3 bg-gradient-to-br from-purple-900/40 to-indigo-900/40 rounded-lg border border-purple-500/30">
+                        <div className="text-xl font-bold text-purple-400 pixel-font">{heroLevel}</div>
+                        <div className="text-xs text-purple-300 pixel-font">👑 Level</div>
+                      </div>
+                      <div className="text-center p-3 bg-gradient-to-br from-blue-900/40 to-cyan-900/40 rounded-lg border border-blue-500/30">
+                        <div className="text-xl font-bold text-blue-400 pixel-font">{heroXP}</div>
+                        <div className="text-xs text-blue-300 pixel-font">💎 Total XP</div>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
