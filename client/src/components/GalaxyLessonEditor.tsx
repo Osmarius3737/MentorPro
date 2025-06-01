@@ -38,7 +38,7 @@ interface MissionObjective {
 
 interface LessonBlock {
   id: string;
-  type: 'text' | 'image' | 'video' | 'scan' | 'experiment' | 'data-log';
+  type: 'text' | 'quiz' | 'flashcards' | 'image' | 'video';
   content: any;
 }
 
@@ -134,32 +134,27 @@ export default function GalaxyLessonEditor({
   const getDefaultBlockContent = (type: LessonBlock['type']) => {
     switch (type) {
       case 'text':
-        return { text: 'Enter your mission log entry...' };
+        return { text: 'Enter your lesson content...' };
+      case 'quiz':
+        return {
+          title: 'Quiz Question',
+          question: 'What did you learn?',
+          options: ['Option A', 'Option B', 'Option C', 'Option D'],
+          correctAnswer: 0,
+          explanation: 'Explanation of the correct answer'
+        };
+      case 'flashcards':
+        return {
+          title: 'Flashcard Set',
+          cards: [
+            { front: 'Question or term', back: 'Answer or definition' },
+            { front: 'Another question', back: 'Another answer' }
+          ]
+        };
       case 'image':
         return { url: '', alt: '', caption: '' };
       case 'video':
         return { url: '', title: '' };
-      case 'scan':
-        return {
-          title: 'Planetary Scan',
-          description: 'Analyze the target for important data',
-          scanType: 'biological',
-          stardustReward: 50
-        };
-      case 'experiment':
-        return {
-          title: 'Space Experiment',
-          description: 'Conduct research in zero gravity',
-          hypothesis: '',
-          procedure: '',
-          stardustReward: 100
-        };
-      case 'data-log':
-        return {
-          title: 'Ship\'s Data Log',
-          entries: ['Day 1: Mission commenced', 'Day 2: Entered star system'],
-          stardustReward: 25
-        };
       default:
         return {};
     }
@@ -257,85 +252,110 @@ export default function GalaxyLessonEditor({
           <Textarea
             value={block.content.text || ''}
             onChange={(e) => updateBlock(block.id, { ...block.content, text: e.target.value })}
-            placeholder="Enter mission log content..."
+            placeholder="Enter lesson content..."
             rows={6}
             className="bg-purple-900/30 border-cyan-500/30 text-purple-100 space-font"
           />
         );
 
-      case 'scan':
+      case 'quiz':
         return (
           <div className="space-y-4">
             <Input
               value={block.content.title || ''}
               onChange={(e) => updateBlock(block.id, { ...block.content, title: e.target.value })}
-              placeholder="Scan title..."
+              placeholder="Quiz title..."
               className="bg-purple-900/30 border-cyan-500/30 text-purple-100 space-font"
             />
             <Textarea
-              value={block.content.description || ''}
-              onChange={(e) => updateBlock(block.id, { ...block.content, description: e.target.value })}
-              placeholder="Scan description..."
+              value={block.content.question || ''}
+              onChange={(e) => updateBlock(block.id, { ...block.content, question: e.target.value })}
+              placeholder="Enter your question..."
               rows={3}
               className="bg-purple-900/30 border-cyan-500/30 text-purple-100 space-font"
             />
-            <div className="grid grid-cols-2 gap-4">
-              <Select
-                value={block.content.scanType || 'biological'}
-                onValueChange={(value) => updateBlock(block.id, { ...block.content, scanType: value })}
-              >
-                <SelectTrigger className="bg-purple-900/30 border-cyan-500/30 text-purple-100">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {scanTypes.map((scan) => (
-                    <SelectItem key={scan.id} value={scan.id}>
-                      {scan.icon} {scan.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Input
-                type="number"
-                value={block.content.stardustReward || 50}
-                onChange={(e) => updateBlock(block.id, { ...block.content, stardustReward: parseInt(e.target.value) })}
-                placeholder="Stardust Reward"
-                className="bg-purple-900/30 border-cyan-500/30 text-purple-100 space-font"
-              />
+            <div className="space-y-2">
+              <Label className="text-purple-200 space-font">Answer Options</Label>
+              {(block.content.options || []).map((option: string, index: number) => (
+                <div key={index} className="flex gap-2 items-center">
+                  <Input
+                    value={option}
+                    onChange={(e) => {
+                      const newOptions = [...(block.content.options || [])];
+                      newOptions[index] = e.target.value;
+                      updateBlock(block.id, { ...block.content, options: newOptions });
+                    }}
+                    placeholder={`Option ${index + 1}`}
+                    className="bg-purple-900/30 border-cyan-500/30 text-purple-100 space-font"
+                  />
+                  <input
+                    type="radio"
+                    name={`correct-${block.id}`}
+                    checked={block.content.correctAnswer === index}
+                    onChange={() => updateBlock(block.id, { ...block.content, correctAnswer: index })}
+                    className="text-cyan-400"
+                  />
+                </div>
+              ))}
             </div>
+            <Textarea
+              value={block.content.explanation || ''}
+              onChange={(e) => updateBlock(block.id, { ...block.content, explanation: e.target.value })}
+              placeholder="Explanation of the correct answer..."
+              rows={2}
+              className="bg-purple-900/30 border-cyan-500/30 text-purple-100 space-font"
+            />
           </div>
         );
 
-      case 'experiment':
+      case 'flashcards':
         return (
           <div className="space-y-4">
             <Input
               value={block.content.title || ''}
               onChange={(e) => updateBlock(block.id, { ...block.content, title: e.target.value })}
-              placeholder="Experiment title..."
+              placeholder="Flashcard set title..."
               className="bg-purple-900/30 border-cyan-500/30 text-purple-100 space-font"
             />
-            <Textarea
-              value={block.content.description || ''}
-              onChange={(e) => updateBlock(block.id, { ...block.content, description: e.target.value })}
-              placeholder="Experiment description..."
-              rows={2}
-              className="bg-purple-900/30 border-cyan-500/30 text-purple-100 space-font"
-            />
-            <Textarea
-              value={block.content.hypothesis || ''}
-              onChange={(e) => updateBlock(block.id, { ...block.content, hypothesis: e.target.value })}
-              placeholder="Hypothesis..."
-              rows={2}
-              className="bg-purple-900/30 border-cyan-500/30 text-purple-100 space-font"
-            />
-            <Input
-              type="number"
-              value={block.content.stardustReward || 100}
-              onChange={(e) => updateBlock(block.id, { ...block.content, stardustReward: parseInt(e.target.value) })}
-              placeholder="Stardust Reward"
-              className="bg-purple-900/30 border-cyan-500/30 text-purple-100 space-font w-32"
-            />
+            <div className="space-y-3">
+              <Label className="text-purple-200 space-font">Flashcards</Label>
+              {(block.content.cards || []).map((card: any, index: number) => (
+                <div key={index} className="grid grid-cols-2 gap-2">
+                  <Input
+                    value={card.front || ''}
+                    onChange={(e) => {
+                      const newCards = [...(block.content.cards || [])];
+                      newCards[index] = { ...newCards[index], front: e.target.value };
+                      updateBlock(block.id, { ...block.content, cards: newCards });
+                    }}
+                    placeholder="Front (Question/Term)"
+                    className="bg-purple-900/30 border-cyan-500/30 text-purple-100 space-font"
+                  />
+                  <Input
+                    value={card.back || ''}
+                    onChange={(e) => {
+                      const newCards = [...(block.content.cards || [])];
+                      newCards[index] = { ...newCards[index], back: e.target.value };
+                      updateBlock(block.id, { ...block.content, cards: newCards });
+                    }}
+                    placeholder="Back (Answer/Definition)"
+                    className="bg-purple-900/30 border-cyan-500/30 text-purple-100 space-font"
+                  />
+                </div>
+              ))}
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  const newCards = [...(block.content.cards || []), { front: '', back: '' }];
+                  updateBlock(block.id, { ...block.content, cards: newCards });
+                }}
+                className="bg-cyan-600 hover:bg-cyan-700 space-font"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add Card
+              </Button>
+            </div>
           </div>
         );
 
@@ -434,39 +454,39 @@ export default function GalaxyLessonEditor({
               <Tabs value={activeTab} onValueChange={setActiveTab}>
                 <TabsList className="grid w-full grid-cols-3 bg-purple-900/50 border border-purple-700">
                   <TabsTrigger value="content" className="data-[state=active]:bg-cyan-600 space-font">
-                    📊 Mission Log
+                    📝 Content
                   </TabsTrigger>
                   <TabsTrigger value="objectives" className="data-[state=active]:bg-cyan-600 space-font">
-                    🎯 Objectives
+                    🎯 Goals
                   </TabsTrigger>
                   <TabsTrigger value="settings" className="data-[state=active]:bg-cyan-600 space-font">
-                    ⚙️ Parameters
+                    ⚙️ Settings
                   </TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="content" className="mt-6 space-y-6">
                   <div>
-                    <Label className="text-purple-200 space-font mb-2 block">Mission Title</Label>
+                    <Label className="text-purple-200 space-font mb-2 block">Lesson Title</Label>
                     <Input
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      placeholder="Enter an epic mission title..."
+                      placeholder="Enter lesson title..."
                       className="bg-purple-900/30 border-cyan-500/30 text-purple-100 space-font"
                     />
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <Label className="text-purple-200 space-font">Mission Logs</Label>
+                      <Label className="text-purple-200 space-font">Lesson Content</Label>
                       <div className="flex gap-2">
                         <Button size="sm" onClick={() => addBlock('text')} className="bg-blue-600 hover:bg-blue-700 space-font">
-                          📝 Log Entry
+                          📝 Text
                         </Button>
-                        <Button size="sm" onClick={() => addBlock('scan')} className="bg-green-600 hover:bg-green-700 space-font">
-                          🔍 Scan
+                        <Button size="sm" onClick={() => addBlock('quiz')} className="bg-green-600 hover:bg-green-700 space-font">
+                          🧠 Quiz
                         </Button>
-                        <Button size="sm" onClick={() => addBlock('experiment')} className="bg-red-600 hover:bg-red-700 space-font">
-                          🧪 Experiment
+                        <Button size="sm" onClick={() => addBlock('flashcards')} className="bg-red-600 hover:bg-red-700 space-font">
+                          💫 Flashcards
                         </Button>
                       </div>
                     </div>
