@@ -274,49 +274,21 @@ export default function DNACourseEditor({
             </Button>
           </div>
 
-          {/* Gene Sequence Selection */}
-          <Card className="mb-6 bg-black/40 border-emerald-500/30 backdrop-blur-sm">
-            <CardHeader>
-              <CardTitle className="text-emerald-400 bio-font">🧬 Choose Research Focus</CardTitle>
-              <p className="text-teal-200 text-sm">Select the molecular structure for your lessons</p>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {geneSequences.slice(0, 6).map((sequence) => (
-                  <motion.div
-                    key={sequence.id}
-                    className="p-4 rounded-lg border border-teal-500/30 bg-gradient-to-r from-teal-900/20 to-emerald-900/20 hover:border-emerald-400/50 transition-all cursor-pointer"
-                    whileHover={{ scale: 1.02 }}
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="text-2xl">{sequence.icon}</span>
-                      <div>
-                        <h3 className="text-emerald-300 bio-font font-bold text-sm">{sequence.name}</h3>
-                        <p className="text-teal-200 text-xs">{sequence.description}</p>
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+
 
           {/* Main Editor */}
           <Card className="bg-black/40 border-emerald-500/30 backdrop-blur-sm">
             <CardContent className="p-6">
               <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-4 bg-teal-900/50 border border-teal-700">
+                <TabsList className="grid w-full grid-cols-3 bg-teal-900/50 border border-teal-700">
                   <TabsTrigger value="details" className="data-[state=active]:bg-emerald-600 bio-font">
-                    📊 Research Brief
+                    📊 Course Info
                   </TabsTrigger>
                   <TabsTrigger value="lessons" className="data-[state=active]:bg-emerald-600 bio-font">
-                    🔬 Lab Experiments
+                    🧬 Content
                   </TabsTrigger>
                   <TabsTrigger value="ai-generator" className="data-[state=active]:bg-emerald-600 bio-font">
-                    🧬 AI Lab Assistant
-                  </TabsTrigger>
-                  <TabsTrigger value="settings" className="data-[state=active]:bg-emerald-600 bio-font">
-                    ⚙️ Lab Equipment
+                    🤖 AI Helper
                   </TabsTrigger>
                 </TabsList>
 
