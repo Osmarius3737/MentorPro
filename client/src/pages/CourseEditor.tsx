@@ -20,7 +20,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import LessonThemeSelector, { LessonThemeType } from '@/components/LessonThemeSelector';
 import PixelRPGCourseEditor from '@/components/PixelRPGCourseEditor';
-import PixelRPGLessonEditor from '@/components/PixelRPGLessonEditor';
+import GalaxyCourseEditor from '@/components/GalaxyCourseEditor';
+import DNACourseEditor from '@/components/DNACourseEditor';
 import { 
   AlertCircle, 
   Plus, 
@@ -242,6 +243,66 @@ const CourseEditor = () => {
       }
     }
   }, [isCreating, currentCourse, user, navigate, toast]);
+
+  // Show themed editor if editing a course with a specific theme
+  if (isEditing && currentCourse && currentCourse.lessonTheme && currentCourse.lessonTheme !== 'standard') {
+    const handleEditLesson = (lessonId: number) => {
+      navigate(`/courses/${courseId}/edit-lesson/${lessonId}`);
+    };
+
+    const handleCreateLesson = () => {
+      navigate(`/courses/${courseId}/edit-lesson`);
+    };
+
+    const handleSave = (savedCourse: any) => {
+      navigate(`/courses/${savedCourse.id}`);
+    };
+
+    const handleCancel = () => {
+      navigate(`/courses/${courseId}`);
+    };
+
+    switch (currentCourse.lessonTheme) {
+      case 'pixel-rpg':
+        return (
+          <PixelRPGCourseEditor
+            course={currentCourse}
+            lessons={currentLessons || []}
+            categories={categories || []}
+            onSave={handleSave}
+            onCancel={handleCancel}
+            onEditLesson={handleEditLesson}
+            onCreateLesson={handleCreateLesson}
+          />
+        );
+      
+      case 'galaxy':
+        return (
+          <GalaxyCourseEditor
+            course={currentCourse}
+            lessons={currentLessons || []}
+            categories={categories || []}
+            onSave={handleSave}
+            onCancel={handleCancel}
+            onEditLesson={handleEditLesson}
+            onCreateLesson={handleCreateLesson}
+          />
+        );
+      
+      case 'dna':
+        return (
+          <DNACourseEditor
+            course={currentCourse}
+            lessons={currentLessons || []}
+            categories={categories || []}
+            onSave={handleSave}
+            onCancel={handleCancel}
+            onEditLesson={handleEditLesson}
+            onCreateLesson={handleCreateLesson}
+          />
+        );
+    }
+  }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
