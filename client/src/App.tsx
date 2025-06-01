@@ -28,6 +28,7 @@ import PixelRPGLessonView from "@/pages/PixelRPGLessonView";
 import CourseEditor from "@/pages/CourseEditor";
 import LessonViewPage from "@/pages/LessonViewPage";
 import LessonEditor from "@/pages/NewLessonEditor";
+import SimpleLessonEditor from "@/pages/SimpleLessonEditor";
 import CreateCourse from "@/pages/CreateCourse";
 import CreateLesson from "@/pages/CreateLesson";
 import Dashboard from "@/pages/Dashboard";
@@ -99,7 +100,7 @@ function App() {
               <Route path="/courses/:courseId/edit-lesson/:lessonId?">
                 {(params) => (
                   <ProtectedRoute>
-                    <CreateLesson />
+                    <SimpleLessonEditor />
                   </ProtectedRoute>
                 )}
               </Route>
