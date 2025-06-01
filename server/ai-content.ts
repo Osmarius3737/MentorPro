@@ -9,6 +9,20 @@ const openai = new OpenAI({
 // Use a model that's more likely to be available in the API quota
 const MODEL = "gpt-3.5-turbo";
 
+// Helper function to get theme context descriptions
+function getThemeContext(theme: string): string {
+  switch (theme) {
+    case 'pixel-rpg':
+      return 'Fantasy RPG adventure with heroes, quests, XP rewards, and magical elements';
+    case 'galaxy':
+      return 'Space exploration with missions, star systems, cosmic discoveries, and scientific research';
+    case 'dna':
+      return 'Molecular biology research with lab experiments, gene analysis, and scientific discovery';
+    default:
+      return 'Traditional educational format with clear objectives and structured learning';
+  }
+}
+
 interface ContentGenerationRequest {
   prompt: string;
   contentType: 'text' | 'quiz' | 'code' | 'flashcards' | 'lesson';
@@ -78,7 +92,39 @@ export async function generateContent(req: Request, res: Response) {
         1. Front side (question/term)
         2. Back side (answer/definition)
         
-        Format your response as a JSON object with a 'cards' array.`;
+        Format your response as a JSON array of flashcard objects.`;
+        responseFormat = true;
+        break;
+
+      case 'lesson':
+        const theme = options.theme || 'standard';
+        const themeContext = getThemeContext(theme);
+        systemPrompt = `You are an expert educational content creator specializing in ${theme} themed learning experiences. 
+        
+        Theme Context: ${themeContext}
+        Template: ${options.template}
+        Structure: ${options.structure}
+        Difficulty: ${options.complexity || 'intermediate'}
+        Duration: ${options.duration || 15} minutes
+        
+        Create a complete themed lesson that includes:
+        1. An engaging lesson title
+        2. A compelling description that fits the theme
+        3. 3-5 clear learning objectives
+        4. Structured lesson blocks with themed activities
+        5. Assessment opportunities
+        6. Estimated completion time
+        
+        Make the content immersive and aligned with the ${theme} theme while maintaining educational value.
+        
+        Return your response as a JSON object with the structure:
+        {
+          "title": "lesson title",
+          "description": "lesson description", 
+          "objectives": ["objective1", "objective2", ...],
+          "blocks": [{"type": "activity", "content": "...", "xpReward": 10}],
+          "estimatedTime": "15 minutes"
+        }`;
         responseFormat = true;
         break;
 
