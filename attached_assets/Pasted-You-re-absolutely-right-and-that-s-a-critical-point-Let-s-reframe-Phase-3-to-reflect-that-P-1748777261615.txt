@@ -1,0 +1,136 @@
+You're absolutely right — and that's a critical point. Let’s reframe **Phase 3** to reflect that **Pixel RPG in Mentor** is a **universal learning adventure system**, not just for coding.
+
+Here's the **updated and more inclusive description of Phase 3**, covering **all types of courses**, not just programming:
+
+---
+
+# 🌍 **Phase 3: World Map, Biomes & Multiplayer Foundations**
+
+**Transforming Learning Paths into Adventure Worlds — for *any* subject**
+
+---
+
+## 🎯 **Main Goal:**
+
+Turn any course — whether it's **biology**, **history**, **languages**, or **math** — into an **explorable RPG world**, with themed **biomes**, **quests**, and early **social features** like **guilds** and **co-op tasks**.
+
+---
+
+## 🧭 1. **The World Map = Your Learning Journey**
+
+* Each **course** has its own **pixel-art world map**.
+* The world is split into **zones** (biomes), each corresponding to:
+
+  * A topic/chapter/module from the course.
+  * A visual & thematic environment.
+
+### 🗺️ Example Biomes (Multi-subject Ready):
+
+| Biome Name            | Represents             | Subject Examples           |
+| --------------------- | ---------------------- | -------------------------- |
+| Forest of Foundations | Core intro knowledge   | Science, Math, Grammar     |
+| Caverns of Doubt      | Common misconceptions  | Biology, Philosophy        |
+| Hills of History      | Timeline or chronology | History, Art, Medicine     |
+| Sky Islands of Theory | Abstract thinking      | Physics, Math, Logic       |
+| Swamp of Mistakes     | Common errors          | Coding, Grammar, Chemistry |
+| Tower of Wisdom       | Final test/review      | Any subject final exam     |
+
+> You can define your own zones when creating a course. Each is a **narrative wrapper** around your lesson.
+
+---
+
+## ✨ 2. **How Biomes Work**
+
+* Biomes are **visually distinct** and **progressively unlocked**:
+
+  * Example: After finishing 4 lessons in the “Forest of Foundations,” a bridge appears to the next biome.
+* Teachers/course creators can **add lore, items, or enemies** to each zone, themed to the subject.
+
+---
+
+## 🛡️ 3. **Social Layer: Guilds & Co-op Quests**
+
+### 🏘️ Guilds:
+
+* Students can create or join guilds (study groups).
+* Each guild gets:
+
+  * A name, icon, motto
+  * A shared space for tracking progress
+  * **Shared goals**, like "Complete 50 questions this week"
+
+### 🤝 Team Quests:
+
+* Missions that require group effort.
+* Example:
+
+  * “Gather 100 Knowledge Shards (points from quizzes) across your guild”
+  * “Everyone completes a review battle before Friday”
+
+> Works for **both casual learners and classroom use.**
+
+---
+
+## ⚔️ 4. **Optional PvP: Friendly Learning Duels**
+
+* Students can **challenge each other** to:
+
+  * Quiz battles
+  * Timed challenge rounds
+  * Rapid recall duels
+
+* Leaderboards can exist per zone/biome, course, or globally.
+
+---
+
+## 🎲 5. **Dynamic Map Events**
+
+* Random or time-limited events spawn in different zones:
+
+  * **Mentor’s Portal** – Unlocks a surprise mini-lesson
+  * **Puzzle Gate** – Solving unlocks bonus XP
+  * **Wisdom Chest** – Hidden loot after hard tasks
+
+> These create surprise, variety, and motivation.
+
+---
+
+## 💡 6. **Visual & Gameplay Enhancements**
+
+* Player avatar moves through the world
+* Map zooms in/out as you explore
+* NPCs or floating "Lore Scrolls" can give fun facts or context
+* Pixel creatures or quiz bosses can be tied to specific knowledge (like an “Algebra Golem” or “Photosynthesis Slime”)
+
+---
+
+## ✅ MVP Checklist
+
+| Feature             | Description                              | Status |
+| ------------------- | ---------------------------------------- | ------ |
+| World Map Generator | Converts course structure into RPG zones | ☐      |
+| Themed Biomes       | Linked to course modules                 | ☐      |
+| Guild System        | Join/create groups                       | ☐      |
+| Shared Objectives   | Guild quests and co-op goals             | ☐      |
+| PvP Challenges      | Optional learning duels                  | ☐      |
+| Dynamic Events      | Randomized or scheduled challenges       | ☐      |
+| Lore Tools          | Let teachers add narrative flavor        | ☐      |
+
+---
+
+## 📦 After Phase 3: What This Enables
+
+* **Narrative-driven learning** for *any subject*
+* **Motivated group study**
+* A **modular world engine** for creators (teachers, power users)
+* Ready for later expansions: live events, AI mentors, trading systems, etc.
+
+---
+
+Let me know if you’d like:
+
+* JSON schema for course → biome structure
+* A sample world map template for a subject like history or language learning
+* UX mockups for guild features or map events
+
+We can tailor every biome, quest, and encounter to your platform’s needs.
