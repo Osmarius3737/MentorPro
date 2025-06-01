@@ -695,10 +695,28 @@ export default function DNALessonEditor({
                           <div className="flex gap-3">
                             <Button 
                               onClick={() => {
+                                let formattedContent = generatedContent.content;
+                                
+                                // Format content based on type
+                                if (generatedContent.type === 'text') {
+                                  formattedContent = { 
+                                    text: typeof generatedContent.content === 'string' 
+                                      ? generatedContent.content 
+                                      : JSON.stringify(generatedContent.content)
+                                  };
+                                } else if (generatedContent.type === 'flashcards') {
+                                  formattedContent = {
+                                    title: 'AI Generated Flashcards',
+                                    cards: generatedContent.content.cards || generatedContent.content
+                                  };
+                                } else if (generatedContent.type === 'quiz') {
+                                  formattedContent = generatedContent.content[0] || generatedContent.content;
+                                }
+                                
                                 const newBlock: LessonBlock = {
                                   id: Date.now().toString(),
                                   type: generatedContent.type as LessonBlock['type'],
-                                  content: generatedContent.content
+                                  content: formattedContent
                                 };
                                 setBlocks([...blocks, newBlock]);
                                 setShowPreview(false);
