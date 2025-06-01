@@ -17,6 +17,9 @@ import GalaxyCoursePreview from "@/pages/GalaxyCoursePreview";
 import GalaxyLessonView from "@/pages/GalaxyLessonView";
 import DNACoursePreview from "@/pages/DNACoursePreview";
 import DNALessonView from "@/pages/DNALessonView";
+import DNALabNotes from "@/pages/DNALabNotes";
+import DNAGenomeDashboard from "@/pages/DNAGenomeDashboard";
+import DNACreateExperiment from "@/pages/DNACreateExperiment";
 import CourseEditor from "@/pages/CourseEditor";
 import LessonViewPage from "@/pages/LessonViewPage";
 import LessonEditor from "@/pages/NewLessonEditor";
@@ -48,6 +51,9 @@ function App() {
               <Route path="/galaxy-lesson/:lessonId" component={GalaxyLessonView} />
               <Route path="/dna/:courseId" component={DNACoursePreview} />
               <Route path="/dna-lesson/:lessonId" component={DNALessonView} />
+              <Route path="/dna/:courseId/notes" component={DNALabNotes} />
+              <Route path="/dna/:courseId/genome" component={DNAGenomeDashboard} />
+              <Route path="/dna/:courseId/experiment" component={DNACreateExperiment} />
               <Route path="/courses/:id/detail" component={CourseDetail} />
               <Route path="/courses/:courseId/lessons/:lessonId" component={LessonViewPage} />
               <Route path="/dashboard">
