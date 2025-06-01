@@ -636,9 +636,9 @@ export default function DNALessonEditor({
                               <SelectValue placeholder="Select content type" />
                             </SelectTrigger>
                             <SelectContent className="bg-slate-800 border-emerald-500/30">
-                              <SelectItem value="text" className="text-emerald-100 bio-font">📝 Educational Text</SelectItem>
-                              <SelectItem value="quiz" className="text-emerald-100 bio-font">🧠 Knowledge Quiz</SelectItem>
-                              <SelectItem value="flashcards" className="text-emerald-100 bio-font">🧬 Memory Cards</SelectItem>
+                              <SelectItem value="text" className="text-emerald-100 bio-font">📝 Educational Text (Text Content)</SelectItem>
+                              <SelectItem value="quiz" className="text-emerald-100 bio-font">🧠 Knowledge Quiz (Quiz Questions)</SelectItem>
+                              <SelectItem value="flashcards" className="text-emerald-100 bio-font">🧬 Memory Cards (Flashcards)</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
