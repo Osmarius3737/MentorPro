@@ -1,0 +1,61 @@
+
+🧬 Section-by-Section Breakdown & Suggestions
+
+🔬 1. Choose Research Focus
+“Select the molecular structure for your lessons”
+Purpose:
+
+This functions as a lesson structure template selector. Each molecule (e.g., Alpha Helix, Genome Assembly) represents a different way of organizing or delivering content.
+
+✅ Should Do:
+
+Define a structural template for how the lesson unfolds.
+Automatically determine:
+The number of subtopics/steps
+Type of interactive elements (e.g. quizzes, animations, puzzles)
+Optional narrative framing (e.g. enzyme = catalytic learning path)
+Store this choice in course metadata.
+🧠 Suggestions to Add:
+
+Tooltips or hover previews for each structure type (e.g. "Alpha Helix → 3-step linear module with a quiz boss").
+Option to preview what the structure looks like in a mock flowchart.
+Allow custom naming or theming for advanced creators.
+Possibly let AI recommend a structure based on course description.
+📋 2. Research Brief Tab
+This is the core setup form for the lesson unit.
+
+✅ Should Do:
+
+Field	Function
+Research Title	Name of the lesson unit or quest
+Research Abstract	A short description or intro for learners
+Research Field	The subject domain (biology, business, physics, etc.) — should connect to tags/categories
+Grant Funding	Could be a symbolic or functional mechanic (XP boost? unlock more modules?)
+Research Duration	Time estimate or number of sessions this unit will take
+
+🧠 Suggestions to Add:
+
+Grant Funding: Tie it to in-game effects:
+More funding = unlock bonus content/lab gear/faster character growth.
+Research Duration: Auto-calculate or suggest based on the number of tasks added.
+Add a field for:
+Learning Objectives (e.g. “Students will understand X and apply Y”)
+Keywords/Tags (helps with searchability)
+Possibly add AI autofill suggestions based on previous inputs.
+⚗️ 3. Lab Experiments Tab (currently grayed out)
+✅ Should Do:
+
+Add lesson steps like:
+Tasks (text-based)
+Quizzes
+Simulations or minigames
+Reflection prompts
+Possibly modeled as experiments, with:
+Hypothesis → Method → Results format
+Associated XP, loot, or progress reward
+Connect back to the “Research Focus” structure (e.g., Beta Sheet = branching logic)
+🧠 Suggestions to Add:
+
+Drag-and-drop builder for lesson components
+Option to test run the lesson from learner’s view
+Mini-icons to denote challenge type: 💬 (discussion), ❓ (quiz), 🧠 (boss), etc.

@@ -9,10 +9,11 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
-import { Save, ArrowLeft, Plus, Edit, Trash2, GripVertical, Crown, Star } from 'lucide-react';
+import { Save, ArrowLeft, Plus, Edit, Trash2, GripVertical, Crown, Star, Sparkles } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
+import AIContentGenerator from './AIContentGenerator';
 
 interface Course {
   id?: number;

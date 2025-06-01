@@ -9,10 +9,11 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
-import { Save, ArrowLeft, Plus, Edit, Trash2, GripVertical, Microscope, Dna } from 'lucide-react';
+import { Save, ArrowLeft, Plus, Edit, Trash2, GripVertical, Microscope, Dna, Sparkles } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
+import AIContentGenerator from './AIContentGenerator';
 
 interface Course {
   id?: number;
@@ -304,12 +305,15 @@ export default function DNACourseEditor({
           <Card className="bg-black/40 border-emerald-500/30 backdrop-blur-sm">
             <CardContent className="p-6">
               <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-3 bg-teal-900/50 border border-teal-700">
+                <TabsList className="grid w-full grid-cols-4 bg-teal-900/50 border border-teal-700">
                   <TabsTrigger value="details" className="data-[state=active]:bg-emerald-600 bio-font">
                     📊 Research Brief
                   </TabsTrigger>
                   <TabsTrigger value="lessons" className="data-[state=active]:bg-emerald-600 bio-font">
                     🔬 Lab Experiments
+                  </TabsTrigger>
+                  <TabsTrigger value="ai-generator" className="data-[state=active]:bg-emerald-600 bio-font">
+                    🧬 AI Lab Assistant
                   </TabsTrigger>
                   <TabsTrigger value="settings" className="data-[state=active]:bg-emerald-600 bio-font">
                     ⚙️ Lab Equipment
@@ -481,6 +485,24 @@ export default function DNACourseEditor({
                       </div>
                     )}
                   </div>
+                </TabsContent>
+
+                <TabsContent value="ai-generator" className="mt-6">
+                  <AIContentGenerator
+                    theme="dna"
+                    context={{
+                      courseTitle: formData.title,
+                      selectedStructure: selectedGeneSequence
+                    }}
+                    onContentGenerated={(content) => {
+                      // Handle the generated content - could auto-create a lesson or provide suggestions
+                      console.log('Generated content:', content);
+                      toast({
+                        title: "Lab Assistant Ready",
+                        description: "Your AI-generated experiment content is ready to use.",
+                      });
+                    }}
+                  />
                 </TabsContent>
 
                 <TabsContent value="settings" className="mt-6">
