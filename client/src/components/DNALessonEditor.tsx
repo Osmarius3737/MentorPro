@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Save, ArrowLeft, Eye, Plus, Trash2, Microscope, Dna } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
+import AIContentGenerator from '@/components/AIContentGenerator';
 
 interface Lesson {
   id?: number;
@@ -38,7 +39,7 @@ interface ResearchObjective {
 
 interface LessonBlock {
   id: string;
-  type: 'text' | 'image' | 'video' | 'sequence' | 'reaction' | 'analysis';
+  type: 'text' | 'quiz' | 'flashcards' | 'image' | 'video';
   content: any;
 }
 
@@ -135,32 +136,26 @@ export default function DNALessonEditor({
     switch (type) {
       case 'text':
         return { text: 'Enter your research notes...' };
+      case 'quiz':
+        return {
+          title: 'Quiz Question',
+          question: 'What did you learn?',
+          options: ['Option A', 'Option B', 'Option C', 'Option D'],
+          correctAnswer: 0,
+          explanation: 'Explanation of the correct answer'
+        };
+      case 'flashcards':
+        return {
+          title: 'Flashcard Set',
+          cards: [
+            { front: 'Question or term', back: 'Answer or definition' },
+            { front: 'Another question', back: 'Another answer' }
+          ]
+        };
       case 'image':
         return { url: '', alt: '', caption: '' };
       case 'video':
         return { url: '', title: '' };
-      case 'sequence':
-        return {
-          title: 'DNA Sequence Analysis',
-          sequence: 'ATGCGATCGTAGC',
-          description: 'Analyze this genetic sequence',
-          nucleotideReward: 75
-        };
-      case 'reaction':
-        return {
-          title: 'Biochemical Reaction',
-          reactants: ['Substrate A', 'Enzyme B'],
-          products: ['Product C'],
-          description: 'Study this molecular reaction',
-          nucleotideReward: 100
-        };
-      case 'analysis':
-        return {
-          title: 'Data Analysis',
-          dataset: 'Gene expression data',
-          methodology: 'Statistical analysis',
-          nucleotideReward: 50
-        };
       default:
         return {};
     }
@@ -264,97 +259,104 @@ export default function DNALessonEditor({
           />
         );
 
-      case 'sequence':
+      case 'quiz':
         return (
           <div className="space-y-4">
             <Input
               value={block.content.title || ''}
               onChange={(e) => updateBlock(block.id, { ...block.content, title: e.target.value })}
-              placeholder="Sequence analysis title..."
+              placeholder="Quiz title..."
               className="bg-teal-900/30 border-emerald-500/30 text-teal-100 bio-font"
             />
-            <Input
-              value={block.content.sequence || ''}
-              onChange={(e) => updateBlock(block.id, { ...block.content, sequence: e.target.value })}
-              placeholder="DNA sequence (e.g., ATGCGATCG)..."
-              className="bg-teal-900/30 border-emerald-500/30 text-teal-100 bio-font font-mono"
-            />
             <Textarea
-              value={block.content.description || ''}
-              onChange={(e) => updateBlock(block.id, { ...block.content, description: e.target.value })}
-              placeholder="Analysis description..."
+              value={block.content.question || ''}
+              onChange={(e) => updateBlock(block.id, { ...block.content, question: e.target.value })}
+              placeholder="Enter your question..."
               rows={3}
               className="bg-teal-900/30 border-emerald-500/30 text-teal-100 bio-font"
             />
-            <Input
-              type="number"
-              value={block.content.nucleotideReward || 75}
-              onChange={(e) => updateBlock(block.id, { ...block.content, nucleotideReward: parseInt(e.target.value) })}
-              placeholder="Nucleotide Reward"
-              className="bg-teal-900/30 border-emerald-500/30 text-teal-100 bio-font w-40"
+            <div className="space-y-2">
+              <Label className="text-teal-200 bio-font">Answer Options</Label>
+              {(block.content.options || []).map((option: string, index: number) => (
+                <div key={index} className="flex gap-2 items-center">
+                  <Input
+                    value={option}
+                    onChange={(e) => {
+                      const newOptions = [...(block.content.options || [])];
+                      newOptions[index] = e.target.value;
+                      updateBlock(block.id, { ...block.content, options: newOptions });
+                    }}
+                    placeholder={`Option ${index + 1}`}
+                    className="bg-teal-900/30 border-emerald-500/30 text-teal-100 bio-font"
+                  />
+                  <input
+                    type="radio"
+                    name={`correct-${block.id}`}
+                    checked={block.content.correctAnswer === index}
+                    onChange={() => updateBlock(block.id, { ...block.content, correctAnswer: index })}
+                    className="text-emerald-400"
+                  />
+                </div>
+              ))}
+            </div>
+            <Textarea
+              value={block.content.explanation || ''}
+              onChange={(e) => updateBlock(block.id, { ...block.content, explanation: e.target.value })}
+              placeholder="Explanation of the correct answer..."
+              rows={2}
+              className="bg-teal-900/30 border-emerald-500/30 text-teal-100 bio-font"
             />
           </div>
         );
 
-      case 'reaction':
+      case 'flashcards':
         return (
           <div className="space-y-4">
             <Input
               value={block.content.title || ''}
               onChange={(e) => updateBlock(block.id, { ...block.content, title: e.target.value })}
-              placeholder="Reaction title..."
+              placeholder="Flashcard set title..."
               className="bg-teal-900/30 border-emerald-500/30 text-teal-100 bio-font"
             />
-            <Input
-              value={block.content.reactants?.join(', ') || ''}
-              onChange={(e) => updateBlock(block.id, { ...block.content, reactants: e.target.value.split(', ') })}
-              placeholder="Reactants (comma separated)..."
-              className="bg-teal-900/30 border-emerald-500/30 text-teal-100 bio-font"
-            />
-            <Input
-              value={block.content.products?.join(', ') || ''}
-              onChange={(e) => updateBlock(block.id, { ...block.content, products: e.target.value.split(', ') })}
-              placeholder="Products (comma separated)..."
-              className="bg-teal-900/30 border-emerald-500/30 text-teal-100 bio-font"
-            />
-            <Input
-              type="number"
-              value={block.content.nucleotideReward || 100}
-              onChange={(e) => updateBlock(block.id, { ...block.content, nucleotideReward: parseInt(e.target.value) })}
-              placeholder="Nucleotide Reward"
-              className="bg-teal-900/30 border-emerald-500/30 text-teal-100 bio-font w-40"
-            />
-          </div>
-        );
-
-      case 'analysis':
-        return (
-          <div className="space-y-4">
-            <Input
-              value={block.content.title || ''}
-              onChange={(e) => updateBlock(block.id, { ...block.content, title: e.target.value })}
-              placeholder="Analysis title..."
-              className="bg-teal-900/30 border-emerald-500/30 text-teal-100 bio-font"
-            />
-            <Input
-              value={block.content.dataset || ''}
-              onChange={(e) => updateBlock(block.id, { ...block.content, dataset: e.target.value })}
-              placeholder="Dataset description..."
-              className="bg-teal-900/30 border-emerald-500/30 text-teal-100 bio-font"
-            />
-            <Input
-              value={block.content.methodology || ''}
-              onChange={(e) => updateBlock(block.id, { ...block.content, methodology: e.target.value })}
-              placeholder="Analysis methodology..."
-              className="bg-teal-900/30 border-emerald-500/30 text-teal-100 bio-font"
-            />
-            <Input
-              type="number"
-              value={block.content.nucleotideReward || 50}
-              onChange={(e) => updateBlock(block.id, { ...block.content, nucleotideReward: parseInt(e.target.value) })}
-              placeholder="Nucleotide Reward"
-              className="bg-teal-900/30 border-emerald-500/30 text-teal-100 bio-font w-40"
-            />
+            <div className="space-y-3">
+              <Label className="text-teal-200 bio-font">Flashcards</Label>
+              {(block.content.cards || []).map((card: any, index: number) => (
+                <div key={index} className="grid grid-cols-2 gap-2">
+                  <Input
+                    value={card.front || ''}
+                    onChange={(e) => {
+                      const newCards = [...(block.content.cards || [])];
+                      newCards[index] = { ...newCards[index], front: e.target.value };
+                      updateBlock(block.id, { ...block.content, cards: newCards });
+                    }}
+                    placeholder="Front (Question/Term)"
+                    className="bg-teal-900/30 border-emerald-500/30 text-teal-100 bio-font"
+                  />
+                  <Input
+                    value={card.back || ''}
+                    onChange={(e) => {
+                      const newCards = [...(block.content.cards || [])];
+                      newCards[index] = { ...newCards[index], back: e.target.value };
+                      updateBlock(block.id, { ...block.content, cards: newCards });
+                    }}
+                    placeholder="Back (Answer/Definition)"
+                    className="bg-teal-900/30 border-emerald-500/30 text-teal-100 bio-font"
+                  />
+                </div>
+              ))}
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  const newCards = [...(block.content.cards || []), { front: '', back: '' }];
+                  updateBlock(block.id, { ...block.content, cards: newCards });
+                }}
+                className="bg-emerald-600 hover:bg-emerald-700 bio-font"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add Card
+              </Button>
+            </div>
           </div>
         );
 
@@ -451,12 +453,15 @@ export default function DNALessonEditor({
             </CardHeader>
             <CardContent>
               <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-3 bg-teal-900/50 border border-teal-700">
+                <TabsList className="grid w-full grid-cols-4 bg-teal-900/50 border border-teal-700">
                   <TabsTrigger value="content" className="data-[state=active]:bg-emerald-600 bio-font">
                     📊 Lab Notes
                   </TabsTrigger>
                   <TabsTrigger value="objectives" className="data-[state=active]:bg-emerald-600 bio-font">
                     🎯 Objectives
+                  </TabsTrigger>
+                  <TabsTrigger value="ai-helper" className="data-[state=active]:bg-emerald-600 bio-font">
+                    🧬 AI Helper
                   </TabsTrigger>
                   <TabsTrigger value="settings" className="data-[state=active]:bg-emerald-600 bio-font">
                     ⚙️ Parameters
@@ -481,14 +486,11 @@ export default function DNALessonEditor({
                         <Button size="sm" onClick={() => addBlock('text')} className="bg-blue-600 hover:bg-blue-700 bio-font">
                           📝 Notes
                         </Button>
-                        <Button size="sm" onClick={() => addBlock('sequence')} className="bg-green-600 hover:bg-green-700 bio-font">
-                          🧬 Sequence
+                        <Button size="sm" onClick={() => addBlock('quiz')} className="bg-green-600 hover:bg-green-700 bio-font">
+                          🧠 Quiz
                         </Button>
-                        <Button size="sm" onClick={() => addBlock('reaction')} className="bg-red-600 hover:bg-red-700 bio-font">
-                          ⚗️ Reaction
-                        </Button>
-                        <Button size="sm" onClick={() => addBlock('analysis')} className="bg-purple-600 hover:bg-purple-700 bio-font">
-                          📊 Analysis
+                        <Button size="sm" onClick={() => addBlock('flashcards')} className="bg-red-600 hover:bg-red-700 bio-font">
+                          🧬 Flashcards
                         </Button>
                       </div>
                     </div>
@@ -573,6 +575,21 @@ export default function DNALessonEditor({
                       </Card>
                     ))}
                   </div>
+                </TabsContent>
+
+                <TabsContent value="ai-helper" className="mt-6">
+                  <AIContentGenerator
+                    theme="dna"
+                    context={{
+                      courseTitle: 'DNA Research Course',
+                      lessonTitle: title,
+                      selectedStructure: selectedGeneSequence
+                    }}
+                    onContentGenerated={(content) => {
+                      console.log('Generated content:', content);
+                      // Handle generated content integration
+                    }}
+                  />
                 </TabsContent>
 
                 <TabsContent value="settings" className="mt-6">
