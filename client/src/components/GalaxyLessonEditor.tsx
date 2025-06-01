@@ -127,9 +127,14 @@ export default function GalaxyLessonEditor({
   const selectedStarData = starSystems.find(s => s.id === selectedStarSystem) || starSystems[0];
 
   const forgeGalacticContent = async () => {
-    if (!galaxyMissionBrief || !galaxyContentFormat || !galaxyContentScale) return;
+    if (!galaxyMissionBrief || !galaxyContentFormat || !galaxyContentScale) {
+      console.log('Missing fields:', { galaxyMissionBrief, galaxyContentFormat, galaxyContentScale });
+      return;
+    }
     
     setIsForging(true);
+    console.log('Starting Galaxy content generation...');
+    
     try {
       const response = await fetch('/api/ai/generate-content', {
         method: 'POST',
@@ -154,8 +159,9 @@ export default function GalaxyLessonEditor({
       });
 
       const result = await response.json();
+      console.log('Galaxy generation result:', result);
       
-      if (result.success) {
+      if (result.content) {
         const newBlock: LessonBlock = {
           id: Date.now().toString(),
           type: galaxyContentFormat as LessonBlock['type'],
@@ -172,8 +178,11 @@ export default function GalaxyLessonEditor({
           title: "Content Forged",
           description: `Galactic ${galaxyContentFormat} content has been forged and deployed to your mission.`,
         });
+      } else {
+        throw new Error('No content received');
       }
     } catch (error) {
+      console.error('Galaxy generation error:', error);
       toast({
         title: "Forge Failed",
         description: "Failed to forge content in deep space. Please try again.",
