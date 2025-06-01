@@ -23,6 +23,8 @@ import DNACreateExperiment from "@/pages/DNACreateExperiment";
 import GalaxyCaptainsLog from "@/pages/GalaxyCaptainsLog";
 import GalaxyStellarDashboard from "@/pages/GalaxyStellarDashboard";
 import GalaxySpaceExperiments from "@/pages/GalaxySpaceExperiments";
+import PixelRPGCoursePreview from "@/pages/PixelRPGCoursePreview";
+import PixelRPGLessonView from "@/pages/PixelRPGLessonView";
 import CourseEditor from "@/pages/CourseEditor";
 import LessonViewPage from "@/pages/LessonViewPage";
 import LessonEditor from "@/pages/NewLessonEditor";
@@ -60,6 +62,8 @@ function App() {
               <Route path="/galaxy/:courseId/log" component={GalaxyCaptainsLog} />
               <Route path="/galaxy/:courseId/stellar" component={GalaxyStellarDashboard} />
               <Route path="/galaxy/:courseId/experiments" component={GalaxySpaceExperiments} />
+              <Route path="/pixel/:courseId" component={PixelRPGCoursePreview} />
+              <Route path="/pixel-lesson/:lessonId" component={PixelRPGLessonView} />
               <Route path="/courses/:id/detail" component={CourseDetail} />
               <Route path="/courses/:courseId/lessons/:lessonId" component={LessonViewPage} />
               <Route path="/dashboard">
