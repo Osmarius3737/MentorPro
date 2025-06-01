@@ -20,8 +20,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import LessonThemeSelector, { LessonThemeType } from '@/components/LessonThemeSelector';
 import PixelRPGCourseEditor from '@/components/PixelRPGCourseEditor';
-import GalaxyCourseEditor from '@/components/GalaxyCourseEditor';
-import DNACourseEditor from '@/components/DNACourseEditor';
+import SimpleGalaxyCourseEditor from '@/components/SimpleGalaxyCourseEditor';
+import SimpleDNACourseEditor from '@/components/SimpleDNACourseEditor';
 import { 
   AlertCircle, 
   Plus, 
@@ -278,7 +278,7 @@ const CourseEditor = () => {
       
       case 'galaxy':
         return (
-          <GalaxyCourseEditor
+          <SimpleGalaxyCourseEditor
             course={currentCourse}
             lessons={currentLessons || []}
             categories={categories || []}
@@ -291,7 +291,7 @@ const CourseEditor = () => {
       
       case 'dna':
         return (
-          <DNACourseEditor
+          <SimpleDNACourseEditor
             course={currentCourse}
             lessons={currentLessons || []}
             categories={categories || []}
