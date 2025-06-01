@@ -8,11 +8,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
-import { Save, ArrowLeft, Eye, Plus, Trash2, Rocket, Star, HelpCircle } from 'lucide-react';
+import { Save, ArrowLeft, Eye, Plus, Trash2, Rocket, Star } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import AIContentGenerator from '@/components/AIContentGenerator';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface Lesson {
   id?: number;
@@ -124,20 +123,13 @@ export default function GalaxyLessonEditor({
   const [galaxyContentFormat, setGalaxyContentFormat] = useState('');
   const [galaxyContentScale, setGalaxyContentScale] = useState('');
   const [isForging, setIsForging] = useState(false);
-  const [forgedContent, setForgedContent] = useState<any>(null);
-  const [showGalaxyPreview, setShowGalaxyPreview] = useState(false);
 
   const selectedStarData = starSystems.find(s => s.id === selectedStarSystem) || starSystems[0];
 
   const forgeGalacticContent = async () => {
-    if (!galaxyMissionBrief || !galaxyContentFormat || !galaxyContentScale) {
-      console.log('Missing fields:', { galaxyMissionBrief, galaxyContentFormat, galaxyContentScale });
-      return;
-    }
+    if (!galaxyMissionBrief || !galaxyContentFormat || !galaxyContentScale) return;
     
     setIsForging(true);
-    console.log('Starting Galaxy content generation...');
-    
     try {
       const response = await fetch('/api/ai/generate-content', {
         method: 'POST',
@@ -162,25 +154,26 @@ export default function GalaxyLessonEditor({
       });
 
       const result = await response.json();
-      console.log('Galaxy generation result:', result);
       
-      if (result.content) {
-        setForgedContent({
-          type: galaxyContentFormat,
-          content: result.content,
-          description: galaxyMissionBrief
-        });
-        setShowGalaxyPreview(true);
+      if (result.success) {
+        const newBlock: LessonBlock = {
+          id: Date.now().toString(),
+          type: galaxyContentFormat as LessonBlock['type'],
+          content: result.content
+        };
+        setBlocks([...blocks, newBlock]);
+        
+        // Reset form
+        setGalaxyMissionBrief('');
+        setGalaxyContentFormat('');
+        setGalaxyContentScale('');
         
         toast({
           title: "Content Forged",
-          description: `Galactic ${galaxyContentFormat} content ready for review. Check the preview below.`,
+          description: `Galactic ${galaxyContentFormat} content has been forged and deployed to your mission.`,
         });
-      } else {
-        throw new Error('No content received');
       }
     } catch (error) {
-      console.error('Galaxy generation error:', error);
       toast({
         title: "Forge Failed",
         description: "Failed to forge content in deep space. Please try again.",
@@ -659,75 +652,29 @@ export default function GalaxyLessonEditor({
                     </div>
                     
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <Card className="bg-gradient-to-br from-purple-900/40 to-blue-900/40 border-2 border-purple-500/30">
-                          <CardHeader className="pb-3">
-                            <div className="flex items-center gap-2">
-                              <h4 className="text-purple-300 space-font font-bold text-lg">🛸 Mission Brief</h4>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <HelpCircle className="w-4 h-4 text-purple-400/60 hover:text-purple-300 cursor-help" />
-                                </TooltipTrigger>
-                                <TooltipContent className="bg-purple-900 border-purple-500/30 text-purple-100 space-font max-w-xs">
-                                  <p>Describe your space exploration topic. Examples:</p>
-                                  <ul className="mt-2 space-y-1 text-xs">
-                                    <li>• "Solar system formation and evolution"</li>
-                                    <li>• "Exoplanet detection methods"</li>
-                                    <li>• "Stellar lifecycle and supernovas"</li>
-                                    <li>• "Space travel physics and propulsion"</li>
-                                  </ul>
-                                </TooltipContent>
-                              </Tooltip>
-                            </div>
-                          </CardHeader>
-                          <CardContent>
-                            <Textarea
-                              placeholder="Describe your space exploration mission objectives and learning goals..."
-                              className="bg-purple-950/50 border-purple-400/40 text-purple-100 space-font min-h-[120px] resize-none"
-                              value={galaxyMissionBrief}
-                              onChange={(e) => setGalaxyMissionBrief(e.target.value)}
-                            />
-                          </CardContent>
-                        </Card>
+                      <Card className="bg-gradient-to-br from-purple-900/40 to-blue-900/40 border-2 border-purple-500/30">
+                        <CardHeader className="pb-3">
+                          <h4 className="text-purple-300 space-font font-bold text-lg">🛸 Mission Brief</h4>
+                        </CardHeader>
+                        <CardContent>
+                          <Textarea
+                            placeholder="Describe your space exploration mission objectives and learning goals..."
+                            className="bg-purple-950/50 border-purple-400/40 text-purple-100 space-font min-h-[120px] resize-none"
+                            value={galaxyMissionBrief}
+                            onChange={(e) => setGalaxyMissionBrief(e.target.value)}
+                          />
+                        </CardContent>
+                      </Card>
 
-                        <Card className="bg-gradient-to-br from-blue-900/40 to-cyan-900/40 border-2 border-cyan-500/30">
-                          <CardHeader className="pb-3">
-                            <div className="flex items-center gap-2">
-                              <h4 className="text-cyan-300 space-font font-bold text-lg">🎯 Content Parameters</h4>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <HelpCircle className="w-4 h-4 text-cyan-400/60 hover:text-cyan-300 cursor-help" />
-                                </TooltipTrigger>
-                                <TooltipContent className="bg-blue-900 border-cyan-500/30 text-cyan-100 space-font max-w-xs">
-                                  <p>Configure your mission parameters:</p>
-                                  <ul className="mt-2 space-y-1 text-xs">
-                                    <li>• <strong>Format:</strong> Choose content type for your mission</li>
-                                    <li>• <strong>Scale:</strong> Determine mission scope and complexity</li>
-                                    <li>• Larger scales provide more comprehensive coverage</li>
-                                  </ul>
-                                </TooltipContent>
-                              </Tooltip>
-                            </div>
-                          </CardHeader>
-                          <CardContent className="space-y-4">
-                            <div>
-                              <div className="flex items-center gap-2 mb-2">
-                                <Label className="text-cyan-200 space-font text-sm font-medium">
-                                  📡 Content Format
-                                </Label>
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <HelpCircle className="w-3 h-3 text-cyan-400/60 hover:text-cyan-300 cursor-help" />
-                                  </TooltipTrigger>
-                                  <TooltipContent className="bg-blue-900 border-cyan-500/30 text-cyan-100 space-font max-w-xs">
-                                    <p>Mission data formats:</p>
-                                    <ul className="mt-2 space-y-1 text-xs">
-                                      <li>• <strong>Data Transmission:</strong> Detailed mission reports</li>
-                                      <li>• <strong>Knowledge Probe:</strong> Interactive assessment missions</li>
-                                      <li>• <strong>Memory Banks:</strong> Quick-access information modules</li>
-                                    </ul>
-                                  </TooltipContent>
-                                </Tooltip>
-                              </div>
+                      <Card className="bg-gradient-to-br from-blue-900/40 to-cyan-900/40 border-2 border-cyan-500/30">
+                        <CardHeader className="pb-3">
+                          <h4 className="text-cyan-300 space-font font-bold text-lg">🎯 Content Parameters</h4>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          <div>
+                            <Label className="text-cyan-200 space-font text-sm font-medium mb-2 block">
+                              📡 Content Format
+                            </Label>
                             <div className="grid grid-cols-1 gap-2">
                               {['text', 'quiz', 'flashcards'].map((type) => (
                                 <button
@@ -793,68 +740,6 @@ export default function GalaxyLessonEditor({
                         )}
                       </Button>
                     </div>
-
-                    {showGalaxyPreview && forgedContent && (
-                      <div className="mt-8 p-6 bg-gradient-to-br from-purple-900/40 to-cyan-900/40 border-2 border-cyan-400/30 rounded-xl">
-                        <h4 className="text-cyan-300 space-font font-bold text-xl mb-4">Content Forge Output</h4>
-                        <div className="bg-blue-950/50 p-4 rounded-lg border border-cyan-400/20 mb-6">
-                          <pre className="text-cyan-100 space-font text-sm whitespace-pre-wrap">
-                            {JSON.stringify(forgedContent.content, null, 2)}
-                          </pre>
-                        </div>
-                        <div className="flex gap-4 justify-center">
-                          <Button 
-                            onClick={() => {
-                              let formattedContent = forgedContent.content;
-                              
-                              // Format content based on type
-                              if (forgedContent.type === 'text') {
-                                formattedContent = { 
-                                  text: typeof forgedContent.content === 'string' 
-                                    ? forgedContent.content 
-                                    : JSON.stringify(forgedContent.content)
-                                };
-                              } else if (forgedContent.type === 'flashcards') {
-                                formattedContent = {
-                                  title: 'AI Generated Flashcards',
-                                  cards: forgedContent.content.cards || forgedContent.content
-                                };
-                              } else if (forgedContent.type === 'quiz') {
-                                formattedContent = forgedContent.content[0] || forgedContent.content;
-                              }
-                              
-                              const newBlock: LessonBlock = {
-                                id: Date.now().toString(),
-                                type: forgedContent.type as LessonBlock['type'],
-                                content: formattedContent
-                              };
-                              setBlocks([...blocks, newBlock]);
-                              setShowGalaxyPreview(false);
-                              setForgedContent(null);
-                              setGalaxyMissionBrief('');
-                              setGalaxyContentFormat('');
-                              setGalaxyContentScale('');
-                              toast({
-                                title: "Content Deployed",
-                                description: "Content has been deployed to your mission.",
-                              });
-                            }}
-                            className="px-6 py-3 bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-700 hover:to-cyan-700 text-white space-font font-bold rounded-lg border border-cyan-400/50"
-                          >
-                            Deploy to Mission
-                          </Button>
-                          <Button 
-                            onClick={() => {
-                              setShowGalaxyPreview(false);
-                              setForgedContent(null);
-                            }}
-                            className="px-6 py-3 bg-gradient-to-r from-red-600 to-purple-600 hover:from-red-700 hover:to-purple-700 text-white space-font font-bold rounded-lg border border-purple-400/50"
-                          >
-                            Abort Mission
-                          </Button>
-                        </div>
-                      </div>
-                    )}
                   </div>
                 </TabsContent>
 
