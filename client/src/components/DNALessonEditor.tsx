@@ -50,41 +50,6 @@ const geneSequences = [
     description: 'Basic protein structure',
     icon: '🧬',
     color: 'from-emerald-500 to-teal-600'
-  },
-  {
-    id: 'beta-sheet',
-    name: 'Beta Sheet',
-    description: 'Secondary structure',
-    icon: '🔬',
-    color: 'from-blue-500 to-cyan-600'
-  },
-  {
-    id: 'enzyme-complex',
-    name: 'Enzyme Complex',
-    description: 'Catalytic mechanisms',
-    icon: '⚗️',
-    color: 'from-purple-500 to-indigo-600'
-  },
-  {
-    id: 'genome-wide',
-    name: 'Genome Assembly',
-    description: 'Large-scale genomics',
-    icon: '🧬',
-    color: 'from-red-500 to-pink-600'
-  },
-  {
-    id: 'molecular-machine',
-    name: 'Molecular Machine',
-    description: 'Complex mechanisms',
-    icon: '⚙️',
-    color: 'from-orange-500 to-yellow-600'
-  },
-  {
-    id: 'transcription-hub',
-    name: 'Transcription Hub',
-    description: 'Gene expression',
-    icon: '📜',
-    color: 'from-violet-500 to-purple-600'
   }
 ];
 
@@ -578,18 +543,46 @@ export default function DNALessonEditor({
                 </TabsContent>
 
                 <TabsContent value="ai-helper" className="mt-6">
-                  <AIContentGenerator
-                    theme="dna"
-                    context={{
-                      courseTitle: 'DNA Research Course',
-                      lessonTitle: title,
-                      selectedStructure: selectedGeneSequence
-                    }}
-                    onContentGenerated={(content) => {
-                      console.log('Generated content:', content);
-                      // Handle generated content integration
-                    }}
-                  />
+                  <div className="space-y-6">
+                    <div className="text-center">
+                      <h3 className="text-emerald-400 bio-font text-lg font-bold mb-2">🧬 AI Experiment Generator</h3>
+                      <p className="text-teal-300 text-sm bio-font">
+                        Generate educational content focused on quizzes, flashcards, and text for molecular biology learning
+                      </p>
+                    </div>
+                    <AIContentGenerator
+                      theme="dna"
+                      context={{
+                        courseTitle: 'DNA Research Course',
+                        lessonTitle: title,
+                        selectedStructure: 'helix-alpha'
+                      }}
+                      onContentGenerated={(content) => {
+                        if (content.type === 'quiz') {
+                          const newBlock = {
+                            id: Date.now().toString(),
+                            type: 'quiz' as const,
+                            content: content
+                          };
+                          setBlocks([...blocks, newBlock]);
+                        } else if (content.type === 'flashcards') {
+                          const newBlock = {
+                            id: Date.now().toString(),
+                            type: 'flashcards' as const,
+                            content: content
+                          };
+                          setBlocks([...blocks, newBlock]);
+                        } else if (content.type === 'text') {
+                          const newBlock = {
+                            id: Date.now().toString(),
+                            type: 'text' as const,
+                            content: { text: content.text || content.content }
+                          };
+                          setBlocks([...blocks, newBlock]);
+                        }
+                      }}
+                    />
+                  </div>
                 </TabsContent>
 
                 <TabsContent value="settings" className="mt-6">

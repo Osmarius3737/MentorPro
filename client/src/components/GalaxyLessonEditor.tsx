@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Save, ArrowLeft, Eye, Plus, Trash2, Rocket, Star } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
+import AIContentGenerator from '@/components/AIContentGenerator';
 
 interface Lesson {
   id?: number;
@@ -452,12 +453,15 @@ export default function GalaxyLessonEditor({
             </CardHeader>
             <CardContent>
               <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-3 bg-purple-900/50 border border-purple-700">
+                <TabsList className="grid w-full grid-cols-4 bg-purple-900/50 border border-purple-700">
                   <TabsTrigger value="content" className="data-[state=active]:bg-cyan-600 space-font">
                     📊 Mission Log
                   </TabsTrigger>
                   <TabsTrigger value="objectives" className="data-[state=active]:bg-cyan-600 space-font">
                     🎯 Objectives
+                  </TabsTrigger>
+                  <TabsTrigger value="ai-helper" className="data-[state=active]:bg-cyan-600 space-font">
+                    🚀 AI Helper
                   </TabsTrigger>
                   <TabsTrigger value="settings" className="data-[state=active]:bg-cyan-600 space-font">
                     ⚙️ Parameters
@@ -570,6 +574,49 @@ export default function GalaxyLessonEditor({
                         </CardContent>
                       </Card>
                     ))}
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="ai-helper" className="mt-6">
+                  <div className="space-y-6">
+                    <div className="text-center">
+                      <h3 className="text-cyan-400 space-font text-lg font-bold mb-2">🚀 AI Mission Generator</h3>
+                      <p className="text-purple-300 text-sm space-font">
+                        Generate space-themed educational content: quizzes, flashcards, and text for effective learning
+                      </p>
+                    </div>
+                    <AIContentGenerator
+                      theme="galaxy"
+                      context={{
+                        courseTitle: 'Space Exploration Course',
+                        lessonTitle: title,
+                        selectedStructure: selectedStarSystem
+                      }}
+                      onContentGenerated={(content) => {
+                        if (content.type === 'quiz') {
+                          const newBlock = {
+                            id: Date.now().toString(),
+                            type: 'quiz' as const,
+                            content: content
+                          };
+                          setBlocks([...blocks, newBlock]);
+                        } else if (content.type === 'flashcards') {
+                          const newBlock = {
+                            id: Date.now().toString(),
+                            type: 'flashcards' as const,
+                            content: content
+                          };
+                          setBlocks([...blocks, newBlock]);
+                        } else if (content.type === 'text') {
+                          const newBlock = {
+                            id: Date.now().toString(),
+                            type: 'text' as const,
+                            content: { text: content.text || content.content }
+                          };
+                          setBlocks([...blocks, newBlock]);
+                        }
+                      }}
+                    />
                   </div>
                 </TabsContent>
 
