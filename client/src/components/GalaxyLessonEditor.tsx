@@ -123,6 +123,8 @@ export default function GalaxyLessonEditor({
   const [galaxyContentFormat, setGalaxyContentFormat] = useState('');
   const [galaxyContentScale, setGalaxyContentScale] = useState('');
   const [isForging, setIsForging] = useState(false);
+  const [forgedContent, setForgedContent] = useState<any>(null);
+  const [showGalaxyPreview, setShowGalaxyPreview] = useState(false);
 
   const selectedStarData = starSystems.find(s => s.id === selectedStarSystem) || starSystems[0];
 
@@ -162,21 +164,16 @@ export default function GalaxyLessonEditor({
       console.log('Galaxy generation result:', result);
       
       if (result.content) {
-        const newBlock: LessonBlock = {
-          id: Date.now().toString(),
-          type: galaxyContentFormat as LessonBlock['type'],
-          content: result.content
-        };
-        setBlocks([...blocks, newBlock]);
-        
-        // Reset form
-        setGalaxyMissionBrief('');
-        setGalaxyContentFormat('');
-        setGalaxyContentScale('');
+        setForgedContent({
+          type: galaxyContentFormat,
+          content: result.content,
+          description: galaxyMissionBrief
+        });
+        setShowGalaxyPreview(true);
         
         toast({
           title: "Content Forged",
-          description: `Galactic ${galaxyContentFormat} content has been forged and deployed to your mission.`,
+          description: `Galactic ${galaxyContentFormat} content ready for review. Check the preview below.`,
         });
       } else {
         throw new Error('No content received');
@@ -749,6 +746,50 @@ export default function GalaxyLessonEditor({
                         )}
                       </Button>
                     </div>
+
+                    {showGalaxyPreview && forgedContent && (
+                      <div className="mt-8 p-6 bg-gradient-to-br from-purple-900/40 to-cyan-900/40 border-2 border-cyan-400/30 rounded-xl">
+                        <h4 className="text-cyan-300 space-font font-bold text-xl mb-4">Content Forge Output</h4>
+                        <div className="bg-blue-950/50 p-4 rounded-lg border border-cyan-400/20 mb-6">
+                          <pre className="text-cyan-100 space-font text-sm whitespace-pre-wrap">
+                            {JSON.stringify(forgedContent.content, null, 2)}
+                          </pre>
+                        </div>
+                        <div className="flex gap-4 justify-center">
+                          <Button 
+                            onClick={() => {
+                              const newBlock: LessonBlock = {
+                                id: Date.now().toString(),
+                                type: forgedContent.type as LessonBlock['type'],
+                                content: forgedContent.content
+                              };
+                              setBlocks([...blocks, newBlock]);
+                              setShowGalaxyPreview(false);
+                              setForgedContent(null);
+                              setGalaxyMissionBrief('');
+                              setGalaxyContentFormat('');
+                              setGalaxyContentScale('');
+                              toast({
+                                title: "Content Deployed",
+                                description: "Content has been deployed to your mission.",
+                              });
+                            }}
+                            className="px-6 py-3 bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-700 hover:to-cyan-700 text-white space-font font-bold rounded-lg border border-cyan-400/50"
+                          >
+                            Deploy to Mission
+                          </Button>
+                          <Button 
+                            onClick={() => {
+                              setShowGalaxyPreview(false);
+                              setForgedContent(null);
+                            }}
+                            className="px-6 py-3 bg-gradient-to-r from-red-600 to-purple-600 hover:from-red-700 hover:to-purple-700 text-white space-font font-bold rounded-lg border border-purple-400/50"
+                          >
+                            Abort Mission
+                          </Button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </TabsContent>
 
