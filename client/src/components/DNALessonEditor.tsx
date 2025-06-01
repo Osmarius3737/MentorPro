@@ -8,10 +8,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
-import { Save, ArrowLeft, Eye, Plus, Trash2, Microscope, Dna } from 'lucide-react';
+import { Save, ArrowLeft, Eye, Plus, Trash2, Microscope, Dna, HelpCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import AIContentGenerator from '@/components/AIContentGenerator';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface Lesson {
   id?: number;
@@ -612,23 +613,55 @@ export default function DNALessonEditor({
                     </div>
                     
                     <div className="bg-slate-900/50 border border-emerald-500/20 rounded-lg p-6 space-y-6">
-                      <div>
-                        <Label className="text-emerald-400 bio-font text-sm font-medium mb-2 block">
-                          🧪 Content Description
-                        </Label>
-                        <Textarea
-                          placeholder="Describe the molecular biology topic you want to create content about..."
-                          className="bg-slate-800/50 border-emerald-500/30 text-emerald-100 bio-font min-h-[100px] resize-none"
-                          value={aiContentDescription}
-                          onChange={(e) => setAiContentDescription(e.target.value)}
-                        />
-                      </div>
+                      <TooltipProvider>
+                        <div>
+                          <div className="flex items-center gap-2 mb-2">
+                            <Label className="text-emerald-400 bio-font text-sm font-medium">
+                              🧪 Content Description
+                            </Label>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <HelpCircle className="w-4 h-4 text-emerald-500/60 hover:text-emerald-400 cursor-help" />
+                              </TooltipTrigger>
+                              <TooltipContent className="bg-slate-800 border-emerald-500/30 text-emerald-100 bio-font max-w-xs">
+                                <p>Be specific about your topic. Examples:</p>
+                                <ul className="mt-2 space-y-1 text-xs">
+                                  <li>• "DNA replication in prokaryotes"</li>
+                                  <li>• "Structure and function of ATP"</li>
+                                  <li>• "Enzyme kinetics and Michaelis-Menten"</li>
+                                </ul>
+                              </TooltipContent>
+                            </Tooltip>
+                          </div>
+                          <Textarea
+                            placeholder="Describe the molecular biology topic you want to create content about..."
+                            className="bg-slate-800/50 border-emerald-500/30 text-emerald-100 bio-font min-h-[100px] resize-none"
+                            value={aiContentDescription}
+                            onChange={(e) => setAiContentDescription(e.target.value)}
+                          />
+                        </div>
+                      </TooltipProvider>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <Label className="text-emerald-400 bio-font text-sm font-medium mb-2 block">
-                            🔬 Content Type
-                          </Label>
+                          <div className="flex items-center gap-2 mb-2">
+                            <Label className="text-emerald-400 bio-font text-sm font-medium">
+                              🔬 Content Type
+                            </Label>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <HelpCircle className="w-4 h-4 text-emerald-500/60 hover:text-emerald-400 cursor-help" />
+                              </TooltipTrigger>
+                              <TooltipContent className="bg-slate-800 border-emerald-500/30 text-emerald-100 bio-font max-w-xs">
+                                <p>Choose the format for your content:</p>
+                                <ul className="mt-2 space-y-1 text-xs">
+                                  <li>• <strong>Text:</strong> Detailed explanations and notes</li>
+                                  <li>• <strong>Quiz:</strong> Multiple choice questions with explanations</li>
+                                  <li>• <strong>Flashcards:</strong> Question/answer pairs for memorization</li>
+                                </ul>
+                              </TooltipContent>
+                            </Tooltip>
+                          </div>
                           <Select value={aiContentType} onValueChange={setAiContentType}>
                             <SelectTrigger className="bg-slate-800/50 border-emerald-500/30 text-emerald-100 bio-font">
                               <SelectValue placeholder="Select content type" />
@@ -642,9 +675,25 @@ export default function DNALessonEditor({
                         </div>
 
                         <div>
-                          <Label className="text-emerald-400 bio-font text-sm font-medium mb-2 block">
-                            ⚗️ {aiContentType === 'text' ? 'Text Length' : aiContentType === 'quiz' ? 'Number of Questions' : 'Number of Cards'}
-                          </Label>
+                          <div className="flex items-center gap-2 mb-2">
+                            <Label className="text-emerald-400 bio-font text-sm font-medium">
+                              ⚗️ {aiContentType === 'text' ? 'Text Length' : aiContentType === 'quiz' ? 'Number of Questions' : 'Number of Cards'}
+                            </Label>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <HelpCircle className="w-4 h-4 text-emerald-500/60 hover:text-emerald-400 cursor-help" />
+                              </TooltipTrigger>
+                              <TooltipContent className="bg-slate-800 border-emerald-500/30 text-emerald-100 bio-font max-w-xs">
+                                <p>Choose the amount of content to generate:</p>
+                                <ul className="mt-2 space-y-1 text-xs">
+                                  <li>• <strong>Short:</strong> Quick overview (2-3 paragraphs)</li>
+                                  <li>• <strong>Medium:</strong> Detailed explanation (4-6 paragraphs)</li>
+                                  <li>• <strong>Long:</strong> Comprehensive coverage (7+ paragraphs)</li>
+                                  <li>• For quizzes/flashcards: More items = better coverage</li>
+                                </ul>
+                              </TooltipContent>
+                            </Tooltip>
+                          </div>
                           <Select value={aiContentQuantity} onValueChange={setAiContentQuantity}>
                             <SelectTrigger className="bg-slate-800/50 border-emerald-500/30 text-emerald-100 bio-font">
                               <SelectValue placeholder="Select quantity" />
