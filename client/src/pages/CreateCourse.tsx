@@ -5,6 +5,8 @@ import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import CourseCreationWizard from '@/components/CourseCreationWizard';
 import PixelRPGCourseEditor from '@/components/PixelRPGCourseEditor';
+import GalaxyCourseEditor from '@/components/GalaxyCourseEditor';
+import DNACourseEditor from '@/components/DNACourseEditor';
 import { useAuth } from '@/components/AuthProvider';
 
 interface Category {
@@ -122,23 +124,51 @@ export default function CreateCourse() {
 
   // Show the appropriate course editor based on theme
   if (courseData && createdCourse) {
-    if (courseData.lessonTheme === 'pixel-rpg') {
-      return (
-        <PixelRPGCourseEditor
-          course={createdCourse}
-          lessons={[]}
-          categories={categories}
-          onSave={handleCourseEditorSave}
-          onCancel={handleCourseEditorCancel}
-          onEditLesson={handleEditLesson}
-          onCreateLesson={handleCreateLesson}
-        />
-      );
+    switch (courseData.lessonTheme) {
+      case 'pixel-rpg':
+        return (
+          <PixelRPGCourseEditor
+            course={createdCourse}
+            lessons={[]}
+            categories={categories}
+            onSave={handleCourseEditorSave}
+            onCancel={handleCourseEditorCancel}
+            onEditLesson={handleEditLesson}
+            onCreateLesson={handleCreateLesson}
+          />
+        );
+      
+      case 'galaxy':
+        return (
+          <GalaxyCourseEditor
+            course={createdCourse}
+            lessons={[]}
+            categories={categories}
+            onSave={handleCourseEditorSave}
+            onCancel={handleCourseEditorCancel}
+            onEditLesson={handleEditLesson}
+            onCreateLesson={handleCreateLesson}
+          />
+        );
+      
+      case 'dna':
+        return (
+          <DNACourseEditor
+            course={createdCourse}
+            lessons={[]}
+            categories={categories}
+            onSave={handleCourseEditorSave}
+            onCancel={handleCourseEditorCancel}
+            onEditLesson={handleEditLesson}
+            onCreateLesson={handleCreateLesson}
+          />
+        );
+      
+      default:
+        // For standard theme, redirect to the standard course editor
+        navigate(`/courses/${(createdCourse as any).id}/edit`);
+        break;
     }
-
-    // For other themes, you would render their specific editors here
-    // For now, redirect to the standard course editor
-    navigate(`/courses/${(createdCourse as any).id}/edit`);
   }
 
   return null;

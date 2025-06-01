@@ -3,6 +3,8 @@ import { useRoute, useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 import PixelRPGLessonEditor from '@/components/PixelRPGLessonEditor';
+import GalaxyLessonEditor from '@/components/GalaxyLessonEditor';
+import DNALessonEditor from '@/components/DNALessonEditor';
 import LessonEditor from '@/components/LessonEditor';
 import { useAuth } from '@/components/AuthProvider';
 
@@ -99,32 +101,54 @@ export default function CreateLesson() {
   }
 
   // Determine which editor to use based on course theme
-  const isPixelRPG = course.lessonTheme === 'pixel-rpg';
-
-  if (isPixelRPG) {
-    return (
-      <PixelRPGLessonEditor
-        courseId={courseId}
-        lesson={lesson}
-        lessonOrder={courseLessons.length + 1}
-        onSave={handleSave}
-        onCancel={handleCancel}
-      />
-    );
-  }
-
-  // Use standard lesson editor for other themes
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
-      <div className="container mx-auto px-6 py-8">
-        <LessonEditor
+  switch (course.lessonTheme) {
+    case 'pixel-rpg':
+      return (
+        <PixelRPGLessonEditor
           courseId={courseId}
           lesson={lesson}
           lessonOrder={courseLessons.length + 1}
           onSave={handleSave}
           onCancel={handleCancel}
         />
-      </div>
-    </div>
-  );
+      );
+    
+    case 'galaxy':
+      return (
+        <GalaxyLessonEditor
+          courseId={courseId}
+          lesson={lesson}
+          lessonOrder={courseLessons.length + 1}
+          onSave={handleSave}
+          onCancel={handleCancel}
+        />
+      );
+    
+    case 'dna':
+      return (
+        <DNALessonEditor
+          courseId={courseId}
+          lesson={lesson}
+          lessonOrder={courseLessons.length + 1}
+          onSave={handleSave}
+          onCancel={handleCancel}
+        />
+      );
+    
+    default:
+      // Use standard lesson editor for other themes
+      return (
+        <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+          <div className="container mx-auto px-6 py-8">
+            <LessonEditor
+              courseId={courseId}
+              lesson={lesson}
+              lessonOrder={courseLessons.length + 1}
+              onSave={handleSave}
+              onCancel={handleCancel}
+            />
+          </div>
+        </div>
+      );
+  }
 }
