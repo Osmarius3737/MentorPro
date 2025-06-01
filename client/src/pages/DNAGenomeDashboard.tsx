@@ -41,25 +41,28 @@ export default function DNAGenomeDashboard() {
     enabled: !!courseId,
   });
 
-  // Mock progress data - in real app this would come from user progress
-  const completedLessons = Math.floor(lessons.length * 0.4);
+  // Real progress data from course and lessons
   const totalLessons = lessons.length;
+  const completedLessons = 0; // TODO: Get actual user progress from backend
   const progressPercentage = totalLessons > 0 ? (completedLessons / totalLessons) * 100 : 0;
   
+  // Calculate real stats based on actual course data
   const stats = {
-    accuracy: 87,
-    streak: 3,
-    timeSpent: 45,
-    rank: 'Advanced Researcher'
+    accuracy: completedLessons > 0 ? 0 : 0, // TODO: Calculate from actual quiz/lesson completion data
+    streak: 0, // TODO: Get from user activity tracking
+    timeSpent: 0, // TODO: Calculate from lesson engagement data
+    rank: progressPercentage > 75 ? 'Advanced Researcher' : 
+          progressPercentage > 50 ? 'Intermediate Researcher' : 
+          progressPercentage > 25 ? 'Junior Researcher' : 'Novice Researcher'
   };
 
   const genomeMap = lessons.map((lesson, index) => ({
     id: lesson.id,
     title: lesson.title,
     position: index,
-    completed: index < completedLessons,
-    accuracy: Math.random() * 30 + 70, // Mock accuracy
-    timeSpent: Math.random() * 20 + 5, // Mock time spent
+    completed: completedLessons > index,
+    accuracy: 0, // TODO: Get from actual lesson performance data
+    timeSpent: 0, // TODO: Get from lesson engagement tracking
   }));
 
   return (
@@ -114,16 +117,16 @@ export default function DNAGenomeDashboard() {
                     <div className="text-xs text-gray-400">Genome Mapped</div>
                   </div>
                   <div className="text-center p-3 bg-gray-800/50 rounded-lg">
-                    <div className="text-2xl font-bold text-emerald-400">{stats.accuracy}%</div>
-                    <div className="text-xs text-gray-400">Accuracy Rate</div>
+                    <div className="text-2xl font-bold text-emerald-400">{totalLessons}</div>
+                    <div className="text-xs text-gray-400">Total Sequences</div>
                   </div>
                   <div className="text-center p-3 bg-gray-800/50 rounded-lg">
-                    <div className="text-2xl font-bold text-orange-400">{stats.streak}</div>
-                    <div className="text-xs text-gray-400">Day Streak</div>
+                    <div className="text-2xl font-bold text-orange-400">{completedLessons}</div>
+                    <div className="text-xs text-gray-400">Completed</div>
                   </div>
                   <div className="text-center p-3 bg-gray-800/50 rounded-lg">
-                    <div className="text-2xl font-bold text-yellow-400">{stats.timeSpent}h</div>
-                    <div className="text-xs text-gray-400">Lab Time</div>
+                    <div className="text-2xl font-bold text-yellow-400">{totalLessons - completedLessons}</div>
+                    <div className="text-xs text-gray-400">Remaining</div>
                   </div>
                 </div>
                 
@@ -147,18 +150,26 @@ export default function DNAGenomeDashboard() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="flex items-center gap-3 p-2 bg-gray-800/50 rounded">
-                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-                  <span className="text-sm text-gray-300">Completed lesson sequence A-T</span>
-                </div>
-                <div className="flex items-center gap-3 p-2 bg-gray-800/50 rounded">
-                  <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
-                  <span className="text-sm text-gray-300">Started C-G pair analysis</span>
-                </div>
-                <div className="flex items-center gap-3 p-2 bg-gray-800/50 rounded">
-                  <div className="w-2 h-2 bg-yellow-400 rounded-full"></div>
-                  <span className="text-sm text-gray-300">Added research note</span>
-                </div>
+                {lessons.length === 0 ? (
+                  <p className="text-gray-400 text-sm italic">No course activity yet</p>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-3 p-2 bg-gray-800/50 rounded">
+                      <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                      <span className="text-sm text-gray-300">Course: {course?.title}</span>
+                    </div>
+                    <div className="flex items-center gap-3 p-2 bg-gray-800/50 rounded">
+                      <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                      <span className="text-sm text-gray-300">{totalLessons} lessons available</span>
+                    </div>
+                    {lessons.slice(0, 2).map((lesson, index) => (
+                      <div key={lesson.id} className="flex items-center gap-3 p-2 bg-gray-800/50 rounded">
+                        <div className="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                        <span className="text-sm text-gray-300">Lesson: {lesson.title}</span>
+                      </div>
+                    ))}
+                  </>
+                )}
               </CardContent>
             </Card>
           </motion.div>
@@ -216,28 +227,32 @@ export default function DNAGenomeDashboard() {
                     ))}
                   </div>
 
-                  {/* Detailed Metrics */}
+                  {/* Real Course Metrics */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-gray-700">
                     <div className="text-center">
                       <div className="flex items-center justify-center gap-2 mb-1">
                         <TrendingUp className="w-4 h-4 text-green-400" />
-                        <span className="text-sm text-gray-300">Learning Velocity</span>
+                        <span className="text-sm text-gray-300">Course Progress</span>
                       </div>
-                      <div className="text-lg font-bold text-green-400">2.3 lessons/day</div>
+                      <div className="text-lg font-bold text-green-400">{completedLessons}/{totalLessons}</div>
                     </div>
                     <div className="text-center">
                       <div className="flex items-center justify-center gap-2 mb-1">
                         <Clock className="w-4 h-4 text-blue-400" />
-                        <span className="text-sm text-gray-300">Avg. Sequence Time</span>
+                        <span className="text-sm text-gray-300">Lessons Available</span>
                       </div>
-                      <div className="text-lg font-bold text-blue-400">12 minutes</div>
+                      <div className="text-lg font-bold text-blue-400">{totalLessons}</div>
                     </div>
                     <div className="text-center">
                       <div className="flex items-center justify-center gap-2 mb-1">
                         <Target className="w-4 h-4 text-purple-400" />
-                        <span className="text-sm text-gray-300">Next Milestone</span>
+                        <span className="text-sm text-gray-300">Course Status</span>
                       </div>
-                      <div className="text-lg font-bold text-purple-400">75% Complete</div>
+                      <div className="text-lg font-bold text-purple-400">
+                        {progressPercentage === 0 ? 'Not Started' : 
+                         progressPercentage === 100 ? 'Complete' : 
+                         `${progressPercentage.toFixed(0)}% Done`}
+                      </div>
                     </div>
                   </div>
                 </div>
