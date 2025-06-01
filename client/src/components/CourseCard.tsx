@@ -7,7 +7,7 @@ import {
   CardFooter 
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { User, Clock, Star, PlayCircle, Sparkles } from 'lucide-react';
+import { User, Clock, Star, PlayCircle, Sparkles, Atom, BookOpen } from 'lucide-react';
 import { Course } from '@/types';
 
 interface CourseCardProps {
@@ -109,6 +109,11 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
                   <Sparkles className="w-3 h-3 mr-1" />
                   Galaxy Course
                 </span>
+              ) : course.lessonTheme === 'dna' ? (
+                <span className="bg-gradient-to-r from-cyan-600 to-emerald-600 text-white text-xs px-2 py-0.5 rounded-full flex items-center">
+                  <Atom className="w-3 h-3 mr-1" />
+                  DNA Course
+                </span>
               ) : (
                 <span className="bg-primary/10 text-primary text-xs px-2 py-0.5 rounded-full">
                   Course
@@ -117,9 +122,9 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
             </div>
           </div>
           
-          {/* Galaxy View Button - Only show for non-galaxy courses */}
-          {course.lessonTheme !== 'galaxy' && (
-            <div className="mt-3">
+          {/* Theme-specific action buttons */}
+          <div className="mt-3">
+            {course.lessonTheme === 'galaxy' ? (
               <Button
                 onClick={handleGalaxyView}
                 variant="outline"
@@ -129,8 +134,27 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
                 <Sparkles className="w-4 h-4 mr-2" />
                 Explore Galaxy
               </Button>
-            </div>
-          )}
+            ) : course.lessonTheme === 'dna' ? (
+              <Button
+                onClick={handleDNAView}
+                variant="outline"
+                size="sm"
+                className="w-full bg-gradient-to-r from-cyan-600 to-emerald-600 text-white border-none hover:from-cyan-700 hover:to-emerald-700 transition-all duration-200"
+              >
+                <Atom className="w-4 h-4 mr-2" />
+                Enter DNA Lab
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full border-primary/50 text-primary hover:bg-primary/10 transition-all duration-200"
+              >
+                <BookOpen className="w-4 h-4 mr-2" />
+                View Course
+              </Button>
+            )}
+          </div>
         </CardContent>
       </Card>
     </Link>
