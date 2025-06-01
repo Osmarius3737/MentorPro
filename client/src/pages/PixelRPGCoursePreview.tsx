@@ -11,7 +11,6 @@ import CourseHeroCreator from '@/components/CourseHeroCreator';
 import LevelUpModal from '@/components/LevelUpModal';
 import SideQuestPanel from '@/components/SideQuestPanel';
 import WorldMap from '@/components/WorldMap';
-import GuildSystem from '@/components/GuildSystem';
 import DynamicEvents from '@/components/DynamicEvents';
 
 interface Course {
@@ -75,7 +74,6 @@ export default function PixelRPGCoursePreview() {
   const [courseHero, setCourseHero] = useState<CourseHero | null>(null);
   const [showLevelUpModal, setShowLevelUpModal] = useState(false);
   const [pendingLevel, setPendingLevel] = useState(0);
-  const [currentGuild, setCurrentGuild] = useState(null);
   const [selectedBiome, setSelectedBiome] = useState<string | null>(null);
   
   const courseId = params?.courseId ? parseInt(params.courseId) : null;
@@ -138,19 +136,7 @@ export default function PixelRPGCoursePreview() {
     setSelectedBiome(biomeId);
   };
 
-  const handleJoinGuild = (guildId: string) => {
-    // This would integrate with a real guild system
-    console.log('Joining guild:', guildId);
-  };
 
-  const handleCreateGuild = (guildData: any) => {
-    // This would integrate with a real guild creation system
-    console.log('Creating guild:', guildData);
-  };
-
-  const handleLeaveGuild = () => {
-    setCurrentGuild(null);
-  };
 
   const handleEventParticipate = (eventId: string) => {
     // This would integrate with the dynamic events system
@@ -432,7 +418,7 @@ export default function PixelRPGCoursePreview() {
               )}
             </motion.div>
 
-            {/* Guild & Events Panel */}
+            {/* Events & Side Quests Panel */}
             <motion.div
               className="lg:col-span-2 space-y-6"
               initial={{ opacity: 0, x: 50 }}
@@ -441,17 +427,15 @@ export default function PixelRPGCoursePreview() {
             >
               {courseHero && (
                 <>
-                  <GuildSystem
-                    currentGuild={currentGuild}
-                    onJoinGuild={handleJoinGuild}
-                    onCreateGuild={handleCreateGuild}
-                    onLeaveGuild={handleLeaveGuild}
-                  />
-                  
                   <DynamicEvents
                     onEventParticipate={handleEventParticipate}
                     playerLevel={courseHero.level}
                     playerAttributes={courseHero.attributes}
+                  />
+                  
+                  <SideQuestPanel
+                    hero={courseHero}
+                    onQuestComplete={handleQuestComplete}
                   />
                 </>
               )}

@@ -21,6 +21,7 @@ interface Lesson {
   lessonOrder: number;
   content: any;
   icon?: string;
+  biome?: string;
 }
 
 interface CourseHero {
