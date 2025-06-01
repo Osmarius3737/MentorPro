@@ -686,9 +686,9 @@ export default function GalaxyLessonEditor({
                                       : 'bg-blue-950/30 border-blue-600/30 text-blue-200 hover:border-blue-500/50'
                                   }`}
                                 >
-                                  {type === 'text' && '📋 Data Transmission'}
-                                  {type === 'quiz' && '🔍 Knowledge Probe'}
-                                  {type === 'flashcards' && '💫 Memory Banks'}
+                                  {type === 'text' && '📋 Data Transmission (Text Content)'}
+                                  {type === 'quiz' && '🔍 Knowledge Probe (Quiz Questions)'}
+                                  {type === 'flashcards' && '💫 Memory Banks (Flashcards)'}
                                 </button>
                               ))}
                             </div>
