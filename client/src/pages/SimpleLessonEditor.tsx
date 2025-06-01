@@ -175,30 +175,71 @@ export default function SimpleLessonEditor() {
   };
 
   const handleAIContentGenerated = (content: any, type: string) => {
+    const newBlockId = `block-${Date.now()}`;
+    
     if (type === 'text') {
-      addContentBlock('text');
-      const lastBlock = lesson.content.blocks[lesson.content.blocks.length - 1];
-      if (lastBlock) {
-        updateBlock(lastBlock.id, { text: content });
-      }
+      const newBlock: ContentBlock = {
+        id: newBlockId,
+        type: 'text',
+        content: { text: content },
+        order: lesson.content.blocks.length
+      };
+      
+      setLesson(prev => ({
+        ...prev,
+        content: {
+          ...prev.content,
+          blocks: [...prev.content.blocks, newBlock]
+        }
+      }));
     } else if (type === 'quiz') {
-      addContentBlock('quiz');
-      const lastBlock = lesson.content.blocks[lesson.content.blocks.length - 1];
-      if (lastBlock && content.questions && content.questions.length > 0) {
+      let quizContent;
+      if (content.questions && content.questions.length > 0) {
         const quiz = content.questions[0];
-        updateBlock(lastBlock.id, {
+        quizContent = {
           question: quiz.question,
           options: quiz.options || ['', '', '', ''],
           correctAnswer: quiz.correctAnswer || 0,
           explanation: quiz.explanation || ''
-        });
+        };
+      } else {
+        quizContent = {
+          question: content.question || '',
+          options: content.options || ['', '', '', ''],
+          correctAnswer: content.correctAnswer || 0,
+          explanation: content.explanation || ''
+        };
       }
+      
+      const newBlock: ContentBlock = {
+        id: newBlockId,
+        type: 'quiz',
+        content: quizContent,
+        order: lesson.content.blocks.length
+      };
+      
+      setLesson(prev => ({
+        ...prev,
+        content: {
+          ...prev.content,
+          blocks: [...prev.content.blocks, newBlock]
+        }
+      }));
     } else if (type === 'flashcards') {
-      addContentBlock('flashcards');
-      const lastBlock = lesson.content.blocks[lesson.content.blocks.length - 1];
-      if (lastBlock && content.cards) {
-        updateBlock(lastBlock.id, { cards: content.cards });
-      }
+      const newBlock: ContentBlock = {
+        id: newBlockId,
+        type: 'flashcards',
+        content: { cards: content.cards || content },
+        order: lesson.content.blocks.length
+      };
+      
+      setLesson(prev => ({
+        ...prev,
+        content: {
+          ...prev.content,
+          blocks: [...prev.content.blocks, newBlock]
+        }
+      }));
     }
   };
 
