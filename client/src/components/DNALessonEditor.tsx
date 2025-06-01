@@ -84,8 +84,70 @@ export default function DNALessonEditor({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
   const [activeTab, setActiveTab] = useState('content');
+  const [aiContentDescription, setAiContentDescription] = useState('');
+  const [aiContentType, setAiContentType] = useState('');
+  const [aiContentQuantity, setAiContentQuantity] = useState('');
+  const [isGenerating, setIsGenerating] = useState(false);
 
   const selectedSequenceData = geneSequences.find(s => s.id === selectedGeneSequence) || geneSequences[0];
+
+  const generateDNAContent = async () => {
+    if (!aiContentDescription || !aiContentType || !aiContentQuantity) return;
+    
+    setIsGenerating(true);
+    try {
+      const response = await fetch('/api/ai/generate-content', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          prompt: aiContentDescription,
+          contentType: aiContentType,
+          options: {
+            theme: 'dna',
+            numQuestions: aiContentType === 'quiz' ? parseInt(aiContentQuantity) : undefined,
+            numFlashcards: aiContentType === 'flashcards' ? parseInt(aiContentQuantity) : undefined,
+            length: aiContentType === 'text' ? aiContentQuantity : undefined,
+            context: {
+              courseTitle: 'DNA Research Course',
+              lessonTitle: title,
+              selectedStructure: 'helix-alpha'
+            }
+          }
+        })
+      });
+
+      const result = await response.json();
+      
+      if (result.success) {
+        const newBlock: LessonBlock = {
+          id: Date.now().toString(),
+          type: aiContentType as LessonBlock['type'],
+          content: result.content
+        };
+        setBlocks([...blocks, newBlock]);
+        
+        // Reset form
+        setAiContentDescription('');
+        setAiContentType('');
+        setAiContentQuantity('');
+        
+        toast({
+          title: "Content Generated",
+          description: `DNA ${aiContentType} content has been synthesized and added to your lesson.`,
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Generation Failed",
+        description: "Failed to synthesize content. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
 
   const addBlock = (type: LessonBlock['type']) => {
     const newBlock: LessonBlock = {
@@ -544,44 +606,86 @@ export default function DNALessonEditor({
 
                 <TabsContent value="ai-helper" className="mt-6">
                   <div className="space-y-6">
-                    <div className="text-center">
-                      <h3 className="text-emerald-400 bio-font text-lg font-bold mb-2">🧬 AI Experiment Generator</h3>
+                    <div className="text-center p-4 bg-gradient-to-r from-emerald-900/40 to-teal-900/40 border border-emerald-500/30 rounded-lg">
+                      <h3 className="text-emerald-400 bio-font text-xl font-bold mb-2">🧬 Molecular Content Synthesizer</h3>
                       <p className="text-teal-300 text-sm bio-font">
-                        Generate educational content focused on quizzes, flashcards, and text for molecular biology learning
+                        Synthesize educational DNA content with precise molecular specifications
                       </p>
                     </div>
-                    <AIContentGenerator
-                      theme="dna"
-                      context={{
-                        courseTitle: 'DNA Research Course',
-                        lessonTitle: title,
-                        selectedStructure: 'helix-alpha'
-                      }}
-                      onContentGenerated={(content) => {
-                        if (content.type === 'quiz') {
-                          const newBlock = {
-                            id: Date.now().toString(),
-                            type: 'quiz' as const,
-                            content: content
-                          };
-                          setBlocks([...blocks, newBlock]);
-                        } else if (content.type === 'flashcards') {
-                          const newBlock = {
-                            id: Date.now().toString(),
-                            type: 'flashcards' as const,
-                            content: content
-                          };
-                          setBlocks([...blocks, newBlock]);
-                        } else if (content.type === 'text') {
-                          const newBlock = {
-                            id: Date.now().toString(),
-                            type: 'text' as const,
-                            content: { text: content.text || content.content }
-                          };
-                          setBlocks([...blocks, newBlock]);
-                        }
-                      }}
-                    />
+                    
+                    <div className="bg-slate-900/50 border border-emerald-500/20 rounded-lg p-6 space-y-6">
+                      <div>
+                        <Label className="text-emerald-400 bio-font text-sm font-medium mb-2 block">
+                          🧪 Content Description
+                        </Label>
+                        <Textarea
+                          placeholder="Describe the molecular biology topic you want to create content about..."
+                          className="bg-slate-800/50 border-emerald-500/30 text-emerald-100 bio-font min-h-[100px] resize-none"
+                          value={aiContentDescription}
+                          onChange={(e) => setAiContentDescription(e.target.value)}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <Label className="text-emerald-400 bio-font text-sm font-medium mb-2 block">
+                            🔬 Content Type
+                          </Label>
+                          <Select value={aiContentType} onValueChange={setAiContentType}>
+                            <SelectTrigger className="bg-slate-800/50 border-emerald-500/30 text-emerald-100 bio-font">
+                              <SelectValue placeholder="Select content type" />
+                            </SelectTrigger>
+                            <SelectContent className="bg-slate-800 border-emerald-500/30">
+                              <SelectItem value="text" className="text-emerald-100 bio-font">📝 Educational Text</SelectItem>
+                              <SelectItem value="quiz" className="text-emerald-100 bio-font">🧠 Knowledge Quiz</SelectItem>
+                              <SelectItem value="flashcards" className="text-emerald-100 bio-font">🧬 Memory Cards</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div>
+                          <Label className="text-emerald-400 bio-font text-sm font-medium mb-2 block">
+                            ⚗️ {aiContentType === 'text' ? 'Text Length' : aiContentType === 'quiz' ? 'Number of Questions' : 'Number of Cards'}
+                          </Label>
+                          <Select value={aiContentQuantity} onValueChange={setAiContentQuantity}>
+                            <SelectTrigger className="bg-slate-800/50 border-emerald-500/30 text-emerald-100 bio-font">
+                              <SelectValue placeholder="Select quantity" />
+                            </SelectTrigger>
+                            <SelectContent className="bg-slate-800 border-emerald-500/30">
+                              {aiContentType === 'text' ? (
+                                <>
+                                  <SelectItem value="short" className="text-emerald-100 bio-font">Short (2-3 paragraphs)</SelectItem>
+                                  <SelectItem value="medium" className="text-emerald-100 bio-font">Medium (4-6 paragraphs)</SelectItem>
+                                  <SelectItem value="long" className="text-emerald-100 bio-font">Long (7+ paragraphs)</SelectItem>
+                                </>
+                              ) : (
+                                <>
+                                  <SelectItem value="3" className="text-emerald-100 bio-font">3 {aiContentType === 'quiz' ? 'questions' : 'cards'}</SelectItem>
+                                  <SelectItem value="5" className="text-emerald-100 bio-font">5 {aiContentType === 'quiz' ? 'questions' : 'cards'}</SelectItem>
+                                  <SelectItem value="10" className="text-emerald-100 bio-font">10 {aiContentType === 'quiz' ? 'questions' : 'cards'}</SelectItem>
+                                  <SelectItem value="15" className="text-emerald-100 bio-font">15 {aiContentType === 'quiz' ? 'questions' : 'cards'}</SelectItem>
+                                </>
+                              )}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+
+                      <Button 
+                        onClick={generateDNAContent}
+                        disabled={!aiContentDescription || !aiContentType || !aiContentQuantity || isGenerating}
+                        className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white bio-font font-medium py-3"
+                      >
+                        {isGenerating ? (
+                          <>
+                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                            Synthesizing Content...
+                          </>
+                        ) : (
+                          <>🧬 Synthesize Content</>
+                        )}
+                      </Button>
+                    </div>
                   </div>
                 </TabsContent>
 

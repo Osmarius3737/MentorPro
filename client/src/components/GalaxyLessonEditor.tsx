@@ -119,8 +119,70 @@ export default function GalaxyLessonEditor({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
   const [activeTab, setActiveTab] = useState('content');
+  const [galaxyMissionBrief, setGalaxyMissionBrief] = useState('');
+  const [galaxyContentFormat, setGalaxyContentFormat] = useState('');
+  const [galaxyContentScale, setGalaxyContentScale] = useState('');
+  const [isForging, setIsForging] = useState(false);
 
   const selectedStarData = starSystems.find(s => s.id === selectedStarSystem) || starSystems[0];
+
+  const forgeGalacticContent = async () => {
+    if (!galaxyMissionBrief || !galaxyContentFormat || !galaxyContentScale) return;
+    
+    setIsForging(true);
+    try {
+      const response = await fetch('/api/ai/generate-content', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          prompt: galaxyMissionBrief,
+          contentType: galaxyContentFormat,
+          options: {
+            theme: 'galaxy',
+            numQuestions: galaxyContentFormat === 'quiz' ? parseInt(galaxyContentScale) : undefined,
+            numFlashcards: galaxyContentFormat === 'flashcards' ? parseInt(galaxyContentScale) : undefined,
+            length: galaxyContentFormat === 'text' ? galaxyContentScale : undefined,
+            context: {
+              courseTitle: 'Space Exploration Course',
+              lessonTitle: title,
+              selectedStructure: selectedStarSystem
+            }
+          }
+        })
+      });
+
+      const result = await response.json();
+      
+      if (result.success) {
+        const newBlock: LessonBlock = {
+          id: Date.now().toString(),
+          type: galaxyContentFormat as LessonBlock['type'],
+          content: result.content
+        };
+        setBlocks([...blocks, newBlock]);
+        
+        // Reset form
+        setGalaxyMissionBrief('');
+        setGalaxyContentFormat('');
+        setGalaxyContentScale('');
+        
+        toast({
+          title: "Content Forged",
+          description: `Galactic ${galaxyContentFormat} content has been forged and deployed to your mission.`,
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Forge Failed",
+        description: "Failed to forge content in deep space. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsForging(false);
+    }
+  };
 
   const addBlock = (type: LessonBlock['type']) => {
     const newBlock: LessonBlock = {
@@ -578,45 +640,106 @@ export default function GalaxyLessonEditor({
                 </TabsContent>
 
                 <TabsContent value="ai-helper" className="mt-6">
-                  <div className="space-y-6">
-                    <div className="text-center">
-                      <h3 className="text-cyan-400 space-font text-lg font-bold mb-2">🚀 AI Mission Generator</h3>
-                      <p className="text-purple-300 text-sm space-font">
-                        Generate space-themed educational content: quizzes, flashcards, and text for effective learning
-                      </p>
+                  <div className="space-y-8">
+                    <div className="text-center p-6 bg-gradient-to-br from-purple-900/60 via-blue-900/40 to-cyan-900/60 border-2 border-cyan-400/30 rounded-xl relative overflow-hidden">
+                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-cyan-400/10 to-transparent animate-pulse"></div>
+                      <div className="relative z-10">
+                        <h3 className="text-cyan-300 space-font text-2xl font-bold mb-3">🌌 Galactic Content Forge</h3>
+                        <p className="text-blue-200 space-font text-base">
+                          Deploy AI systems to forge educational materials across the cosmic frontier
+                        </p>
+                      </div>
                     </div>
-                    <AIContentGenerator
-                      theme="galaxy"
-                      context={{
-                        courseTitle: 'Space Exploration Course',
-                        lessonTitle: title,
-                        selectedStructure: selectedStarSystem
-                      }}
-                      onContentGenerated={(content) => {
-                        if (content.type === 'quiz') {
-                          const newBlock = {
-                            id: Date.now().toString(),
-                            type: 'quiz' as const,
-                            content: content
-                          };
-                          setBlocks([...blocks, newBlock]);
-                        } else if (content.type === 'flashcards') {
-                          const newBlock = {
-                            id: Date.now().toString(),
-                            type: 'flashcards' as const,
-                            content: content
-                          };
-                          setBlocks([...blocks, newBlock]);
-                        } else if (content.type === 'text') {
-                          const newBlock = {
-                            id: Date.now().toString(),
-                            type: 'text' as const,
-                            content: { text: content.text || content.content }
-                          };
-                          setBlocks([...blocks, newBlock]);
-                        }
-                      }}
-                    />
+                    
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                      <Card className="bg-gradient-to-br from-purple-900/40 to-blue-900/40 border-2 border-purple-500/30">
+                        <CardHeader className="pb-3">
+                          <h4 className="text-purple-300 space-font font-bold text-lg">🛸 Mission Brief</h4>
+                        </CardHeader>
+                        <CardContent>
+                          <Textarea
+                            placeholder="Describe your space exploration mission objectives and learning goals..."
+                            className="bg-purple-950/50 border-purple-400/40 text-purple-100 space-font min-h-[120px] resize-none"
+                            value={galaxyMissionBrief}
+                            onChange={(e) => setGalaxyMissionBrief(e.target.value)}
+                          />
+                        </CardContent>
+                      </Card>
+
+                      <Card className="bg-gradient-to-br from-blue-900/40 to-cyan-900/40 border-2 border-cyan-500/30">
+                        <CardHeader className="pb-3">
+                          <h4 className="text-cyan-300 space-font font-bold text-lg">🎯 Content Parameters</h4>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          <div>
+                            <Label className="text-cyan-200 space-font text-sm font-medium mb-2 block">
+                              📡 Content Format
+                            </Label>
+                            <div className="grid grid-cols-1 gap-2">
+                              {['text', 'quiz', 'flashcards'].map((type) => (
+                                <button
+                                  key={type}
+                                  onClick={() => setGalaxyContentFormat(type)}
+                                  className={`p-3 rounded-lg border-2 transition-all space-font text-sm font-medium ${
+                                    galaxyContentFormat === type
+                                      ? 'bg-cyan-600/30 border-cyan-400 text-cyan-100'
+                                      : 'bg-blue-950/30 border-blue-600/30 text-blue-200 hover:border-blue-500/50'
+                                  }`}
+                                >
+                                  {type === 'text' && '📋 Data Transmission'}
+                                  {type === 'quiz' && '🔍 Knowledge Probe'}
+                                  {type === 'flashcards' && '💫 Memory Banks'}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div>
+                            <Label className="text-cyan-200 space-font text-sm font-medium mb-2 block">
+                              ⚡ Content Scale
+                            </Label>
+                            <Select value={galaxyContentScale} onValueChange={setGalaxyContentScale}>
+                              <SelectTrigger className="bg-blue-950/50 border-cyan-400/40 text-cyan-100 space-font">
+                                <SelectValue placeholder="Select mission scale" />
+                              </SelectTrigger>
+                              <SelectContent className="bg-blue-900 border-cyan-500/30">
+                                {galaxyContentFormat === 'text' ? (
+                                  <>
+                                    <SelectItem value="brief" className="text-cyan-100 space-font">Brief Transmission (2-3 blocks)</SelectItem>
+                                    <SelectItem value="standard" className="text-cyan-100 space-font">Standard Report (4-6 blocks)</SelectItem>
+                                    <SelectItem value="comprehensive" className="text-cyan-100 space-font">Deep Space Analysis (7+ blocks)</SelectItem>
+                                  </>
+                                ) : (
+                                  <>
+                                    <SelectItem value="3" className="text-cyan-100 space-font">Small Squadron (3 {galaxyContentFormat === 'quiz' ? 'probes' : 'banks'})</SelectItem>
+                                    <SelectItem value="5" className="text-cyan-100 space-font">Standard Fleet (5 {galaxyContentFormat === 'quiz' ? 'probes' : 'banks'})</SelectItem>
+                                    <SelectItem value="10" className="text-cyan-100 space-font">Battle Group (10 {galaxyContentFormat === 'quiz' ? 'probes' : 'banks'})</SelectItem>
+                                    <SelectItem value="15" className="text-cyan-100 space-font">Armada (15 {galaxyContentFormat === 'quiz' ? 'probes' : 'banks'})</SelectItem>
+                                  </>
+                                )}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+
+                    <div className="text-center">
+                      <Button 
+                        onClick={forgeGalacticContent}
+                        disabled={!galaxyMissionBrief || !galaxyContentFormat || !galaxyContentScale || isForging}
+                        className="px-8 py-4 bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 hover:from-purple-700 hover:via-blue-700 hover:to-cyan-700 text-white space-font font-bold text-lg rounded-xl border-2 border-cyan-400/50 shadow-lg hover:shadow-cyan-400/25 transition-all"
+                      >
+                        {isForging ? (
+                          <>
+                            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-3"></div>
+                            Forging Content in Deep Space...
+                          </>
+                        ) : (
+                          <>🌌 Launch Content Forge</>
+                        )}
+                      </Button>
+                    </div>
                   </div>
                 </TabsContent>
 
