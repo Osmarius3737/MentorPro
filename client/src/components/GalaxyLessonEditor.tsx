@@ -758,10 +758,28 @@ export default function GalaxyLessonEditor({
                         <div className="flex gap-4 justify-center">
                           <Button 
                             onClick={() => {
+                              let formattedContent = forgedContent.content;
+                              
+                              // Format content based on type
+                              if (forgedContent.type === 'text') {
+                                formattedContent = { 
+                                  text: typeof forgedContent.content === 'string' 
+                                    ? forgedContent.content 
+                                    : JSON.stringify(forgedContent.content)
+                                };
+                              } else if (forgedContent.type === 'flashcards') {
+                                formattedContent = {
+                                  title: 'AI Generated Flashcards',
+                                  cards: forgedContent.content.cards || forgedContent.content
+                                };
+                              } else if (forgedContent.type === 'quiz') {
+                                formattedContent = forgedContent.content[0] || forgedContent.content;
+                              }
+                              
                               const newBlock: LessonBlock = {
                                 id: Date.now().toString(),
                                 type: forgedContent.type as LessonBlock['type'],
-                                content: forgedContent.content
+                                content: formattedContent
                               };
                               setBlocks([...blocks, newBlock]);
                               setShowGalaxyPreview(false);
