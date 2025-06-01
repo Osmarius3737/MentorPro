@@ -114,6 +114,11 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
                   <Atom className="w-3 h-3 mr-1" />
                   DNA Course
                 </span>
+              ) : course.lessonTheme === 'pixel' ? (
+                <span className="bg-gradient-to-r from-yellow-600 to-orange-600 text-white text-xs px-2 py-0.5 rounded-full flex items-center">
+                  ⚔️
+                  RPG Quest
+                </span>
               ) : (
                 <span className="bg-primary/10 text-primary text-xs px-2 py-0.5 rounded-full">
                   Course

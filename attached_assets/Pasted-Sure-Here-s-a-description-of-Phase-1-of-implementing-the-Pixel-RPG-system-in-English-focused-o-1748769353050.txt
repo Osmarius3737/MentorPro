@@ -1,0 +1,70 @@
+Sure! Here's a description of **Phase 1** of implementing the Pixel RPG system in English, focused on building a Minimum Viable Product (MVP):
+
+---
+
+## **🛠 Phase 1: MVP — The Foundations of the Pixel RPG System**
+
+In this phase, we lay the groundwork for the Pixel RPG experience. The goal is to integrate core gamified elements without overcomplicating development. This version should already feel engaging and different from a standard course, but still be simple and fast to implement.
+
+---
+
+### **🎯 Key Features to Implement**
+
+#### 1. **Course Hero Creation**
+
+* At the start of any course, the user creates a "Course Hero" – a pixel character that represents them in the journey.
+* The player can choose a **name**, **class** (e.g. Mage, Knight, Scholar), and **appearance** (from a set of pixel avatars).
+* This avatar is displayed throughout the course, growing and leveling up with progress.
+
+#### 2. **Pixel-Based Progress Map**
+
+* Replace basic course progress indicators (circles, bars) with a **pixel adventure map**.
+* Each lesson becomes a “node” or “checkpoint” on the map.
+* Nodes visually represent different biomes (e.g., Forest = Basics, Mountains = Projects).
+* As the user completes lessons, the Hero moves across the map.
+
+#### 3. **Simple XP System**
+
+* Users earn **XP** by completing lessons, quizzes, and challenges.
+* Gaining XP increases the **level** of the Course Hero.
+* For now, leveling up is visual and symbolic — but future phases will add benefits and unlocks.
+
+```javascript
+// Example XP gain
+function completeLesson(lessonId) {
+  user.xp += 100;
+  checkLevelUp();
+}
+```
+
+#### 4. **Basic Aesthetic Layer**
+
+* Implement a consistent **8-bit retro visual style**:
+
+  * Pixelated UI elements
+  * Retro fonts and sound effects (optional)
+* Use tools like [Piskel](https://www.piskelapp.com/) for sprite creation.
+
+---
+
+### **💡 Why This Phase Matters**
+
+* It instantly transforms the course experience from linear and formal to playful and narrative-driven.
+* Even without full RPG mechanics, the illusion of progression in a fantasy world enhances motivation.
+* Users build an emotional connection to their Course Hero.
+
+---
+
+### **⏱️ Estimated Time for Phase 1**
+
+| Feature              | Time Estimate   |
+| -------------------- | --------------- |
+| Pixel UI & icons     | 2 days          |
+| Course Hero Creator  | 1–2 days        |
+| XP & Leveling System | 2–3 days        |
+| Pixel map for course | 3–4 days        |
+| Total                | \~1 week of dev |
+
+---
+
+Would you like me to prepare a **mockup** for the Course Hero creation screen or the **course map with pixel nodes** as a visual prototype for this phase?
