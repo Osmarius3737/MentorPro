@@ -34,10 +34,18 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
     console.log('DNA button clicked, navigating to:', `/dna/${course.id}`);
     setLocation(`/dna/${course.id}`);
   };
+
+  const handlePixelView = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    console.log('Pixel RPG button clicked, navigating to:', `/pixel/${course.id}`);
+    setLocation(`/pixel/${course.id}`);
+  };
   
   // Determine the correct URL based on course theme
   const courseUrl = course.lessonTheme === 'galaxy' ? `/galaxy/${course.id}` :
                    course.lessonTheme === 'dna' ? `/dna/${course.id}` :
+                   course.lessonTheme === 'pixel' ? `/pixel/${course.id}` :
                    `/courses/${course.id}`;
   
   return (
@@ -148,6 +156,16 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
               >
                 <Atom className="w-4 h-4 mr-2" />
                 Enter DNA Lab
+              </Button>
+            ) : course.lessonTheme === 'pixel' ? (
+              <Button
+                onClick={handlePixelView}
+                variant="outline"
+                size="sm"
+                className="w-full bg-gradient-to-r from-yellow-600 to-orange-600 text-white border-none hover:from-yellow-700 hover:to-orange-700 transition-all duration-200 pixel-font"
+              >
+                ⚔️
+                Begin Quest
               </Button>
             ) : (
               <Button
