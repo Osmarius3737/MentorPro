@@ -8,6 +8,8 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { ArrowLeft, Sword, Star, Trophy, Zap } from 'lucide-react';
 import CourseHeroCreator from '@/components/CourseHeroCreator';
+import LevelUpModal from '@/components/LevelUpModal';
+import SideQuestPanel from '@/components/SideQuestPanel';
 
 interface Course {
   id: number;
@@ -68,6 +70,8 @@ export default function PixelRPGCoursePreview() {
   const [, setLocation] = useLocation();
   const [showHeroCreator, setShowHeroCreator] = useState(false);
   const [courseHero, setCourseHero] = useState<CourseHero | null>(null);
+  const [showLevelUpModal, setShowLevelUpModal] = useState(false);
+  const [pendingLevel, setPendingLevel] = useState(0);
   
   const courseId = params?.courseId ? parseInt(params.courseId) : null;
 
@@ -95,6 +99,34 @@ export default function PixelRPGCoursePreview() {
     setCourseHero(hero);
     localStorage.setItem(`courseHero_${courseId}`, JSON.stringify(hero));
     setShowHeroCreator(false);
+  };
+
+  const handleLevelUpComplete = (updatedHero: CourseHero) => {
+    setCourseHero(updatedHero);
+    localStorage.setItem(`courseHero_${courseId}`, JSON.stringify(updatedHero));
+    setShowLevelUpModal(false);
+    setPendingLevel(0);
+  };
+
+  const handleQuestComplete = (questId: string, rewards: any) => {
+    if (!courseHero) return;
+    
+    const updatedHero = {
+      ...courseHero,
+      xp: courseHero.xp + rewards.xp,
+      completedQuests: [...courseHero.completedQuests, questId]
+    };
+    
+    // Check for level up
+    const newLevel = Math.floor(updatedHero.xp / 100) + 1;
+    if (newLevel > updatedHero.level) {
+      updatedHero.attributePoints += 1;
+      setPendingLevel(newLevel);
+      setShowLevelUpModal(true);
+    }
+    
+    setCourseHero(updatedHero);
+    localStorage.setItem(`courseHero_${courseId}`, JSON.stringify(updatedHero));
   };
 
   const handleLessonClick = (lessonId: number) => {
@@ -218,6 +250,14 @@ export default function PixelRPGCoursePreview() {
         />
       )}
       
+      {showLevelUpModal && courseHero && (
+        <LevelUpModal
+          hero={courseHero}
+          newLevel={pendingLevel}
+          onLevelUpComplete={handleLevelUpComplete}
+        />
+      )}
+      
       <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-800 to-black">
         {/* Header */}
         <div className="relative overflow-hidden bg-gradient-to-r from-yellow-900/20 via-orange-900/20 to-red-900/20">
@@ -332,6 +372,17 @@ export default function PixelRPGCoursePreview() {
                     </CardContent>
                   </Card>
                 </div>
+              )}
+              
+              {/* Side Quest Panel */}
+              {courseHero && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 }}
+                >
+                  <SideQuestPanel hero={courseHero} onQuestComplete={handleQuestComplete} />
+                </motion.div>
               )}
             </motion.div>
 
