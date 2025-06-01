@@ -88,6 +88,8 @@ export default function DNALessonEditor({
   const [aiContentType, setAiContentType] = useState('');
   const [aiContentQuantity, setAiContentQuantity] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [generatedContent, setGeneratedContent] = useState<any>(null);
+  const [showPreview, setShowPreview] = useState(false);
 
   const selectedSequenceData = geneSequences.find(s => s.id === selectedGeneSequence) || geneSequences[0];
 
@@ -119,23 +121,19 @@ export default function DNALessonEditor({
       });
 
       const result = await response.json();
+      console.log('DNA generation result:', result);
       
-      if (result.success) {
-        const newBlock: LessonBlock = {
-          id: Date.now().toString(),
-          type: aiContentType as LessonBlock['type'],
-          content: result.content
-        };
-        setBlocks([...blocks, newBlock]);
-        
-        // Reset form
-        setAiContentDescription('');
-        setAiContentType('');
-        setAiContentQuantity('');
+      if (result.content) {
+        setGeneratedContent({
+          type: aiContentType,
+          content: result.content,
+          description: aiContentDescription
+        });
+        setShowPreview(true);
         
         toast({
-          title: "Content Generated",
-          description: `DNA ${aiContentType} content has been synthesized and added to your lesson.`,
+          title: "Content Synthesized",
+          description: `DNA ${aiContentType} content ready for review. Check the preview below.`,
         });
       }
     } catch (error) {
@@ -685,6 +683,51 @@ export default function DNALessonEditor({
                           <>🧬 Synthesize Content</>
                         )}
                       </Button>
+
+                      {showPreview && generatedContent && (
+                        <div className="mt-6 p-4 bg-slate-800/50 border border-emerald-500/30 rounded-lg">
+                          <h4 className="text-emerald-400 bio-font font-bold mb-3">Preview Generated Content</h4>
+                          <div className="bg-slate-900/50 p-4 rounded border border-emerald-500/20 mb-4">
+                            <pre className="text-emerald-100 bio-font text-sm whitespace-pre-wrap">
+                              {JSON.stringify(generatedContent.content, null, 2)}
+                            </pre>
+                          </div>
+                          <div className="flex gap-3">
+                            <Button 
+                              onClick={() => {
+                                const newBlock: LessonBlock = {
+                                  id: Date.now().toString(),
+                                  type: generatedContent.type as LessonBlock['type'],
+                                  content: generatedContent.content
+                                };
+                                setBlocks([...blocks, newBlock]);
+                                setShowPreview(false);
+                                setGeneratedContent(null);
+                                setAiContentDescription('');
+                                setAiContentType('');
+                                setAiContentQuantity('');
+                                toast({
+                                  title: "Content Deployed",
+                                  description: "Content has been added to your lesson.",
+                                });
+                              }}
+                              className="bg-emerald-600 hover:bg-emerald-700 text-white bio-font"
+                            >
+                              Deploy to Lesson
+                            </Button>
+                            <Button 
+                              onClick={() => {
+                                setShowPreview(false);
+                                setGeneratedContent(null);
+                              }}
+                              variant="outline"
+                              className="border-emerald-500/30 text-emerald-300 bio-font"
+                            >
+                              Discard
+                            </Button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </TabsContent>
