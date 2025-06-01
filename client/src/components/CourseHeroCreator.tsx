@@ -17,6 +17,13 @@ interface HeroClass {
     intelligence: number;
     agility: number;
   };
+  attributeBonuses: {
+    INT: number;
+    DEX: number;
+    CHA: number;
+    WIS: number;
+    LCK: number;
+  };
 }
 
 interface HeroAvatar {
@@ -50,53 +57,57 @@ interface CourseHeroCreatorProps {
 
 const heroClasses: HeroClass[] = [
   {
-    id: 'knight',
-    name: 'Code Knight',
-    description: 'Master of structured programming and debugging',
+    id: 'warrior',
+    name: 'Brave Warrior',
+    description: 'Strong and determined, faces challenges head-on',
     icon: <Sword className="w-6 h-6" />,
     color: 'from-red-400 to-orange-500',
-    stats: { strength: 8, intelligence: 6, agility: 4 }
+    stats: { strength: 8, intelligence: 6, agility: 4 },
+    attributeBonuses: { INT: 0, DEX: 2, CHA: 1, WIS: 0, LCK: 0 }
   },
   {
     id: 'mage',
-    name: 'Data Mage',
-    description: 'Wielder of algorithms and complex calculations',
+    name: 'Wise Mage',
+    description: 'Master of knowledge and ancient wisdom',
     icon: <Zap className="w-6 h-6" />,
     color: 'from-purple-400 to-blue-500',
-    stats: { strength: 4, intelligence: 9, agility: 5 }
+    stats: { strength: 4, intelligence: 9, agility: 5 },
+    attributeBonuses: { INT: 2, DEX: 0, CHA: 0, WIS: 1, LCK: 0 }
   },
   {
-    id: 'scholar',
-    name: 'Tech Scholar',
-    description: 'Student of knowledge and continuous learning',
+    id: 'rogue',
+    name: 'Swift Rogue',
+    description: 'Quick and cunning, relies on speed and luck',
     icon: <BookOpen className="w-6 h-6" />,
     color: 'from-green-400 to-cyan-500',
-    stats: { strength: 5, intelligence: 8, agility: 6 }
+    stats: { strength: 5, intelligence: 7, agility: 8 },
+    attributeBonuses: { INT: 0, DEX: 1, CHA: 0, WIS: 0, LCK: 2 }
   },
   {
-    id: 'guardian',
-    name: 'System Guardian',
-    description: 'Protector of code quality and best practices',
+    id: 'paladin',
+    name: 'Noble Paladin',
+    description: 'Charismatic leader who inspires others',
     icon: <Shield className="w-6 h-6" />,
     color: 'from-blue-400 to-indigo-500',
-    stats: { strength: 7, intelligence: 6, agility: 7 }
+    stats: { strength: 7, intelligence: 6, agility: 6 },
+    attributeBonuses: { INT: 0, DEX: 0, CHA: 2, WIS: 1, LCK: 0 }
   }
 ];
 
 const heroAvatars: HeroAvatar[] = [
-  { id: 'warrior', name: 'Pixel Warrior', sprite: '🧙‍♂️' },
-  { id: 'archer', name: 'Code Archer', sprite: '🏹' },
-  { id: 'wizard', name: 'Data Wizard', sprite: '🧙‍♀️' },
-  { id: 'rogue', name: 'Bug Hunter', sprite: '🥷' },
-  { id: 'paladin', name: 'Code Paladin', sprite: '⚔️' },
-  { id: 'engineer', name: 'Tech Engineer', sprite: '👨‍💻' }
+  { id: 'warrior', name: 'Battle Warrior', sprite: '⚔️' },
+  { id: 'knight', name: 'Noble Knight', sprite: '🛡️' },
+  { id: 'wizard', name: 'Ancient Wizard', sprite: '🧙‍♂️' },
+  { id: 'mage', name: 'Mystic Mage', sprite: '🧙‍♀️' },
+  { id: 'rogue', name: 'Shadow Rogue', sprite: '🥷' },
+  { id: 'archer', name: 'Swift Archer', sprite: '🏹' }
 ];
 
 export default function CourseHeroCreator({ onHeroCreated, onCancel }: CourseHeroCreatorProps) {
   const [heroName, setHeroName] = useState('');
   const [selectedClass, setSelectedClass] = useState<HeroClass | null>(null);
   const [selectedAvatar, setSelectedAvatar] = useState<HeroAvatar | null>(null);
-  const [availablePoints, setAvailablePoints] = useState(5);
+  const [availablePoints, setAvailablePoints] = useState(2); // Reduced from 5 to 2 since classes provide 3 bonus points
   const [attributes, setAttributes] = useState({
     INT: 1,
     DEX: 1,
@@ -119,6 +130,15 @@ export default function CourseHeroCreator({ onHeroCreated, onCancel }: CourseHer
   const handleCreateHero = () => {
     if (!heroName.trim() || !selectedClass || !selectedAvatar || availablePoints !== 0) return;
 
+    // Apply class bonuses to base attributes
+    const finalAttributes = {
+      INT: attributes.INT + selectedClass.attributeBonuses.INT,
+      DEX: attributes.DEX + selectedClass.attributeBonuses.DEX,
+      CHA: attributes.CHA + selectedClass.attributeBonuses.CHA,
+      WIS: attributes.WIS + selectedClass.attributeBonuses.WIS,
+      LCK: attributes.LCK + selectedClass.attributeBonuses.LCK
+    };
+
     const hero: CourseHero = {
       name: heroName,
       class: selectedClass,
@@ -126,7 +146,7 @@ export default function CourseHeroCreator({ onHeroCreated, onCancel }: CourseHer
       level: 1,
       xp: 0,
       attributePoints: 0,
-      attributes: { ...attributes },
+      attributes: finalAttributes,
       completedQuests: [],
       unlockedPerks: []
     };
@@ -199,16 +219,17 @@ export default function CourseHeroCreator({ onHeroCreated, onCancel }: CourseHer
                           </div>
                         </div>
                         <p className="text-gray-300 text-sm mb-3">{heroClass.description}</p>
-                        <div className="flex gap-2">
-                          <Badge variant="outline" className="border-red-400/50 text-red-400 text-xs">
-                            STR: {heroClass.stats.strength}
-                          </Badge>
-                          <Badge variant="outline" className="border-blue-400/50 text-blue-400 text-xs">
-                            INT: {heroClass.stats.intelligence}
-                          </Badge>
-                          <Badge variant="outline" className="border-green-400/50 text-green-400 text-xs">
-                            AGI: {heroClass.stats.agility}
-                          </Badge>
+                        <div className="space-y-2">
+                          <div className="text-xs text-gray-400 pixel-font">Class Bonuses:</div>
+                          <div className="flex flex-wrap gap-1">
+                            {Object.entries(heroClass.attributeBonuses).map(([attr, bonus]) => (
+                              bonus > 0 && (
+                                <Badge key={attr} variant="outline" className="border-yellow-400/50 text-yellow-400 text-xs">
+                                  +{bonus} {attr}
+                                </Badge>
+                              )
+                            ))}
+                          </div>
                         </div>
                       </motion.div>
                     ))}
@@ -340,12 +361,21 @@ export default function CourseHeroCreator({ onHeroCreated, onCancel }: CourseHer
                         </Badge>
                       </div>
                       <div className="grid grid-cols-5 gap-1 text-xs">
-                        {Object.entries(attributes).map(([attr, value]) => (
-                          <div key={attr} className="text-center">
-                            <div className="text-gray-400 pixel-font">{attr}</div>
-                            <div className="text-white font-bold pixel-font">{value}</div>
-                          </div>
-                        ))}
+                        {Object.entries(attributes).map(([attr, value]) => {
+                          const classBonus = selectedClass?.attributeBonuses[attr as keyof typeof selectedClass.attributeBonuses] || 0;
+                          const finalValue = value + classBonus;
+                          return (
+                            <div key={attr} className="text-center">
+                              <div className="text-gray-400 pixel-font">{attr}</div>
+                              <div className="text-white font-bold pixel-font">
+                                {finalValue}
+                                {classBonus > 0 && (
+                                  <span className="text-yellow-400 text-xs"> (+{classBonus})</span>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   </div>
