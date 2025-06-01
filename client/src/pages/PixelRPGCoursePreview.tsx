@@ -183,7 +183,7 @@ export default function PixelRPGCoursePreview() {
     );
   }
 
-  if (course.lessonTheme !== 'pixel') {
+  if (course.lessonTheme !== 'pixelrpg') {
     return (
       <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-800 to-black flex items-center justify-center">
         <div className="text-white text-center">

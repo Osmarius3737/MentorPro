@@ -45,7 +45,7 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
   // Determine the correct URL based on course theme
   const courseUrl = course.lessonTheme === 'galaxy' ? `/galaxy/${course.id}` :
                    course.lessonTheme === 'dna' ? `/dna/${course.id}` :
-                   course.lessonTheme === 'pixel' ? `/pixel/${course.id}` :
+                   course.lessonTheme === 'pixelrpg' ? `/pixel/${course.id}` :
                    `/courses/${course.id}`;
   
   return (
@@ -122,7 +122,7 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
                   <Atom className="w-3 h-3 mr-1" />
                   DNA Course
                 </span>
-              ) : course.lessonTheme === 'pixel' ? (
+              ) : course.lessonTheme === 'pixelrpg' ? (
                 <span className="bg-gradient-to-r from-yellow-600 to-orange-600 text-white text-xs px-2 py-0.5 rounded-full flex items-center">
                   ⚔️
                   RPG Quest
@@ -157,7 +157,7 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
                 <Atom className="w-4 h-4 mr-2" />
                 Enter DNA Lab
               </Button>
-            ) : course.lessonTheme === 'pixel' ? (
+            ) : course.lessonTheme === 'pixelrpg' ? (
               <Button
                 onClick={handlePixelView}
                 variant="outline"
