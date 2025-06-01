@@ -284,8 +284,8 @@ export default function SimpleGalaxyCourseEditor({
                   <div className="space-y-6">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="text-lg font-semibold text-cyan-400">Course Lessons</h3>
-                        <p className="text-purple-300 text-sm">Add text, quizzes, and flashcards</p>
+                        <h3 className="text-lg font-semibold text-cyan-400">Course Content</h3>
+                        <p className="text-purple-300 text-sm">Add lessons with text, quizzes, and flashcards</p>
                       </div>
                       <Button 
                         onClick={onCreateLesson}
