@@ -10,6 +10,9 @@ import { ArrowLeft, Sword, Star, Trophy, Zap } from 'lucide-react';
 import CourseHeroCreator from '@/components/CourseHeroCreator';
 import LevelUpModal from '@/components/LevelUpModal';
 import SideQuestPanel from '@/components/SideQuestPanel';
+import WorldMap from '@/components/WorldMap';
+import GuildSystem from '@/components/GuildSystem';
+import DynamicEvents from '@/components/DynamicEvents';
 
 interface Course {
   id: number;
@@ -72,6 +75,8 @@ export default function PixelRPGCoursePreview() {
   const [courseHero, setCourseHero] = useState<CourseHero | null>(null);
   const [showLevelUpModal, setShowLevelUpModal] = useState(false);
   const [pendingLevel, setPendingLevel] = useState(0);
+  const [currentGuild, setCurrentGuild] = useState(null);
+  const [selectedBiome, setSelectedBiome] = useState<string | null>(null);
   
   const courseId = params?.courseId ? parseInt(params.courseId) : null;
 
@@ -127,6 +132,29 @@ export default function PixelRPGCoursePreview() {
     
     setCourseHero(updatedHero);
     localStorage.setItem(`courseHero_${courseId}`, JSON.stringify(updatedHero));
+  };
+
+  const handleBiomeExplore = (biomeId: string) => {
+    setSelectedBiome(biomeId);
+  };
+
+  const handleJoinGuild = (guildId: string) => {
+    // This would integrate with a real guild system
+    console.log('Joining guild:', guildId);
+  };
+
+  const handleCreateGuild = (guildData: any) => {
+    // This would integrate with a real guild creation system
+    console.log('Creating guild:', guildData);
+  };
+
+  const handleLeaveGuild = () => {
+    setCurrentGuild(null);
+  };
+
+  const handleEventParticipate = (eventId: string) => {
+    // This would integrate with the dynamic events system
+    console.log('Participating in event:', eventId);
   };
 
   const handleLessonClick = (lessonId: number) => {
@@ -291,7 +319,7 @@ export default function PixelRPGCoursePreview() {
         </div>
 
         <div className="container mx-auto px-6 py-8">
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
             
             {/* Hero Panel */}
             <motion.div
@@ -386,150 +414,47 @@ export default function PixelRPGCoursePreview() {
               )}
             </motion.div>
 
-            {/* Adventure Map */}
+            {/* World Map System */}
             <motion.div
-              className="lg:col-span-3"
+              className="lg:col-span-2"
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
             >
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-br from-purple-600/20 to-blue-600/20 rounded-lg blur-xl"></div>
-                <Card className="relative bg-gradient-to-br from-gray-900 via-gray-800 to-black border-2 border-purple-500/50 backdrop-blur-sm overflow-hidden">
-                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-500 via-blue-500 to-cyan-500"></div>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-purple-400 pixel-font flex items-center gap-2 justify-center">
-                      🗺️ Adventure Realm
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="relative h-96 bg-gradient-to-b from-indigo-900/30 via-green-900/30 to-orange-900/30 rounded-lg overflow-hidden border-2 border-gray-600/50 shadow-inner">
-                      {/* Terrain Background Effects */}
-                      <div className="absolute inset-0">
-                        <div className="absolute top-0 left-0 w-1/3 h-1/2 bg-gradient-to-br from-green-700/20 to-emerald-800/20 rounded-full blur-3xl"></div>
-                        <div className="absolute top-1/4 right-0 w-1/4 h-1/3 bg-gradient-to-bl from-gray-600/20 to-stone-700/20 rounded-full blur-3xl"></div>
-                        <div className="absolute bottom-0 left-1/3 w-1/3 h-1/3 bg-gradient-to-tr from-yellow-700/20 to-orange-800/20 rounded-full blur-3xl"></div>
-                      </div>
-                      
-                      {/* Quest Path */}
-                    <svg className="absolute inset-0 w-full h-full">
-                      {questNodes.slice(0, -1).map((node, index) => {
-                        const nextNode = questNodes[index + 1];
-                        if (!nextNode) return null;
-                        
-                        return (
-                          <motion.line
-                            key={`path-${node.id}`}
-                            x1={node.position.x}
-                            y1={node.position.y}
-                            x2={nextNode.position.x}
-                            y2={nextNode.position.y}
-                            stroke={node.completed ? "#fbbf24" : "#4b5563"}
-                            strokeWidth="4"
-                            strokeDasharray={node.completed ? "0" : "8,4"}
-                            strokeLinecap="round"
-                            filter={node.completed ? "drop-shadow(0 0 4px #fbbf24)" : "none"}
-                            initial={{ pathLength: 0 }}
-                            animate={{ pathLength: 1 }}
-                            transition={{ delay: index * 0.1, duration: 0.5 }}
-                          />
-                        );
-                      })}
-                    </svg>
+              {courseHero && course && (
+                <WorldMap
+                  course={course}
+                  lessons={lessons}
+                  hero={courseHero}
+                  onLessonClick={handleLessonClick}
+                  onBiomeExplore={handleBiomeExplore}
+                />
+              )}
+            </motion.div>
 
-                    {/* Quest Nodes */}
-                    {questNodes.map((node, index) => (
-                      <motion.div
-                        key={node.id}
-                        className={`absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer`}
-                        style={{ left: node.position.x, top: node.position.y }}
-                        initial={{ scale: 0, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        transition={{ delay: index * 0.1 }}
-                        whileHover={{ scale: 1.1 }}
-                        onClick={() => handleLessonClick(node.id)}
-                      >
-                        <div className="relative">
-                          <div className={`w-16 h-16 rounded-full bg-gradient-to-br ${getBiomeColor(node.biome)} border-3 ${
-                            node.completed 
-                              ? 'border-yellow-400 shadow-lg shadow-yellow-400/50' 
-                              : completedQuests === index
-                              ? 'border-orange-400 shadow-lg shadow-orange-400/50 animate-pulse'
-                              : 'border-gray-500'
-                          } flex items-center justify-center relative overflow-hidden`}>
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-                            <div className="relative z-10 text-xl">
-                              {node.completed ? '⭐' : getBiomeIcon(node.biome)}
-                            </div>
-                            {node.completed && (
-                              <div className="absolute inset-0 bg-yellow-400/20 animate-pulse rounded-full"></div>
-                            )}
-                          </div>
-                          {node.difficulty === 'boss' && (
-                            <div className="absolute -top-2 -right-2 w-6 h-6 bg-red-600 rounded-full flex items-center justify-center border-2 border-yellow-400">
-                              <span className="text-xs pixel-font text-white">👑</span>
-                            </div>
-                          )}
-                        </div>
-                        
-                        <div className="absolute top-14 left-1/2 transform -translate-x-1/2 text-center">
-                          <div className="text-white text-xs pixel-font bg-black/80 px-2 py-1 rounded whitespace-nowrap">
-                            {node.title}
-                          </div>
-                          {node.difficulty === 'boss' && (
-                            <Badge className="bg-red-600 text-white text-xs pixel-font mt-1">
-                              BOSS
-                            </Badge>
-                          )}
-                        </div>
-                      </motion.div>
-                    ))}
-
-                    {/* Hero Position */}
-                    {courseHero && completedQuests < questNodes.length && (
-                      <motion.div
-                        className="absolute transform -translate-x-1/2 -translate-y-1/2"
-                        style={{ 
-                          left: questNodes[completedQuests]?.position.x || 50, 
-                          top: questNodes[completedQuests]?.position.y || 50 
-                        }}
-                        animate={{ 
-                          y: [0, -5, 0],
-                        }}
-                        transition={{ 
-                          duration: 2, 
-                          repeat: Infinity 
-                        }}
-                      >
-                        <div className="relative z-20">
-                          <div className="text-3xl drop-shadow-lg">{courseHero.avatar.sprite}</div>
-                          <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-8 h-2 bg-black/40 rounded-full blur-sm"></div>
-                        </div>
-                      </motion.div>
-                    )}
-                    </div>
-
-                    <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
-                      <div className="text-center p-3 bg-gradient-to-br from-green-900/40 to-emerald-900/40 rounded-lg border border-green-500/30 rpg-glow-gold">
-                        <div className="text-xl font-bold text-green-400 pixel-font">{completedQuests}</div>
-                        <div className="text-xs text-green-300 pixel-font">⚔️ Completed</div>
-                      </div>
-                      <div className="text-center p-3 bg-gradient-to-br from-orange-900/40 to-yellow-900/40 rounded-lg border border-orange-500/30">
-                        <div className="text-xl font-bold text-yellow-400 pixel-font">{totalQuests - completedQuests}</div>
-                        <div className="text-xs text-yellow-300 pixel-font">🗡️ Remaining</div>
-                      </div>
-                      <div className="text-center p-3 bg-gradient-to-br from-purple-900/40 to-indigo-900/40 rounded-lg border border-purple-500/30">
-                        <div className="text-xl font-bold text-purple-400 pixel-font">{heroLevel}</div>
-                        <div className="text-xs text-purple-300 pixel-font">👑 Level</div>
-                      </div>
-                      <div className="text-center p-3 bg-gradient-to-br from-blue-900/40 to-cyan-900/40 rounded-lg border border-blue-500/30">
-                        <div className="text-xl font-bold text-blue-400 pixel-font">{heroXP}</div>
-                        <div className="text-xs text-blue-300 pixel-font">💎 Total XP</div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
+            {/* Guild & Events Panel */}
+            <motion.div
+              className="lg:col-span-2 space-y-6"
+              initial={{ opacity: 0, x: 50 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.4 }}
+            >
+              {courseHero && (
+                <>
+                  <GuildSystem
+                    currentGuild={currentGuild}
+                    onJoinGuild={handleJoinGuild}
+                    onCreateGuild={handleCreateGuild}
+                    onLeaveGuild={handleLeaveGuild}
+                  />
+                  
+                  <DynamicEvents
+                    onEventParticipate={handleEventParticipate}
+                    playerLevel={courseHero.level}
+                    playerAttributes={courseHero.attributes}
+                  />
+                </>
+              )}
             </motion.div>
           </div>
         </div>
