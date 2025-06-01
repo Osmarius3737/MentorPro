@@ -855,7 +855,6 @@ export default function GalaxyLessonEditor({
                         </div>
                       </div>
                     )}
-                      </div>
                   </div>
                 </TabsContent>
 
