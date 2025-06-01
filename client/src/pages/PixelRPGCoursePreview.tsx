@@ -42,6 +42,16 @@ interface CourseHero {
   };
   level: number;
   xp: number;
+  attributePoints: number;
+  attributes: {
+    INT: number;
+    DEX: number;
+    CHA: number;
+    WIS: number;
+    LCK: number;
+  };
+  completedQuests: string[];
+  unlockedPerks: string[];
 }
 
 interface QuestNode {
@@ -294,14 +304,28 @@ export default function PixelRPGCoursePreview() {
                           </div>
                         </div>
                         
-                        <div className="grid grid-cols-2 gap-2">
-                          <div className="text-center p-3 bg-gradient-to-br from-green-900/50 to-emerald-900/50 rounded border border-green-600/40">
-                            <div className="text-green-400 pixel-font text-xs">🏆 Quests</div>
-                            <div className="text-white pixel-font text-lg font-bold">{completedQuests}/{totalQuests}</div>
+                        <div className="space-y-3">
+                          <div className="p-3 bg-gray-800/70 rounded border border-gray-600/40">
+                            <div className="text-orange-400 pixel-font text-xs mb-2 text-center">⚡ Attributes</div>
+                            <div className="grid grid-cols-5 gap-1">
+                              {courseHero.attributes && Object.entries(courseHero.attributes).map(([attr, value]) => (
+                                <div key={attr} className="text-center">
+                                  <div className="text-xs text-gray-400 pixel-font">{attr}</div>
+                                  <div className="text-white font-bold pixel-font">{value}</div>
+                                </div>
+                              ))}
+                            </div>
                           </div>
-                          <div className="text-center p-3 bg-gradient-to-br from-purple-900/50 to-indigo-900/50 rounded border border-purple-600/40">
-                            <div className="text-purple-400 pixel-font text-xs">💎 Score</div>
-                            <div className="text-white pixel-font text-lg font-bold">{heroXP}</div>
+                          
+                          <div className="grid grid-cols-2 gap-2">
+                            <div className="text-center p-3 bg-gradient-to-br from-green-900/50 to-emerald-900/50 rounded border border-green-600/40">
+                              <div className="text-green-400 pixel-font text-xs">🏆 Quests</div>
+                              <div className="text-white pixel-font text-lg font-bold">{completedQuests}/{totalQuests}</div>
+                            </div>
+                            <div className="text-center p-3 bg-gradient-to-br from-purple-900/50 to-indigo-900/50 rounded border border-purple-600/40">
+                              <div className="text-purple-400 pixel-font text-xs">💎 Score</div>
+                              <div className="text-white pixel-font text-lg font-bold">{heroXP}</div>
+                            </div>
                           </div>
                         </div>
                       </div>

@@ -31,6 +31,16 @@ interface CourseHero {
   avatar: HeroAvatar;
   level: number;
   xp: number;
+  attributePoints: number;
+  attributes: {
+    INT: number;
+    DEX: number;
+    CHA: number;
+    WIS: number;
+    LCK: number;
+  };
+  completedQuests: string[];
+  unlockedPerks: string[];
 }
 
 interface CourseHeroCreatorProps {
@@ -86,16 +96,39 @@ export default function CourseHeroCreator({ onHeroCreated, onCancel }: CourseHer
   const [heroName, setHeroName] = useState('');
   const [selectedClass, setSelectedClass] = useState<HeroClass | null>(null);
   const [selectedAvatar, setSelectedAvatar] = useState<HeroAvatar | null>(null);
+  const [availablePoints, setAvailablePoints] = useState(5);
+  const [attributes, setAttributes] = useState({
+    INT: 1,
+    DEX: 1,
+    CHA: 1,
+    WIS: 1,
+    LCK: 1
+  });
+
+  const handleAttributeChange = (attr: keyof typeof attributes, change: number) => {
+    if (change > 0 && availablePoints <= 0) return;
+    if (change < 0 && attributes[attr] <= 1) return;
+    
+    setAttributes(prev => ({
+      ...prev,
+      [attr]: prev[attr] + change
+    }));
+    setAvailablePoints(prev => prev - change);
+  };
 
   const handleCreateHero = () => {
-    if (!heroName.trim() || !selectedClass || !selectedAvatar) return;
+    if (!heroName.trim() || !selectedClass || !selectedAvatar || availablePoints !== 0) return;
 
     const hero: CourseHero = {
       name: heroName,
       class: selectedClass,
       avatar: selectedAvatar,
       level: 1,
-      xp: 0
+      xp: 0,
+      attributePoints: 0,
+      attributes: { ...attributes },
+      completedQuests: [],
+      unlockedPerks: []
     };
 
     onHeroCreated(hero);
@@ -212,6 +245,73 @@ export default function CourseHeroCreator({ onHeroCreated, onCancel }: CourseHer
                 </CardContent>
               </Card>
             </div>
+
+            {/* Attribute Assignment */}
+            <div className="lg:col-span-3">
+              <Card className="bg-black/60 border-orange-500/30">
+                <CardHeader>
+                  <CardTitle className="text-orange-400 pixel-font flex items-center justify-between">
+                    <span>⚡ Assign Attributes</span>
+                    <Badge className="bg-orange-600 text-white pixel-font">
+                      {availablePoints} points left
+                    </Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+                    {Object.entries(attributes).map(([attr, value]) => (
+                      <div key={attr} className="text-center p-4 bg-gray-800/50 rounded-lg border border-gray-600">
+                        <div className="text-sm text-gray-300 pixel-font mb-2">
+                          {attr === 'INT' && '🧠 Intelligence'}
+                          {attr === 'DEX' && '⚡ Dexterity'}
+                          {attr === 'CHA' && '💬 Charisma'}
+                          {attr === 'WIS' && '📚 Wisdom'}
+                          {attr === 'LCK' && '🍀 Luck'}
+                        </div>
+                        <div className="flex items-center justify-center gap-2 mb-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleAttributeChange(attr as keyof typeof attributes, -1)}
+                            disabled={value <= 1}
+                            className="w-8 h-8 p-0 border-red-500/50 text-red-400 hover:bg-red-500/10"
+                          >
+                            -
+                          </Button>
+                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-600 to-orange-600 border-2 border-yellow-400/70 flex items-center justify-center">
+                            <span className="text-white font-bold pixel-font">{value}</span>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleAttributeChange(attr as keyof typeof attributes, 1)}
+                            disabled={availablePoints <= 0}
+                            className="w-8 h-8 p-0 border-green-500/50 text-green-400 hover:bg-green-500/10"
+                          >
+                            +
+                          </Button>
+                        </div>
+                        <div className="text-xs text-gray-400 pixel-font">
+                          {attr === 'INT' && 'Quiz bonuses'}
+                          {attr === 'DEX' && 'Speed rewards'}
+                          {attr === 'CHA' && 'Community perks'}
+                          {attr === 'WIS' && 'Memory bonuses'}
+                          {attr === 'LCK' && 'Random rewards'}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  {availablePoints > 0 && (
+                    <div className="mt-4 p-3 bg-orange-900/30 border border-orange-500/50 rounded-lg">
+                      <p className="text-orange-300 text-sm pixel-font text-center">
+                        You must assign all {availablePoints} remaining attribute points to continue!
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </div>
 
           {/* Hero Preview */}
@@ -231,13 +331,21 @@ export default function CourseHeroCreator({ onHeroCreated, onCancel }: CourseHer
                     <div>
                       <h3 className="text-white font-bold text-lg pixel-font">{heroName}</h3>
                       <p className="text-gray-300 pixel-font">{selectedClass.name}</p>
-                      <div className="flex gap-2 mt-2">
+                      <div className="flex gap-2 mt-2 mb-3">
                         <Badge variant="outline" className="border-yellow-400/50 text-yellow-400 text-xs">
                           Level 1
                         </Badge>
                         <Badge variant="outline" className="border-blue-400/50 text-blue-400 text-xs">
                           XP: 0/100
                         </Badge>
+                      </div>
+                      <div className="grid grid-cols-5 gap-1 text-xs">
+                        {Object.entries(attributes).map(([attr, value]) => (
+                          <div key={attr} className="text-center">
+                            <div className="text-gray-400 pixel-font">{attr}</div>
+                            <div className="text-white font-bold pixel-font">{value}</div>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </div>
@@ -257,10 +365,10 @@ export default function CourseHeroCreator({ onHeroCreated, onCancel }: CourseHer
             </Button>
             <Button
               onClick={handleCreateHero}
-              disabled={!heroName.trim() || !selectedClass || !selectedAvatar}
+              disabled={!heroName.trim() || !selectedClass || !selectedAvatar || availablePoints > 0}
               className="bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700 text-white pixel-font disabled:opacity-50"
             >
-              Begin Adventure!
+              {availablePoints > 0 ? `Assign ${availablePoints} more points` : 'Begin Adventure!'}
             </Button>
           </div>
         </div>

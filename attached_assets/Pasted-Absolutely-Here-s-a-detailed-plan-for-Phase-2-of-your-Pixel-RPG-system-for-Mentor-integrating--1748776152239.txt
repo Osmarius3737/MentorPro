@@ -1,0 +1,133 @@
+Absolutely! Here’s a detailed plan for **Phase 2** of your Pixel RPG system for Mentor, integrating your idea of user-assigned attributes:
+
+---
+
+# 🎮 **Phase 2: Player Customization & Side Quests (RPG Core)**
+
+## 🎯 **Goal:**
+
+Add player personalization through the **Course Hero system**, implement **RPG-style attributes**, and introduce meaningful **Side Quests** to deepen engagement and encourage diverse learning behaviors.
+
+---
+
+## 🔹 1. **Course Hero System** (Character Creation)
+
+### ✅ Features:
+
+* On course start, user creates a **Course Hero** — their personal avatar for that course.
+* Choose a name and visual (e.g. pixel sprite from 4–5 archetypes).
+* Assign **5 starting attribute points**.
+
+### 🛠️ Attributes:
+
+| Attribute            | Affects...                     | Example Bonuses                                 |
+| -------------------- | ------------------------------ | ----------------------------------------------- |
+| `INT` – Intelligence | Quiz scores, logic side quests | +10% XP from quizzes (INT ≥ 5)                  |
+| `DEX` – Dexterity    | Speed of task completion       | Bonus gold for fast lesson completion (DEX ≥ 5) |
+| `CHA` – Charisma     | Community engagement           | More rewards from posts or reactions            |
+| `WIS` – Wisdom       | Memory, long-term learning     | Flashcard recall bonus, spaced review           |
+| `LCK` – Luck         | Random rewards & treasure      | Surprise side quests, bonus loot                |
+
+> Players can assign **1–2 new points** every level-up and customize their build freely.
+
+---
+
+## 🔹 2. **Attribute Progression Logic**
+
+### 🚀 Level-Up Mechanics:
+
+* Completing lessons, quizzes, and challenges gives **XP**.
+* Leveling up grants:
+
+  * +1 Attribute Point (assign freely)
+  * Cosmetic rewards (e.g., skins, banners)
+  * Unlocks perks at attribute milestones (5, 10, etc.)
+
+### 🔓 Perk System (Sample):
+
+```javascript
+if (player.attributes.INT >= 5) {
+  unlock("Insightful Learner Perk");
+}
+```
+
+> Perks = minor effects like XP boosts, gold bonuses, or unlocking special side quests.
+
+---
+
+## 🔹 3. **Side Quests & Special Challenges**
+
+### 🧭 Types of Side Quests:
+
+| Type              | Trigger                                      | Reward                                     |
+| ----------------- | -------------------------------------------- | ------------------------------------------ |
+| "Speed Trials"    | DEX ≥ 5 → Complete lesson under 10 minutes   | Bonus XP + gold                            |
+| "Wisdom Tower"    | WIS ≥ 5 → Review material with 100% accuracy | Unlock visual memory skin                  |
+| "Charisma Trials" | Post 3 useful forum replies                  | Bonus CHA XP                               |
+| "Lucky Draw"      | Random daily event (higher LCK = more odds)  | Treasure box (resources, hints, cosmetics) |
+
+> Quests scale with player stats and encourage multiple playstyles.
+
+---
+
+## 🔹 4. **UI & UX Components**
+
+### 🧩 New Interfaces:
+
+* **Character Creator Screen** (choose look, assign stats)
+* **Level-Up Modal** (choose where to spend new points)
+* **Quest Log** (Main + Side Quests, shows stat-based availability)
+* **Attribute Panel** (persistent stats display on dashboard)
+
+---
+
+## 🔹 5. **Data Model Updates**
+
+```ts
+type CourseHero = {
+  name: string;
+  level: number;
+  xp: number;
+  attributePoints: number;
+  attributes: {
+    INT: number;
+    DEX: number;
+    CHA: number;
+    WIS: number;
+    LCK: number;
+  };
+  completedQuests: string[];
+  unlockedPerks: string[];
+};
+```
+
+---
+
+## 🧪 MVP Checklist for Phase 2
+
+| Feature                           | Status |
+| --------------------------------- | ------ |
+| Character Creator with stats      | ☐      |
+| XP and level-up system            | ☐      |
+| Attribute assignment UI           | ☐      |
+| Perks system (5+ per stat)        | ☐      |
+| First 5 side quests (stat-locked) | ☐      |
+| Quest log with side quests        | ☐      |
+
+---
+
+## 🧠 Why It Works
+
+* Encourages **intrinsic motivation** through personalization.
+* Makes **replaying courses** feel fresh with different builds.
+* Balances **gameplay with learning goals**, guiding players to explore new modes.
+
+---
+
+Would you like me to:
+
+* Design a React component for the stat-assignment panel?
+* Write JSON definitions for perks and side quests?
+* Propose cosmetic unlocks tied to builds?
+
+Let me know what to prioritize for implementation.
