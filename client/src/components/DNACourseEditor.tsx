@@ -492,7 +492,7 @@ export default function DNACourseEditor({
                     theme="dna"
                     context={{
                       courseTitle: formData.title,
-                      selectedStructure: selectedGeneSequence
+                      selectedStructure: 'helix-alpha'
                     }}
                     onContentGenerated={(content) => {
                       // Handle the generated content - could auto-create a lesson or provide suggestions

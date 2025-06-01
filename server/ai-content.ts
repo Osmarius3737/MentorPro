@@ -11,7 +11,7 @@ const MODEL = "gpt-3.5-turbo";
 
 interface ContentGenerationRequest {
   prompt: string;
-  contentType: 'text' | 'quiz' | 'code' | 'flashcards';
+  contentType: 'text' | 'quiz' | 'code' | 'flashcards' | 'lesson';
   options: {
     style?: string;
     length?: string;
@@ -20,6 +20,15 @@ interface ContentGenerationRequest {
     programmingLanguage?: string;
     complexity?: string;
     numFlashcards?: number;
+    theme?: 'pixel-rpg' | 'galaxy' | 'dna' | 'standard';
+    template?: string;
+    structure?: string;
+    duration?: number;
+    context?: {
+      courseTitle?: string;
+      lessonTitle?: string;
+      selectedStructure?: string;
+    };
   };
 }
 
