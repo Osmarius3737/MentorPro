@@ -322,7 +322,7 @@ export default function PixelRPGCourseEditor({
           <Card className={isPixelRPG ? 'bg-black/60 border-amber-500/30 backdrop-blur-sm' : ''}>
             <CardContent className="p-6">
               <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className={`grid w-full grid-cols-3 ${
+                <TabsList className={`grid w-full grid-cols-4 ${
                   isPixelRPG ? 'bg-gray-800/50 border border-gray-700' : ''
                 }`}>
                   <TabsTrigger 
@@ -336,6 +336,12 @@ export default function PixelRPGCourseEditor({
                     className={isPixelRPG ? 'data-[state=active]:bg-amber-600 pixel-font' : ''}
                   >
                     {isPixelRPG ? '⚔️' : '📚'} {isPixelRPG ? 'Quests' : 'Lessons'}
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="ai-generator" 
+                    className={isPixelRPG ? 'data-[state=active]:bg-amber-600 pixel-font' : ''}
+                  >
+                    {isPixelRPG ? '🧙‍♂️' : '🤖'} AI {isPixelRPG ? 'Wizard' : 'Helper'}
                   </TabsTrigger>
                   <TabsTrigger 
                     value="settings" 
@@ -526,6 +532,23 @@ export default function PixelRPGCourseEditor({
                       </div>
                     )}
                   </div>
+                </TabsContent>
+
+                <TabsContent value="ai-generator" className="mt-6">
+                  <AIContentGenerator
+                    theme="pixel-rpg"
+                    context={{
+                      courseTitle: formData.title,
+                      selectedStructure: 'forest'
+                    }}
+                    onContentGenerated={(content) => {
+                      console.log('Generated content:', content);
+                      toast({
+                        title: isPixelRPG ? "Quest Wizard Ready" : "AI Helper Ready",
+                        description: isPixelRPG ? "Your magical quest content is ready to use." : "Your AI-generated content is ready to use.",
+                      });
+                    }}
+                  />
                 </TabsContent>
 
                 <TabsContent value="settings" className="mt-6">

@@ -9,10 +9,11 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
-import { Save, ArrowLeft, Plus, Edit, Trash2, GripVertical, Rocket, Star } from 'lucide-react';
+import { Save, ArrowLeft, Plus, Edit, Trash2, GripVertical, Rocket, Star, Sparkles } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
+import AIContentGenerator from './AIContentGenerator';
 
 interface Course {
   id?: number;
@@ -304,12 +305,15 @@ export default function GalaxyCourseEditor({
           <Card className="bg-black/40 border-cyan-500/30 backdrop-blur-sm">
             <CardContent className="p-6">
               <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-3 bg-purple-900/50 border border-purple-700">
+                <TabsList className="grid w-full grid-cols-4 bg-purple-900/50 border border-purple-700">
                   <TabsTrigger value="details" className="data-[state=active]:bg-cyan-600 space-font">
                     📊 Mission Brief
                   </TabsTrigger>
                   <TabsTrigger value="lessons" className="data-[state=active]:bg-cyan-600 space-font">
                     🚀 Exploration Logs
+                  </TabsTrigger>
+                  <TabsTrigger value="ai-generator" className="data-[state=active]:bg-cyan-600 space-font">
+                    🤖 AI Navigator
                   </TabsTrigger>
                   <TabsTrigger value="settings" className="data-[state=active]:bg-cyan-600 space-font">
                     ⚙️ Ship Systems
@@ -481,6 +485,23 @@ export default function GalaxyCourseEditor({
                       </div>
                     )}
                   </div>
+                </TabsContent>
+
+                <TabsContent value="ai-generator" className="mt-6">
+                  <AIContentGenerator
+                    theme="galaxy"
+                    context={{
+                      courseTitle: formData.title,
+                      selectedStructure: 'sol'
+                    }}
+                    onContentGenerated={(content) => {
+                      console.log('Generated content:', content);
+                      toast({
+                        title: "AI Navigator Ready",
+                        description: "Your AI-generated mission content is ready to use.",
+                      });
+                    }}
+                  />
                 </TabsContent>
 
                 <TabsContent value="settings" className="mt-6">
