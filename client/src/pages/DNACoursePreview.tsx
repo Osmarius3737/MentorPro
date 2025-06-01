@@ -126,12 +126,12 @@ const LabStatsPanel = ({ course, lessons }: { course: Course, lessons: Lesson[] 
 };
 
 // DNA Lab Navigation
-const DNALabNavigation = ({ onNavigate }: { onNavigate: (route: string) => void }) => {
+const DNALabNavigation = ({ onNavigate, courseId }: { onNavigate: (route: string) => void, courseId: number }) => {
   const navItems = [
-    { icon: FlaskConical, label: 'Lab Home', route: '/dashboard', color: 'text-cyan-400' },
-    { icon: Atom, label: 'DNA Explorer', route: '/explore', color: 'text-emerald-400' },
-    { icon: Microscope, label: 'Genome Dashboard', route: '/dashboard', color: 'text-purple-400' },
-    { icon: Target, label: 'Create Experiment', route: '/create', color: 'text-orange-400' },
+    { icon: FlaskConical, label: 'Lab Home', route: `/dna/${courseId}`, color: 'text-cyan-400', description: 'Return to DNA strand' },
+    { icon: Microscope, label: 'Lab Notes', route: `/dna/${courseId}/notes`, color: 'text-emerald-400', description: 'Personal course notes' },
+    { icon: Target, label: 'Genome Dashboard', route: `/dna/${courseId}/genome`, color: 'text-purple-400', description: 'Progress analytics' },
+    { icon: Atom, label: 'Create Experiment', route: `/dna/${courseId}/experiment`, color: 'text-orange-400', description: 'Build flashcards & quizzes' },
   ];
 
   return (
@@ -147,15 +147,18 @@ const DNALabNavigation = ({ onNavigate }: { onNavigate: (route: string) => void 
             <motion.button
               key={item.route}
               onClick={() => onNavigate(item.route)}
-              className="w-full flex items-center gap-3 p-3 rounded-lg bg-gray-800/50 hover:bg-gray-700/50 transition-colors group"
+              className="w-full flex flex-col gap-1 p-3 rounded-lg bg-gray-800/50 hover:bg-gray-700/50 transition-colors group text-left"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: index * 0.1 }}
             >
-              <item.icon className={`w-5 h-5 ${item.color} group-hover:scale-110 transition-transform`} />
-              <span className="text-gray-300 group-hover:text-white transition-colors">{item.label}</span>
+              <div className="flex items-center gap-3">
+                <item.icon className={`w-5 h-5 ${item.color} group-hover:scale-110 transition-transform`} />
+                <span className="text-gray-300 group-hover:text-white transition-colors font-medium">{item.label}</span>
+              </div>
+              <span className="text-xs text-gray-500 ml-8">{item.description}</span>
             </motion.button>
           ))}
         </div>
@@ -321,7 +324,7 @@ export default function DNACoursePreview() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.3 }}
           >
-            <DNALabNavigation onNavigate={handleNavigation} />
+            <DNALabNavigation onNavigate={handleNavigation} courseId={courseId || 0} />
           </motion.div>
 
           {/* Center: Course Content (Main Focus) */}
