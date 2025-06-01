@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useRoute, useLocation } from 'wouter';
+import { useRoute, useLocation, Link } from 'wouter';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { 
@@ -27,7 +27,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import LessonEditor from '@/components/LessonEditor';
+import SimpleLessonEditor from '@/components/SimpleLessonEditor';
 import useCourseStore from '@/store/useCourseStore';
 import useAuthStore from '@/store/useAuthStore';
 import { useQuery } from '@tanstack/react-query';
@@ -490,10 +490,11 @@ const LessonEditorPage = () => {
           Back to Course Editor
         </Button>
         
-        <LessonEditor
+        <SimpleLessonEditor
           courseId={courseId!}
           lesson={lesson}
           lessonOrder={courseLessons.length + 1}
+          theme={course?.lessonTheme as 'standard' | 'galaxy' | 'dna' | 'pixel-rpg' || 'standard'}
           onSave={handleLessonSaved}
           onCancel={() => {
             setShowCreateLesson(false);
