@@ -66,7 +66,7 @@ export const courses = pgTable('courses', {
 
   rating: integer('rating').notNull().default(0),
   enrollmentCount: integer('enrollment_count').notNull().default(0),
-  hashtags: text('hashtags').array().default({}),
+  hashtags: text('hashtags').array().default([]),
   lessonTheme: varchar('lesson_theme', { length: 50 }).default('standard'),
   currentVersion: integer('current_version').notNull().default(1),
   createdAt: timestamp('created_at').notNull().defaultNow(),
@@ -83,7 +83,7 @@ export const lessons = pgTable("lessons", {
   biome: varchar("biome", { length: 50 }).default("forest"), // Added biome field for RPG theming
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
-  hashtags: text("hashtags").array().default({}),
+  hashtags: text("hashtags").array().default([]),
   currentVersion: integer("current_version").notNull().default(1),
 });
 

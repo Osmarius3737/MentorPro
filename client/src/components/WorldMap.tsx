@@ -138,22 +138,26 @@ export default function WorldMap({ course, lessons, hero, onLessonClick, onBiome
   const [biomes, setBiomes] = useState<Biome[]>([]);
 
   useEffect(() => {
-    // Generate biomes based on lessons
+    // Group lessons by their biome field
     const generateBiomes = () => {
-      const biomeKeys = Object.keys(biomeTemplates);
-      const lessonsPerBiome = Math.ceil(lessons.length / biomeKeys.length);
-      
-      const generatedBiomes: Biome[] = biomeKeys.map((key, index) => {
-        const template = biomeTemplates[key as keyof typeof biomeTemplates];
-        const startIndex = index * lessonsPerBiome;
-        const endIndex = Math.min(startIndex + lessonsPerBiome, lessons.length);
-        const biomeLessons = lessons.slice(startIndex, endIndex);
-        
+      // Group lessons by biome
+      const lessonsByBiome = lessons.reduce((acc, lesson) => {
+        const biomeKey = lesson.biome || 'forest'; // Default to forest if no biome specified
+        if (!acc[biomeKey]) {
+          acc[biomeKey] = [];
+        }
+        acc[biomeKey].push(lesson);
+        return acc;
+      }, {} as Record<string, Lesson[]>);
+
+      // Create biome objects from grouped lessons
+      const generatedBiomes: Biome[] = Object.entries(lessonsByBiome).map(([biomeKey, biomeLessons]) => {
+        const template = biomeTemplates[biomeKey as keyof typeof biomeTemplates] || biomeTemplates.forest;
         const completedLessons = 0; // This would come from actual progress data
-        const isUnlocked = index === 0 || completedLessons > 0; // First biome always unlocked
+        const isUnlocked = biomeKey === 'forest' || completedLessons > 0; // Forest biome always unlocked
         
         return {
-          id: key,
+          id: biomeKey,
           name: template.name,
           description: template.description,
           theme: template.theme,
@@ -162,13 +166,19 @@ export default function WorldMap({ course, lessons, hero, onLessonClick, onBiome
           unlocked: isUnlocked,
           progress: completedLessons,
           maxProgress: biomeLessons.length,
-          lessons: biomeLessons,
+          lessons: biomeLessons.sort((a, b) => a.lessonOrder - b.lessonOrder),
           lore: template.lore,
           npcs: template.npcs
         };
       });
 
-      return generatedBiomes.filter(biome => biome.lessons.length > 0);
+      // Sort biomes by a predefined order for consistent positioning
+      const biomeOrder = ['forest', 'caverns', 'mountains', 'castle', 'skylands', 'swamp'];
+      return generatedBiomes.sort((a, b) => {
+        const indexA = biomeOrder.indexOf(a.id);
+        const indexB = biomeOrder.indexOf(b.id);
+        return (indexA === -1 ? 999 : indexA) - (indexB === -1 ? 999 : indexB);
+      });
     };
 
     setBiomes(generateBiomes());
