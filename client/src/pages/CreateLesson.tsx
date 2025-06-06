@@ -103,6 +103,7 @@ export default function CreateLesson() {
   // Determine which editor to use based on course theme
   switch (course.lessonTheme) {
     case 'pixel-rpg':
+    case 'pixelrpg':
       return (
         <PixelRPGLessonEditor
           courseId={courseId}
