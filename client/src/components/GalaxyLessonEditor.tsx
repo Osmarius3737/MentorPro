@@ -165,16 +165,34 @@ export default function GalaxyLessonEditor({
       if (result.content) {
         let blockContent;
         
+        console.log('Raw API result:', result);
+        console.log('Content format:', galaxyContentFormat);
+        console.log('Raw content:', result.content);
+        
         // Handle different content types
         if (galaxyContentFormat === 'text') {
           blockContent = { text: result.content };
         } else if (galaxyContentFormat === 'quiz') {
-          blockContent = Array.isArray(result.content) ? result.content : [result.content];
+          // Quiz content should be an array of questions
+          if (Array.isArray(result.content)) {
+            blockContent = result.content;
+          } else {
+            blockContent = [result.content];
+          }
         } else if (galaxyContentFormat === 'flashcards') {
-          blockContent = result.content;
+          // Flashcards should have a cards array
+          if (result.content.cards) {
+            blockContent = result.content;
+          } else if (Array.isArray(result.content)) {
+            blockContent = { cards: result.content };
+          } else {
+            blockContent = { cards: [result.content] };
+          }
         } else {
           blockContent = result.content;
         }
+        
+        console.log('Processed block content:', blockContent);
         
         const newBlock: LessonBlock = {
           id: Date.now().toString(),
@@ -182,11 +200,18 @@ export default function GalaxyLessonEditor({
           content: blockContent
         };
         
+        console.log('New block to add:', newBlock);
+        
         const updatedBlocks = [...blocks, newBlock];
         setBlocks(updatedBlocks);
+        
         console.log('Current blocks before:', blocks);
-        console.log('New block added:', newBlock);
         console.log('Updated blocks after:', updatedBlocks);
+        
+        // Force a re-render by updating active tab
+        setTimeout(() => {
+          setActiveTab('content');
+        }, 100);
         
         // Reset form
         setGalaxyMissionBrief('');
