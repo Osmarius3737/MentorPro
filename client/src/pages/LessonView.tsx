@@ -819,6 +819,20 @@ const LessonView = () => {
           </div>
         </>
       )}
+
+      {/* Context-Aware Chat Companion */}
+      {isAuthenticated && courseId && lessonId && (
+        <ChatCompanion
+          context={{
+            courseId,
+            lessonId,
+            currentContent: currentLesson?.content?.blocks?.[0]?.content?.text || currentLesson?.title,
+            userProgress: enrollment
+          }}
+          isOpen={chatOpen}
+          onToggle={() => setChatOpen(!chatOpen)}
+        />
+      )}
     </div>
   );
 };
