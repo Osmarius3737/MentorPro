@@ -262,6 +262,10 @@ const CourseEditor = () => {
       navigate(`/courses/${courseId}`);
     };
 
+    const handleDelete = (deletedCourseId: number) => {
+      navigate('/courses');
+    };
+
     switch (currentCourse.lessonTheme) {
       case 'pixel-rpg':
         return (

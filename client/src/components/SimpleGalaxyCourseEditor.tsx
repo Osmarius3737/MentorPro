@@ -105,6 +105,38 @@ export default function SimpleGalaxyCourseEditor({
     }
   };
 
+  const handleDeleteCourse = async () => {
+    if (!course?.id) return;
+    
+    if (!confirm("Are you sure you want to delete this entire galaxy course? This action cannot be undone.")) {
+      return;
+    }
+
+    try {
+      await apiRequest('DELETE', `/api/courses/${course.id}`);
+      
+      toast({
+        title: "Galaxy Course Deleted",
+        description: "The course has been permanently deleted.",
+      });
+      
+      queryClient.invalidateQueries({ queryKey: ['/api/courses'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/courses/author'] });
+      
+      if (onDelete) {
+        onDelete(course.id);
+      } else {
+        onCancel();
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to delete course. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const handleSave = async () => {
     if (!formData.title.trim() || !formData.description.trim() || !formData.categoryId) {
       toast({
@@ -176,14 +208,26 @@ export default function SimpleGalaxyCourseEditor({
                 Create space-themed educational content
               </p>
             </div>
-            <Button 
-              variant="outline" 
-              onClick={onCancel} 
-              className="border-purple-400 text-purple-200 hover:bg-purple-800/20"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Cancel
-            </Button>
+            <div className="flex gap-3">
+              {course?.id && (
+                <Button 
+                  variant="destructive" 
+                  onClick={handleDeleteCourse}
+                  className="bg-red-700 hover:bg-red-600 border-red-600 text-white"
+                >
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  Delete Course
+                </Button>
+              )}
+              <Button 
+                variant="outline" 
+                onClick={onCancel} 
+                className="border-purple-400 text-purple-200 hover:bg-purple-800/20"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Cancel
+              </Button>
+            </div>
           </div>
 
           {/* Main Editor */}
