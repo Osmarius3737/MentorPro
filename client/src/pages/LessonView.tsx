@@ -821,12 +821,15 @@ const LessonView = () => {
       )}
 
       {/* Context-Aware Chat Companion */}
-      {courseId && lessonId && (
-        <SimpleChatButton
-          courseId={courseId}
-          lessonId={lessonId}
-        />
-      )}
+      <SimpleChatButton
+        courseId={courseId || undefined}
+        lessonId={lessonId || undefined}
+      />
+      
+      {/* Debug info */}
+      <div className="fixed top-4 left-4 bg-red-500 text-white p-2 rounded z-50 text-xs">
+        Course: {courseId || 'null'}, Lesson: {lessonId || 'null'}
+      </div>
     </div>
   );
 };

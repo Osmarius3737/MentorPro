@@ -24,7 +24,7 @@ export function SimpleChatButton({ courseId, lessonId }: SimpleChatButtonProps) 
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: message.trim(),
-          context: { courseId, lessonId },
+          context: { courseId: courseId || 1, lessonId: lessonId || 1 },
           personalityId: 'mentor'
         })
       });
