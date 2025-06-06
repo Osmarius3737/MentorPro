@@ -4,17 +4,21 @@ import * as dotenv from 'dotenv';
 const { Pool } = pg;
 dotenv.config();
 
-const connectionString = process.env.DATABASE_URL;
+const config = {
+  host: process.env.PGHOST,
+  port: parseInt(process.env.PGPORT || '5432'),
+  database: process.env.PGDATABASE,
+  user: process.env.PGUSER,
+  password: process.env.PGPASSWORD,
+  ssl: { rejectUnauthorized: false }
+};
 
-if (!connectionString) {
-  console.error('DATABASE_URL environment variable is required');
+if (!config.host || !config.user || !config.password || !config.database) {
+  console.error('PostgreSQL environment variables are required');
   process.exit(1);
 }
 
-const pool = new Pool({
-  connectionString,
-  ssl: { rejectUnauthorized: false }
-});
+const pool = new Pool(config);
 
 async function initDatabase() {
   try {
@@ -45,7 +49,6 @@ async function initDatabase() {
         id SERIAL PRIMARY KEY,
         name TEXT NOT NULL UNIQUE,
         description TEXT NOT NULL,
-        icon TEXT NOT NULL,
         course_count INTEGER NOT NULL DEFAULT 0
       );
     `);
@@ -60,10 +63,6 @@ async function initDatabase() {
         author_id VARCHAR(255) NOT NULL,
         published BOOLEAN NOT NULL DEFAULT false,
         lesson_theme VARCHAR(50) DEFAULT 'standard',
-        price DECIMAL(10,2) DEFAULT 0,
-        difficulty_level VARCHAR(20) DEFAULT 'beginner',
-        estimated_time VARCHAR(50),
-        tags TEXT[] DEFAULT '{}',
         created_at TIMESTAMP NOT NULL DEFAULT NOW(),
         updated_at TIMESTAMP NOT NULL DEFAULT NOW()
       );
@@ -99,11 +98,11 @@ async function initDatabase() {
 
     // Insert default categories if they don't exist
     await pool.query(`
-      INSERT INTO categories (name, description, icon) VALUES 
-      ('Programming', 'Learn to code and build applications', 'code'),
-      ('Design', 'Creative design and visual arts', 'palette'),
-      ('Business', 'Business skills and entrepreneurship', 'briefcase'),
-      ('Science', 'Scientific concepts and discoveries', 'atom')
+      INSERT INTO categories (name, description) VALUES 
+      ('Programming', 'Learn to code and build applications'),
+      ('Design', 'Creative design and visual arts'),
+      ('Business', 'Business skills and entrepreneurship'),
+      ('Science', 'Scientific concepts and discoveries')
       ON CONFLICT (name) DO NOTHING;
     `);
 
