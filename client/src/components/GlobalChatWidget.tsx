@@ -91,7 +91,7 @@ export function GlobalChatWidget() {
       {/* Chat Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-6 right-6 z-[9999] w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-full shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-110 animate-pulse"
+        className="fixed bottom-6 right-6 z-[9999] w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-full shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-110"
         aria-label="Toggle AI Chat Assistant"
       >
         {isOpen ? (
