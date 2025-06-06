@@ -41,6 +41,7 @@ interface DNACourseEditorProps {
   onCancel: () => void;
   onEditLesson: (lessonId: number) => void;
   onCreateLesson: () => void;
+  onDelete?: (courseId: number) => void;
 }
 
 export default function SimpleDNACourseEditor({
@@ -50,7 +51,8 @@ export default function SimpleDNACourseEditor({
   onSave,
   onCancel,
   onEditLesson,
-  onCreateLesson
+  onCreateLesson,
+  onDelete
 }: DNACourseEditorProps) {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('details');
@@ -98,6 +100,38 @@ export default function SimpleDNACourseEditor({
       toast({
         title: "Error",
         description: "Failed to delete lesson. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleDeleteCourse = async () => {
+    if (!course?.id) return;
+    
+    if (!confirm("Are you sure you want to delete this entire DNA course? This action cannot be undone.")) {
+      return;
+    }
+
+    try {
+      await apiRequest('DELETE', `/api/courses/${course.id}`);
+      
+      toast({
+        title: "DNA Course Deleted",
+        description: "The course has been permanently deleted.",
+      });
+      
+      queryClient.invalidateQueries({ queryKey: ['/api/courses'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/courses/author'] });
+      
+      if (onDelete) {
+        onDelete(course.id);
+      } else {
+        onCancel();
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to delete course. Please try again.",
         variant: "destructive",
       });
     }
@@ -174,14 +208,26 @@ export default function SimpleDNACourseEditor({
                 Create molecular-themed educational content
               </p>
             </div>
-            <Button 
-              variant="outline" 
-              onClick={onCancel} 
-              className="border-teal-400 text-teal-200 hover:bg-teal-800/20"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Cancel
-            </Button>
+            <div className="flex gap-3">
+              {course?.id && (
+                <Button 
+                  variant="destructive" 
+                  onClick={handleDeleteCourse}
+                  className="bg-red-700 hover:bg-red-600 border-red-600 text-white"
+                >
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  Delete Course
+                </Button>
+              )}
+              <Button 
+                variant="outline" 
+                onClick={onCancel} 
+                className="border-teal-400 text-teal-200 hover:bg-teal-800/20"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Cancel
+              </Button>
+            </div>
           </div>
 
           {/* Main Editor */}
