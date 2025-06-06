@@ -44,6 +44,7 @@ interface PixelRPGCourseEditorProps {
   onCancel: () => void;
   onEditLesson: (lessonId: number) => void;
   onCreateLesson: () => void;
+  onDelete?: (courseId: number) => void;
 }
 
 const courseThemes = [
@@ -90,7 +91,8 @@ export default function PixelRPGCourseEditor({
   onSave,
   onCancel,
   onEditLesson,
-  onCreateLesson
+  onCreateLesson,
+  onDelete
 }: PixelRPGCourseEditorProps) {
   const { toast } = useToast();
   const [formData, setFormData] = useState({
@@ -156,6 +158,39 @@ export default function PixelRPGCourseEditor({
       toast({
         title: "Error",
         description: "Failed to delete lesson. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleDeleteCourse = async () => {
+    if (!course?.id) return;
+    
+    if (!confirm("Are you sure you want to delete this entire quest? This action cannot be undone.")) {
+      return;
+    }
+
+    try {
+      await apiRequest('DELETE', `/api/courses/${course.id}`);
+      
+      toast({
+        title: "Quest Abandoned",
+        description: "The course has been permanently deleted.",
+      });
+      
+      // Invalidate queries to refresh the course list
+      queryClient.invalidateQueries({ queryKey: ['/api/courses'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/courses/author'] });
+      
+      if (onDelete) {
+        onDelete(course.id);
+      } else {
+        onCancel(); // Fallback to cancel if no delete handler
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to delete course. Please try again.",
         variant: "destructive",
       });
     }
@@ -261,14 +296,26 @@ export default function PixelRPGCourseEditor({
                 }
               </p>
             </div>
-            <Button 
-              variant="outline" 
-              onClick={onCancel} 
-              className={isPixelRPG ? 'border-gray-600 text-gray-300 pixel-font' : ''}
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Cancel
-            </Button>
+            <div className="flex gap-3">
+              {course?.id && (
+                <Button 
+                  variant="destructive" 
+                  onClick={handleDeleteCourse}
+                  className={isPixelRPG ? 'bg-red-700 hover:bg-red-600 border-red-600 text-white pixel-font' : ''}
+                >
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  Delete Quest
+                </Button>
+              )}
+              <Button 
+                variant="outline" 
+                onClick={onCancel} 
+                className={isPixelRPG ? 'border-gray-600 text-gray-300 pixel-font' : ''}
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Cancel
+              </Button>
+            </div>
           </div>
 
           {/* Theme Selection */}
