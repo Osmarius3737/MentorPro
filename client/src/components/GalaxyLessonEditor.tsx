@@ -127,13 +127,7 @@ export default function GalaxyLessonEditor({
   const selectedStarData = starSystems.find(s => s.id === selectedStarSystem) || starSystems[0];
 
   const forgeGalacticContent = async () => {
-    console.log('Galaxy forge button clicked!');
-    console.log('Mission Brief:', galaxyMissionBrief);
-    console.log('Content Format:', galaxyContentFormat);
-    console.log('Content Scale:', galaxyContentScale);
-    
     if (!galaxyMissionBrief || !galaxyContentFormat || !galaxyContentScale) {
-      console.log('Missing required fields, aborting');
       toast({
         title: "Mission Parameters Incomplete",
         description: "Please fill in all mission parameters before launching the forge.",
@@ -144,7 +138,6 @@ export default function GalaxyLessonEditor({
     
     setIsForging(true);
     try {
-      console.log('Sending request to API...');
       const response = await fetch('/api/ai/generate-content', {
         method: 'POST',
         headers: {
@@ -167,17 +160,31 @@ export default function GalaxyLessonEditor({
         })
       });
 
-      console.log('API response received:', response.status);
       const result = await response.json();
-      console.log('API result:', result);
       
       if (result.content) {
+        let blockContent;
+        
+        // Handle different content types
+        if (galaxyContentFormat === 'text') {
+          blockContent = { text: result.content };
+        } else if (galaxyContentFormat === 'quiz') {
+          blockContent = Array.isArray(result.content) ? result.content : [result.content];
+        } else if (galaxyContentFormat === 'flashcards') {
+          blockContent = result.content;
+        } else {
+          blockContent = result.content;
+        }
+        
         const newBlock: LessonBlock = {
           id: Date.now().toString(),
           type: galaxyContentFormat as LessonBlock['type'],
-          content: result.content
+          content: blockContent
         };
+        
         setBlocks([...blocks, newBlock]);
+        console.log('Added new block:', newBlock);
+        console.log('Updated blocks:', [...blocks, newBlock]);
         
         // Reset form
         setGalaxyMissionBrief('');
@@ -291,6 +298,9 @@ export default function GalaxyLessonEditor({
       return;
     }
 
+    console.log('Saving lesson with blocks:', blocks);
+    console.log('Current lesson data:', { title, blocks, missionObjectives });
+
     setIsSubmitting(true);
 
     try {
@@ -305,6 +315,8 @@ export default function GalaxyLessonEditor({
         },
         order: lesson?.order || lessonOrder,
       };
+
+      console.log('Lesson data to save:', lessonData);
 
       if (lesson) {
         await apiRequest('PUT', `/api/lessons/${lesson.id}`, lessonData);
