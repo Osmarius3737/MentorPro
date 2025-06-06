@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import LessonContent from '@/components/LessonContent';
-import { SimpleChatButton } from '@/components/SimpleChatButton';
+import { TestChatButton } from '@/components/TestChatButton';
 import useCourseStore from '@/store/useCourseStore';
 import useUserStore from '@/store/useUserStore';
 import { useAuth } from '@/components/AuthProvider';
@@ -820,11 +820,8 @@ const LessonView = () => {
         </>
       )}
 
-      {/* Context-Aware Chat Companion */}
-      <SimpleChatButton
-        courseId={courseId || undefined}
-        lessonId={lessonId || undefined}
-      />
+      {/* Test Chat Button */}
+      <TestChatButton />
       
       {/* Debug info */}
       <div className="fixed top-4 left-4 bg-red-500 text-white p-2 rounded z-50 text-xs">
