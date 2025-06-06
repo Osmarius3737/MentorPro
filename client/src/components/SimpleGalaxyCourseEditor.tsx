@@ -41,6 +41,7 @@ interface GalaxyCourseEditorProps {
   onCancel: () => void;
   onEditLesson: (lessonId: number) => void;
   onCreateLesson: () => void;
+  onDelete?: (courseId: number) => void;
 }
 
 export default function SimpleGalaxyCourseEditor({
@@ -50,7 +51,8 @@ export default function SimpleGalaxyCourseEditor({
   onSave,
   onCancel,
   onEditLesson,
-  onCreateLesson
+  onCreateLesson,
+  onDelete
 }: GalaxyCourseEditorProps) {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('details');
