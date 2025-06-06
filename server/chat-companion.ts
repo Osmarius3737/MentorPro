@@ -269,11 +269,7 @@ export const chatCompanionService = new ChatCompanionService();
 export async function handleChatMessage(req: Request, res: Response) {
   try {
     const { message, context, personalityId, mode } = req.body;
-    const userId = req.user?.id;
-
-    if (!userId) {
-      return res.status(401).json({ message: 'Authentication required' });
-    }
+    const userId = req.user?.id || 'anonymous';
 
     if (!message || typeof message !== 'string') {
       return res.status(400).json({ message: 'Message is required' });

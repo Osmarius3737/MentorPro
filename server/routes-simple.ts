@@ -2,6 +2,7 @@ import express, { Express, Request, Response } from "express";
 import { simpleDbStorage } from './db-storage-simple';
 import { insertCourseSchema, insertLessonSchema } from '@shared/schema-simple';
 import { generateContent } from './ai-content';
+import { handleChatMessage, getChatPersonalities, getChatHistory } from './chat-companion';
 
 export async function registerSimpleRoutes(app: Express) {
   const apiRouter = express.Router();
