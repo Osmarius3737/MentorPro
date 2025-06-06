@@ -1,0 +1,110 @@
+Great choice! The **Context-Aware Chat Companion** is one of the most powerful ideas to increase *engagement, understanding,* and *retention*. Here’s a detailed breakdown of how it could work in Mentor:
+
+---
+
+## 📚 Context-Aware Chat Companion — System Design
+
+### 🔧 **Core Features**
+
+1. **🧠 Smart Context Tracking**
+
+   * Tracks:
+
+     * The current course and lesson.
+     * User’s answers, mistakes, and skipped questions.
+     * Progress in the current module.
+   * AI references this context when replying.
+
+2. **💬 Inline Summoning**
+
+   * User taps an "Ask Mentor" button or types in a side panel.
+   * No screen change — the AI replies beside the lesson.
+   * Example prompt:
+
+     > “What does ‘oxidative phosphorylation’ mean?”
+     > “Why was this answer wrong?”
+
+3. **🧑‍🎓 Character Mode (Role-Play Personalities)**
+
+   * AI can answer in-character:
+
+     * 🧪 Dr. Lyra (science mentor)
+     * ⚔️ Sir Lex of Logic (philosophy/critical thinking)
+     * 🧙‍♂️ Archivist Kael (history & lore)
+     * 🧭 Captain Mira (language + culture guide)
+   * Adds a layer of personalization and immersion.
+
+4. **📖 Memory-Aware Responses**
+
+   * AI remembers:
+
+     * What the user has already seen/learned.
+     * Misunderstood terms or difficult concepts.
+   * Avoids repeating info unless asked.
+
+5. **🔁 Rephrase / Simplify / Expand Mode**
+
+   * Buttons appear under any paragraph/question:
+
+     * 🔄 Rephrase in simpler language
+     * 🎓 Explain deeper
+     * 🧠 Give a real-world example
+     * 🧩 Make a quiz from this
+
+---
+
+## 🧪 Example in Action
+
+### **User’s View**
+
+* They're doing a biology course on cellular respiration.
+* They get a question wrong and ask:
+
+> "Why does the electron transport chain need oxygen?"
+
+### **Mentor Responds (as Dr. Lyra)**
+
+> 🧪 **Dr. Lyra**:
+> “Ah, great question! Think of oxygen as the final 'collector' at the end of a factory line. Without it, the chain clogs up, and electrons have nowhere to go. That’s why no oxygen = no ATP!”
+
+> 🔍 Would you like:
+>
+> * A simple animation of this?
+> * A quiz on ETC?
+> * An analogy using trains?
+
+---
+
+## ⚙️ Technical Suggestions
+
+### **Frontend**
+
+* Floating chat window or collapsible sidebar.
+* Context buttons embedded directly under content blocks.
+* Avatar selector for roleplay (optional per course).
+
+### **Backend (AI Logic)**
+
+* Track:
+
+  * `current_lesson_id`
+  * `last_5_user_interactions`
+  * `recent_errors[]`
+* Prompt engineering:
+
+  ```text
+  You are a helpful AI assistant named Dr. Lyra. The user is currently learning about oxidative phosphorylation in a biology course. They asked: “What’s the role of oxygen in the electron transport chain?”
+  ```
+* Add toggle to return in-character vs neutral.
+
+---
+
+## 💡 Bonus Ideas
+
+* **Whisper Mode:** Shows only a short 1-sentence hint.
+* **Voice Chat Option:** Let the AI speak in different voices for more immersion.
+* **“Ask Again Later” Queue:** Save questions the user didn’t fully understand.
+
+---
+
+Would you like a wireframe/mockup for this feature, or a sample prompt-engine setup you could plug into your backend (like OpenAI API)?

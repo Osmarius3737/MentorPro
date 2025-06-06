@@ -227,6 +227,46 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
 
+  // Chat Companion API routes
+  apiRouter.post("/chat/message", async (req: Request, res: Response) => {
+    try {
+      const { handleChatMessage } = await import("./chat-companion");
+      await handleChatMessage(req, res);
+    } catch (error) {
+      console.error('Chat message error:', error);
+      res.status(500).json({ 
+        error: 'Failed to process chat message', 
+        message: error.message 
+      });
+    }
+  });
+
+  apiRouter.get("/chat/personalities", async (req: Request, res: Response) => {
+    try {
+      const { getChatPersonalities } = await import("./chat-companion");
+      await getChatPersonalities(req, res);
+    } catch (error) {
+      console.error('Get personalities error:', error);
+      res.status(500).json({ 
+        error: 'Failed to get personalities', 
+        message: error.message 
+      });
+    }
+  });
+
+  apiRouter.get("/chat/history", async (req: Request, res: Response) => {
+    try {
+      const { getChatHistory } = await import("./chat-companion");
+      await getChatHistory(req, res);
+    } catch (error) {
+      console.error('Get chat history error:', error);
+      res.status(500).json({ 
+        error: 'Failed to get chat history', 
+        message: error.message 
+      });
+    }
+  });
+
   // Health check
   apiRouter.get("/health", (req: Request, res: Response) => {
     res.json({ status: "OK", timestamp: new Date().toISOString() });
