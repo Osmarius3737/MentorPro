@@ -182,9 +182,11 @@ export default function GalaxyLessonEditor({
           content: blockContent
         };
         
-        setBlocks([...blocks, newBlock]);
-        console.log('Added new block:', newBlock);
-        console.log('Updated blocks:', [...blocks, newBlock]);
+        const updatedBlocks = [...blocks, newBlock];
+        setBlocks(updatedBlocks);
+        console.log('Current blocks before:', blocks);
+        console.log('New block added:', newBlock);
+        console.log('Updated blocks after:', updatedBlocks);
         
         // Reset form
         setGalaxyMissionBrief('');
@@ -579,7 +581,7 @@ export default function GalaxyLessonEditor({
 
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <Label className="text-purple-200 space-font">Mission Logs</Label>
+                      <Label className="text-purple-200 space-font">Mission Logs ({blocks.length} blocks)</Label>
                       <div className="flex gap-2">
                         <Button size="sm" onClick={() => addBlock('text')} className="bg-blue-600 hover:bg-blue-700 space-font">
                           📝 Log Entry
@@ -593,6 +595,12 @@ export default function GalaxyLessonEditor({
                       </div>
                     </div>
 
+                    {blocks.length === 0 && (
+                      <div className="text-center py-8 text-purple-300 space-font">
+                        No content blocks yet. Generate content using AI Helper or add blocks manually.
+                      </div>
+                    )}
+                    
                     {blocks.map((block, index) => (
                       <Card key={block.id} className="mb-4 bg-purple-900/20 border-purple-600">
                         <CardHeader className="pb-3">
