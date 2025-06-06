@@ -127,10 +127,24 @@ export default function GalaxyLessonEditor({
   const selectedStarData = starSystems.find(s => s.id === selectedStarSystem) || starSystems[0];
 
   const forgeGalacticContent = async () => {
-    if (!galaxyMissionBrief || !galaxyContentFormat || !galaxyContentScale) return;
+    console.log('Galaxy forge button clicked!');
+    console.log('Mission Brief:', galaxyMissionBrief);
+    console.log('Content Format:', galaxyContentFormat);
+    console.log('Content Scale:', galaxyContentScale);
+    
+    if (!galaxyMissionBrief || !galaxyContentFormat || !galaxyContentScale) {
+      console.log('Missing required fields, aborting');
+      toast({
+        title: "Mission Parameters Incomplete",
+        description: "Please fill in all mission parameters before launching the forge.",
+        variant: "destructive",
+      });
+      return;
+    }
     
     setIsForging(true);
     try {
+      console.log('Sending request to API...');
       const response = await fetch('/api/ai/generate-content', {
         method: 'POST',
         headers: {
@@ -153,9 +167,11 @@ export default function GalaxyLessonEditor({
         })
       });
 
+      console.log('API response received:', response.status);
       const result = await response.json();
+      console.log('API result:', result);
       
-      if (result.success) {
+      if (result.success || result.content) {
         const newBlock: LessonBlock = {
           id: Date.now().toString(),
           type: galaxyContentFormat as LessonBlock['type'],
@@ -172,8 +188,16 @@ export default function GalaxyLessonEditor({
           title: "Content Forged",
           description: `Galactic ${galaxyContentFormat} content has been forged and deployed to your mission.`,
         });
+      } else {
+        console.log('API returned error:', result);
+        toast({
+          title: "Forge Failed",
+          description: result.error || "Failed to forge content in deep space. Please try again.",
+          variant: "destructive",
+        });
       }
     } catch (error) {
+      console.error('Error in forgeGalacticContent:', error);
       toast({
         title: "Forge Failed",
         description: "Failed to forge content in deep space. Please try again.",
