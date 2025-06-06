@@ -169,41 +169,44 @@ const LessonThemeRenderer: React.FC<LessonThemeRendererProps> = ({
     default:
       // Standard theme - simple and clean default
       return (
-        <div className="bg-card p-6 rounded-lg shadow">
-          {lesson.title && (
-            <h1 className="text-2xl font-bold text-foreground mb-6">{lesson.title}</h1>
-          )}
-          
-          {lesson.content?.blocks?.map((block: any, index: number) => {
-            if (block.type === 'text') {
-              return (
-                <div 
-                  key={index}
-                  className="prose max-w-none mb-6" 
-                  dangerouslySetInnerHTML={{ __html: block.content || '' }}
-                />
-              );
-            } else if (block.type === 'image') {
-              return (
-                <div key={index} className="mb-6 rounded overflow-hidden">
-                  <img src={block.url} alt={block.alt || ''} className="w-full h-auto" />
-                </div>
-              );
-            }
-            return null;
-          })}
-          
-          {onComplete && (
-            <div className="mt-8">
-              <button 
-                onClick={onComplete}
-                className="px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90"
-              >
-                Mark as Complete
-              </button>
-            </div>
-          )}
-        </div>
+        <>
+          <div className="bg-card p-6 rounded-lg shadow">
+            {lesson.title && (
+              <h1 className="text-2xl font-bold text-foreground mb-6">{lesson.title}</h1>
+            )}
+            
+            {lesson.content?.blocks?.map((block: any, index: number) => {
+              if (block.type === 'text') {
+                return (
+                  <div 
+                    key={index}
+                    className="prose max-w-none mb-6" 
+                    dangerouslySetInnerHTML={{ __html: block.content || '' }}
+                  />
+                );
+              } else if (block.type === 'image') {
+                return (
+                  <div key={index} className="mb-6 rounded overflow-hidden">
+                    <img src={block.url} alt={block.alt || ''} className="w-full h-auto" />
+                  </div>
+                );
+              }
+              return null;
+            })}
+            
+            {onComplete && (
+              <div className="mt-8">
+                <button 
+                  onClick={onComplete}
+                  className="px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90"
+                >
+                  Mark as Complete
+                </button>
+              </div>
+            )}
+          </div>
+          <TestChatButton />
+        </>
       );
   }
 };
