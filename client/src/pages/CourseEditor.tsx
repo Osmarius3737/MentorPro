@@ -277,6 +277,7 @@ const CourseEditor = () => {
             onCancel={handleCancel}
             onEditLesson={handleEditLesson}
             onCreateLesson={handleCreateLesson}
+            onDelete={handleDelete}
           />
         );
       
@@ -290,6 +291,7 @@ const CourseEditor = () => {
             onCancel={handleCancel}
             onEditLesson={handleEditLesson}
             onCreateLesson={handleCreateLesson}
+            onDelete={handleDelete}
           />
         );
       
@@ -303,6 +305,7 @@ const CourseEditor = () => {
             onCancel={handleCancel}
             onEditLesson={handleEditLesson}
             onCreateLesson={handleCreateLesson}
+            onDelete={handleDelete}
           />
         );
     }
