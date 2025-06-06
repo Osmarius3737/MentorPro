@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import LessonContent from '@/components/LessonContent';
+import { ChatCompanion } from '@/components/ChatCompanion';
 import useCourseStore from '@/store/useCourseStore';
 import useUserStore from '@/store/useUserStore';
 import { useAuth } from '@/components/AuthProvider';
@@ -52,6 +53,7 @@ const LessonView = () => {
   const [updatingProgress, setUpdatingProgress] = useState(false);
   const [liked, setLiked] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
 
   const { 
     currentCourse, 
