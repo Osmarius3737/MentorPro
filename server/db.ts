@@ -1,7 +1,7 @@
 
 import pg from 'pg';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import * as schema from "@shared/schema-simple";
+import * as schema from "@shared/schema";
 import * as dotenv from 'dotenv';
 
 const { Pool } = pg;
@@ -9,8 +9,8 @@ const { Pool } = pg;
 // Load environment variables from .env file
 dotenv.config();
 
-// Use Neon database connection
-const connectionString = `postgresql://${process.env.PGUSER}:${process.env.PGPASSWORD}@${process.env.PGHOST}:${process.env.PGPORT}/${process.env.PGDATABASE}`;
+// Use DATABASE_URL directly from environment
+const connectionString = process.env.DATABASE_URL;
 
 if (!connectionString) {
   throw new Error('DATABASE_URL environment variable is required. Please set up PostgreSQL database.');
