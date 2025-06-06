@@ -143,13 +143,15 @@ export function ChatCompanion({ context, isOpen, onToggle, className = '' }: Cha
 
   if (!isOpen) {
     return (
-      <Button
-        onClick={onToggle}
-        className={`fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-lg bg-blue-600 hover:bg-blue-700 z-50 ${className}`}
-        size="icon"
-      >
-        <MessageCircle className="w-6 h-6 text-white" />
-      </Button>
+      <div className={`fixed bottom-6 right-6 z-50 ${className}`}>
+        <Button
+          onClick={onToggle}
+          className="w-14 h-14 rounded-full shadow-lg bg-blue-600 hover:bg-blue-700"
+          size="icon"
+        >
+          <MessageCircle className="w-6 h-6 text-white" />
+        </Button>
+      </div>
     );
   }
 

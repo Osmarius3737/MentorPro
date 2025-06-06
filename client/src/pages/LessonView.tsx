@@ -821,17 +821,24 @@ const LessonView = () => {
       )}
 
       {/* Context-Aware Chat Companion */}
-      {isAuthenticated && courseId && lessonId && (
-        <ChatCompanion
-          context={{
-            courseId,
-            lessonId,
-            currentContent: currentLesson?.content?.blocks?.[0]?.content?.text || currentLesson?.title,
-            userProgress: enrollment
-          }}
-          isOpen={chatOpen}
-          onToggle={() => setChatOpen(!chatOpen)}
-        />
+      {courseId && lessonId && (
+        <>
+          {/* Debug info */}
+          <div className="fixed top-4 right-4 bg-red-500 text-white p-2 rounded z-50 text-xs">
+            Debug: Course {courseId}, Lesson {lessonId}, Chat: {chatOpen ? 'open' : 'closed'}
+          </div>
+          
+          <ChatCompanion
+            context={{
+              courseId,
+              lessonId,
+              currentContent: currentLesson?.title || 'No content',
+              userProgress: enrollment
+            }}
+            isOpen={chatOpen}
+            onToggle={() => setChatOpen(!chatOpen)}
+          />
+        </>
       )}
     </div>
   );
