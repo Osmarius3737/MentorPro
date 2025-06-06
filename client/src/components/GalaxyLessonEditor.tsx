@@ -171,7 +171,7 @@ export default function GalaxyLessonEditor({
       const result = await response.json();
       console.log('API result:', result);
       
-      if (result.success || result.content) {
+      if (result.content) {
         const newBlock: LessonBlock = {
           id: Date.now().toString(),
           type: galaxyContentFormat as LessonBlock['type'],

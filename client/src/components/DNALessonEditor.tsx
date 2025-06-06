@@ -120,7 +120,7 @@ export default function DNALessonEditor({
 
       const result = await response.json();
       
-      if (result.success) {
+      if (result.content) {
         const newBlock: LessonBlock = {
           id: Date.now().toString(),
           type: aiContentType as LessonBlock['type'],
