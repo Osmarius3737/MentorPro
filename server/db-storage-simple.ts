@@ -233,7 +233,8 @@ export class SimpleDbStorage {
 
   async deleteEnrollment(userId: string, courseId: number): Promise<boolean> {
     try {
-      // For now, just return true
+      const result = await db.delete(enrollments)
+        .where(eq(enrollments.userId, userId) && eq(enrollments.courseId, courseId));
       return true;
     } catch (error) {
       console.error('Error deleting enrollment:', error);
