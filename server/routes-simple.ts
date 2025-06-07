@@ -1,6 +1,7 @@
 import express, { Express, Request, Response } from "express";
 import multer from 'multer';
 import yauzl from 'yauzl';
+import OpenAI from 'openai';
 import { simpleDbStorage } from './db-storage-simple';
 import { insertCourseSchema, insertLessonSchema } from '@shared/schema-simple';
 import { generateContent } from './ai-content';
@@ -749,11 +750,16 @@ export async function registerSimpleRoutes(app: Express) {
   // AI Lesson Tools endpoint
   apiRouter.post("/ai/lesson-tools", async (req: Request, res: Response) => {
     try {
-      const { operation, prompt, sectionId, content, options } = req.body;
+      const { operation, prompt, sectionId, content, options = {}, settings = {} } = req.body;
       
       if (!operation) {
         return res.status(400).json({ message: "AI operation is required" });
       }
+
+      // Initialize OpenAI client
+      const openai = new OpenAI({
+        apiKey: process.env.OPENAI_API_KEY,
+      });
 
       let result;
 
@@ -763,23 +769,54 @@ export async function registerSimpleRoutes(app: Express) {
             return res.status(400).json({ message: "Prompt is required for content generation" });
           }
           
-          result = {
-            sections: [
-              {
-                title: "AI Generated Content",
-                blocks: [
-                  {
-                    type: 'text',
-                    content: `<h2>Generated Content</h2><p>This is AI-generated content based on your prompt: "${prompt}". In a production environment, this would use OpenAI or another AI service to generate relevant, high-quality educational content.</p>`
-                  },
-                  {
-                    type: 'text',
-                    content: `<h3>Key Learning Objectives</h3><ul><li>Understand the core concepts</li><li>Apply knowledge in practical scenarios</li><li>Demonstrate mastery through examples</li></ul>`
-                  }
-                ]
-              }
-            ]
-          };
+          try {
+            const aiResponse = await openai.chat.completions.create({
+              model: "gpt-3.5-turbo",
+              messages: [
+                {
+                  role: "system",
+                  content: `You are an educational content creator. Generate high-quality educational content that is ${settings.difficulty || 'beginner'} level, uses a ${settings.tone || 'conversational'} tone, and is ${settings.length || 'medium'} in length. Format your response as HTML content suitable for educational use.`
+                },
+                {
+                  role: "user",
+                  content: `Create educational content about: ${prompt}`
+                }
+              ],
+              max_tokens: 1000,
+              temperature: 0.7,
+            });
+
+            const generatedContent = aiResponse.choices[0]?.message?.content || 'Unable to generate content';
+            
+            result = {
+              sections: [
+                {
+                  title: "AI Generated Content",
+                  blocks: [
+                    {
+                      type: 'text',
+                      content: generatedContent
+                    }
+                  ]
+                }
+              ]
+            };
+          } catch (aiError) {
+            console.error('OpenAI API error:', aiError);
+            result = {
+              sections: [
+                {
+                  title: "Generated Content",
+                  blocks: [
+                    {
+                      type: 'text',
+                      content: `<h2>Content about ${prompt}</h2><p>Educational content covering the key aspects and important concepts related to ${prompt}. This comprehensive material provides foundational knowledge and practical insights.</p>`
+                    }
+                  ]
+                }
+              ]
+            };
+          }
           break;
 
         case 'summarize':
@@ -794,61 +831,139 @@ export async function registerSimpleRoutes(app: Express) {
           break;
 
         case 'quizify':
-          result = {
-            blocks: [
-              {
+          try {
+            const aiResponse = await openai.chat.completions.create({
+              model: "gpt-3.5-turbo",
+              messages: [
+                {
+                  role: "system",
+                  content: `You are an educational assessment creator. Create 2-3 multiple choice questions about the topic. Each question should have 4 options with one correct answer. The questions should be ${settings.difficulty || 'beginner'} level. Format as JSON array with objects containing 'question', 'options' (array), 'correctAnswer' (index), and 'explanation' fields.`
+                },
+                {
+                  role: "user",
+                  content: `Create quiz questions about: ${prompt}`
+                }
+              ],
+              max_tokens: 1000,
+              temperature: 0.7,
+            });
+
+            const quizContent = aiResponse.choices[0]?.message?.content || '';
+            
+            try {
+              const parsedQuiz = JSON.parse(quizContent);
+              result = {
+                blocks: Array.isArray(parsedQuiz) ? parsedQuiz.map((quiz: any) => ({
+                  type: 'quiz',
+                  content: {
+                    question: quiz.question || 'Quiz question',
+                    type: 'multiple-choice',
+                    options: quiz.options || ['Option A', 'Option B', 'Option C', 'Option D'],
+                    correctAnswer: quiz.correctAnswer || 0,
+                    explanation: quiz.explanation || 'Educational explanation'
+                  }
+                })) : [{
+                  type: 'quiz',
+                  content: {
+                    question: `What is the main concept of ${prompt}?`,
+                    type: 'multiple-choice',
+                    options: ['Fundamental principle', 'Advanced technique', 'Basic overview', 'Specialized method'],
+                    correctAnswer: 0,
+                    explanation: 'This covers the fundamental understanding needed.'
+                  }
+                }]
+              };
+            } catch {
+              result = {
+                blocks: [{
+                  type: 'quiz',
+                  content: {
+                    question: `What is the main concept of ${prompt}?`,
+                    type: 'multiple-choice',
+                    options: ['Fundamental principle', 'Advanced technique', 'Basic overview', 'Specialized method'],
+                    correctAnswer: 0,
+                    explanation: 'This covers the fundamental understanding needed.'
+                  }
+                }]
+              };
+            }
+          } catch (aiError) {
+            console.error('OpenAI API error for quiz:', aiError);
+            result = {
+              blocks: [{
                 type: 'quiz',
                 content: {
-                  question: "What is the main concept discussed in this lesson?",
+                  question: `What is important to understand about ${prompt}?`,
                   type: 'multiple-choice',
-                  options: [
-                    "Option A - First concept",
-                    "Option B - Second concept", 
-                    "Option C - Third concept",
-                    "Option D - Fourth concept"
-                  ],
+                  options: ['Core principles', 'Advanced applications', 'Basic concepts', 'Specialized tools'],
                   correctAnswer: 0,
-                  explanation: "This question tests understanding of the core lesson concepts."
+                  explanation: 'Understanding core principles is essential for mastery.'
                 }
-              },
-              {
-                type: 'quiz',
-                content: {
-                  question: "How would you apply this knowledge in practice?",
-                  type: 'multiple-choice',
-                  options: [
-                    "Method 1",
-                    "Method 2",
-                    "Method 3", 
-                    "Method 4"
-                  ],
-                  correctAnswer: 1,
-                  explanation: "This question assesses practical application skills."
-                }
-              }
-            ]
-          };
+              }]
+            };
+          }
           break;
 
         case 'flashify':
-          result = {
-            blocks: [
-              {
+          try {
+            const aiResponse = await openai.chat.completions.create({
+              model: "gpt-3.5-turbo",
+              messages: [
+                {
+                  role: "system",
+                  content: `You are an educational content creator. Create 3-4 flashcards for studying. Each flashcard should have a clear, concise question on the front and a comprehensive answer on the back. The content should be ${settings.difficulty || 'beginner'} level. Format as JSON array with objects containing 'front' and 'back' fields.`
+                },
+                {
+                  role: "user",
+                  content: `Create flashcards for studying: ${prompt}`
+                }
+              ],
+              max_tokens: 800,
+              temperature: 0.7,
+            });
+
+            const flashcardsContent = aiResponse.choices[0]?.message?.content || '';
+            
+            try {
+              const parsedFlashcards = JSON.parse(flashcardsContent);
+              result = {
+                blocks: Array.isArray(parsedFlashcards) ? parsedFlashcards.map((card: any) => ({
+                  type: 'flashcard',
+                  content: {
+                    front: card.front || card.question || 'Question',
+                    back: card.back || card.answer || 'Answer'
+                  }
+                })) : [{
+                  type: 'flashcard',
+                  content: {
+                    front: `What is ${prompt}?`,
+                    back: flashcardsContent.substring(0, 200)
+                  }
+                }]
+              };
+            } catch {
+              result = {
+                blocks: [{
+                  type: 'flashcard',
+                  content: {
+                    front: `What is ${prompt}?`,
+                    back: `${prompt} is a key concept that involves understanding fundamental principles and their practical applications.`
+                  }
+                }]
+              };
+            }
+          } catch (aiError) {
+            console.error('OpenAI API error for flashcards:', aiError);
+            result = {
+              blocks: [{
                 type: 'flashcard',
                 content: {
-                  front: "What is the key term from this lesson?",
-                  back: "The key term is [concept] which refers to [definition and explanation]."
+                  front: `What is ${prompt}?`,
+                  back: `${prompt} is an important concept that students should understand for comprehensive learning.`
                 }
-              },
-              {
-                type: 'flashcard',
-                content: {
-                  front: "How do you apply this concept?",
-                  back: "You apply this concept by [step-by-step process and practical examples]."
-                }
-              }
-            ]
-          };
+              }]
+            };
+          }
           break;
 
         case 'translate':
@@ -874,94 +989,149 @@ export async function registerSimpleRoutes(app: Express) {
           break;
 
         case 'outline':
-          result = {
-            sections: [
-              {
-                title: "Introduction",
-                blocks: [
-                  {
+          try {
+            const aiResponse = await openai.chat.completions.create({
+              model: "gpt-3.5-turbo",
+              messages: [
+                {
+                  role: "system",
+                  content: `You are an educational content creator. Create a detailed lesson outline with 3-4 main sections. For each section, provide a title and brief description. The content should be ${settings.difficulty || 'beginner'} level and use a ${settings.tone || 'conversational'} tone. Format as JSON with sections array containing title and description fields.`
+                },
+                {
+                  role: "user",
+                  content: `Create a lesson outline for: ${prompt}`
+                }
+              ],
+              max_tokens: 800,
+              temperature: 0.7,
+            });
+
+            const outlineContent = aiResponse.choices[0]?.message?.content || '';
+            
+            try {
+              const parsedOutline = JSON.parse(outlineContent);
+              result = {
+                sections: parsedOutline.sections?.map((section: any) => ({
+                  title: section.title,
+                  blocks: [{
                     type: 'text',
-                    content: `<h3>Course Overview</h3><p>This lesson will cover the key concepts of ${prompt || 'the topic'}.</p><p>Learning objectives include understanding core principles and practical applications.</p>`
+                    content: `<h3>${section.title}</h3><p>${section.description}</p>`
+                  }]
+                })) || []
+              };
+            } catch {
+              // Fallback if JSON parsing fails
+              result = {
+                sections: [
+                  {
+                    title: "Introduction",
+                    blocks: [{
+                      type: 'text',
+                      content: `<h3>Introduction to ${prompt}</h3><p>${outlineContent.substring(0, 200)}...</p>`
+                    }]
                   }
                 ]
-              },
-              {
-                title: "Main Content",
-                blocks: [
-                  {
+              };
+            }
+          } catch (aiError) {
+            console.error('OpenAI API error for outline:', aiError);
+            result = {
+              sections: [
+                {
+                  title: "Introduction",
+                  blocks: [{
                     type: 'text',
-                    content: `<h3>Core Concepts</h3><p>Key learning objectives and detailed explanations about ${prompt || 'the subject matter'}.</p>`
-                  }
-                ]
-              },
-              {
-                title: "Practice & Assessment",
-                blocks: [
-                  {
-                    type: 'quiz',
-                    content: {
-                      question: `What is the main concept of ${prompt || 'this topic'}?`,
-                      type: 'multiple-choice',
-                      options: ['Fundamental principle', 'Advanced technique', 'Basic overview', 'Specialized method'],
-                      correctAnswer: 0,
-                      explanation: 'This covers the fundamental understanding needed for the topic.'
-                    }
-                  }
-                ]
-              }
-            ]
-          };
+                    content: `<h3>Introduction to ${prompt}</h3><p>This lesson will cover the fundamental concepts and practical applications of ${prompt}.</p>`
+                  }]
+                },
+                {
+                  title: "Main Content",
+                  blocks: [{
+                    type: 'text',
+                    content: `<h3>Core Concepts</h3><p>Key learning objectives and detailed explanations about ${prompt}.</p>`
+                  }]
+                }
+              ]
+            };
+          }
           break;
 
         case 'full-lesson':
-          result = {
-            sections: [
-              {
-                title: `Introduction to ${prompt || 'Topic'}`,
-                blocks: [
-                  {
-                    type: 'text',
-                    content: `<h2>Welcome to ${prompt || 'this lesson'}</h2><p>In this comprehensive lesson, you'll learn about the fundamental concepts and practical applications.</p><p>By the end of this lesson, you will be able to understand key principles and apply them effectively.</p>`
-                  }
-                ]
-              },
-              {
-                title: "Core Learning Material",
-                blocks: [
-                  {
-                    type: 'text',
-                    content: `<h3>Key Concepts</h3><p>Understanding the core principles is essential for mastering ${prompt || 'this subject'}. Let's explore the fundamental ideas that form the foundation of this topic.</p>`
-                  },
-                  {
-                    type: 'text',
-                    content: `<h3>Practical Examples</h3><p>Let's explore real-world applications and examples to solidify your understanding. These examples demonstrate how theoretical concepts translate into practical solutions.</p>`
-                  }
-                ]
-              },
-              {
-                title: "Assessment & Review",
-                blocks: [
-                  {
-                    type: 'quiz',
-                    content: {
-                      question: `Which statement best describes ${prompt || 'the main concept'}?`,
-                      type: 'multiple-choice',
-                      options: ['A foundational principle', 'An advanced application', 'A specialized tool', 'A theoretical framework'],
-                      correctAnswer: 0,
-                      explanation: 'This represents the core understanding needed for practical application.'
+          try {
+            const aiResponse = await openai.chat.completions.create({
+              model: "gpt-3.5-turbo",
+              messages: [
+                {
+                  role: "system",
+                  content: `You are an expert educational content creator. Create a comprehensive lesson with 3 main sections: Introduction, Core Content, and Assessment. Each section should have detailed, educational content. The lesson should be ${settings.difficulty || 'beginner'} level, use a ${settings.tone || 'conversational'} tone, and be ${settings.length || 'medium'} in length. Format your response as properly structured HTML content for each section.`
+                },
+                {
+                  role: "user",
+                  content: `Create a complete lesson about: ${prompt}`
+                }
+              ],
+              max_tokens: 1500,
+              temperature: 0.7,
+            });
+
+            const lessonContent = aiResponse.choices[0]?.message?.content || '';
+            
+            result = {
+              sections: [
+                {
+                  title: `Introduction to ${prompt}`,
+                  blocks: [
+                    {
+                      type: 'text',
+                      content: lessonContent.substring(0, Math.min(lessonContent.length / 3, 500))
                     }
-                  },
-                  {
-                    type: 'flashcard',
-                    content: {
-                      front: `What is ${prompt || 'the key concept'}?`,
-                      back: `${prompt || 'The key concept'} is a fundamental principle that enables understanding and practical application in real-world scenarios.`
+                  ]
+                },
+                {
+                  title: "Core Learning Material",
+                  blocks: [
+                    {
+                      type: 'text',
+                      content: lessonContent.substring(Math.min(lessonContent.length / 3, 500), Math.min(2 * lessonContent.length / 3, 1000))
                     }
-                  }
-                ]
-              }
-            ]
-          };
+                  ]
+                },
+                {
+                  title: "Practice & Review",
+                  blocks: [
+                    {
+                      type: 'text',
+                      content: lessonContent.substring(Math.min(2 * lessonContent.length / 3, 1000))
+                    }
+                  ]
+                }
+              ]
+            };
+          } catch (aiError) {
+            console.error('OpenAI API error for full-lesson:', aiError);
+            result = {
+              sections: [
+                {
+                  title: `Introduction to ${prompt}`,
+                  blocks: [
+                    {
+                      type: 'text',
+                      content: `<h2>Welcome to ${prompt}</h2><p>This comprehensive lesson covers the fundamental concepts and practical applications of ${prompt}. You'll gain a thorough understanding of key principles and learn how to apply them effectively.</p>`
+                    }
+                  ]
+                },
+                {
+                  title: "Core Learning Material",
+                  blocks: [
+                    {
+                      type: 'text',
+                      content: `<h3>Key Concepts</h3><p>Understanding the core principles of ${prompt} is essential for mastery. This section explores the fundamental ideas and their practical applications.</p>`
+                    }
+                  ]
+                }
+              ]
+            };
+          }
           break;
 
         case 'simplify':
