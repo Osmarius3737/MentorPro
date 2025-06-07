@@ -214,11 +214,22 @@ export async function registerSimpleRoutes(app: Express) {
   });
 
   // User routes (basic authentication)
-  apiRouter.get("/auth/user", async (req: Request, res: Response) => {
-    res.status(401).json({ message: "Not authenticated" });
+  apiRouter.get("/user", async (req: Request, res: Response) => {
+    // Return demo user for development
+    const demoUser = {
+      id: "123456",
+      email: "cesarzoskar@gmail.com",
+      firstName: "Demo",
+      lastName: "User",
+      profileImageUrl: "https://github.com/shadcn.png",
+      currency: 1000,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    res.json(demoUser);
   });
 
-  apiRouter.get("/user", async (req: Request, res: Response) => {
+  apiRouter.get("/auth/user", async (req: Request, res: Response) => {
     // Return demo user for development
     const demoUser = {
       id: "123456",
