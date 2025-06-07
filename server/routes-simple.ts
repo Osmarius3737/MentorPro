@@ -838,11 +838,33 @@ export async function registerSimpleRoutes(app: Express) {
               messages: [
                 {
                   role: "system",
-                  content: `You are an educational assessment creator. Create exactly ${numQuestions} multiple choice questions about the topic. Each question should have 4 options with one correct answer. The questions should be ${settings.difficulty || 'beginner'} level and progress from basic to more advanced concepts. Format as JSON array with objects containing 'question', 'options' (array), 'correctAnswer' (index), 'explanation', 'difficulty' (1-5), and 'points' (1-10) fields.`
+                  content: `Jesteś ekspertem edukacyjnym tworzącym quizy do nauki. Twórz konkretne, merytoryczne pytania wielokrotnego wyboru w języku polskim.
+
+WAŻNE: NIE używaj ogólnych sformułowań jak "Pytanie 1 o [temat]" czy placeholderów. Każde pytanie musi dotyczyć konkretnej wiedzy merytorycznej.
+
+Utwórz dokładnie ${numQuestions} pytań na poziomie ${settings.difficulty || 'podstawowym'}. Pytania powinny być uporządkowane od prostszych do trudniejszych.
+
+Format odpowiedzi to tablica JSON z obiektami zawierającymi:
+- "question": konkretne pytanie merytoryczne (po polsku)
+- "options": tablica 4 odpowiedzi (po polsku)
+- "correctAnswer": indeks poprawnej odpowiedzi (0-3)
+- "explanation": wyjaśnienie poprawnej odpowiedzi (po polsku)
+- "difficulty": poziom trudności 1-5
+- "points": punkty 1-10
+
+Przykład dobrego pytania:
+{
+  "question": "Która z tkanek jest odpowiedzialna za przewodzenie impulsów elektrycznych?",
+  "options": ["Tkanka nabłonkowa", "Tkanka łączna", "Tkanka nerwowa", "Tkanka mięśniowa"],
+  "correctAnswer": 2,
+  "explanation": "Tkanka nerwowa składa się z neuronów, które przewodzą impulsy elektryczne w organizmie.",
+  "difficulty": 2,
+  "points": 2
+}`
                 },
                 {
                   role: "user",
-                  content: `Create ${numQuestions} quiz questions about: ${prompt}`
+                  content: `Utwórz ${numQuestions} pytań quiz na temat: ${prompt}. Każde pytanie musi zawierać konkretną wiedzę merytoryczną, nie używaj placeholderów.`
                 }
               ],
               max_tokens: 1500,
@@ -941,11 +963,29 @@ export async function registerSimpleRoutes(app: Express) {
               messages: [
                 {
                   role: "system",
-                  content: `You are an educational content creator specializing in spaced repetition learning. Create exactly ${numCards} high-quality flashcards for studying. Each flashcard should have a clear, concise question on the front and a comprehensive answer on the back. The content should be ${settings.difficulty || 'beginner'} level. Format as JSON array with objects containing 'front', 'back', 'difficulty' (1-5), and 'tags' (array of relevant keywords) fields.`
+                  content: `Jesteś ekspertem edukacyjnym tworzącym fiszki do nauki. Twórz konkretne, szczegółowe fiszki edukacyjne w języku polskim. 
+
+WAŻNE: NIE używaj ogólnych sformułowań jak "Pytanie 1", "Kluczowa koncepcja", czy placeholderów. Każda fiszka musi zawierać konkretną wiedzę merytoryczną.
+
+Utwórz dokładnie ${numCards} fiszek o wysokiej jakości na poziomie ${settings.difficulty || 'podstawowym'}. 
+
+Format odpowiedzi to tablica JSON z obiektami zawierającymi:
+- "front": konkretne pytanie lub termin (po polsku)
+- "back": szczegółowa odpowiedź lub definicja (po polsku)  
+- "difficulty": poziom trudności 1-5
+- "tags": tablica słów kluczowych
+
+Przykład dobrej fiszki:
+{
+  "front": "Co to jest nabłonek jednowarstwowy płaski?",
+  "back": "Nabłonek zbudowany z jednej warstwy płaskich komórek. Występuje w pęcherzykach płucnych, gdzie umożliwia wymianę gazową dzięki małej grubości.",
+  "difficulty": 2,
+  "tags": ["nabłonek", "histologia", "tkanka nabłonkowa"]
+}`
                 },
                 {
                   role: "user",
-                  content: `Create ${numCards} flashcards for studying: ${prompt}`
+                  content: `Utwórz ${numCards} fiszek edukacyjnych na temat: ${prompt}. Każda fiszka musi zawierać konkretną wiedzę merytoryczną, nie używaj placeholderów ani ogólników.`
                 }
               ],
               max_tokens: 1200,
