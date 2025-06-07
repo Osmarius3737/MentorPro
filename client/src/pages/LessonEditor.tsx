@@ -27,7 +27,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import LessonEditor from '@/components/LessonEditor';
+import EnhancedLessonEditor from '@/components/EnhancedLessonEditor';
 import useCourseStore from '@/store/useCourseStore';
 import useAuthStore from '@/store/useAuthStore';
 import { useQuery } from '@tanstack/react-query';
