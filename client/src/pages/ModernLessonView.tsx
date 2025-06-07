@@ -583,8 +583,13 @@ function FlashcardPackComponent({ pack, onComplete }: { pack: any; onComplete: (
   const [showAnswer, setShowAnswer] = useState(false);
   const [completedCards, setCompletedCards] = useState<Set<number>>(new Set());
 
+  console.log('FlashcardPackComponent received pack:', pack);
+  
   const cards = pack.cards || [];
   const currentCard = cards[currentCardIndex];
+  
+  console.log('Cards array:', cards);
+  console.log('Current card:', currentCard);
 
   const nextCard = () => {
     setCompletedCards(prev => new Set([...Array.from(prev), currentCardIndex]));
@@ -606,7 +611,8 @@ function FlashcardPackComponent({ pack, onComplete }: { pack: any; onComplete: (
   if (!cards || cards.length === 0) {
     return (
       <div className="text-center p-8">
-        <p className="text-gray-500">Brak dostępnych fiszek</p>
+        <p className="text-gray-500">No flashcards available</p>
+        <p className="text-xs text-gray-400 mt-2">Pack: {JSON.stringify(pack)}</p>
       </div>
     );
   }
@@ -614,7 +620,8 @@ function FlashcardPackComponent({ pack, onComplete }: { pack: any; onComplete: (
   if (!currentCard) {
     return (
       <div className="text-center p-8">
-        <p className="text-gray-500">Fiszka nie została znaleziona</p>
+        <p className="text-gray-500">Card not found</p>
+        <p className="text-xs text-gray-400 mt-2">Index: {currentCardIndex}, Total: {cards.length}</p>
       </div>
     );
   }
@@ -629,27 +636,19 @@ function FlashcardPackComponent({ pack, onComplete }: { pack: any; onComplete: (
       </div>
       
       <Card 
-        className="min-h-[300px] cursor-pointer transition-all hover:shadow-lg bg-gradient-to-br from-white to-blue-50" 
+        className="min-h-[300px] cursor-pointer transition-all hover:shadow-lg" 
         onClick={() => setShowAnswer(!showAnswer)}
       >
         <CardContent className="flex items-center justify-center h-full p-8">
-          <div className="text-center space-y-6">
-            <div className="flex items-center justify-center space-x-2">
-              <div className={`w-3 h-3 rounded-full ${showAnswer ? 'bg-green-500' : 'bg-blue-500'}`}></div>
-              <div className="text-sm font-medium text-gray-600 uppercase tracking-wide">
-                {showAnswer ? 'Odpowiedź' : 'Pytanie'}
-              </div>
+          <div className="text-center space-y-4">
+            <div className="text-sm text-gray-500 uppercase tracking-wide">
+              {showAnswer ? 'Answer' : 'Question'}
             </div>
-            <div className="text-xl font-medium leading-relaxed text-gray-800">
+            <div className="text-lg">
               {showAnswer ? currentCard.back : currentCard.front}
             </div>
             {!showAnswer && (
-              <div className="text-sm text-gray-500 flex items-center justify-center space-x-2">
-                <span>Kliknij aby zobaczyć odpowiedź</span>
-                <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
-                  <span className="text-blue-600 text-xs">👁</span>
-                </div>
-              </div>
+              <p className="text-sm text-gray-400">Click to reveal answer</p>
             )}
           </div>
         </CardContent>
@@ -658,27 +657,19 @@ function FlashcardPackComponent({ pack, onComplete }: { pack: any; onComplete: (
       <div className="flex justify-between items-center">
         <Button variant="outline" onClick={prevCard} disabled={currentCardIndex === 0}>
           <ChevronLeft className="h-4 w-4 mr-2" />
-          Poprzednia
+          Previous
         </Button>
         
-        <div className="text-center">
-          <div className="text-sm text-gray-500 mb-1">
-            Postęp: {Array.from(completedCards).length} / {cards.length} ukończone
-          </div>
-          <div className="w-32 bg-gray-200 rounded-full h-2">
-            <div 
-              className="bg-blue-500 h-2 rounded-full transition-all duration-300"
-              style={{ width: `${(Array.from(completedCards).length / cards.length) * 100}%` }}
-            ></div>
-          </div>
+        <div className="text-sm text-gray-500">
+          Progress: {Array.from(completedCards).length} / {cards.length} completed
         </div>
 
         <div className="space-x-2">
           <Button variant="outline" onClick={() => setShowAnswer(!showAnswer)}>
-            {showAnswer ? 'Pokaż pytanie' : 'Pokaż odpowiedź'}
+            {showAnswer ? 'Show Question' : 'Show Answer'}
           </Button>
-          <Button onClick={nextCard} className="bg-blue-600 hover:bg-blue-700">
-            {currentCardIndex < cards.length - 1 ? 'Następna fiszka' : 'Zakończ'}
+          <Button onClick={nextCard}>
+            {currentCardIndex < cards.length - 1 ? 'Next Card' : 'Complete'}
             <ChevronRight className="h-4 w-4 ml-2" />
           </Button>
         </div>
@@ -696,90 +687,42 @@ function InteractiveQuizComponent({ quiz, onComplete }: { quiz: any; onComplete:
     onComplete();
   };
 
-  // Handle both quiz formats
-  const questions = quiz.questions || [];
-  const title = quiz.title || 'Interactive Quiz';
-
-  if (questions.length === 0) {
-    return (
-      <div className="text-center p-8">
-        <p className="text-gray-500">No quiz questions available</p>
-        <p className="text-xs text-gray-400 mt-2">Quiz: {JSON.stringify(quiz)}</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-6">
-      <div className="text-center">
-        <h3 className="text-2xl font-bold">{title}</h3>
-        <p className="text-gray-600 mt-2">{questions.length} pytań</p>
-      </div>
-
-      {questions.map((question: any, idx: number) => (
-        <Card key={idx} className="p-6">
-          <h4 className="font-semibold text-lg mb-4">Pytanie {idx + 1}</h4>
-          <p className="text-gray-800 mb-4">{question.question}</p>
-          
-          <div className="space-y-3">
+    <div className="space-y-4">
+      <h3 className="text-xl font-semibold">{quiz.title}</h3>
+      {quiz.questions?.map((question: any, idx: number) => (
+        <Card key={idx} className="p-4">
+          <h4 className="font-medium mb-3">{question.question}</h4>
+          <div className="space-y-2">
             {question.options?.map((option: string, optIdx: number) => (
               <button
                 key={optIdx}
-                className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
+                className={`w-full text-left p-3 rounded border transition-colors ${
                   selectedAnswers[idx] === option
-                    ? 'bg-blue-50 border-blue-300 shadow-sm'
-                    : 'bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                    ? 'bg-blue-50 border-blue-200'
+                    : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
                 }`}
                 onClick={() => {
                   const newAnswers = [...selectedAnswers];
                   newAnswers[idx] = option;
                   setSelectedAnswers(newAnswers);
                 }}
-                disabled={showResults}
               >
-                <div className="flex items-center">
-                  <div className={`w-4 h-4 rounded-full border-2 mr-3 ${
-                    selectedAnswers[idx] === option
-                      ? 'bg-blue-500 border-blue-500'
-                      : 'border-gray-300'
-                  }`}>
-                    {selectedAnswers[idx] === option && (
-                      <div className="w-2 h-2 bg-white rounded-full mx-auto mt-0.5"></div>
-                    )}
-                  </div>
-                  <span>{option}</span>
-                </div>
+                {option}
               </button>
             ))}
           </div>
-
           {showResults && question.explanation && (
-            <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
-              <h5 className="font-medium text-green-800 mb-2">Wyjaśnienie:</h5>
-              <p className="text-sm text-green-700">{question.explanation}</p>
+            <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded">
+              <p className="text-sm text-green-800">{question.explanation}</p>
             </div>
           )}
         </Card>
       ))}
-
       {!showResults && (
-        <div className="text-center">
-          <Button 
-            onClick={handleSubmit} 
-            size="lg"
-            disabled={selectedAnswers.length < questions.length}
-            className="px-8"
-          >
-            Sprawdź odpowiedzi
-          </Button>
-        </div>
-      )}
-
-      {showResults && (
-        <div className="text-center p-6 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg">
-          <h4 className="text-xl font-bold text-green-800 mb-2">Quiz ukończony!</h4>
-          <p className="text-green-700">Świetna robota! Przejdź do następnej sekcji.</p>
-        </div>
+        <Button onClick={handleSubmit} className="w-full">
+          Submit Quiz
+        </Button>
       )}
     </div>
   );
@@ -794,79 +737,32 @@ function MultipleChoiceComponent({ question, onComplete }: { question: any; onCo
     onComplete();
   };
 
-  const options = question.options || [];
-  const correctAnswer = question.correct_answer?.[0] || question.correctAnswer;
-
   return (
     <Card className="p-6">
-      <div className="mb-6">
-        <h3 className="text-xl font-semibold mb-2">{question.question}</h3>
-        <Badge variant="outline" className="mb-4">Pytanie jednokrotnego wyboru</Badge>
+      <h3 className="text-xl font-semibold mb-4">{question.question}</h3>
+      <div className="space-y-3 mb-4">
+        {question.options?.map((option: string, idx: number) => (
+          <button
+            key={idx}
+            className={`w-full text-left p-3 rounded border transition-colors ${
+              selectedAnswer === option
+                ? 'bg-blue-50 border-blue-200'
+                : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
+            }`}
+            onClick={() => setSelectedAnswer(option)}
+          >
+            {option}
+          </button>
+        ))}
       </div>
-      
-      <div className="space-y-3 mb-6">
-        {options.map((option: string, idx: number) => {
-          const isSelected = selectedAnswer === option;
-          const isCorrect = showResult && option === correctAnswer;
-          const isWrong = showResult && isSelected && option !== correctAnswer;
-          
-          return (
-            <button
-              key={idx}
-              className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
-                isCorrect
-                  ? 'bg-green-50 border-green-300 text-green-800'
-                  : isWrong
-                  ? 'bg-red-50 border-red-300 text-red-800'
-                  : isSelected
-                  ? 'bg-blue-50 border-blue-300'
-                  : 'bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50'
-              }`}
-              onClick={() => !showResult && setSelectedAnswer(option)}
-              disabled={showResult}
-            >
-              <div className="flex items-center">
-                <div className={`w-4 h-4 rounded-full border-2 mr-3 ${
-                  isCorrect
-                    ? 'bg-green-500 border-green-500'
-                    : isWrong
-                    ? 'bg-red-500 border-red-500'
-                    : isSelected
-                    ? 'bg-blue-500 border-blue-500'
-                    : 'border-gray-300'
-                }`}>
-                  {(isSelected || isCorrect) && (
-                    <div className="w-2 h-2 bg-white rounded-full mx-auto mt-0.5"></div>
-                  )}
-                </div>
-                <span>{option}</span>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
       {!showResult && (
-        <div className="text-center">
-          <Button onClick={handleSubmit} disabled={!selectedAnswer} size="lg">
-            Sprawdź odpowiedź
-          </Button>
-        </div>
+        <Button onClick={handleSubmit} disabled={!selectedAnswer}>
+          Submit Answer
+        </Button>
       )}
-
-      {showResult && (
-        <div className="space-y-4">
-          {question.explanation && (
-            <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <h5 className="font-medium text-blue-800 mb-2">Wyjaśnienie:</h5>
-              <p className="text-sm text-blue-700">{question.explanation}</p>
-            </div>
-          )}
-          <div className="text-center p-4 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg">
-            <p className="text-green-700 font-medium">
-              {selectedAnswer === correctAnswer ? 'Poprawna odpowiedź!' : 'Spróbuj ponownie następnym razem!'}
-            </p>
-          </div>
+      {showResult && question.explanation && (
+        <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded">
+          <p className="text-sm text-green-800">{question.explanation}</p>
         </div>
       )}
     </Card>
