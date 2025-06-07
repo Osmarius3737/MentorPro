@@ -342,18 +342,29 @@ const CoursePreview = () => {
         <h2 className="text-xl font-semibold mb-4">Course Content</h2>
 
         {isJoined ? (
-          <div className="theme-container" data-course-theme={currentCourse.theme}>
-            <ThemeRenderer 
-              course={currentCourse}
-              lessons={currentLessons}
-              currentLessonId={undefined}
-              userProgress={{
-                completedLessons: progressDetails?.lessonProgress?.filter(p => p.completed).map(p => p.lessonId) || [],
-                currentLessonId: undefined
-              }}
-              unlockAllLessons={currentCourse.authorId === user?.id}
-            />
-          </div>
+          <>
+            <div className="theme-container mb-8" data-course-theme={currentCourse.theme}>
+              <ThemeRenderer 
+                course={currentCourse}
+                lessons={currentLessons}
+                currentLessonId={undefined}
+                userProgress={{
+                  completedLessons: progressDetails?.lessonProgress?.filter(p => p.completed).map(p => p.lessonId) || [],
+                  currentLessonId: undefined
+                }}
+                unlockAllLessons={currentCourse.authorId === user?.id}
+              />
+            </div>
+            
+            {/* Study Materials Section */}
+            <div className="mt-8">
+              <CourseNotesFlashcards 
+                courseId={courseId!} 
+                userId={user?.id!}
+                courseTitle={currentCourse.title}
+              />
+            </div>
+          </>
         ) : (
           <div className="space-y-3">
             {currentLessons.map((lesson, index) => {
