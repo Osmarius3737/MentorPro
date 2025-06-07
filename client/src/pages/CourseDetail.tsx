@@ -25,8 +25,10 @@ import {
   Star, 
   Calendar, 
   ChevronRight,
-  AlertCircle
+  AlertCircle,
+  Brain
 } from 'lucide-react';
+import { CourseNotesFlashcards } from '@/components/CourseNotesFlashcards';
 
 const CourseDetail = () => {
   const [match, params] = useRoute('/courses/:id');
@@ -255,6 +257,25 @@ const CourseDetail = () => {
                 <p className="whitespace-pre-line">{currentCourse?.description || 'No description available.'}</p>
               </CardContent>
             </Card>
+
+            {/* Study Materials Section - Only visible when enrolled */}
+            {isEnrolled && isAuthenticated && user && courseId && (
+              <div className="mb-8 border-2 border-green-200 bg-green-50 rounded-lg p-6">
+                <div className="mb-4">
+                  <h3 className="text-lg font-semibold flex items-center text-green-800 mb-2">
+                    <Brain className="mr-2 h-5 w-5" />
+                    Study Materials
+                    <Badge variant="secondary" className="ml-2">Enrolled Feature</Badge>
+                  </h3>
+                  <p className="text-green-700 text-sm">Create personal notes and flashcards for this course</p>
+                </div>
+                <CourseNotesFlashcards 
+                  courseId={courseId} 
+                  userId={user.id}
+                  courseTitle={currentCourse?.title}
+                />
+              </div>
+            )}
 
             <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-0 shadow-lg">
               <CardHeader className="text-center pb-6">
