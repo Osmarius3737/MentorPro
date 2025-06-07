@@ -873,6 +873,130 @@ export async function registerSimpleRoutes(app: Express) {
           };
           break;
 
+        case 'outline':
+          result = {
+            sections: [
+              {
+                title: "Introduction",
+                blocks: [
+                  {
+                    type: 'text',
+                    content: `<h3>Course Overview</h3><p>This lesson will cover the key concepts of ${prompt || 'the topic'}.</p><p>Learning objectives include understanding core principles and practical applications.</p>`
+                  }
+                ]
+              },
+              {
+                title: "Main Content",
+                blocks: [
+                  {
+                    type: 'text',
+                    content: `<h3>Core Concepts</h3><p>Key learning objectives and detailed explanations about ${prompt || 'the subject matter'}.</p>`
+                  }
+                ]
+              },
+              {
+                title: "Practice & Assessment",
+                blocks: [
+                  {
+                    type: 'quiz',
+                    content: {
+                      question: `What is the main concept of ${prompt || 'this topic'}?`,
+                      type: 'multiple-choice',
+                      options: ['Fundamental principle', 'Advanced technique', 'Basic overview', 'Specialized method'],
+                      correctAnswer: 0,
+                      explanation: 'This covers the fundamental understanding needed for the topic.'
+                    }
+                  }
+                ]
+              }
+            ]
+          };
+          break;
+
+        case 'full-lesson':
+          result = {
+            sections: [
+              {
+                title: `Introduction to ${prompt || 'Topic'}`,
+                blocks: [
+                  {
+                    type: 'text',
+                    content: `<h2>Welcome to ${prompt || 'this lesson'}</h2><p>In this comprehensive lesson, you'll learn about the fundamental concepts and practical applications.</p><p>By the end of this lesson, you will be able to understand key principles and apply them effectively.</p>`
+                  }
+                ]
+              },
+              {
+                title: "Core Learning Material",
+                blocks: [
+                  {
+                    type: 'text',
+                    content: `<h3>Key Concepts</h3><p>Understanding the core principles is essential for mastering ${prompt || 'this subject'}. Let's explore the fundamental ideas that form the foundation of this topic.</p>`
+                  },
+                  {
+                    type: 'text',
+                    content: `<h3>Practical Examples</h3><p>Let's explore real-world applications and examples to solidify your understanding. These examples demonstrate how theoretical concepts translate into practical solutions.</p>`
+                  }
+                ]
+              },
+              {
+                title: "Assessment & Review",
+                blocks: [
+                  {
+                    type: 'quiz',
+                    content: {
+                      question: `Which statement best describes ${prompt || 'the main concept'}?`,
+                      type: 'multiple-choice',
+                      options: ['A foundational principle', 'An advanced application', 'A specialized tool', 'A theoretical framework'],
+                      correctAnswer: 0,
+                      explanation: 'This represents the core understanding needed for practical application.'
+                    }
+                  },
+                  {
+                    type: 'flashcard',
+                    content: {
+                      front: `What is ${prompt || 'the key concept'}?`,
+                      back: `${prompt || 'The key concept'} is a fundamental principle that enables understanding and practical application in real-world scenarios.`
+                    }
+                  }
+                ]
+              }
+            ]
+          };
+          break;
+
+        case 'simplify':
+          result = {
+            blocks: [
+              {
+                type: 'text',
+                content: `<h3>Simplified Explanation</h3><p>Here's an easier way to understand ${prompt || 'this concept'}: Think of it as a simple building block that helps create bigger ideas.</p><p>Breaking it down into simple terms makes it much easier to grasp and remember.</p>`
+              }
+            ]
+          };
+          break;
+
+        case 'enrich':
+          result = {
+            blocks: [
+              {
+                type: 'text',
+                content: `<h3>Enhanced Content</h3><p>Building on ${prompt || 'the existing material'}, let's explore additional perspectives and advanced applications that deepen your understanding.</p><p>This enriched content provides broader context and connects to related concepts for comprehensive learning.</p>`
+              }
+            ]
+          };
+          break;
+
+        case 'image-suggestions':
+          result = {
+            blocks: [
+              {
+                type: 'text',
+                content: `<h3>Visual Enhancement Suggestions</h3><p>To make this lesson more engaging, consider adding these visual elements:</p><ul><li>📊 Diagram showing the main concepts and their relationships</li><li>📈 Infographic with key statistics and data points</li><li>🔄 Process flow chart illustrating step-by-step procedures</li><li>📋 Comparison table or matrix highlighting differences</li><li>🎯 Mind map connecting related ideas and topics</li></ul>`
+              }
+            ]
+          };
+          break;
+
         default:
           return res.status(400).json({ message: "Unsupported AI operation" });
       }
