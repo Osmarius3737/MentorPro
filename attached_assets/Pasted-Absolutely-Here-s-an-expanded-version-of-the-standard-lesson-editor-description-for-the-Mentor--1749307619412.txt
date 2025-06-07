@@ -1,0 +1,111 @@
+Absolutely! Here's an expanded version of the **standard lesson editor** description for the Mentor app, now including options for **adding PDF files, importing text, and more**:
+
+---
+
+### 🧱 **Standard Lesson Editor – Full Feature Set for Mentor App**
+
+---
+
+### 🔄 **Core Layout (Split View)**
+
+| Left Panel: Structure        | Right Panel: Content Editor                     |
+| ---------------------------- | ----------------------------------------------- |
+| - Lesson title               | - Rich text & media editor                      |
+| - Section tree (collapsible) | - File importer: PDF, Word, TXT, URLs           |
+| - Reorder blocks             | - AI tools panel (generate, summarize, quizify) |
+| - Add new block types        | - Preview in learner mode                       |
+
+---
+
+### 📥 **Content Importing & Integration**
+
+> Let creators **quickly build lessons** from existing materials.
+
+#### ✅ Supported File Types:
+
+* **PDF**
+* **Word documents (.docx)**
+* **Plain text files (.txt)**
+* **PowerPoint (.pptx)** (optional)
+* **Web page URLs**
+
+#### 🔄 Import Options:
+
+* **Import as plain text blocks**
+* **Convert into flashcards** (AI-assisted)
+* **Generate summaries or quizzes from files**
+* **Break PDF by headings into lesson sections**
+* **Extract images and embed them into content**
+
+#### Example Flow:
+
+> Upload a PDF → System suggests section splits → Creator chooses → AI generates flashcards → Edits content manually
+
+---
+
+### 🧩 **Content Blocks (Modular)**
+
+| Block Type                | Features                                   |
+| ------------------------- | ------------------------------------------ |
+| **Text**                  | Headings, formatting, lists                |
+| **Flashcard**             | Front/back, image/audio support            |
+| **Quiz**                  | Multiple choice, fill-in, T/F              |
+| **Image**                 | Upload or drag/drop, caption               |
+| **Video**                 | Upload, YouTube/Vimeo embed                |
+| **Audio**                 | Upload or record voice                     |
+| **Code**                  | Syntax highlighting for multiple languages |
+| **Imported File Snippet** | Inserted text/image from PDF/Word          |
+
+---
+
+### ⚙️ **Editor Features**
+
+* Autosave
+* Undo/redo
+* Markdown/visual toggle
+* Mobile & desktop preview
+* Dark/light mode
+* Rich link embeds (e.g. Wikipedia, Google Docs, etc.)
+
+---
+
+### ⚡️ **AI Tools (Context-Aware)**
+
+* **Generate content** based on title/section
+* **Convert imported content to structured lesson**
+* **Auto-summarize large sections**
+* **Quizify**: Turn any paragraph into a quiz
+* **Flashify**: Turn any explanation into flashcards
+* **Translate**: Create multilingual versions
+* **Tone adjuster**: Make content more formal, casual, kid-friendly, etc.
+
+---
+
+### 🔐 **Lesson Settings & Publishing**
+
+* Lesson metadata: Title, difficulty, duration
+* Cover image
+* Tags, subject/topic
+* Private, public, paid/free
+* Version history
+* Draft/publish/review workflow
+
+---
+
+### 🧑‍🤝‍🧑 **Optional Collaboration**
+
+* Invite co-editors
+* Inline comments and suggestions
+* Change log
+
+---
+
+### 💡 **Suggested Add-ons (Future)**
+
+* OCR for scanned PDFs
+* Drag-and-drop to reorganize entire imported documents
+* Auto-detect and fix formatting issues from messy text
+
+---
+
+Would you like me to turn this into a visual mockup or clickable prototype next?
