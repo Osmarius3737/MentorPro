@@ -113,12 +113,20 @@ const CoursePreview = () => {
     try {
       setJoining(true);
 
-      // Use the API directly instead of the enrollment store
+      // Create enrollment directly using the store
       if (user) {
-        await apiRequest('POST', '/api/enrollments', {
+        const enrollment = {
+          id: Date.now(),
           userId: user.id,
-          courseId
-        });
+          courseId: courseId,
+          progress: 0,
+          completed: false,
+          enrolledAt: new Date()
+        };
+
+        // Add to enrolled courses using the store method
+        const { enrollUser } = useCourseStore.getState();
+        enrollUser(user.id, courseId);
 
         toast({
           title: "You've joined the course!",

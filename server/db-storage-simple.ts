@@ -193,6 +193,46 @@ export class SimpleDbStorage {
       return false;
     }
   }
+
+  // Enrollment methods
+  async getUserEnrollments(userId: string): Promise<any[]> {
+    try {
+      // For now, return empty array since we don't have enrollment table
+      // In a real implementation, this would query the enrollments table
+      return [];
+    } catch (error) {
+      console.error('Error getting user enrollments:', error);
+      return [];
+    }
+  }
+
+  async createEnrollment(userId: string, courseId: number): Promise<any> {
+    try {
+      // For now, return a mock enrollment object
+      const enrollment = {
+        id: Date.now(),
+        userId,
+        courseId,
+        progress: 0,
+        completed: false,
+        enrolledAt: new Date().toISOString()
+      };
+      return enrollment;
+    } catch (error) {
+      console.error('Error creating enrollment:', error);
+      throw new Error('Failed to create enrollment');
+    }
+  }
+
+  async deleteEnrollment(userId: string, courseId: number): Promise<boolean> {
+    try {
+      // For now, just return true
+      return true;
+    } catch (error) {
+      console.error('Error deleting enrollment:', error);
+      return false;
+    }
+  }
 }
 
 export const simpleDbStorage = new SimpleDbStorage();
