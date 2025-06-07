@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRoute, Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
@@ -23,7 +23,8 @@ import {
   Trophy,
   ArrowRight,
   Sparkles,
-  Palette
+  Palette,
+  Brain
 } from 'lucide-react';
 
 // Type definition for lesson progress
@@ -423,7 +424,15 @@ const CoursePreview = () => {
             </div>
             
             {/* Study Materials Section */}
-            <div className="mt-8">
+            <div className="mt-8 border-2 border-green-200 bg-green-50 rounded-lg p-6">
+              <div className="mb-4">
+                <h3 className="text-lg font-semibold flex items-center text-green-800 mb-2">
+                  <Brain className="mr-2 h-5 w-5" />
+                  Study Materials
+                  <Badge variant="secondary" className="ml-2">Enrolled Feature</Badge>
+                </h3>
+                <p className="text-green-700 text-sm">Create personal notes and flashcards for this course</p>
+              </div>
               <CourseNotesFlashcards 
                 courseId={courseId!} 
                 userId={user?.id!}
