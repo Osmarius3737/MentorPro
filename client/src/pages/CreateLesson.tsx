@@ -5,7 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 import PixelRPGLessonEditor from '@/components/PixelRPGLessonEditor';
 import GalaxyLessonEditor from '@/components/GalaxyLessonEditor';
 import DNALessonEditor from '@/components/DNALessonEditor';
-import LessonEditor from '@/components/LessonEditor';
+import EnhancedLessonEditor from '@/components/EnhancedLessonEditor';
 import { useAuth } from '@/components/AuthProvider';
 
 interface Course {
