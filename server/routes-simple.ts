@@ -832,19 +832,20 @@ export async function registerSimpleRoutes(app: Express) {
 
         case 'quizify':
           try {
+            const numQuestions = options.numQuestions || 5;
             const aiResponse = await openai.chat.completions.create({
               model: "gpt-3.5-turbo",
               messages: [
                 {
                   role: "system",
-                  content: `You are an educational assessment creator. Create 2-3 multiple choice questions about the topic. Each question should have 4 options with one correct answer. The questions should be ${settings.difficulty || 'beginner'} level. Format as JSON array with objects containing 'question', 'options' (array), 'correctAnswer' (index), and 'explanation' fields.`
+                  content: `You are an educational assessment creator. Create exactly ${numQuestions} multiple choice questions about the topic. Each question should have 4 options with one correct answer. The questions should be ${settings.difficulty || 'beginner'} level and progress from basic to more advanced concepts. Format as JSON array with objects containing 'question', 'options' (array), 'correctAnswer' (index), 'explanation', 'difficulty' (1-5), and 'points' (1-10) fields.`
                 },
                 {
                   role: "user",
-                  content: `Create quiz questions about: ${prompt}`
+                  content: `Create ${numQuestions} quiz questions about: ${prompt}`
                 }
               ],
-              max_tokens: 1000,
+              max_tokens: 1500,
               temperature: 0.7,
             });
 
@@ -853,51 +854,79 @@ export async function registerSimpleRoutes(app: Express) {
             try {
               const parsedQuiz = JSON.parse(quizContent);
               result = {
-                blocks: Array.isArray(parsedQuiz) ? parsedQuiz.map((quiz: any) => ({
-                  type: 'quiz',
+                blocks: [{
+                  type: 'interactive-quiz',
                   content: {
-                    question: quiz.question || 'Quiz question',
-                    type: 'multiple-choice',
-                    options: quiz.options || ['Option A', 'Option B', 'Option C', 'Option D'],
-                    correctAnswer: quiz.correctAnswer || 0,
-                    explanation: quiz.explanation || 'Educational explanation'
-                  }
-                })) : [{
-                  type: 'quiz',
-                  content: {
-                    question: `What is the main concept of ${prompt}?`,
-                    type: 'multiple-choice',
-                    options: ['Fundamental principle', 'Advanced technique', 'Basic overview', 'Specialized method'],
-                    correctAnswer: 0,
-                    explanation: 'This covers the fundamental understanding needed.'
+                    title: `${prompt} Quiz`,
+                    questions: Array.isArray(parsedQuiz) ? parsedQuiz.map((quiz: any, index: number) => ({
+                      id: `q-${index}`,
+                      question: quiz.question || 'Quiz question',
+                      type: 'multiple-choice',
+                      options: quiz.options || ['Option A', 'Option B', 'Option C', 'Option D'],
+                      correctAnswer: quiz.correctAnswer || 0,
+                      explanation: quiz.explanation || 'Educational explanation',
+                      difficulty: quiz.difficulty || 1,
+                      points: quiz.points || 1,
+                      timeLimit: 30
+                    })) : [],
+                    totalQuestions: numQuestions,
+                    passingScore: 70,
+                    showResults: true,
+                    randomizeOrder: false,
+                    allowRetry: true
                   }
                 }]
               };
             } catch {
               result = {
                 blocks: [{
-                  type: 'quiz',
+                  type: 'interactive-quiz',
                   content: {
-                    question: `What is the main concept of ${prompt}?`,
-                    type: 'multiple-choice',
-                    options: ['Fundamental principle', 'Advanced technique', 'Basic overview', 'Specialized method'],
-                    correctAnswer: 0,
-                    explanation: 'This covers the fundamental understanding needed.'
+                    title: `${prompt} Quiz`,
+                    questions: Array.from({length: numQuestions}, (_, i) => ({
+                      id: `q-${i}`,
+                      question: `Question ${i + 1}: What is important about ${prompt}?`,
+                      type: 'multiple-choice',
+                      options: ['Fundamental principle', 'Advanced technique', 'Basic overview', 'Specialized method'],
+                      correctAnswer: 0,
+                      explanation: 'This covers fundamental understanding needed.',
+                      difficulty: 1,
+                      points: 1,
+                      timeLimit: 30
+                    })),
+                    totalQuestions: numQuestions,
+                    passingScore: 70,
+                    showResults: true,
+                    randomizeOrder: false,
+                    allowRetry: true
                   }
                 }]
               };
             }
           } catch (aiError) {
             console.error('OpenAI API error for quiz:', aiError);
+            const numQuestions = options.numQuestions || 5;
             result = {
               blocks: [{
-                type: 'quiz',
+                type: 'interactive-quiz',
                 content: {
-                  question: `What is important to understand about ${prompt}?`,
-                  type: 'multiple-choice',
-                  options: ['Core principles', 'Advanced applications', 'Basic concepts', 'Specialized tools'],
-                  correctAnswer: 0,
-                  explanation: 'Understanding core principles is essential for mastery.'
+                  title: `${prompt} Quiz`,
+                  questions: Array.from({length: numQuestions}, (_, i) => ({
+                    id: `q-${i}`,
+                    question: `What is important about ${prompt}? (Question ${i + 1})`,
+                    type: 'multiple-choice',
+                    options: ['Core principles', 'Advanced applications', 'Basic concepts', 'Specialized tools'],
+                    correctAnswer: 0,
+                    explanation: 'Understanding core principles is essential for mastery.',
+                    difficulty: 1,
+                    points: 1,
+                    timeLimit: 30
+                  })),
+                  totalQuestions: numQuestions,
+                  passingScore: 70,
+                  showResults: true,
+                  randomizeOrder: false,
+                  allowRetry: true
                 }
               }]
             };
@@ -906,19 +935,20 @@ export async function registerSimpleRoutes(app: Express) {
 
         case 'flashify':
           try {
+            const numCards = options.numFlashcards || 8;
             const aiResponse = await openai.chat.completions.create({
               model: "gpt-3.5-turbo",
               messages: [
                 {
                   role: "system",
-                  content: `You are an educational content creator. Create 3-4 flashcards for studying. Each flashcard should have a clear, concise question on the front and a comprehensive answer on the back. The content should be ${settings.difficulty || 'beginner'} level. Format as JSON array with objects containing 'front' and 'back' fields.`
+                  content: `You are an educational content creator specializing in spaced repetition learning. Create exactly ${numCards} high-quality flashcards for studying. Each flashcard should have a clear, concise question on the front and a comprehensive answer on the back. The content should be ${settings.difficulty || 'beginner'} level. Format as JSON array with objects containing 'front', 'back', 'difficulty' (1-5), and 'tags' (array of relevant keywords) fields.`
                 },
                 {
                   role: "user",
-                  content: `Create flashcards for studying: ${prompt}`
+                  content: `Create ${numCards} flashcards for studying: ${prompt}`
                 }
               ],
-              max_tokens: 800,
+              max_tokens: 1200,
               temperature: 0.7,
             });
 
@@ -927,39 +957,73 @@ export async function registerSimpleRoutes(app: Express) {
             try {
               const parsedFlashcards = JSON.parse(flashcardsContent);
               result = {
-                blocks: Array.isArray(parsedFlashcards) ? parsedFlashcards.map((card: any) => ({
-                  type: 'flashcard',
+                blocks: [{
+                  type: 'flashcard-pack',
                   content: {
-                    front: card.front || card.question || 'Question',
-                    back: card.back || card.answer || 'Answer'
-                  }
-                })) : [{
-                  type: 'flashcard',
-                  content: {
-                    front: `What is ${prompt}?`,
-                    back: flashcardsContent.substring(0, 200)
+                    title: `${prompt} Flashcard Pack`,
+                    cards: Array.isArray(parsedFlashcards) ? parsedFlashcards.map((card: any, index: number) => ({
+                      id: `card-${index}`,
+                      front: card.front || card.question || 'Question',
+                      back: card.back || card.answer || 'Answer',
+                      difficulty: card.difficulty || 1,
+                      tags: card.tags || [prompt.toLowerCase()],
+                      lastReviewed: null,
+                      nextReview: null,
+                      repetitions: 0,
+                      easeFactor: 2.5,
+                      interval: 1
+                    })) : [],
+                    totalCards: numCards,
+                    studyMode: 'spaced-repetition'
                   }
                 }]
               };
             } catch {
               result = {
                 blocks: [{
-                  type: 'flashcard',
+                  type: 'flashcard-pack',
                   content: {
-                    front: `What is ${prompt}?`,
-                    back: `${prompt} is a key concept that involves understanding fundamental principles and their practical applications.`
+                    title: `${prompt} Flashcard Pack`,
+                    cards: Array.from({length: numCards}, (_, i) => ({
+                      id: `card-${i}`,
+                      front: `Question ${i + 1} about ${prompt}`,
+                      back: `Answer explaining key concepts of ${prompt}`,
+                      difficulty: 1,
+                      tags: [prompt.toLowerCase()],
+                      lastReviewed: null,
+                      nextReview: null,
+                      repetitions: 0,
+                      easeFactor: 2.5,
+                      interval: 1
+                    })),
+                    totalCards: numCards,
+                    studyMode: 'spaced-repetition'
                   }
                 }]
               };
             }
           } catch (aiError) {
             console.error('OpenAI API error for flashcards:', aiError);
+            const numCards = options.numFlashcards || 8;
             result = {
               blocks: [{
-                type: 'flashcard',
+                type: 'flashcard-pack',
                 content: {
-                  front: `What is ${prompt}?`,
-                  back: `${prompt} is an important concept that students should understand for comprehensive learning.`
+                  title: `${prompt} Flashcard Pack`,
+                  cards: Array.from({length: numCards}, (_, i) => ({
+                    id: `card-${i}`,
+                    front: `What is important about ${prompt}? (${i + 1})`,
+                    back: `${prompt} involves key concepts that are essential for understanding the subject matter.`,
+                    difficulty: 1,
+                    tags: [prompt.toLowerCase()],
+                    lastReviewed: null,
+                    nextReview: null,
+                    repetitions: 0,
+                    easeFactor: 2.5,
+                    interval: 1
+                  })),
+                  totalCards: numCards,
+                  studyMode: 'spaced-repetition'
                 }
               }]
             };
@@ -1058,24 +1122,89 @@ export async function registerSimpleRoutes(app: Express) {
 
         case 'full-lesson':
           try {
-            const aiResponse = await openai.chat.completions.create({
+            // Generate main lesson content
+            const lessonResponse = await openai.chat.completions.create({
               model: "gpt-3.5-turbo",
               messages: [
                 {
                   role: "system",
-                  content: `You are an expert educational content creator. Create a comprehensive lesson with 3 main sections: Introduction, Core Content, and Assessment. Each section should have detailed, educational content. The lesson should be ${settings.difficulty || 'beginner'} level, use a ${settings.tone || 'conversational'} tone, and be ${settings.length || 'medium'} in length. Format your response as properly structured HTML content for each section.`
+                  content: `You are an expert educational content creator. Create comprehensive lesson content about the topic. The content should be ${settings.difficulty || 'beginner'} level, use a ${settings.tone || 'conversational'} tone, and be ${settings.length || 'medium'} in length. Format your response as well-structured HTML content with clear sections and detailed explanations.`
                 },
                 {
                   role: "user",
-                  content: `Create a complete lesson about: ${prompt}`
+                  content: `Create detailed educational content about: ${prompt}`
                 }
               ],
-              max_tokens: 1500,
+              max_tokens: 1200,
               temperature: 0.7,
             });
 
-            const lessonContent = aiResponse.choices[0]?.message?.content || '';
-            
+            // Generate flashcards
+            const flashcardsResponse = await openai.chat.completions.create({
+              model: "gpt-3.5-turbo",
+              messages: [
+                {
+                  role: "system",
+                  content: `Create 6 high-quality flashcards for studying ${prompt}. Format as JSON array with objects containing 'front', 'back', 'difficulty' (1-5), and 'tags' fields.`
+                },
+                {
+                  role: "user",
+                  content: `Create flashcards for: ${prompt}`
+                }
+              ],
+              max_tokens: 800,
+              temperature: 0.7,
+            });
+
+            // Generate quiz questions
+            const quizResponse = await openai.chat.completions.create({
+              model: "gpt-3.5-turbo",
+              messages: [
+                {
+                  role: "system",
+                  content: `Create 4 multiple choice questions about ${prompt}. Format as JSON array with objects containing 'question', 'options', 'correctAnswer' (index), 'explanation', 'difficulty', and 'points' fields.`
+                },
+                {
+                  role: "user",
+                  content: `Create quiz questions for: ${prompt}`
+                }
+              ],
+              max_tokens: 1000,
+              temperature: 0.7,
+            });
+
+            const lessonContent = lessonResponse.choices[0]?.message?.content || '';
+            const flashcardsContent = flashcardsResponse.choices[0]?.message?.content || '';
+            const quizContent = quizResponse.choices[0]?.message?.content || '';
+
+            // Parse AI responses
+            let flashcards = [];
+            let quizQuestions = [];
+
+            try {
+              flashcards = JSON.parse(flashcardsContent);
+            } catch {
+              flashcards = Array.from({length: 6}, (_, i) => ({
+                front: `Key concept ${i + 1} about ${prompt}`,
+                back: `Important explanation for ${prompt} concept ${i + 1}`,
+                difficulty: 1,
+                tags: [prompt.toLowerCase()]
+              }));
+            }
+
+            try {
+              quizQuestions = JSON.parse(quizContent);
+            } catch {
+              quizQuestions = Array.from({length: 4}, (_, i) => ({
+                question: `Question ${i + 1}: What is important about ${prompt}?`,
+                options: ['Correct answer', 'Option B', 'Option C', 'Option D'],
+                correctAnswer: 0,
+                explanation: 'Educational explanation',
+                difficulty: 1,
+                points: 1
+              }));
+            }
+
             result = {
               sections: [
                 {
@@ -1083,7 +1212,7 @@ export async function registerSimpleRoutes(app: Express) {
                   blocks: [
                     {
                       type: 'text',
-                      content: lessonContent.substring(0, Math.min(lessonContent.length / 3, 500))
+                      content: lessonContent.substring(0, Math.min(lessonContent.length / 2, 600))
                     }
                   ]
                 },
@@ -1092,16 +1221,59 @@ export async function registerSimpleRoutes(app: Express) {
                   blocks: [
                     {
                       type: 'text',
-                      content: lessonContent.substring(Math.min(lessonContent.length / 3, 500), Math.min(2 * lessonContent.length / 3, 1000))
+                      content: lessonContent.substring(Math.min(lessonContent.length / 2, 600))
                     }
                   ]
                 },
                 {
-                  title: "Practice & Review",
+                  title: "Study Materials",
                   blocks: [
                     {
-                      type: 'text',
-                      content: lessonContent.substring(Math.min(2 * lessonContent.length / 3, 1000))
+                      type: 'flashcard-pack',
+                      content: {
+                        title: `${prompt} Flashcard Pack`,
+                        cards: flashcards.map((card: any, index: number) => ({
+                          id: `card-${index}`,
+                          front: card.front || `Question ${index + 1}`,
+                          back: card.back || `Answer ${index + 1}`,
+                          difficulty: card.difficulty || 1,
+                          tags: card.tags || [prompt.toLowerCase()],
+                          lastReviewed: null,
+                          nextReview: null,
+                          repetitions: 0,
+                          easeFactor: 2.5,
+                          interval: 1
+                        })),
+                        totalCards: flashcards.length,
+                        studyMode: 'spaced-repetition'
+                      }
+                    }
+                  ]
+                },
+                {
+                  title: "Knowledge Assessment",
+                  blocks: [
+                    {
+                      type: 'interactive-quiz',
+                      content: {
+                        title: `${prompt} Knowledge Check`,
+                        questions: quizQuestions.map((quiz: any, index: number) => ({
+                          id: `q-${index}`,
+                          question: quiz.question || `Question ${index + 1}`,
+                          type: 'multiple-choice',
+                          options: quiz.options || ['Option A', 'Option B', 'Option C', 'Option D'],
+                          correctAnswer: quiz.correctAnswer || 0,
+                          explanation: quiz.explanation || 'Educational explanation',
+                          difficulty: quiz.difficulty || 1,
+                          points: quiz.points || 1,
+                          timeLimit: 30
+                        })),
+                        totalQuestions: quizQuestions.length,
+                        passingScore: 70,
+                        showResults: true,
+                        randomizeOrder: false,
+                        allowRetry: true
+                      }
                     }
                   ]
                 }
@@ -1116,16 +1288,32 @@ export async function registerSimpleRoutes(app: Express) {
                   blocks: [
                     {
                       type: 'text',
-                      content: `<h2>Welcome to ${prompt}</h2><p>This comprehensive lesson covers the fundamental concepts and practical applications of ${prompt}. You'll gain a thorough understanding of key principles and learn how to apply them effectively.</p>`
+                      content: `<h2>Welcome to ${prompt}</h2><p>This comprehensive lesson covers the fundamental concepts and practical applications of ${prompt}.</p>`
                     }
                   ]
                 },
                 {
-                  title: "Core Learning Material",
+                  title: "Study Materials",
                   blocks: [
                     {
-                      type: 'text',
-                      content: `<h3>Key Concepts</h3><p>Understanding the core principles of ${prompt} is essential for mastery. This section explores the fundamental ideas and their practical applications.</p>`
+                      type: 'flashcard-pack',
+                      content: {
+                        title: `${prompt} Flashcard Pack`,
+                        cards: Array.from({length: 6}, (_, i) => ({
+                          id: `card-${i}`,
+                          front: `Key concept ${i + 1} about ${prompt}`,
+                          back: `Important explanation for ${prompt}`,
+                          difficulty: 1,
+                          tags: [prompt.toLowerCase()],
+                          lastReviewed: null,
+                          nextReview: null,
+                          repetitions: 0,
+                          easeFactor: 2.5,
+                          interval: 1
+                        })),
+                        totalCards: 6,
+                        studyMode: 'spaced-repetition'
+                      }
                     }
                   ]
                 }

@@ -91,7 +91,7 @@ import {
 // Lesson content interfaces
 interface LessonBlock {
   id: string;
-  type: 'text' | 'image' | 'video' | 'audio' | 'quiz' | 'flashcard' | 'code' | 'imported-snippet';
+  type: 'text' | 'image' | 'video' | 'audio' | 'quiz' | 'flashcard' | 'code' | 'imported-snippet' | 'flashcard-pack' | 'interactive-quiz';
   content: any;
   metadata?: {
     source?: string;
@@ -187,7 +187,9 @@ const StandardLessonEditor = ({
     language: 'english',
     includeDiagrams: false,
     includeDefinitions: true,
-    kidFriendly: false
+    kidFriendly: false,
+    numFlashcards: 8,
+    numQuestions: 5
   });
   const [selectedBlockForAI, setSelectedBlockForAI] = useState<string | null>(null);
 
@@ -316,6 +318,23 @@ const StandardLessonEditor = ({
         };
       case 'imported-snippet':
         return { text: '', source: '', originalType: '' };
+      case 'flashcard-pack':
+        return {
+          title: 'New Flashcard Pack',
+          cards: [],
+          totalCards: 0,
+          studyMode: 'spaced-repetition'
+        };
+      case 'interactive-quiz':
+        return {
+          title: 'New Quiz',
+          questions: [],
+          totalQuestions: 0,
+          passingScore: 70,
+          showResults: true,
+          randomizeOrder: false,
+          allowRetry: true
+        };
       default:
         return {};
     }
@@ -519,7 +538,9 @@ const StandardLessonEditor = ({
           length: aiSettings.length,
           includeDiagrams: aiSettings.includeDiagrams,
           includeDefinitions: aiSettings.includeDefinitions,
-          kidFriendly: aiSettings.kidFriendly
+          kidFriendly: aiSettings.kidFriendly,
+          numFlashcards: aiSettings.numFlashcards,
+          numQuestions: aiSettings.numQuestions
         }
       };
 
@@ -880,6 +901,86 @@ const StandardLessonEditor = ({
                 <div className="text-sm">{block.content.back}</div>
               </div>
             </div>
+          </div>
+        );
+
+      case 'flashcard-pack':
+        return (
+          <div className="bg-gradient-to-r from-indigo-50 to-blue-50 p-6 rounded-lg border">
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="font-medium text-indigo-900">{block.content.title}</h4>
+              <Badge variant="outline" className="text-indigo-600 border-indigo-600">
+                {block.content.totalCards} cards
+              </Badge>
+            </div>
+            <div className="mb-4">
+              <p className="text-sm text-indigo-700 mb-3">Interactive flashcard pack with spaced repetition learning</p>
+              <div className="flex items-center space-x-4 text-xs text-indigo-600">
+                <span>📚 Study Mode: {block.content.studyMode}</span>
+                <span>🧠 Spaced Repetition</span>
+                <span>📊 Progress Tracking</span>
+              </div>
+            </div>
+            {block.content.cards && block.content.cards.length > 0 && (
+              <div className="bg-white p-4 rounded border">
+                <h5 className="text-xs font-medium text-gray-500 mb-2">SAMPLE CARD</h5>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="p-2 bg-gray-50 rounded">
+                    <span className="text-xs text-gray-500">Front:</span>
+                    <div className="text-sm font-medium">{block.content.cards[0].front}</div>
+                  </div>
+                  <div className="p-2 bg-gray-50 rounded">
+                    <span className="text-xs text-gray-500">Back:</span>
+                    <div className="text-sm">{block.content.cards[0].back}</div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+
+      case 'interactive-quiz':
+        return (
+          <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-lg border">
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="font-medium text-green-900">{block.content.title}</h4>
+              <Badge variant="outline" className="text-green-600 border-green-600">
+                {block.content.totalQuestions} questions
+              </Badge>
+            </div>
+            <div className="mb-4">
+              <p className="text-sm text-green-700 mb-3">Interactive quiz with instant feedback and scoring</p>
+              <div className="flex items-center space-x-4 text-xs text-green-600">
+                <span>🎯 Passing Score: {block.content.passingScore}%</span>
+                <span>⏱️ Timed Questions</span>
+                <span>🔄 Retry Allowed: {block.content.allowRetry ? 'Yes' : 'No'}</span>
+              </div>
+            </div>
+            {block.content.questions && block.content.questions.length > 0 && (
+              <div className="bg-white p-4 rounded border">
+                <h5 className="text-xs font-medium text-gray-500 mb-2">SAMPLE QUESTION</h5>
+                <div className="space-y-3">
+                  <div className="font-medium text-sm">{block.content.questions[0].question}</div>
+                  <div className="grid grid-cols-1 gap-2">
+                    {block.content.questions[0].options?.map((option: string, index: number) => (
+                      <div 
+                        key={index}
+                        className={`p-2 rounded text-sm ${
+                          index === block.content.questions[0].correctAnswer 
+                            ? 'bg-green-100 border border-green-300 text-green-800' 
+                            : 'bg-gray-50 border border-gray-200'
+                        }`}
+                      >
+                        {String.fromCharCode(65 + index)}. {option}
+                        {index === block.content.questions[0].correctAnswer && (
+                          <span className="ml-2 text-green-600">✓</span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         );
 
@@ -1623,6 +1724,55 @@ const StandardLessonEditor = ({
                       />
                     </div>
                   </div>
+
+                  {/* Advanced Settings for Flashcards and Quizzes */}
+                  {(aiOperation === 'flashify' || aiOperation === 'quizify' || aiOperation === 'full-lesson') && (
+                    <div className="space-y-3 pt-3 border-t">
+                      <Label className="text-sm font-medium">Content Quantity</Label>
+                      
+                      {(aiOperation === 'flashify' || aiOperation === 'full-lesson') && (
+                        <div>
+                          <Label className="text-xs">Number of Flashcards</Label>
+                          <Select 
+                            value={aiSettings.numFlashcards?.toString() || '8'}
+                            onValueChange={(value) => setAiSettings(prev => ({ ...prev, numFlashcards: parseInt(value) }))}
+                          >
+                            <SelectTrigger className="h-8">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="5">5 Cards</SelectItem>
+                              <SelectItem value="8">8 Cards</SelectItem>
+                              <SelectItem value="12">12 Cards</SelectItem>
+                              <SelectItem value="16">16 Cards</SelectItem>
+                              <SelectItem value="20">20 Cards</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+
+                      {(aiOperation === 'quizify' || aiOperation === 'full-lesson') && (
+                        <div>
+                          <Label className="text-xs">Number of Quiz Questions</Label>
+                          <Select 
+                            value={aiSettings.numQuestions?.toString() || '5'}
+                            onValueChange={(value) => setAiSettings(prev => ({ ...prev, numQuestions: parseInt(value) }))}
+                          >
+                            <SelectTrigger className="h-8">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="3">3 Questions</SelectItem>
+                              <SelectItem value="5">5 Questions</SelectItem>
+                              <SelectItem value="8">8 Questions</SelectItem>
+                              <SelectItem value="10">10 Questions</SelectItem>
+                              <SelectItem value="15">15 Questions</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Target Section */}
