@@ -47,6 +47,9 @@ export async function registerSimpleRoutes(app: Express) {
   apiRouter.get("/courses/:id", async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid course ID" });
+      }
       const course = await simpleDbStorage.getCourseById(id);
       if (!course) {
         return res.status(404).json({ message: "Course not found" });
