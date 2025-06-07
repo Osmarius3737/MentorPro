@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { MessageCircle, X, Send, Bot, User } from 'lucide-react';
 
 interface ChatMessage {
@@ -8,18 +8,87 @@ interface ChatMessage {
   timestamp: Date;
 }
 
+interface ChatPersonality {
+  id: string;
+  name: string;
+  emoji: string;
+  description: string;
+  greeting: string;
+}
+
+const personalities: ChatPersonality[] = [
+  {
+    id: 'tutor',
+    name: 'Dr. Lyra',
+    emoji: '🧠',
+    description: 'Adaptive Learning Specialist',
+    greeting: "Hi! I'm Dr. Lyra, your AI learning specialist. I'm here to help you understand complex topics step by step."
+  },
+  {
+    id: 'scientist',
+    name: 'Dr. Nova',
+    emoji: '🔬',
+    description: 'Research Scientist',
+    greeting: "Hello! I'm Dr. Nova, a research scientist. Let's explore and discover how things work together!"
+  },
+  {
+    id: 'creative',
+    name: 'Maya',
+    emoji: '🎨',
+    description: 'Creative Learning Facilitator',
+    greeting: "Hey there! I'm Maya, your creative learning guide. Let's make learning fun and imaginative!"
+  },
+  {
+    id: 'tech',
+    name: 'Zara',
+    emoji: '💻',
+    description: 'Tech Learning Guide',
+    greeting: "Hi! I'm Zara, your tech mentor. Ready to dive into the digital world and learn some amazing skills?"
+  },
+  {
+    id: 'storyteller',
+    name: 'Luna',
+    emoji: '📚',
+    description: 'Master Storyteller',
+    greeting: "Greetings! I'm Luna, your storyteller. Every lesson has a story waiting to be told. What shall we explore?"
+  },
+  {
+    id: 'practical',
+    name: 'Marcus',
+    emoji: '🔧',
+    description: 'Practical Skills Mentor',
+    greeting: "Hello! I'm Marcus, focused on practical applications. Let's learn by doing and see how knowledge works in real life!"
+  }
+];
+
 export function GlobalChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
+  const [showPersonalities, setShowPersonalities] = useState(false);
+  const [currentPersonality, setCurrentPersonality] = useState<ChatPersonality>(personalities[0]);
   const [message, setMessage] = useState('');
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Initialize with greeting message when personality changes
+  const initializeChat = (personality: ChatPersonality) => {
+    setMessages([{
       id: '1',
       role: 'assistant',
-      content: "Hi! I'm Dr. Lyra, your AI learning assistant. I'm here to help you with your studies. Ask me anything!",
+      content: personality.greeting,
       timestamp: new Date()
-    }
-  ]);
-  const [isLoading, setIsLoading] = useState(false);
+    }]);
+  };
+
+  // Initialize chat when component mounts
+  useEffect(() => {
+    initializeChat(currentPersonality);
+  }, []);
+
+  const switchPersonality = (personality: ChatPersonality) => {
+    setCurrentPersonality(personality);
+    initializeChat(personality);
+    setShowPersonalities(false);
+  };
 
   const sendMessage = async () => {
     if (!message.trim() || isLoading) return;
@@ -46,7 +115,8 @@ export function GlobalChatWidget() {
           context: {
             courseId: null,
             lessonId: null,
-            chatHistory: messages.slice(-5)
+            chatHistory: messages.slice(-5),
+            personalityType: currentPersonality.id
           }
         }),
       });
