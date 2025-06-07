@@ -121,19 +121,41 @@ export default function ModernLessonView() {
       });
     }
 
-    // Handle flat blocks (legacy format)
+    // Handle flat blocks (legacy format and AI-generated content)
     if (lesson.content.blocks && lesson.content.blocks.length > 0) {
       lesson.content.blocks.forEach((block: ContentBlock) => {
         allBlocks.push(block);
       });
 
-      // If no sections but blocks exist, create a default section
+      // Group blocks into logical sections for better navigation
+      const groupedSections: LessonSection[] = [];
+      let currentSection: LessonSection = {
+        id: 'section-0',
+        title: 'Introduction',
+        blocks: []
+      };
+
+      lesson.content.blocks.forEach((block: ContentBlock, index: number) => {
+        // Start new section for different content types
+        if ((block.type === 'flashcard-pack' || block.type === 'interactive-quiz') && currentSection.blocks.length > 0) {
+          groupedSections.push(currentSection);
+          currentSection = {
+            id: `section-${groupedSections.length}`,
+            title: block.type === 'flashcard-pack' ? 'Study Materials' : 'Knowledge Check',
+            blocks: []
+          };
+        }
+        
+        currentSection.blocks.push(block);
+      });
+
+      // Add the last section
+      if (currentSection.blocks.length > 0) {
+        groupedSections.push(currentSection);
+      }
+
       if (sections.length === 0) {
-        sections.push({
-          id: 'default',
-          title: 'Lesson Content',
-          blocks: lesson.content.blocks
-        });
+        sections.push(...groupedSections);
       }
     }
 
@@ -586,10 +608,20 @@ function FlashcardPackComponent({ pack, onComplete }: { pack: any; onComplete: (
     }
   };
 
-  if (!currentCard) {
+  if (!cards || cards.length === 0) {
     return (
       <div className="text-center p-8">
         <p className="text-gray-500">No flashcards available</p>
+        <p className="text-xs text-gray-400 mt-2">Pack: {JSON.stringify(pack)}</p>
+      </div>
+    );
+  }
+
+  if (!currentCard) {
+    return (
+      <div className="text-center p-8">
+        <p className="text-gray-500">Card not found</p>
+        <p className="text-xs text-gray-400 mt-2">Index: {currentCardIndex}, Total: {cards.length}</p>
       </div>
     );
   }
