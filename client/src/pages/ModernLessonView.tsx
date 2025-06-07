@@ -1,0 +1,709 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useLocation } from 'wouter';
+import { useQuery } from '@tanstack/react-query';
+import { 
+  ArrowLeft, 
+  Play, 
+  Pause, 
+  RotateCcw, 
+  CheckCircle, 
+  Circle,
+  MessageCircle,
+  X,
+  Send,
+  BookOpen,
+  Brain,
+  Trophy,
+  Clock,
+  ChevronLeft,
+  ChevronRight,
+  Sparkles
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
+import { CourseNotesFlashcards } from '@/components/CourseNotesFlashcards';
+
+interface ContentBlock {
+  id: string;
+  type: string;
+  content: any;
+  order?: number;
+}
+
+interface LessonSection {
+  id: string;
+  title: string;
+  blocks: ContentBlock[];
+}
+
+interface Lesson {
+  id: number;
+  title: string;
+  content: {
+    sections?: LessonSection[];
+    blocks?: ContentBlock[];
+  };
+  courseId: number;
+}
+
+interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: Date;
+}
+
+export default function ModernLessonView() {
+  const { lessonId } = useParams();
+  const [, setLocation] = useLocation();
+  
+  // Lesson state
+  const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
+  const [currentBlockIndex, setCurrentBlockIndex] = useState(0);
+  const [completedBlocks, setCompletedBlocks] = useState<Set<string>>(new Set());
+  const [isPlaying, setIsPlaying] = useState(false);
+  
+  // Chat state
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
+    {
+      id: '1',
+      role: 'assistant',
+      content: 'Cześć! Jestem twoim asystentem nauki. Mogę pomóc ci zrozumieć materiał, odpowiedzieć na pytania i sprawdzić twoją wiedzę. O czym chciałbyś porozmawiać?',
+      timestamp: new Date()
+    }
+  ]);
+  const [newMessage, setNewMessage] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+
+  // Fetch lesson data
+  const { data: lesson, isLoading } = useQuery({
+    queryKey: ['lesson', lessonId],
+    queryFn: async () => {
+      const response = await fetch(`/api/lessons/${lessonId}`);
+      if (!response.ok) throw new Error('Failed to fetch lesson');
+      return response.json();
+    },
+    enabled: !!lessonId,
+  });
+
+  // Fetch course data for context
+  const { data: course } = useQuery({
+    queryKey: ['course', lesson?.courseId],
+    queryFn: async () => {
+      const response = await fetch(`/api/courses/${lesson.courseId}`);
+      if (!response.ok) throw new Error('Failed to fetch course');
+      return response.json();
+    },
+    enabled: !!lesson?.courseId,
+  });
+
+  // Process lesson content into a unified structure
+  const processedContent = React.useMemo(() => {
+    if (!lesson?.content) return { sections: [], allBlocks: [] };
+
+    const allBlocks: ContentBlock[] = [];
+    const sections: LessonSection[] = [];
+
+    // Handle sectioned content (new format)
+    if (lesson.content.sections && lesson.content.sections.length > 0) {
+      lesson.content.sections.forEach((section: LessonSection) => {
+        sections.push(section);
+        section.blocks.forEach(block => {
+          allBlocks.push({ ...block, sectionId: section.id });
+        });
+      });
+    }
+
+    // Handle flat blocks (legacy format)
+    if (lesson.content.blocks && lesson.content.blocks.length > 0) {
+      lesson.content.blocks.forEach(block => {
+        allBlocks.push(block);
+      });
+
+      // If no sections but blocks exist, create a default section
+      if (sections.length === 0) {
+        sections.push({
+          id: 'default',
+          title: 'Lesson Content',
+          blocks: lesson.content.blocks
+        });
+      }
+    }
+
+    return { sections, allBlocks };
+  }, [lesson]);
+
+  const currentSection = processedContent.sections[currentSectionIndex];
+  const currentBlock = currentSection?.blocks[currentBlockIndex];
+  const totalBlocks = processedContent.allBlocks.length;
+  const completedCount = completedBlocks.size;
+  const progress = totalBlocks > 0 ? (completedCount / totalBlocks) * 100 : 0;
+
+  // Navigation functions
+  const goToNextBlock = () => {
+    if (currentBlockIndex < currentSection.blocks.length - 1) {
+      setCurrentBlockIndex(prev => prev + 1);
+    } else if (currentSectionIndex < processedContent.sections.length - 1) {
+      setCurrentSectionIndex(prev => prev + 1);
+      setCurrentBlockIndex(0);
+    }
+  };
+
+  const goToPrevBlock = () => {
+    if (currentBlockIndex > 0) {
+      setCurrentBlockIndex(prev => prev - 1);
+    } else if (currentSectionIndex > 0) {
+      setCurrentSectionIndex(prev => prev - 1);
+      const prevSection = processedContent.sections[currentSectionIndex - 1];
+      setCurrentBlockIndex(prevSection.blocks.length - 1);
+    }
+  };
+
+  const markBlockComplete = (blockId: string) => {
+    setCompletedBlocks(prev => new Set([...prev, blockId]));
+  };
+
+  // Chat functions
+  const sendMessage = async () => {
+    if (!newMessage.trim()) return;
+
+    const userMessage: ChatMessage = {
+      id: Date.now().toString(),
+      role: 'user',
+      content: newMessage,
+      timestamp: new Date()
+    };
+
+    setChatMessages(prev => [...prev, userMessage]);
+    setNewMessage('');
+    setIsTyping(true);
+
+    try {
+      const response = await fetch('/api/chat/message', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: newMessage,
+          context: {
+            courseId: lesson?.courseId,
+            lessonId: lesson?.id,
+            currentContent: currentBlock?.content,
+            lessonTitle: lesson?.title,
+            courseTitle: course?.title
+          }
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const assistantMessage: ChatMessage = {
+          id: (Date.now() + 1).toString(),
+          role: 'assistant',
+          content: data.response,
+          timestamp: new Date()
+        };
+        setChatMessages(prev => [...prev, assistantMessage]);
+      }
+    } catch (error) {
+      console.error('Chat error:', error);
+    } finally {
+      setIsTyping(false);
+    }
+  };
+
+  // Render content block based on type
+  const renderContentBlock = (block: ContentBlock) => {
+    switch (block.type) {
+      case 'text':
+        return (
+          <div className="prose prose-lg max-w-none">
+            <div dangerouslySetInnerHTML={{ __html: block.content.text || block.content }} />
+          </div>
+        );
+
+      case 'flashcard-pack':
+        return (
+          <div className="space-y-4">
+            <h3 className="text-xl font-semibold">{block.content.title}</h3>
+            <CourseNotesFlashcards 
+              cards={block.content.cards}
+              studyMode={block.content.studyMode || 'spaced-repetition'}
+              onComplete={() => markBlockComplete(block.id)}
+            />
+          </div>
+        );
+
+      case 'interactive-quiz':
+        return (
+          <InteractiveQuizComponent 
+            quiz={block.content}
+            onComplete={() => markBlockComplete(block.id)}
+          />
+        );
+
+      case 'multiple-choice':
+        return (
+          <MultipleChoiceComponent 
+            question={block.content}
+            onComplete={() => markBlockComplete(block.id)}
+          />
+        );
+
+      case 'quiz':
+        return (
+          <QuizComponent 
+            quiz={block.content}
+            onComplete={() => markBlockComplete(block.id)}
+          />
+        );
+
+      case 'flashcards':
+        return (
+          <FlashcardsComponent 
+            cards={block.content.cards}
+            onComplete={() => markBlockComplete(block.id)}
+          />
+        );
+
+      default:
+        return (
+          <div className="p-4 bg-gray-100 rounded-lg">
+            <p className="text-gray-600">Unsupported content type: {block.type}</p>
+            <pre className="mt-2 text-xs">{JSON.stringify(block.content, null, 2)}</pre>
+          </div>
+        );
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-lg font-medium text-gray-700">Loading lesson...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!lesson) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+        <div className="text-center">
+          <BookOpen className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+          <h2 className="text-2xl font-bold text-gray-700">Lesson not found</h2>
+          <Button onClick={() => setLocation('/')} className="mt-4">
+            Return Home
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+      {/* Header */}
+      <div className="bg-white/80 backdrop-blur-sm border-b sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center space-x-4">
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => setLocation(`/courses/${lesson.courseId}`)}
+              >
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Back to Course
+              </Button>
+              <Separator orientation="vertical" className="h-6" />
+              <div>
+                <h1 className="text-lg font-semibold text-gray-900">{lesson.title}</h1>
+                <p className="text-sm text-gray-500">{course?.title}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center space-x-4">
+              <div className="text-sm text-gray-600">
+                {completedCount} / {totalBlocks} completed
+              </div>
+              <div className="w-32">
+                <Progress value={progress} className="h-2" />
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsChatOpen(true)}
+                className="relative"
+              >
+                <MessageCircle className="h-4 w-4 mr-2" />
+                AI Assistant
+                <Sparkles className="h-3 w-3 ml-1 text-yellow-500" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          {/* Lesson Navigation Sidebar */}
+          <div className="lg:col-span-1">
+            <Card className="sticky top-24">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg flex items-center">
+                  <BookOpen className="h-5 w-5 mr-2" />
+                  Lesson Progress
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  {processedContent.sections.map((section, sectionIdx) => (
+                    <div key={section.id} className="space-y-1">
+                      <h4 className="font-medium text-sm text-gray-800">{section.title}</h4>
+                      {section.blocks.map((block, blockIdx) => (
+                        <button
+                          key={block.id}
+                          className={`w-full text-left p-2 rounded text-xs transition-colors ${
+                            sectionIdx === currentSectionIndex && blockIdx === currentBlockIndex
+                              ? 'bg-blue-100 text-blue-700 border border-blue-200'
+                              : completedBlocks.has(block.id)
+                              ? 'bg-green-50 text-green-700'
+                              : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                          }`}
+                          onClick={() => {
+                            setCurrentSectionIndex(sectionIdx);
+                            setCurrentBlockIndex(blockIdx);
+                          }}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="truncate">
+                              {block.type.charAt(0).toUpperCase() + block.type.slice(1).replace('-', ' ')}
+                            </span>
+                            {completedBlocks.has(block.id) && (
+                              <CheckCircle className="h-3 w-3 text-green-600" />
+                            )}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+
+                <Separator />
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-sm">
+                    <span>Progress</span>
+                    <span>{Math.round(progress)}%</span>
+                  </div>
+                  <Progress value={progress} className="h-2" />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 text-xs text-gray-600">
+                  <div className="flex items-center">
+                    <Clock className="h-3 w-3 mr-1" />
+                    ~{Math.ceil(totalBlocks * 2)} min
+                  </div>
+                  <div className="flex items-center">
+                    <Trophy className="h-3 w-3 mr-1" />
+                    +{totalBlocks * 5} XP
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Main Content Area */}
+          <div className="lg:col-span-3">
+            <Card className="min-h-[600px]">
+              <CardHeader className="border-b">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="text-xl">{currentSection?.title}</CardTitle>
+                    <p className="text-sm text-gray-500 mt-1">
+                      Section {currentSectionIndex + 1} of {processedContent.sections.length} • 
+                      Block {currentBlockIndex + 1} of {currentSection?.blocks.length}
+                    </p>
+                  </div>
+                  <Badge variant="outline">
+                    {currentBlock?.type.replace('-', ' ')}
+                  </Badge>
+                </div>
+              </CardHeader>
+
+              <CardContent className="p-8">
+                {currentBlock && (
+                  <div className="space-y-6">
+                    {renderContentBlock(currentBlock)}
+                  </div>
+                )}
+
+                {/* Navigation Controls */}
+                <div className="flex items-center justify-between mt-8 pt-6 border-t">
+                  <Button
+                    variant="outline"
+                    onClick={goToPrevBlock}
+                    disabled={currentSectionIndex === 0 && currentBlockIndex === 0}
+                  >
+                    <ChevronLeft className="h-4 w-4 mr-2" />
+                    Previous
+                  </Button>
+
+                  <div className="flex items-center space-x-2">
+                    {!completedBlocks.has(currentBlock?.id || '') && (
+                      <Button
+                        variant="outline"
+                        onClick={() => markBlockComplete(currentBlock?.id || '')}
+                      >
+                        <CheckCircle className="h-4 w-4 mr-2" />
+                        Mark Complete
+                      </Button>
+                    )}
+                  </div>
+
+                  <Button
+                    onClick={goToNextBlock}
+                    disabled={
+                      currentSectionIndex === processedContent.sections.length - 1 &&
+                      currentBlockIndex === currentSection?.blocks.length - 1
+                    }
+                  >
+                    Next
+                    <ChevronRight className="h-4 w-4 ml-2" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+
+      {/* AI Chat Sidebar */}
+      {isChatOpen && (
+        <div className="fixed inset-y-0 right-0 w-96 bg-white shadow-2xl z-50 flex flex-col">
+          <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-4 flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <Brain className="h-5 w-5" />
+              <h3 className="font-semibold">AI Learning Assistant</h3>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsChatOpen(false)}
+              className="text-white hover:bg-white/20"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+
+          <ScrollArea className="flex-1 p-4">
+            <div className="space-y-4">
+              {chatMessages.map((message) => (
+                <div
+                  key={message.id}
+                  className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                >
+                  <div
+                    className={`max-w-[80%] p-3 rounded-lg ${
+                      message.role === 'user'
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-gray-100 text-gray-800'
+                    }`}
+                  >
+                    <p className="text-sm">{message.content}</p>
+                    <p className="text-xs opacity-70 mt-1">
+                      {message.timestamp.toLocaleTimeString()}
+                    </p>
+                  </div>
+                </div>
+              ))}
+              {isTyping && (
+                <div className="flex justify-start">
+                  <div className="bg-gray-100 p-3 rounded-lg">
+                    <div className="flex space-x-1">
+                      <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                      <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                      <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </ScrollArea>
+
+          <div className="p-4 border-t">
+            <div className="flex space-x-2">
+              <Input
+                value={newMessage}
+                onChange={(e) => setNewMessage(e.target.value)}
+                placeholder="Ask about the lesson..."
+                onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
+                className="flex-1"
+              />
+              <Button onClick={sendMessage} size="sm">
+                <Send className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Quiz Components
+function InteractiveQuizComponent({ quiz, onComplete }: { quiz: any; onComplete: () => void }) {
+  const [selectedAnswers, setSelectedAnswers] = useState<string[]>([]);
+  const [showResults, setShowResults] = useState(false);
+
+  const handleSubmit = () => {
+    setShowResults(true);
+    onComplete();
+  };
+
+  return (
+    <div className="space-y-4">
+      <h3 className="text-xl font-semibold">{quiz.title}</h3>
+      {quiz.questions?.map((question: any, idx: number) => (
+        <Card key={idx} className="p-4">
+          <h4 className="font-medium mb-3">{question.question}</h4>
+          <div className="space-y-2">
+            {question.options?.map((option: string, optIdx: number) => (
+              <button
+                key={optIdx}
+                className={`w-full text-left p-3 rounded border transition-colors ${
+                  selectedAnswers[idx] === option
+                    ? 'bg-blue-50 border-blue-200'
+                    : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
+                }`}
+                onClick={() => {
+                  const newAnswers = [...selectedAnswers];
+                  newAnswers[idx] = option;
+                  setSelectedAnswers(newAnswers);
+                }}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+          {showResults && question.explanation && (
+            <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded">
+              <p className="text-sm text-green-800">{question.explanation}</p>
+            </div>
+          )}
+        </Card>
+      ))}
+      {!showResults && (
+        <Button onClick={handleSubmit} className="w-full">
+          Submit Quiz
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function MultipleChoiceComponent({ question, onComplete }: { question: any; onComplete: () => void }) {
+  const [selectedAnswer, setSelectedAnswer] = useState<string>('');
+  const [showResult, setShowResult] = useState(false);
+
+  const handleSubmit = () => {
+    setShowResult(true);
+    onComplete();
+  };
+
+  return (
+    <Card className="p-6">
+      <h3 className="text-xl font-semibold mb-4">{question.question}</h3>
+      <div className="space-y-3 mb-4">
+        {question.options?.map((option: string, idx: number) => (
+          <button
+            key={idx}
+            className={`w-full text-left p-3 rounded border transition-colors ${
+              selectedAnswer === option
+                ? 'bg-blue-50 border-blue-200'
+                : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
+            }`}
+            onClick={() => setSelectedAnswer(option)}
+          >
+            {option}
+          </button>
+        ))}
+      </div>
+      {!showResult && (
+        <Button onClick={handleSubmit} disabled={!selectedAnswer}>
+          Submit Answer
+        </Button>
+      )}
+      {showResult && question.explanation && (
+        <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded">
+          <p className="text-sm text-green-800">{question.explanation}</p>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function QuizComponent({ quiz, onComplete }: { quiz: any; onComplete: () => void }) {
+  return <MultipleChoiceComponent question={quiz} onComplete={onComplete} />;
+}
+
+function FlashcardsComponent({ cards, onComplete }: { cards: any[]; onComplete: () => void }) {
+  const [currentCardIndex, setCurrentCardIndex] = useState(0);
+  const [showAnswer, setShowAnswer] = useState(false);
+
+  const nextCard = () => {
+    if (currentCardIndex < cards.length - 1) {
+      setCurrentCardIndex(prev => prev + 1);
+      setShowAnswer(false);
+    } else {
+      onComplete();
+    }
+  };
+
+  const card = cards[currentCardIndex];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h3 className="text-xl font-semibold">Flashcards</h3>
+        <Badge variant="outline">
+          {currentCardIndex + 1} / {cards.length}
+        </Badge>
+      </div>
+      
+      <Card className="min-h-[200px] cursor-pointer" onClick={() => setShowAnswer(!showAnswer)}>
+        <CardContent className="flex items-center justify-center h-full p-8">
+          <div className="text-center">
+            {!showAnswer ? (
+              <div>
+                <h4 className="text-lg font-medium mb-2">Question</h4>
+                <p className="text-gray-700">{card.front}</p>
+              </div>
+            ) : (
+              <div>
+                <h4 className="text-lg font-medium mb-2">Answer</h4>
+                <p className="text-gray-700">{card.back}</p>
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="flex justify-between">
+        <Button variant="outline" onClick={() => setShowAnswer(!showAnswer)}>
+          {showAnswer ? 'Show Question' : 'Show Answer'}
+        </Button>
+        <Button onClick={nextCard}>
+          {currentCardIndex < cards.length - 1 ? 'Next Card' : 'Complete'}
+        </Button>
+      </div>
+    </div>
+  );
+}
