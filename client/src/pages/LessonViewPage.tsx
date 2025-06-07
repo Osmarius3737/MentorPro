@@ -439,13 +439,13 @@ export default function LessonViewPage() {
                             <Button variant="outline" onClick={() => handleRating('hard')} className="border-orange-300 text-orange-700 hover:bg-orange-50">
                               <div className="text-center">
                                 <div className="font-semibold">Hard</div>
-                                <div className="text-xs">&lt; 6 min</div>
+                                <div className="text-xs">{'< 6 min'}</div>
                               </div>
                             </Button>
                             <Button variant="outline" onClick={() => handleRating('good')} className="border-green-300 text-green-700 hover:bg-green-50">
                               <div className="text-center">
                                 <div className="font-semibold">Good</div>
-                                <div className="text-xs">&lt; 10 min</div>
+                                <div className="text-xs">{'< 10 min'}</div>
                               </div>
                             </Button>
                             <Button variant="outline" onClick={() => handleRating('easy')} className="border-blue-300 text-blue-700 hover:bg-blue-50">
@@ -556,8 +556,8 @@ export default function LessonViewPage() {
                             <div className="flex-1">
                               <h4 className="font-medium text-gray-800 mb-2">{question.question}</h4>
                               <p className="text-sm text-gray-600 mb-2">
-                                Your answer: {question.options[selectedAnswer]} 
-                                {!isCorrect && (
+                                Your answer: {selectedAnswer !== undefined && question.options ? question.options[selectedAnswer] : 'No answer'} 
+                                {!isCorrect && question.options && (
                                   <span className="text-green-600 ml-2">
                                     (Correct: {question.options[question.correctAnswer]})
                                   </span>
