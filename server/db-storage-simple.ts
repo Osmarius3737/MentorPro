@@ -1,6 +1,6 @@
 import { db } from './db';
-import { users, categories, courses, lessons } from '@shared/schema-simple';
-import type { User, InsertUser, Category, InsertCategory, Course, InsertCourse, Lesson, InsertLesson } from '@shared/schema-simple';
+import { users, categories, courses, lessons, enrollments } from '@shared/schema-simple';
+import type { User, InsertUser, Category, InsertCategory, Course, InsertCourse, Lesson, InsertLesson, Enrollment, InsertEnrollment } from '@shared/schema-simple';
 import { eq } from 'drizzle-orm';
 
 export class SimpleDbStorage {
@@ -197,27 +197,34 @@ export class SimpleDbStorage {
   // Enrollment methods
   async getUserEnrollments(userId: string): Promise<any[]> {
     try {
-      // For now, return empty array since we don't have enrollment table
-      // In a real implementation, this would query the enrollments table
-      return [];
+      const result = await db.select({
+        id: enrollments.id,
+        userId: enrollments.userId,
+        courseId: enrollments.courseId,
+        progress: enrollments.progress,
+        completed: enrollments.completed,
+        createdAt: enrollments.createdAt,
+        updatedAt: enrollments.updatedAt
+      }).from(enrollments).where(eq(enrollments.userId, userId));
+      
+      return result;
     } catch (error) {
       console.error('Error getting user enrollments:', error);
       return [];
     }
   }
 
-  async createEnrollment(userId: string, courseId: number): Promise<any> {
+  async createEnrollment(userId: string, courseId: number): Promise<Enrollment> {
     try {
-      // For now, return a mock enrollment object
-      const enrollment = {
-        id: Date.now(),
+      const enrollmentData: InsertEnrollment = {
         userId,
         courseId,
         progress: 0,
-        completed: false,
-        enrolledAt: new Date().toISOString()
+        completed: false
       };
-      return enrollment;
+      
+      const result = await db.insert(enrollments).values(enrollmentData).returning();
+      return result[0];
     } catch (error) {
       console.error('Error creating enrollment:', error);
       throw new Error('Failed to create enrollment');
