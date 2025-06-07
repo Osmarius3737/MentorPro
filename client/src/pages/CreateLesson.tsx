@@ -5,7 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 import PixelRPGLessonEditor from '@/components/PixelRPGLessonEditor';
 import GalaxyLessonEditor from '@/components/GalaxyLessonEditor';
 import DNALessonEditor from '@/components/DNALessonEditor';
-import EnhancedLessonEditor from '@/components/EnhancedLessonEditor';
+import StandardLessonEditor from '@/components/StandardLessonEditor';
 import { useAuth } from '@/components/AuthProvider';
 
 interface Course {
@@ -141,7 +141,7 @@ export default function CreateLesson() {
       return (
         <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
           <div className="container mx-auto px-6 py-8">
-            <EnhancedLessonEditor
+            <StandardLessonEditor
               courseId={courseId}
               lesson={lesson}
               lessonOrder={courseLessons.length + 1}

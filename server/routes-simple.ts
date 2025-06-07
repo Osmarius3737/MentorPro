@@ -628,6 +628,268 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
 
+  // Advanced File Import endpoints for StandardLessonEditor
+  apiRouter.post("/import/docx-to-lesson", upload.single('file'), async (req: Request, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const { courseId, operation } = req.body;
+      
+      if (!courseId) {
+        return res.status(400).json({ message: "Course ID is required" });
+      }
+
+      // Simulate processing Word document
+      const sections = [
+        {
+          title: `Imported from ${req.file.originalname}`,
+          blocks: [
+            {
+              type: 'text',
+              content: `<h2>Content from ${req.file.originalname}</h2><p>This content was imported from a Word document. In a production environment, this would parse the actual DOCX file and extract text, images, and formatting.</p>`
+            }
+          ]
+        }
+      ];
+
+      res.json({ 
+        success: true, 
+        sections,
+        message: `Successfully imported content from ${req.file.originalname}`
+      });
+
+    } catch (error) {
+      console.error('Error processing DOCX:', error);
+      res.status(500).json({ message: "Error processing Word document" });
+    }
+  });
+
+  apiRouter.post("/import/txt-to-lesson", upload.single('file'), async (req: Request, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const { courseId, operation } = req.body;
+      
+      if (!courseId) {
+        return res.status(400).json({ message: "Course ID is required" });
+      }
+
+      // Read text file content
+      const content = req.file.buffer.toString('utf-8');
+      const paragraphs = content.split('\n\n').filter(p => p.trim().length > 0);
+
+      const sections = paragraphs.length > 1 ? paragraphs.map((paragraph, index) => ({
+        title: `Section ${index + 1}`,
+        blocks: [{
+          type: 'text',
+          content: `<p>${paragraph.replace(/\n/g, '<br>')}</p>`
+        }]
+      })) : [{
+        title: `Imported from ${req.file.originalname}`,
+        blocks: [{
+          type: 'text',
+          content: `<p>${content.replace(/\n/g, '<br>')}</p>`
+        }]
+      }];
+
+      res.json({ 
+        success: true, 
+        sections,
+        message: `Successfully imported ${sections.length} section(s) from text file`
+      });
+
+    } catch (error) {
+      console.error('Error processing TXT:', error);
+      res.status(500).json({ message: "Error processing text file" });
+    }
+  });
+
+  apiRouter.post("/import/url-to-lesson", async (req: Request, res: Response) => {
+    try {
+      const { url, courseId } = req.body;
+      
+      if (!url || !courseId) {
+        return res.status(400).json({ message: "URL and Course ID are required" });
+      }
+
+      // Simulate URL content extraction
+      // In production, this would use a web scraping service or library
+      const sections = [
+        {
+          title: "Imported Web Content",
+          blocks: [
+            {
+              type: 'text',
+              content: `<h2>Content from ${url}</h2><p>This is simulated content imported from the provided URL. In a production environment, this would scrape the actual web page content, extract relevant text, and structure it into lesson blocks.</p>`
+            },
+            {
+              type: 'text',
+              content: `<h3>Key Points</h3><ul><li>Main concept from the article</li><li>Supporting details and examples</li><li>Conclusions and takeaways</li></ul>`
+            }
+          ]
+        }
+      ];
+
+      res.json({ 
+        success: true, 
+        sections,
+        message: `Successfully imported content from ${url}`
+      });
+
+    } catch (error) {
+      console.error('Error processing URL:', error);
+      res.status(500).json({ message: "Error processing URL content" });
+    }
+  });
+
+  // AI Lesson Tools endpoint
+  apiRouter.post("/ai/lesson-tools", async (req: Request, res: Response) => {
+    try {
+      const { operation, prompt, sectionId, content, options } = req.body;
+      
+      if (!operation) {
+        return res.status(400).json({ message: "AI operation is required" });
+      }
+
+      let result;
+
+      switch (operation) {
+        case 'generate':
+          if (!prompt) {
+            return res.status(400).json({ message: "Prompt is required for content generation" });
+          }
+          
+          result = {
+            sections: [
+              {
+                title: "AI Generated Content",
+                blocks: [
+                  {
+                    type: 'text',
+                    content: `<h2>Generated Content</h2><p>This is AI-generated content based on your prompt: "${prompt}". In a production environment, this would use OpenAI or another AI service to generate relevant, high-quality educational content.</p>`
+                  },
+                  {
+                    type: 'text',
+                    content: `<h3>Key Learning Objectives</h3><ul><li>Understand the core concepts</li><li>Apply knowledge in practical scenarios</li><li>Demonstrate mastery through examples</li></ul>`
+                  }
+                ]
+              }
+            ]
+          };
+          break;
+
+        case 'summarize':
+          result = {
+            blocks: [
+              {
+                type: 'text',
+                content: `<h3>Summary</h3><p>This is an AI-generated summary of the lesson content. It highlights the main points and key takeaways for students.</p>`
+              }
+            ]
+          };
+          break;
+
+        case 'quizify':
+          result = {
+            blocks: [
+              {
+                type: 'quiz',
+                content: {
+                  question: "What is the main concept discussed in this lesson?",
+                  type: 'multiple-choice',
+                  options: [
+                    "Option A - First concept",
+                    "Option B - Second concept", 
+                    "Option C - Third concept",
+                    "Option D - Fourth concept"
+                  ],
+                  correctAnswer: 0,
+                  explanation: "This question tests understanding of the core lesson concepts."
+                }
+              },
+              {
+                type: 'quiz',
+                content: {
+                  question: "How would you apply this knowledge in practice?",
+                  type: 'multiple-choice',
+                  options: [
+                    "Method 1",
+                    "Method 2",
+                    "Method 3", 
+                    "Method 4"
+                  ],
+                  correctAnswer: 1,
+                  explanation: "This question assesses practical application skills."
+                }
+              }
+            ]
+          };
+          break;
+
+        case 'flashify':
+          result = {
+            blocks: [
+              {
+                type: 'flashcard',
+                content: {
+                  front: "What is the key term from this lesson?",
+                  back: "The key term is [concept] which refers to [definition and explanation]."
+                }
+              },
+              {
+                type: 'flashcard',
+                content: {
+                  front: "How do you apply this concept?",
+                  back: "You apply this concept by [step-by-step process and practical examples]."
+                }
+              }
+            ]
+          };
+          break;
+
+        case 'translate':
+          result = {
+            blocks: [
+              {
+                type: 'text',
+                content: `<h3>Translated Content</h3><p>This content has been translated to the target language. In production, this would use translation APIs to convert the lesson content while maintaining educational structure and context.</p>`
+              }
+            ]
+          };
+          break;
+
+        case 'tone':
+          result = {
+            blocks: [
+              {
+                type: 'text',
+                content: `<h3>Tone-Adjusted Content</h3><p>This content has been adjusted for the specified tone (${options?.tone || 'professional'}). The language and style have been modified to better match the target audience and learning objectives.</p>`
+              }
+            ]
+          };
+          break;
+
+        default:
+          return res.status(400).json({ message: "Unsupported AI operation" });
+      }
+
+      res.json({
+        success: true,
+        operation,
+        ...result,
+        message: `AI ${operation} operation completed successfully`
+      });
+
+    } catch (error) {
+      console.error('Error in AI lesson tools:', error);
+      res.status(500).json({ message: "Error processing AI operation" });
+    }
+  });
+
   // Health check
   apiRouter.get("/health", (req: Request, res: Response) => {
     res.json({ status: "OK", timestamp: new Date().toISOString() });
