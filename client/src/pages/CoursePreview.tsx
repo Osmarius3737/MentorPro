@@ -11,6 +11,7 @@ import useUserStore from '@/store/useUserStore';
 import { useAuth } from '@/components/AuthProvider';
 import { apiRequest } from '@/lib/queryClient';
 import ThemeRenderer from '@/components/themes/ThemeRenderer';
+import { CourseNotesFlashcards } from '@/components/CourseNotesFlashcards';
 import { 
   BookOpen, 
   User as UserIcon, 

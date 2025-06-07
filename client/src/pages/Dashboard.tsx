@@ -3,6 +3,8 @@ import { Link } from 'wouter';
 import { useAuth } from '@/components/AuthProvider';
 import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { BulkCourseManager } from '@/components/BulkCourseManager';
+import { useQuery } from '@tanstack/react-query';
 import {
   Card,
   CardContent,
@@ -51,29 +53,58 @@ import {
 const Dashboard = () => {
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
-  const [isLoading, setIsLoading] = useState(true);
-  const [enrolledCourses, setEnrolledCourses] = useState<any[]>([]);
-  const [createdCourses, setCreatedCourses] = useState<any[]>([]);
-  const [recentActivity, setRecentActivity] = useState<any[]>([]);
-  const [stats, setStats] = useState({
-    coursesCompleted: 0,
-    hoursSpent: 0,
-    enrolledCount: 0,
-    createdCount: 0,
-    totalPoints: 0,
-  });
-  const [recommendations, setRecommendations] = useState<any[]>([]);
-  const [learningGoal, setLearningGoal] = useState(30); // minutes per day
-  const [dailyProgress, setDailyProgress] = useState(0);
-  const [achievements, setAchievements] = useState<any[]>([]);
-  const [subjectDistribution, setSubjectDistribution] = useState<any[]>([]);
-  const [weeklyActivity, setWeeklyActivity] = useState<any[]>([]);
+  const [learningGoal, setLearningGoal] = useState(30);
   const [isGoalEditing, setIsGoalEditing] = useState(false);
   const [selectedCourseForReview, setSelectedCourseForReview] = useState<number | null>(null);
-  const [currentStreak, setCurrentStreak] = useState(3); // days in a row
   const [studyReminder, setStudyReminder] = useState(true);
   const [isCalendarView, setIsCalendarView] = useState(false);
   const [studyTimePreference, setStudyTimePreference] = useState('evening');
+
+  // Use React Query for data fetching
+  const { data: enrolledCourses = [], isLoading: enrollmentsLoading } = useQuery({
+    queryKey: ['/api/users', user?.id, 'enrollments'],
+    enabled: !!user?.id,
+  });
+
+  const { data: createdCourses = [], isLoading: createdCoursesLoading } = useQuery({
+    queryKey: ['/api/courses/author', user?.id],
+    enabled: !!user?.id,
+  });
+
+  const { data: allCourses = [], isLoading: allCoursesLoading } = useQuery({
+    queryKey: ['/api/courses'],
+  });
+
+  const { data: categories = [], isLoading: categoriesLoading } = useQuery({
+    queryKey: ['/api/categories'],
+  });
+
+  const isLoading = enrollmentsLoading || createdCoursesLoading || allCoursesLoading || categoriesLoading;
+
+  // Calculate real statistics from authentic data
+  const stats = {
+    coursesCompleted: enrolledCourses.filter((e: any) => e.completed).length,
+    hoursSpent: enrolledCourses.reduce((total: number, e: any) => total + (e.progress * 0.1), 0), // Estimate based on progress
+    enrolledCount: enrolledCourses.length,
+    createdCount: createdCourses.length,
+    totalPoints: user?.currency || 0,
+  };
+
+  // Generate recommendations from courses not enrolled in
+  const enrolledIds = enrolledCourses.map((e: any) => e.courseId);
+  const recommendations = allCourses
+    .filter((c: any) => !enrolledIds.includes(c.id) && c.published)
+    .slice(0, 3);
+
+  // Calculate subject distribution from actual enrollments
+  const subjectDistribution = categories.map((category: any) => ({
+    name: category.name,
+    value: enrolledCourses.filter((e: any) => e.course?.categoryId === category.id).length || 0,
+  })).filter((item: any) => item.value > 0);
+
+  // Calculate current streak and daily progress (simplified calculation)
+  const currentStreak = Math.floor(stats.coursesCompleted / 2) + 1;
+  const dailyProgress = Math.min(learningGoal, stats.hoursSpent * 60 / 7); // Weekly hours converted to daily minutes
 
   useEffect(() => {
     if (!isAuthenticated || !user) {
