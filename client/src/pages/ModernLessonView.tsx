@@ -561,8 +561,13 @@ function FlashcardPackComponent({ pack, onComplete }: { pack: any; onComplete: (
   const [showAnswer, setShowAnswer] = useState(false);
   const [completedCards, setCompletedCards] = useState<Set<number>>(new Set());
 
+  console.log('FlashcardPackComponent received pack:', pack);
+  
   const cards = pack.cards || [];
   const currentCard = cards[currentCardIndex];
+  
+  console.log('Cards array:', cards);
+  console.log('Current card:', currentCard);
 
   const nextCard = () => {
     setCompletedCards(prev => new Set([...Array.from(prev), currentCardIndex]));
