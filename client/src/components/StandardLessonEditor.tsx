@@ -169,10 +169,23 @@ const StandardLessonEditor = ({
   
   // AI Tools state
   const [showAIDialog, setShowAIDialog] = useState(false);
-  const [aiOperation, setAIOperation] = useState<'generate' | 'summarize' | 'quizify' | 'flashify' | 'translate' | 'tone'>('generate');
+  const [showAISidebar, setShowAISidebar] = useState(false);
+  const [aiOperation, setAIOperation] = useState<'generate' | 'summarize' | 'quizify' | 'flashify' | 'translate' | 'tone' | 'outline' | 'full-lesson' | 'simplify' | 'enrich' | 'image-suggestions'>('generate');
   const [aiPrompt, setAiPrompt] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [targetSectionId, setTargetSectionId] = useState<string | null>(null);
+  const [aiGenerationMode, setAiGenerationMode] = useState<'prompt' | 'file' | 'context'>('prompt');
+  const [aiSettings, setAiSettings] = useState({
+    difficulty: 'beginner' as 'beginner' | 'intermediate' | 'expert',
+    tone: 'conversational' as 'formal' | 'conversational' | 'playful' | 'academic',
+    length: 'medium' as 'short' | 'medium' | 'in-depth',
+    language: 'english',
+    includeDiagrams: false,
+    includeDefinitions: true,
+    kidFriendly: false
+  });
+  const [aiSuggestions, setAiSuggestions] = useState<any[]>([]);
+  const [selectedBlockForAI, setSelectedBlockForAI] = useState<string | null>(null);
 
   // Generate unique IDs
   const generateId = () => Math.random().toString(36).substr(2, 9);
@@ -478,21 +491,31 @@ const StandardLessonEditor = ({
     }
   };
 
-  // AI Tools functionality
-  const executeAIOperation = async () => {
-    if (!aiPrompt.trim() && aiOperation === 'generate') return;
+  // Enhanced AI Tools functionality
+  const executeAIOperation = async (customPrompt?: string, customOperation?: string) => {
+    const operation = customOperation || aiOperation;
+    const prompt = customPrompt || aiPrompt;
+    
+    if (!prompt.trim() && ['generate', 'outline', 'full-lesson'].includes(operation)) return;
 
     setIsGenerating(true);
     try {
       const requestData = {
-        operation: aiOperation,
-        prompt: aiPrompt,
+        operation,
+        prompt,
         sectionId: targetSectionId,
-        content: aiOperation !== 'generate' ? lessonContent : undefined,
+        content: operation !== 'generate' ? lessonContent : undefined,
+        selectedBlockId: selectedBlockForAI,
+        generationMode: aiGenerationMode,
+        settings: aiSettings,
         options: {
-          tone: 'professional',
-          complexity: lessonContent.metadata.difficulty,
-          language: 'english'
+          tone: aiSettings.tone,
+          complexity: aiSettings.difficulty,
+          language: aiSettings.language,
+          length: aiSettings.length,
+          includeDiagrams: aiSettings.includeDiagrams,
+          includeDefinitions: aiSettings.includeDefinitions,
+          kidFriendly: aiSettings.kidFriendly
         }
       };
 
@@ -1105,6 +1128,19 @@ const StandardLessonEditor = ({
                                   className="h-6 w-6"
                                   onClick={(e) => {
                                     e.stopPropagation();
+                                    setSelectedBlockForAI(block.id);
+                                    setShowAISidebar(true);
+                                  }}
+                                  title="AI Magic Wand"
+                                >
+                                  <Wand2 className="h-3 w-3 text-purple-500" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-6 w-6"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
                                     moveBlock(section.id, block.id, 'up');
                                   }}
                                   disabled={blockIndex === 0}
@@ -1349,7 +1385,7 @@ const StandardLessonEditor = ({
                     </div>
 
                     <Button
-                      onClick={executeAIOperation}
+                      onClick={() => executeAIOperation()}
                       className="w-full"
                       disabled={isGenerating || (aiOperation === 'generate' && !aiPrompt.trim())}
                     >
@@ -1474,8 +1510,9 @@ const StandardLessonEditor = ({
         </div>
 
         {/* Right Panel - Content Editor */}
-        <div className="flex-1 overflow-hidden">
-          {currentView === 'edit' ? (
+        <div className="flex-1 overflow-hidden flex">
+          <div className="flex-1 overflow-hidden">
+            {currentView === 'edit' ? (
             <div className="h-full overflow-y-auto p-6">
               {selectedBlock ? (
                 // Edit selected block
@@ -1691,6 +1728,7 @@ const StandardLessonEditor = ({
               </div>
             </div>
           )}
+          </div>
         </div>
       </div>
     </div>
