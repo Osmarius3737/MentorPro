@@ -11,6 +11,7 @@ interface UserState {
   fetchEnrolledCourses: () => Promise<void>;
   fetchCreatedCourses: () => Promise<void>;
   enrollInCourse: (courseId: number) => Promise<boolean>;
+  leaveCourse: (courseId: number) => void;
   updateEnrollmentProgress: (enrollmentId: number, progress: number) => Promise<void>;
   completeEnrollment: (enrollmentId: number) => Promise<void>;
   clearError: () => void;
@@ -191,6 +192,12 @@ const useUserStore = create<UserState>((set, get) => ({
     }
   },
   
+  leaveCourse: (courseId: number) => {
+    set(state => ({
+      enrolledCourses: state.enrolledCourses.filter(ec => ec.courseId !== courseId)
+    }));
+  },
+
   completeEnrollment: async (enrollmentId) => {
     set({ isLoading: true, error: null });
     try {

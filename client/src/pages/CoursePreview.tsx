@@ -299,6 +299,24 @@ const CoursePreview = () => {
                 <PlayCircle className="mr-2 h-5 w-5" />
                 {completionPercentage > 0 ? 'Continue Learning' : 'Start Learning'}
               </Button>
+              
+              {/* Debug: Leave course to test enrollment */}
+              <Button 
+                variant="outline"
+                className="w-full mt-2" 
+                onClick={() => {
+                  if (user && courseId) {
+                    const { leaveCourse } = useUserStore.getState();
+                    leaveCourse(courseId);
+                    toast({
+                      title: "Left course",
+                      description: "You can now test enrollment again.",
+                    });
+                  }
+                }}
+              >
+                🔧 Leave Course (Test Enrollment)
+              </Button>
             </>
           ) : (
             <div className="space-y-4">
@@ -326,19 +344,17 @@ const CoursePreview = () => {
                 )}
               </Button>
               
-              {/* Debug enrollment button */}
+              {/* Navigation to test enrollment */}
               <Button 
                 variant="outline"
                 className="w-full" 
                 onClick={() => {
-                  console.log('Debug enrollment clicked');
-                  console.log('User:', user);
-                  console.log('Course ID:', courseId);
-                  console.log('Is Authenticated:', isAuthenticated);
-                  handleJoinCourse();
+                  // Navigate to a different course to test enrollment
+                  const nextCourseId = courseId === 1 ? 3 : 1;
+                  navigate(`/courses/${nextCourseId}`);
                 }}
               >
-                🔧 Test Enrollment (Debug)
+                🔧 Visit Different Course (Test Enrollment)
               </Button>
             </div>
           )}
