@@ -34,9 +34,10 @@ interface CourseFlashcard {
 interface CourseNotesFlashcardsProps {
   courseId: number;
   userId: string;
+  courseTitle?: string;
 }
 
-export function CourseNotesFlashcards({ courseId, userId }: CourseNotesFlashcardsProps) {
+export function CourseNotesFlashcards({ courseId, userId, courseTitle }: CourseNotesFlashcardsProps) {
   const [activeTab, setActiveTab] = useState('notes');
   const [editingNote, setEditingNote] = useState<CourseNote | null>(null);
   const [editingFlashcard, setEditingFlashcard] = useState<CourseFlashcard | null>(null);
