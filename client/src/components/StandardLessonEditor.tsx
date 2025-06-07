@@ -439,9 +439,10 @@ const StandardLessonEditor = ({
         url: urlToImport,
         courseId
       });
+      const result = await response.json();
 
-      if (response.sections) {
-        const importedSections = response.sections.map((section: any) => ({
+      if (result.sections) {
+        const importedSections = result.sections.map((section: any) => ({
           id: generateId(),
           title: section.title || 'Imported from Web',
           blocks: section.blocks.map((block: any) => ({
@@ -496,10 +497,11 @@ const StandardLessonEditor = ({
       };
 
       const response = await apiRequest('POST', '/api/ai/lesson-tools', requestData);
+      const result = await response.json();
 
-      if (response.sections) {
+      if (result.sections) {
         // Add new AI-generated sections
-        const aiSections = response.sections.map((section: any) => ({
+        const aiSections = result.sections.map((section: any) => ({
           id: generateId(),
           title: section.title,
           blocks: section.blocks.map((block: any) => ({
@@ -514,9 +516,9 @@ const StandardLessonEditor = ({
           ...prev,
           sections: [...prev.sections, ...aiSections]
         }));
-      } else if (response.blocks && targetSectionId) {
+      } else if (result.blocks && targetSectionId) {
         // Add blocks to existing section
-        const newBlocks = response.blocks.map((block: any) => ({
+        const newBlocks = result.blocks.map((block: any) => ({
           id: generateId(),
           type: block.type,
           content: block.content,
@@ -1331,12 +1333,12 @@ const StandardLessonEditor = ({
 
                     <div>
                       <Label>Target Section (optional)</Label>
-                      <Select value={targetSectionId || ''} onValueChange={setTargetSectionId}>
+                      <Select value={targetSectionId || 'new-section'} onValueChange={(value) => setTargetSectionId(value === 'new-section' ? null : value)}>
                         <SelectTrigger className="mt-1">
                           <SelectValue placeholder="Add to new section" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">Create New Section</SelectItem>
+                          <SelectItem value="new-section">Create New Section</SelectItem>
                           {lessonContent.sections.map(section => (
                             <SelectItem key={section.id} value={section.id}>
                               {section.title}
