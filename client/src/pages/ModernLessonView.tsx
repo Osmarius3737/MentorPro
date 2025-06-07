@@ -26,13 +26,14 @@ import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import { CourseNotesFlashcards } from '@/components/CourseNotesFlashcards';
+// Import removed - using custom flashcard component
 
 interface ContentBlock {
   id: string;
   type: string;
   content: any;
   order?: number;
+  sectionId?: string;
 }
 
 interface LessonSection {
@@ -114,7 +115,7 @@ export default function ModernLessonView() {
     if (lesson.content.sections && lesson.content.sections.length > 0) {
       lesson.content.sections.forEach((section: LessonSection) => {
         sections.push(section);
-        section.blocks.forEach(block => {
+        section.blocks.forEach((block: ContentBlock) => {
           allBlocks.push({ ...block, sectionId: section.id });
         });
       });
@@ -122,7 +123,7 @@ export default function ModernLessonView() {
 
     // Handle flat blocks (legacy format)
     if (lesson.content.blocks && lesson.content.blocks.length > 0) {
-      lesson.content.blocks.forEach(block => {
+      lesson.content.blocks.forEach((block: ContentBlock) => {
         allBlocks.push(block);
       });
 
@@ -142,7 +143,7 @@ export default function ModernLessonView() {
   const currentSection = processedContent.sections[currentSectionIndex];
   const currentBlock = currentSection?.blocks[currentBlockIndex];
   const totalBlocks = processedContent.allBlocks.length;
-  const completedCount = completedBlocks.size;
+  const completedCount = Array.from(completedBlocks).length;
   const progress = totalBlocks > 0 ? (completedCount / totalBlocks) * 100 : 0;
 
   // Navigation functions
@@ -166,7 +167,7 @@ export default function ModernLessonView() {
   };
 
   const markBlockComplete = (blockId: string) => {
-    setCompletedBlocks(prev => new Set([...prev, blockId]));
+    setCompletedBlocks(prev => new Set([...Array.from(prev), blockId]));
   };
 
   // Chat functions
@@ -229,14 +230,10 @@ export default function ModernLessonView() {
 
       case 'flashcard-pack':
         return (
-          <div className="space-y-4">
-            <h3 className="text-xl font-semibold">{block.content.title}</h3>
-            <CourseNotesFlashcards 
-              cards={block.content.cards}
-              studyMode={block.content.studyMode || 'spaced-repetition'}
-              onComplete={() => markBlockComplete(block.id)}
-            />
-          </div>
+          <FlashcardPackComponent 
+            pack={block.content}
+            onComplete={() => markBlockComplete(block.id)}
+          />
         );
 
       case 'interactive-quiz':
@@ -559,6 +556,91 @@ export default function ModernLessonView() {
 }
 
 // Quiz Components
+function FlashcardPackComponent({ pack, onComplete }: { pack: any; onComplete: () => void }) {
+  const [currentCardIndex, setCurrentCardIndex] = useState(0);
+  const [showAnswer, setShowAnswer] = useState(false);
+  const [completedCards, setCompletedCards] = useState<Set<number>>(new Set());
+
+  const cards = pack.cards || [];
+  const currentCard = cards[currentCardIndex];
+
+  const nextCard = () => {
+    setCompletedCards(prev => new Set([...Array.from(prev), currentCardIndex]));
+    if (currentCardIndex < cards.length - 1) {
+      setCurrentCardIndex(prev => prev + 1);
+      setShowAnswer(false);
+    } else {
+      onComplete();
+    }
+  };
+
+  const prevCard = () => {
+    if (currentCardIndex > 0) {
+      setCurrentCardIndex(prev => prev - 1);
+      setShowAnswer(false);
+    }
+  };
+
+  if (!currentCard) {
+    return (
+      <div className="text-center p-8">
+        <p className="text-gray-500">No flashcards available</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h3 className="text-xl font-semibold">{pack.title}</h3>
+        <Badge variant="outline">
+          {currentCardIndex + 1} / {cards.length}
+        </Badge>
+      </div>
+      
+      <Card 
+        className="min-h-[300px] cursor-pointer transition-all hover:shadow-lg" 
+        onClick={() => setShowAnswer(!showAnswer)}
+      >
+        <CardContent className="flex items-center justify-center h-full p-8">
+          <div className="text-center space-y-4">
+            <div className="text-sm text-gray-500 uppercase tracking-wide">
+              {showAnswer ? 'Answer' : 'Question'}
+            </div>
+            <div className="text-lg">
+              {showAnswer ? currentCard.back : currentCard.front}
+            </div>
+            {!showAnswer && (
+              <p className="text-sm text-gray-400">Click to reveal answer</p>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="flex justify-between items-center">
+        <Button variant="outline" onClick={prevCard} disabled={currentCardIndex === 0}>
+          <ChevronLeft className="h-4 w-4 mr-2" />
+          Previous
+        </Button>
+        
+        <div className="text-sm text-gray-500">
+          Progress: {Array.from(completedCards).length} / {cards.length} completed
+        </div>
+
+        <div className="space-x-2">
+          <Button variant="outline" onClick={() => setShowAnswer(!showAnswer)}>
+            {showAnswer ? 'Show Question' : 'Show Answer'}
+          </Button>
+          <Button onClick={nextCard}>
+            {currentCardIndex < cards.length - 1 ? 'Next Card' : 'Complete'}
+            <ChevronRight className="h-4 w-4 ml-2" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function InteractiveQuizComponent({ quiz, onComplete }: { quiz: any; onComplete: () => void }) {
   const [selectedAnswers, setSelectedAnswers] = useState<string[]>([]);
   const [showResults, setShowResults] = useState(false);

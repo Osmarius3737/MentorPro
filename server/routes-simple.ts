@@ -1372,6 +1372,74 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
 
+  // AI Chat Companion routes
+  apiRouter.post("/chat/message", async (req: Request, res: Response) => {
+    try {
+      const { message, context } = req.body;
+      
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(500).json({ 
+          error: "OpenAI API key not configured" 
+        });
+      }
+
+      const OpenAI = require('openai');
+      const openai = new OpenAI({ 
+        apiKey: process.env.OPENAI_API_KEY 
+      });
+
+      // Build context-aware prompt
+      let systemPrompt = `Jesteś przyjaznym i pomocnym asystentem nauczyciela, który pomaga uczniom w nauce. Odpowiadasz zawsze po polsku.
+      
+Twoje zadania:
+- Wyjaśniaj trudne pojęcia w prosty sposób
+- Odpowiadaj na pytania dotyczące materiału lekcji
+- Pomagaj w zrozumieniu konceptów
+- Zachęcaj do dalszej nauki
+- Zadawaj pytania sprawdzające wiedzę
+
+Styl odpowiedzi:
+- Przyjazny i zachęcający
+- Jasny i zrozumiały
+- Dostosowany do poziomu ucznia
+- Konkretny i pomocny`;
+
+      if (context?.lessonTitle) {
+        systemPrompt += `\n\nAktualna lekcja: "${context.lessonTitle}"`;
+      }
+      
+      if (context?.courseTitle) {
+        systemPrompt += `\nKurs: "${context.courseTitle}"`;
+      }
+
+      if (context?.currentContent) {
+        systemPrompt += `\n\nTreść obecnej sekcji lekcji:\n${JSON.stringify(context.currentContent).substring(0, 500)}`;
+      }
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: message }
+        ],
+        max_tokens: 800,
+        temperature: 0.7
+      });
+
+      const response = completion.choices[0].message.content;
+      
+      res.json({ 
+        response,
+        context: context
+      });
+    } catch (error) {
+      console.error('Chat error:', error);
+      res.status(500).json({ 
+        error: "Wystąpił błąd podczas przetwarzania wiadomości" 
+      });
+    }
+  });
+
   // Health check
   apiRouter.get("/health", (req: Request, res: Response) => {
     res.json({ status: "OK", timestamp: new Date().toISOString() });
