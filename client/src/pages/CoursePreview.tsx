@@ -301,23 +301,46 @@ const CoursePreview = () => {
               </Button>
             </>
           ) : (
-            <Button 
-              className="w-full py-6 text-lg bg-primary hover:bg-primary/90 transition-all" 
-              onClick={handleJoinCourse}
-              disabled={joining}
-            >
-              {joining ? (
-                <>
-                  <div className="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-white border-r-transparent"></div>
-                  Joining...
-                </>
-              ) : (
-                <>
-                  <Sparkles className="mr-2 h-5 w-5" />
-                  Join Course
-                </>
-              )}
-            </Button>
+            <div className="space-y-4">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <h3 className="font-semibold text-blue-900 mb-2">Ready to start learning?</h3>
+                <p className="text-blue-700 text-sm mb-3">
+                  Join this course to access all lessons and create personal study materials.
+                </p>
+              </div>
+              <Button 
+                className="w-full py-6 text-lg bg-green-600 hover:bg-green-700 transition-all font-semibold" 
+                onClick={handleJoinCourse}
+                disabled={joining}
+              >
+                {joining ? (
+                  <>
+                    <div className="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-white border-r-transparent"></div>
+                    Enrolling in Course...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="mr-2 h-5 w-5" />
+                    Enroll in Course - FREE
+                  </>
+                )}
+              </Button>
+              
+              {/* Debug enrollment button */}
+              <Button 
+                variant="outline"
+                className="w-full" 
+                onClick={() => {
+                  console.log('Debug enrollment clicked');
+                  console.log('User:', user);
+                  console.log('Course ID:', courseId);
+                  console.log('Is Authenticated:', isAuthenticated);
+                  handleJoinCourse();
+                }}
+              >
+                🔧 Test Enrollment (Debug)
+              </Button>
+            </div>
           )}
         </CardContent>
       </Card>
