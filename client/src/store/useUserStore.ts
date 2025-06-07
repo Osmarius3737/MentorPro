@@ -25,7 +25,7 @@ const useUserStore = create<UserState>((set, get) => ({
   
   fetchEnrolledCourses: async () => {
     // Get current user from query client
-    const user = queryClient.getQueryData<User>(['/api/auth/user']);
+    const user = queryClient.getQueryData<User>(['/api/user']);
     if (!user) {
       set({ error: 'User not authenticated' });
       return;
@@ -35,7 +35,7 @@ const useUserStore = create<UserState>((set, get) => ({
     try {
       console.log('Fetching enrollments for user:', user.id);
       // Fetch enrollments
-      const enrollmentsResponse = await fetch(`/api/users/${user.id}/enrollments`);
+      const enrollmentsResponse = await fetch(`/api/enrollments?userId=${user.id}`);
       if (!enrollmentsResponse.ok) throw new Error('Failed to fetch enrollments');
       const enrollments: Enrollment[] = await enrollmentsResponse.json();
       
@@ -119,7 +119,7 @@ const useUserStore = create<UserState>((set, get) => ({
   
   enrollInCourse: async (courseId) => {
     // Get current user from query client
-    const user = queryClient.getQueryData<User>(['/api/auth/user']);
+    const user = queryClient.getQueryData<User>(['/api/user']);
     if (!user) {
       set({ error: 'User not authenticated' });
       return false;
@@ -127,40 +127,26 @@ const useUserStore = create<UserState>((set, get) => ({
     
     set({ isLoading: true, error: null });
     try {
-      // Create enrollment directly in memory for now
-      const enrollment = {
-        id: Date.now(),
-        userId: user.id,
-        courseId,
-        progress: 0,
-        completed: false,
-        enrolledAt: new Date()
-      };
-      
-      // Add to the current enrolled courses list
-      const currentEnrolled = get().enrolledCourses;
-      const isAlreadyEnrolled = currentEnrolled.some(e => e.courseId === courseId);
-      
-      if (isAlreadyEnrolled) {
-        set({ error: 'Already enrolled in this course', isLoading: false });
-        return false;
-      }
-      
-      // Fetch course details to add to enrolled list
-      const courseResponse = await fetch(`/api/courses/${courseId}`);
-      const course = await courseResponse.json();
-      
-      const enrolledCourse = {
-        ...enrollment,
-        course,
-        author: { id: course.authorId, name: 'Author' }
-      };
-      
-      set({ 
-        enrolledCourses: [...currentEnrolled, enrolledCourse],
-        isLoading: false 
+      // Create enrollment using the API
+      const response = await fetch('/api/enrollments', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userId: user.id,
+          courseId: courseId
+        })
       });
-      
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to enroll in course');
+      }
+
+      // Refresh enrolled courses after successful enrollment
+      await get().fetchEnrolledCourses();
+      set({ isLoading: false });
       return true;
     } catch (error) {
       console.error('Error enrolling in course:', error);
