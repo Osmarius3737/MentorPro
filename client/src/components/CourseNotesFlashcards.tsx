@@ -50,8 +50,9 @@ export function CourseNotesFlashcards({ courseId, userId }: CourseNotesFlashcard
 
   const createNoteMutation = useMutation({
     mutationFn: async (noteData: { title: string; content: string }) => {
-      return apiRequest('/api/course-notes', {
+      return fetch('/api/course-notes', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...noteData,
           courseId,
