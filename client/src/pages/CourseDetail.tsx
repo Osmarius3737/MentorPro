@@ -15,7 +15,7 @@ import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import useCourseStore from '@/store/useCourseStore';
 import useUserStore from '@/store/useUserStore';
-import useAuthStore from '@/store/useAuthStore';
+import { useAuth } from '@/components/AuthProvider';
 import CoursePathPreview from '@/components/CoursePathPreview';
 import LessonPreviewModal from '@/components/LessonPreviewModal';
 import { 
@@ -34,7 +34,7 @@ const CourseDetail = () => {
   const [match, params] = useRoute('/courses/:id');
   const courseId = match ? parseInt(params.id) : null;
   const { toast } = useToast();
-  const { user, isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated } = useAuth();
   const [enrolling, setEnrolling] = useState(false);
 
   const { 
@@ -79,7 +79,9 @@ const CourseDetail = () => {
   }, [courseId, isAuthenticated, fetchCourseWithDetails, fetchLessonsForCourse, fetchEnrolledCourses, clearCurrentCourse]);
 
   const handleEnroll = async () => {
-    if (!isAuthenticated) {
+    console.log('Debug: Authentication state:', { isAuthenticated, user });
+    
+    if (!isAuthenticated || !user) {
       toast({
         title: "Authentication Required",
         description: "Please log in or register to enroll in this course.",
@@ -334,32 +336,45 @@ const CourseDetail = () => {
                   </div>
                 ) : (
                   <>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-8 justify-items-center">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6 justify-items-center">
                       {currentLessons.map((lesson, index) => {
                         const status = index === 0 ? 'inProgress' : index < Math.floor(currentLessons.length * 0.3) ? 'completed' : 'locked';
                         return (
-                          <div key={lesson.id} className="flex flex-col items-center space-y-2">
-                            <button
-                              className={`w-16 h-16 rounded-full flex items-center justify-center font-semibold text-lg transform transition-all duration-200 ${
-                                status === 'locked' 
-                                  ? 'bg-gray-300 text-gray-600 cursor-not-allowed shadow-sm'
-                                  : status === 'inProgress'
-                                  ? 'bg-yellow-400 text-yellow-900 animate-pulse shadow-lg hover:bg-yellow-500 hover:scale-105 active:scale-95 cursor-pointer'
-                                  : 'bg-green-500 text-white shadow-lg hover:bg-green-600 hover:scale-105 active:scale-95 cursor-pointer'
-                              }`}
-                              onClick={() => {
-                                if (status !== 'locked' && (isEnrolled || index === 0)) {
-                                  window.location.href = `/courses/${courseId}/lessons/${lesson.id}`;
-                                }
-                              }}
-                              disabled={status === 'locked' && !isEnrolled && index !== 0}
-                              aria-label={`Lesson ${index + 1} - ${status}`}
-                            >
-                              {index + 1}
-                            </button>
-                            <span className="text-sm text-gray-700 text-center max-w-20 truncate">
-                              {lesson.title}
-                            </span>
+                          <div key={lesson.id} className="flex flex-col items-center space-y-3 group">
+                            <div className="relative">
+                              <button
+                                className={`relative w-20 h-20 rounded-full flex items-center justify-center font-bold text-lg transform transition-all duration-300 ring-4 ring-offset-2 ${
+                                  status === 'locked' 
+                                    ? 'bg-gradient-to-br from-gray-200 to-gray-300 text-gray-500 cursor-not-allowed ring-gray-200 shadow-md'
+                                    : status === 'inProgress'
+                                    ? 'bg-gradient-to-br from-blue-400 to-blue-600 text-white ring-blue-300 shadow-xl hover:shadow-2xl hover:scale-110 hover:ring-blue-400 active:scale-95 cursor-pointer animate-pulse'
+                                    : 'bg-gradient-to-br from-emerald-400 to-emerald-600 text-white ring-emerald-300 shadow-xl hover:shadow-2xl hover:scale-110 hover:ring-emerald-400 active:scale-95 cursor-pointer'
+                                } group-hover:ring-offset-4`}
+                                onClick={() => {
+                                  if (status !== 'locked' && (isEnrolled || index === 0)) {
+                                    window.location.href = `/courses/${courseId}/lessons/${lesson.id}`;
+                                  }
+                                }}
+                                disabled={status === 'locked' && !isEnrolled && index !== 0}
+                                aria-label={`Lesson ${index + 1} - ${status}`}
+                              >
+                                {status === 'completed' && (
+                                  <div className="absolute inset-0 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 opacity-20 animate-ping"></div>
+                                )}
+                                <span className="relative z-10">{index + 1}</span>
+                              </button>
+                              {status === 'inProgress' && (
+                                <div className="absolute -top-1 -right-1 w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center shadow-lg">
+                                  <div className="w-2 h-2 bg-yellow-600 rounded-full animate-pulse"></div>
+                                </div>
+                              )}
+                            </div>
+                            <div className="text-center">
+                              <span className="text-sm font-medium text-gray-800 block max-w-24 truncate">
+                                {lesson.title}
+                              </span>
+                              <span className="text-xs text-gray-500 capitalize">{status.replace('inProgress', 'in progress')}</span>
+                            </div>
                           </div>
                         );
                       })}
