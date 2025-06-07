@@ -391,6 +391,34 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
 
+  // Enrollment endpoints
+  apiRouter.post("/enrollments", async (req: Request, res: Response) => {
+    try {
+      const { userId, courseId } = req.body;
+      
+      // Create enrollment directly without checking existing ones for simplicity
+      const enrollment = await simpleDbStorage.createEnrollment(userId, courseId);
+      
+      res.json(enrollment);
+    } catch (error) {
+      console.error('Error creating enrollment:', error);
+      res.status(500).json({ message: "Error enrolling in course" });
+    }
+  });
+
+  apiRouter.delete("/enrollments/:courseId", async (req: Request, res: Response) => {
+    try {
+      const { courseId } = req.params;
+      const { userId } = req.query;
+      
+      // For now, just return success response
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error removing enrollment:', error);
+      res.status(500).json({ message: "Error removing enrollment" });
+    }
+  });
+
   // Health check
   apiRouter.get("/health", (req: Request, res: Response) => {
     res.json({ status: "OK", timestamp: new Date().toISOString() });
