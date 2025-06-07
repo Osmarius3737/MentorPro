@@ -53,7 +53,7 @@ function App() {
               <Route path="/" component={Home} />
               <Route path="/auth" component={AuthPage} />
               <Route path="/explore" component={CourseDiscovery} />
-              <Route path="/courses/:id" component={CoursePreviewPage} />
+              <Route path="/courses/:id" component={CourseDetail} />
               <Route path="/galaxy/:courseId" component={GalaxyCoursePreview} />
               <Route path="/galaxy-lesson/:lessonId" component={GalaxyLessonView} />
               <Route path="/dna/:courseId" component={DNACoursePreview} />
