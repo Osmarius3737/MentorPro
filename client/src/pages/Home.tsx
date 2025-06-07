@@ -96,6 +96,25 @@ const Home = () => {
                 ))}
               </div>
 
+              {/* Mascot Demo Section */}
+              <div className="pt-6 flex flex-wrap gap-3">
+                <SparkTooltip content="Hi! I'm Spark ✨ - I love helping with exciting discoveries!">
+                  <Button variant="secondary" className="bg-white/20 hover:bg-white/30 text-white border-white/30">
+                    Hover for Spark
+                  </Button>
+                </SparkTooltip>
+                <WisdomTooltip content="Greetings! I'm Wisdom 🦉 - I guide you to knowledge and understanding.">
+                  <Button variant="secondary" className="bg-white/20 hover:bg-white/30 text-white border-white/30">
+                    Hover for Wisdom
+                  </Button>
+                </WisdomTooltip>
+                <RocketTooltip content="Hey there! I'm Rocket 🚀 - Let's blast off to new achievements!">
+                  <Button variant="secondary" className="bg-white/20 hover:bg-white/30 text-white border-white/30">
+                    Hover for Rocket
+                  </Button>
+                </RocketTooltip>
+              </div>
+
               {/* Search with modern styling */}
               <div className="pt-4 max-w-md">
                 <CrystalTooltip content="Search through thousands of courses to find your perfect learning path!">
