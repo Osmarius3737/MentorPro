@@ -30,7 +30,7 @@ import LessonViewPage from "@/pages/LessonViewPage";
 import LessonEditor from "@/pages/NewLessonEditor";
 import CreateCourse from "@/pages/CreateCourse";
 import CreateLesson from "@/pages/CreateLesson";
-import Dashboard from "@/pages/Dashboard";
+import Dashboard from "@/pages/ImprovedDashboard";
 import MyCourses from "@/pages/MyCourses";
 import CurrencyStore from "@/pages/CurrencyStore";
 import Profile from "@/pages/Profile";

@@ -420,6 +420,13 @@ const CoursePreview = () => {
           )}
         </Button>
       </div>
+
+      {/* Personal Study Materials - Only show if user is enrolled */}
+      {isJoined && isAuthenticated && user && courseId && (
+        <div className="mt-8">
+          <CourseNotesFlashcards courseId={courseId} userId={user.id} />
+        </div>
+      )}
     </div>
   );
 }

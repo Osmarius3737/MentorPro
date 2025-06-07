@@ -25,7 +25,7 @@ export function BulkCourseManager({ userId }: BulkCourseManagerProps) {
   const deleteCourseMutation = useMutation({
     mutationFn: async (courseIds: number[]) => {
       const promises = courseIds.map(id => 
-        apiRequest(`/api/courses/${id}`, {
+        fetch(`/api/courses/${id}`, {
           method: 'DELETE',
         })
       );
