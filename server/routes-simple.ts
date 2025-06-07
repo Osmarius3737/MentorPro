@@ -218,6 +218,92 @@ export async function registerSimpleRoutes(app: Express) {
     res.status(401).json({ message: "Not authenticated" });
   });
 
+  apiRouter.get("/user", async (req: Request, res: Response) => {
+    // Return demo user for development
+    const demoUser = {
+      id: "123456",
+      email: "cesarzoskar@gmail.com",
+      firstName: "Demo",
+      lastName: "User",
+      profileImageUrl: "https://github.com/shadcn.png",
+      currency: 1000,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    res.json(demoUser);
+  });
+
+  apiRouter.get("/users/:id", async (req: Request, res: Response) => {
+    const userId = req.params.id;
+    if (userId === "123456") {
+      const demoUser = {
+        id: "123456",
+        email: "cesarzoskar@gmail.com",
+        firstName: "Demo",
+        lastName: "User",
+        profileImageUrl: "https://github.com/shadcn.png",
+        currency: 1000,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+      res.json(demoUser);
+    } else {
+      res.status(404).json({ message: "User not found" });
+    }
+  });
+
+  // Enrollment routes
+  apiRouter.post("/enrollments", async (req: Request, res: Response) => {
+    try {
+      const { userId, courseId } = req.body;
+      
+      // Check if already enrolled
+      const existingEnrollments = await simpleDbStorage.getUserEnrollments(userId);
+      const alreadyEnrolled = existingEnrollments.some(e => e.courseId === courseId);
+      
+      if (alreadyEnrolled) {
+        return res.status(400).json({ message: "Already enrolled in this course" });
+      }
+
+      const enrollment = await simpleDbStorage.createEnrollment(userId, courseId);
+      res.status(201).json(enrollment);
+    } catch (error) {
+      console.error('Error creating enrollment:', error);
+      res.status(500).json({ message: "Error creating enrollment" });
+    }
+  });
+
+  apiRouter.get("/enrollments", async (req: Request, res: Response) => {
+    try {
+      const { userId } = req.query;
+      if (!userId) {
+        return res.status(400).json({ message: "userId is required" });
+      }
+      
+      const enrollments = await simpleDbStorage.getUserEnrollments(userId as string);
+      res.json(enrollments);
+    } catch (error) {
+      console.error('Error fetching enrollments:', error);
+      res.status(500).json({ message: "Error fetching enrollments" });
+    }
+  });
+
+  apiRouter.delete("/enrollments", async (req: Request, res: Response) => {
+    try {
+      const { userId, courseId } = req.body;
+      const success = await simpleDbStorage.deleteEnrollment(userId, courseId);
+      
+      if (success) {
+        res.json({ message: "Successfully unenrolled" });
+      } else {
+        res.status(404).json({ message: "Enrollment not found" });
+      }
+    } catch (error) {
+      console.error('Error deleting enrollment:', error);
+      res.status(500).json({ message: "Error deleting enrollment" });
+    }
+  });
+
   // AI Content Generation routes
   apiRouter.post("/ai/generate-content", async (req: Request, res: Response) => {
     try {
