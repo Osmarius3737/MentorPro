@@ -258,6 +258,38 @@ const CourseDetail = () => {
               </CardContent>
             </Card>
 
+            {/* Debug Info and Controls */}
+            {isAuthenticated && user && courseId && (
+              <Card className="mb-6 bg-gray-50">
+                <CardContent className="p-4">
+                  <div className="text-sm space-y-2">
+                    <div><strong>Debug Info:</strong></div>
+                    <div>Enrolled: {isEnrolled ? 'YES' : 'NO'}</div>
+                    <div>Course ID: {courseId}</div>
+                    <div>User ID: {user.id}</div>
+                    <div>Total Enrollments: {enrolledCourses.length}</div>
+                    
+                    {isEnrolled && (
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => {
+                          const { leaveCourse } = useUserStore.getState();
+                          leaveCourse(courseId);
+                          toast({
+                            title: "Left course",
+                            description: "You have unenrolled from this course.",
+                          });
+                        }}
+                      >
+                        Leave Course (Debug)
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             {/* Study Materials Section - Only visible when enrolled */}
             {isEnrolled && isAuthenticated && user && courseId && (
               <div className="mb-8 border-2 border-green-200 bg-green-50 rounded-lg p-6">
