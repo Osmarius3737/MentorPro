@@ -38,7 +38,7 @@ interface Course {
 
 interface ContentBlock {
   id: string;
-  type: 'text' | 'image' | 'video' | 'quiz' | 'flashcards';
+  type: 'text' | 'image' | 'video' | 'quiz' | 'flashcards' | 'flashcard-pack' | 'interactive-quiz';
   content: any;
   order: number;
 }
@@ -357,6 +357,279 @@ export default function LessonViewPage() {
         };
         
         return <FlashcardComponent />;
+
+      case 'flashcard-pack':
+        const FlashcardPackComponent = () => {
+          const [currentCardIndex, setCurrentCardIndex] = useState(0);
+          const [isFlipped, setIsFlipped] = useState(false);
+          const [cardRatings, setCardRatings] = useState<Map<number, 'again' | 'hard' | 'good' | 'easy'>>(new Map());
+          const [showRating, setShowRating] = useState(false);
+          
+          const packData = block.content;
+          const cards = packData?.cards || [];
+          const packTitle = packData?.title || 'Flashcard Pack';
+          
+          const currentCard = cards[currentCardIndex];
+          
+          const handleRating = (rating: 'again' | 'hard' | 'good' | 'easy') => {
+            setCardRatings(prev => new Map(prev).set(currentCardIndex, rating));
+            
+            if (currentCardIndex < cards.length - 1) {
+              setCurrentCardIndex(prev => prev + 1);
+            } else {
+              handleBlockComplete();
+            }
+            
+            setIsFlipped(false);
+            setShowRating(false);
+          };
+          
+          const handleRevealAnswer = () => {
+            setIsFlipped(true);
+            setShowRating(true);
+          };
+          
+          if (!currentCard || cards.length === 0) {
+            return (
+              <div className="text-center py-8">
+                <p className="text-gray-600">No flashcards available</p>
+                <Button onClick={handleBlockComplete} className="mt-4">Continue</Button>
+              </div>
+            );
+          }
+          
+          return (
+            <div className="space-y-6">
+              <div className="text-center">
+                <h3 className="text-2xl font-bold text-indigo-800 mb-2">{packTitle}</h3>
+                <p className="text-gray-600">Card {currentCardIndex + 1} of {cards.length}</p>
+                <Badge variant="outline" className="mt-2">Spaced Repetition Learning</Badge>
+              </div>
+              
+              <div className="flex justify-center">
+                <Card className="w-full max-w-lg h-80 border-2 border-indigo-200 shadow-lg">
+                  <CardContent className="h-full flex flex-col justify-between p-8">
+                    {!isFlipped ? (
+                      <div className="flex-1 flex items-center justify-center">
+                        <div className="text-center">
+                          <div className="text-2xl font-bold text-gray-800 mb-6 leading-relaxed">
+                            {currentCard.front}
+                          </div>
+                          <Button onClick={handleRevealAnswer} className="bg-indigo-600 hover:bg-indigo-700">
+                            Reveal Answer
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex-1 flex flex-col justify-center">
+                        <div className="text-center mb-6">
+                          <div className="text-lg text-gray-600 mb-4">{currentCard.front}</div>
+                          <Separator className="my-4" />
+                          <div className="text-xl font-semibold text-gray-800">{currentCard.back}</div>
+                        </div>
+                        
+                        {showRating && (
+                          <div className="grid grid-cols-2 gap-3">
+                            <Button variant="outline" onClick={() => handleRating('again')} className="border-red-300 text-red-700 hover:bg-red-50">
+                              <div className="text-center">
+                                <div className="font-semibold">Again</div>
+                                <div className="text-xs">{'< 1 min'}</div>
+                              </div>
+                            </Button>
+                            <Button variant="outline" onClick={() => handleRating('hard')} className="border-orange-300 text-orange-700 hover:bg-orange-50">
+                              <div className="text-center">
+                                <div className="font-semibold">Hard</div>
+                                <div className="text-xs">&lt; 6 min</div>
+                              </div>
+                            </Button>
+                            <Button variant="outline" onClick={() => handleRating('good')} className="border-green-300 text-green-700 hover:bg-green-50">
+                              <div className="text-center">
+                                <div className="font-semibold">Good</div>
+                                <div className="text-xs">&lt; 10 min</div>
+                              </div>
+                            </Button>
+                            <Button variant="outline" onClick={() => handleRating('easy')} className="border-blue-300 text-blue-700 hover:bg-blue-50">
+                              <div className="text-center">
+                                <div className="font-semibold">Easy</div>
+                                <div className="text-xs">4 days</div>
+                              </div>
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+              
+              <div className="flex justify-center">
+                <Progress value={(currentCardIndex / cards.length) * 100} className="w-full max-w-lg" />
+              </div>
+            </div>
+          );
+        };
+        
+        return <FlashcardPackComponent />;
+
+      case 'interactive-quiz':
+        const InteractiveQuizComponent = () => {
+          const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+          const [selectedAnswers, setSelectedAnswers] = useState<Map<number, number>>(new Map());
+          const [showResults, setShowResults] = useState(false);
+          const [quizCompleted, setQuizCompleted] = useState(false);
+          
+          const quizData = block.content;
+          const questions = quizData?.questions || [];
+          const quizTitle = quizData?.title || 'Interactive Quiz';
+          const passingScore = quizData?.passingScore || 70;
+          
+          const currentQuestion = questions[currentQuestionIndex];
+          
+          const handleAnswerSelect = (optionIndex: number) => {
+            setSelectedAnswers(prev => new Map(prev).set(currentQuestionIndex, optionIndex));
+          };
+          
+          const handleNextQuestion = () => {
+            if (currentQuestionIndex < questions.length - 1) {
+              setCurrentQuestionIndex(prev => prev + 1);
+            } else {
+              setShowResults(true);
+              setQuizCompleted(true);
+            }
+          };
+          
+          const calculateScore = () => {
+            let correct = 0;
+            questions.forEach((question: any, index: number) => {
+              const selectedAnswer = selectedAnswers.get(index);
+              if (selectedAnswer === question.correctAnswer) {
+                correct++;
+              }
+            });
+            return Math.round((correct / questions.length) * 100);
+          };
+          
+          const score = calculateScore();
+          const passed = score >= passingScore;
+          
+          if (!currentQuestion || questions.length === 0) {
+            return (
+              <div className="text-center py-8">
+                <p className="text-gray-600">No quiz questions available</p>
+                <Button onClick={handleBlockComplete} className="mt-4">Continue</Button>
+              </div>
+            );
+          }
+          
+          if (showResults) {
+            return (
+              <div className="space-y-6">
+                <div className="text-center">
+                  <h3 className="text-2xl font-bold text-green-800 mb-4">Quiz Results</h3>
+                  <div className={`p-6 rounded-lg ${passed ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+                    <div className="text-4xl font-bold mb-2" style={{ color: passed ? '#16a34a' : '#dc2626' }}>
+                      {score}%
+                    </div>
+                    <p className={`text-lg ${passed ? 'text-green-700' : 'text-red-700'}`}>
+                      {passed ? '🎉 Congratulations! You passed!' : '😔 You need to study more.'}
+                    </p>
+                    <p className="text-gray-600 mt-2">
+                      You got {selectedAnswers.size} out of {questions.length} questions correct
+                    </p>
+                  </div>
+                </div>
+                
+                <div className="space-y-4">
+                  {questions.map((question: any, index: number) => {
+                    const selectedAnswer = selectedAnswers.get(index);
+                    const isCorrect = selectedAnswer === question.correctAnswer;
+                    
+                    return (
+                      <Card key={index} className="border">
+                        <CardContent className="p-4">
+                          <div className="flex items-start space-x-3">
+                            <div className={`w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold ${
+                              isCorrect ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                            }`}>
+                              {isCorrect ? '✓' : '✗'}
+                            </div>
+                            <div className="flex-1">
+                              <h4 className="font-medium text-gray-800 mb-2">{question.question}</h4>
+                              <p className="text-sm text-gray-600 mb-2">
+                                Your answer: {question.options[selectedAnswer]} 
+                                {!isCorrect && (
+                                  <span className="text-green-600 ml-2">
+                                    (Correct: {question.options[question.correctAnswer]})
+                                  </span>
+                                )}
+                              </p>
+                              {question.explanation && (
+                                <p className="text-xs text-gray-500 bg-gray-50 p-2 rounded">
+                                  {question.explanation}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+                
+                <div className="text-center">
+                  <Button onClick={handleBlockComplete} className="bg-green-600 hover:bg-green-700">
+                    Continue to Next Section
+                  </Button>
+                </div>
+              </div>
+            );
+          }
+          
+          return (
+            <div className="space-y-6">
+              <div className="text-center">
+                <h3 className="text-2xl font-bold text-green-800 mb-2">{quizTitle}</h3>
+                <p className="text-gray-600">Question {currentQuestionIndex + 1} of {questions.length}</p>
+                <Badge variant="outline" className="mt-2">Passing Score: {passingScore}%</Badge>
+              </div>
+              
+              <Card className="border-2 border-green-200">
+                <CardContent className="p-6">
+                  <h4 className="text-xl font-semibold text-gray-800 mb-6">{currentQuestion.question}</h4>
+                  
+                  <div className="space-y-3">
+                    {currentQuestion.options?.map((option: string, index: number) => (
+                      <Button
+                        key={index}
+                        variant={selectedAnswers.get(currentQuestionIndex) === index ? "default" : "outline"}
+                        className="w-full p-4 h-auto text-left justify-start hover:bg-green-50 hover:border-green-300"
+                        onClick={() => handleAnswerSelect(index)}
+                      >
+                        <span className="w-8 h-8 rounded-full bg-green-100 text-green-700 font-bold mr-3 flex items-center justify-center text-sm">
+                          {String.fromCharCode(65 + index)}
+                        </span>
+                        {option}
+                      </Button>
+                    ))}
+                  </div>
+                  
+                  <div className="mt-6 flex justify-between items-center">
+                    <Progress value={((currentQuestionIndex + 1) / questions.length) * 100} className="flex-1 mr-4" />
+                    <Button 
+                      onClick={handleNextQuestion}
+                      disabled={!selectedAnswers.has(currentQuestionIndex)}
+                      className="bg-green-600 hover:bg-green-700"
+                    >
+                      {currentQuestionIndex === questions.length - 1 ? 'Finish Quiz' : 'Next Question'}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          );
+        };
+        
+        return <InteractiveQuizComponent />;
 
       default:
         return (

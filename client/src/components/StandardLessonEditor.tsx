@@ -140,25 +140,49 @@ const StandardLessonEditor = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   // Core editor state
-  const [lessonContent, setLessonContent] = useState<LessonContent>({
-    title: lesson?.title || '',
-    sections: lesson?.content?.sections || [{
-      id: '1',
-      title: 'Introduction',
-      blocks: [{
-        id: 'block-1',
-        type: 'text',
-        content: '<p>Start writing your lesson content here...</p>'
-      }]
-    }],
-    metadata: {
-      difficulty: lesson?.difficulty || 'beginner',
-      duration: lesson?.duration || 30,
-      tags: lesson?.tags || [],
-      description: lesson?.description || '',
-      visibility: lesson?.visibility || 'private',
-      pricing: lesson?.pricing || 'free'
+  const [lessonContent, setLessonContent] = useState<LessonContent>(() => {
+    // Handle both sectioned and flat block formats
+    let sections = [];
+    
+    if (lesson?.content?.sections) {
+      // New sectioned format
+      sections = lesson.content.sections;
+    } else if (lesson?.content?.blocks) {
+      // Legacy flat blocks format - convert to sections
+      sections = [{
+        id: '1',
+        title: 'Lesson Content',
+        blocks: lesson.content.blocks.map((block: any) => ({
+          id: block.id || generateId(),
+          type: block.type,
+          content: block.content
+        }))
+      }];
+    } else {
+      // No content - create default
+      sections = [{
+        id: '1',
+        title: 'Introduction',
+        blocks: [{
+          id: 'block-1',
+          type: 'text',
+          content: '<p>Start writing your lesson content here...</p>'
+        }]
+      }];
     }
+
+    return {
+      title: lesson?.title || '',
+      sections,
+      metadata: {
+        difficulty: lesson?.difficulty || 'beginner',
+        duration: lesson?.duration || 30,
+        tags: lesson?.tags || [],
+        description: lesson?.description || '',
+        visibility: lesson?.visibility || 'private',
+        pricing: lesson?.pricing || 'free'
+      }
+    };
   });
 
   // Editor state
@@ -624,13 +648,49 @@ const StandardLessonEditor = ({
     await executeAIOperation(blockContent, action);
   };
 
+  // Convert sectioned content to flat blocks format for lesson viewers
+  const convertToFlatBlocks = (sections: LessonSection[]) => {
+    const blocks: any[] = [];
+    let blockOrder = 0;
+
+    sections.forEach((section, sectionIndex) => {
+      // Add section header as a text block if it's not the default introduction
+      if (section.title && section.title !== 'Introduction' && sections.length > 1) {
+        blocks.push({
+          id: `section-header-${sectionIndex}`,
+          type: 'text',
+          content: { text: `<h2>${section.title}</h2>` },
+          order: blockOrder++
+        });
+      }
+
+      // Add all blocks from this section
+      section.blocks.forEach((block) => {
+        blocks.push({
+          ...block,
+          order: blockOrder++
+        });
+      });
+    });
+
+    return blocks;
+  };
+
   // Save lesson
   const handleSave = async () => {
     try {
+      // Convert sectioned content to flat blocks format for compatibility with lesson viewers
+      const flatBlocks = convertToFlatBlocks(lessonContent.sections);
+      
       const lessonData = {
         courseId,
         title: lessonContent.title,
-        content: lessonContent,
+        content: {
+          blocks: flatBlocks,
+          // Also keep the original sectioned format for the editor
+          sections: lessonContent.sections,
+          metadata: lessonContent.metadata
+        },
         order: lesson?.order || lessonOrder,
       };
       
