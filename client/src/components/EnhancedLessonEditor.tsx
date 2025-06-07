@@ -33,7 +33,6 @@ import {
 } from "@/components/ui/dialog";
 import { apiRequest } from '@/lib/queryClient';
 import { queryClient } from '@/lib/queryClient';
-import { Lesson, LessonBlock } from '@/types';
 import { 
   Loader2, 
   Plus, 
@@ -60,6 +59,34 @@ import {
   Users,
   ChevronDown
 } from 'lucide-react';
+
+// Local interfaces to avoid import conflicts
+interface Lesson {
+  id?: number;
+  courseId: number;
+  title: string;
+  content: LessonContent;
+  order: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+interface LessonContent {
+  blocks: LessonBlock[];
+}
+
+type LessonBlock = 
+  | { type: 'text'; content: string }
+  | { type: 'image'; url: string; alt: string }
+  | { type: 'video'; url: string }
+  | { type: 'audio'; url: string }
+  | { type: 'quiz'; questions: QuizQuestion[] };
+
+interface QuizQuestion {
+  question: string;
+  options: string[];
+  correctOptionIndex: number;
+}
 
 interface LessonEditorProps {
   courseId: number;
