@@ -282,6 +282,14 @@ const CoursePreview = () => {
       {/* Progress and join button */}
       <Card className="mb-8 border-border/40 shadow-sm overflow-hidden bg-white">
         <CardContent className="p-6">
+          {/* Debug: Show enrollment status */}
+          <div className="mb-4 p-3 bg-gray-50 rounded border text-sm">
+            <strong>Debug Info:</strong><br/>
+            Enrolled: {isJoined ? 'YES' : 'NO'}<br/>
+            Course ID: {courseId}<br/>
+            User ID: {user?.id}<br/>
+            Total Enrollments: {enrolledCourses.length}
+          </div>
           {isJoined ? (
             <>
               <div className="mb-4">
@@ -301,22 +309,39 @@ const CoursePreview = () => {
               </Button>
               
               {/* Debug: Leave course to test enrollment */}
-              <Button 
-                variant="outline"
-                className="w-full mt-2" 
-                onClick={() => {
-                  if (user && courseId) {
-                    const { leaveCourse } = useUserStore.getState();
-                    leaveCourse(courseId);
+              <div className="flex gap-2 mt-2">
+                <Button 
+                  variant="outline"
+                  className="flex-1" 
+                  onClick={() => {
+                    if (user && courseId) {
+                      const { leaveCourse } = useUserStore.getState();
+                      leaveCourse(courseId);
+                      toast({
+                        title: "Left course",
+                        description: "You can now test enrollment again.",
+                      });
+                    }
+                  }}
+                >
+                  Leave This Course
+                </Button>
+                <Button 
+                  variant="outline"
+                  className="flex-1" 
+                  onClick={() => {
+                    // Clear all enrollments to test fresh enrollment
+                    const userStore = useUserStore.getState();
+                    userStore.enrolledCourses.length = 0;
                     toast({
-                      title: "Left course",
-                      description: "You can now test enrollment again.",
+                      title: "Cleared all enrollments",
+                      description: "Refresh the page to see enrollment buttons.",
                     });
-                  }
-                }}
-              >
-                🔧 Leave Course (Test Enrollment)
-              </Button>
+                  }}
+                >
+                  Clear All Enrollments
+                </Button>
+              </div>
             </>
           ) : (
             <div className="space-y-4">
