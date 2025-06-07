@@ -27,6 +27,7 @@ import PixelRPGCoursePreview from "@/pages/PixelRPGCoursePreview";
 import PixelRPGLessonView from "@/pages/PixelRPGLessonView";
 import CourseEditor from "@/pages/CourseEditor";
 import LessonViewPage from "@/pages/LessonViewPage";
+import ModernLessonView from "@/pages/ModernLessonView";
 import LessonEditor from "@/pages/NewLessonEditor";
 import CreateCourse from "@/pages/CreateCourse";
 import CreateLesson from "@/pages/CreateLesson";
@@ -67,7 +68,8 @@ function App() {
               <Route path="/pixel/:courseId" component={PixelRPGCoursePreview} />
               <Route path="/pixel-lesson/:lessonId" component={PixelRPGLessonView} />
               <Route path="/courses/:id/detail" component={CourseDetail} />
-              <Route path="/courses/:courseId/lessons/:lessonId" component={LessonViewPage} />
+              <Route path="/courses/:courseId/lessons/:lessonId" component={ModernLessonView} />
+              <Route path="/lessons/:lessonId" component={ModernLessonView} />
               <Route path="/dashboard">
                 {() => (
                   <ProtectedRoute>
