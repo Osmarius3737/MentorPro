@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/collapsible";
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { Switch } from '@/components/ui/switch';
 import { apiRequest } from '@/lib/queryClient';
 import { queryClient } from '@/lib/queryClient';
 import { 
@@ -79,7 +80,12 @@ import {
   Globe,
   Lock,
   Clock,
-  Tag
+  Tag,
+  MessageSquare,
+  Layers,
+  Zap,
+  RefreshCw,
+  X
 } from 'lucide-react';
 
 // Lesson content interfaces
@@ -167,8 +173,7 @@ const StandardLessonEditor = ({
   const [isImporting, setIsImporting] = useState(false);
   const [urlToImport, setUrlToImport] = useState('');
   
-  // AI Tools state
-  const [showAIDialog, setShowAIDialog] = useState(false);
+  // Enhanced AI Tools state
   const [showAISidebar, setShowAISidebar] = useState(false);
   const [aiOperation, setAIOperation] = useState<'generate' | 'summarize' | 'quizify' | 'flashify' | 'translate' | 'tone' | 'outline' | 'full-lesson' | 'simplify' | 'enrich' | 'image-suggestions'>('generate');
   const [aiPrompt, setAiPrompt] = useState('');
@@ -184,7 +189,6 @@ const StandardLessonEditor = ({
     includeDefinitions: true,
     kidFriendly: false
   });
-  const [aiSuggestions, setAiSuggestions] = useState<any[]>([]);
   const [selectedBlockForAI, setSelectedBlockForAI] = useState<string | null>(null);
 
   // Generate unique IDs
@@ -560,10 +564,9 @@ const StandardLessonEditor = ({
 
       toast({
         title: "AI Operation Complete",
-        description: `${aiOperation} completed successfully`,
+        description: `${operation} completed successfully`,
       });
 
-      setShowAIDialog(false);
       setAiPrompt('');
       setUnsavedChanges(true);
     } catch (error) {
@@ -575,6 +578,29 @@ const StandardLessonEditor = ({
     } finally {
       setIsGenerating(false);
     }
+  };
+
+  // Block-level AI actions
+  const executeBlockAIAction = async (blockId: string, action: string) => {
+    let targetSection: LessonSection | undefined;
+    let targetBlock: LessonBlock | undefined;
+    
+    for (const section of lessonContent.sections) {
+      const block = section.blocks.find(b => b.id === blockId);
+      if (block) {
+        targetSection = section;
+        targetBlock = block;
+        break;
+      }
+    }
+
+    if (!targetSection || !targetBlock) return;
+
+    const blockContent = typeof targetBlock.content === 'string' 
+      ? targetBlock.content 
+      : JSON.stringify(targetBlock.content);
+
+    await executeAIOperation(blockContent, action);
   };
 
   // Save lesson
@@ -612,7 +638,7 @@ const StandardLessonEditor = ({
     }
   };
 
-  // Render block editor
+  // Render block editor functions
   const renderBlockEditor = (sectionId: string, block: LessonBlock) => {
     switch (block.type) {
       case 'text':
@@ -662,34 +688,6 @@ const StandardLessonEditor = ({
                   caption: e.target.value 
                 })}
                 placeholder="Image caption"
-              />
-            </div>
-          </div>
-        );
-
-      case 'video':
-        return (
-          <div className="space-y-3">
-            <div>
-              <Label>Video URL</Label>
-              <Input
-                value={block.content.url || ''}
-                onChange={(e) => updateBlockContent(sectionId, block.id, { 
-                  ...block.content, 
-                  url: e.target.value 
-                })}
-                placeholder="YouTube/Vimeo URL or direct video link"
-              />
-            </div>
-            <div>
-              <Label>Video Title</Label>
-              <Input
-                value={block.content.title || ''}
-                onChange={(e) => updateBlockContent(sectionId, block.id, { 
-                  ...block.content, 
-                  title: e.target.value 
-                })}
-                placeholder="Video title"
               />
             </div>
           </div>
@@ -793,47 +791,6 @@ const StandardLessonEditor = ({
           </div>
         );
 
-      case 'code':
-        return (
-          <div className="space-y-3">
-            <div>
-              <Label>Programming Language</Label>
-              <Select 
-                value={block.content.language || 'javascript'}
-                onValueChange={(value) => updateBlockContent(sectionId, block.id, { 
-                  ...block.content, 
-                  language: value 
-                })}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="javascript">JavaScript</SelectItem>
-                  <SelectItem value="python">Python</SelectItem>
-                  <SelectItem value="java">Java</SelectItem>
-                  <SelectItem value="csharp">C#</SelectItem>
-                  <SelectItem value="cpp">C++</SelectItem>
-                  <SelectItem value="html">HTML</SelectItem>
-                  <SelectItem value="css">CSS</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label>Code</Label>
-              <Textarea
-                value={block.content.code || ''}
-                onChange={(e) => updateBlockContent(sectionId, block.id, { 
-                  ...block.content, 
-                  code: e.target.value 
-                })}
-                placeholder="Enter your code here"
-                className="font-mono text-sm min-h-[200px]"
-              />
-            </div>
-          </div>
-        );
-
       default:
         return (
           <div className="text-gray-500 text-center py-4">
@@ -843,7 +800,6 @@ const StandardLessonEditor = ({
     }
   };
 
-  // Render block preview
   const renderBlockPreview = (block: LessonBlock) => {
     switch (block.type) {
       case 'text':
@@ -872,28 +828,6 @@ const StandardLessonEditor = ({
               <p className="text-sm text-gray-600 text-center italic">
                 {block.content.caption}
               </p>
-            )}
-          </div>
-        );
-
-      case 'video':
-        return (
-          <div className="space-y-2">
-            {block.content.url ? (
-              <div className="aspect-video">
-                <iframe 
-                  src={block.content.url} 
-                  className="w-full h-full rounded-lg"
-                  allowFullScreen
-                />
-              </div>
-            ) : (
-              <div className="bg-gray-100 aspect-video flex items-center justify-center text-gray-400 rounded-lg">
-                No video URL provided
-              </div>
-            )}
-            {block.content.title && (
-              <h4 className="font-medium">{block.content.title}</h4>
             )}
           </div>
         );
@@ -949,23 +883,6 @@ const StandardLessonEditor = ({
           </div>
         );
 
-      case 'code':
-        return (
-          <div className="bg-gray-900 text-gray-100 p-4 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <Badge variant="outline" className="text-xs">
-                {block.content.language || 'code'}
-              </Badge>
-              {block.content.title && (
-                <span className="text-sm text-gray-300">{block.content.title}</span>
-              )}
-            </div>
-            <pre className="text-sm overflow-x-auto">
-              <code>{block.content.code}</code>
-            </pre>
-          </div>
-        );
-
       default:
         return (
           <div className="text-gray-500 text-center py-4">
@@ -1007,6 +924,16 @@ const StandardLessonEditor = ({
             <Button
               variant="outline"
               size="sm"
+              onClick={() => setShowAISidebar(!showAISidebar)}
+              className={showAISidebar ? 'bg-purple-50 border-purple-300' : ''}
+            >
+              <Wand2 className="h-4 w-4 mr-2" />
+              AI Generator
+            </Button>
+            
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setCurrentView(currentView === 'edit' ? 'preview' : 'edit')}
             >
               {currentView === 'edit' ? (
@@ -1038,7 +965,6 @@ const StandardLessonEditor = ({
       <div className="flex h-[calc(100vh-80px)]">
         {/* Left Panel - Structure */}
         <div className="w-80 bg-white border-r flex flex-col">
-          {/* Lesson Structure */}
           <div className="flex-1 overflow-y-auto">
             <div className="p-4 border-b">
               <div className="flex items-center justify-between mb-4">
@@ -1109,10 +1035,8 @@ const StandardLessonEditor = ({
                                 {block.type === 'text' && <FileText className="h-4 w-4" />}
                                 {block.type === 'image' && <Image className="h-4 w-4" />}
                                 {block.type === 'video' && <Video className="h-4 w-4" />}
-                                {block.type === 'audio' && <Music className="h-4 w-4" />}
                                 {block.type === 'quiz' && <HelpCircle className="h-4 w-4" />}
                                 {block.type === 'flashcard' && <Brain className="h-4 w-4" />}
-                                {block.type === 'code' && <Code className="h-4 w-4" />}
                                 <span className="text-sm capitalize">{block.type}</span>
                                 {block.metadata?.aiGenerated && (
                                   <Sparkles className="h-3 w-3 text-purple-500" />
@@ -1198,15 +1122,6 @@ const StandardLessonEditor = ({
                               variant="outline"
                               size="sm"
                               className="h-8 text-xs"
-                              onClick={() => addBlock(section.id, 'video')}
-                            >
-                              <Video className="h-3 w-3 mr-1" />
-                              Video
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-8 text-xs"
                               onClick={() => addBlock(section.id, 'quiz')}
                             >
                               <HelpCircle className="h-3 w-3 mr-1" />
@@ -1221,15 +1136,6 @@ const StandardLessonEditor = ({
                               <Brain className="h-3 w-3 mr-1" />
                               Card
                             </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-8 text-xs"
-                              onClick={() => addBlock(section.id, 'code')}
-                            >
-                              <Code className="h-3 w-3 mr-1" />
-                              Code
-                            </Button>
                           </div>
                         </div>
                       </CollapsibleContent>
@@ -1239,7 +1145,7 @@ const StandardLessonEditor = ({
               </div>
             </div>
 
-            {/* Import & AI Tools */}
+            {/* Import & Quick Actions */}
             <div className="p-4 space-y-3">
               <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
                 <DialogTrigger asChild>
@@ -1325,410 +1231,439 @@ const StandardLessonEditor = ({
                   </Tabs>
                 </DialogContent>
               </Dialog>
-
-              <Dialog open={showAIDialog} onOpenChange={setShowAIDialog}>
-                <DialogTrigger asChild>
-                  <Button variant="outline" className="w-full">
-                    <Wand2 className="h-4 w-4 mr-2" />
-                    AI Tools
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-lg">
-                  <DialogHeader>
-                    <DialogTitle>AI Lesson Tools</DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-4">
-                    <div>
-                      <Label>AI Operation</Label>
-                      <Select value={aiOperation} onValueChange={(value: any) => setAIOperation(value)}>
-                        <SelectTrigger className="mt-1">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="generate">Generate Content</SelectItem>
-                          <SelectItem value="summarize">Summarize</SelectItem>
-                          <SelectItem value="quizify">Create Quiz</SelectItem>
-                          <SelectItem value="flashify">Create Flashcards</SelectItem>
-                          <SelectItem value="translate">Translate</SelectItem>
-                          <SelectItem value="tone">Adjust Tone</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    {aiOperation === 'generate' && (
-                      <div>
-                        <Label>Content Prompt</Label>
-                        <Textarea
-                          value={aiPrompt}
-                          onChange={(e) => setAiPrompt(e.target.value)}
-                          placeholder="Describe what you want to generate..."
-                          className="mt-1 min-h-[100px]"
-                        />
-                      </div>
-                    )}
-
-                    <div>
-                      <Label>Target Section (optional)</Label>
-                      <Select value={targetSectionId || 'new-section'} onValueChange={(value) => setTargetSectionId(value === 'new-section' ? null : value)}>
-                        <SelectTrigger className="mt-1">
-                          <SelectValue placeholder="Add to new section" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="new-section">Create New Section</SelectItem>
-                          {lessonContent.sections.map(section => (
-                            <SelectItem key={section.id} value={section.id}>
-                              {section.title}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <Button
-                      onClick={() => executeAIOperation()}
-                      className="w-full"
-                      disabled={isGenerating || (aiOperation === 'generate' && !aiPrompt.trim())}
-                    >
-                      {isGenerating ? (
-                        <>
-                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                          Processing...
-                        </>
-                      ) : (
-                        <>
-                          <Wand2 className="h-4 w-4 mr-2" />
-                          Execute AI Operation
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
-            </div>
-
-            {/* Lesson Settings */}
-            <div className="p-4 border-t">
-              <h4 className="font-medium mb-3">Lesson Settings</h4>
-              <div className="space-y-3">
-                <div>
-                  <Label className="text-xs">Difficulty</Label>
-                  <Select 
-                    value={lessonContent.metadata.difficulty}
-                    onValueChange={(value: any) => {
-                      setLessonContent(prev => ({
-                        ...prev,
-                        metadata: { ...prev.metadata, difficulty: value }
-                      }));
-                      setUnsavedChanges(true);
-                    }}
-                  >
-                    <SelectTrigger className="h-8">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="beginner">Beginner</SelectItem>
-                      <SelectItem value="intermediate">Intermediate</SelectItem>
-                      <SelectItem value="advanced">Advanced</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <Label className="text-xs">Duration (minutes)</Label>
-                  <Input
-                    type="number"
-                    value={lessonContent.metadata.duration}
-                    onChange={(e) => {
-                      setLessonContent(prev => ({
-                        ...prev,
-                        metadata: { ...prev.metadata, duration: parseInt(e.target.value) || 0 }
-                      }));
-                      setUnsavedChanges(true);
-                    }}
-                    className="h-8"
-                  />
-                </div>
-
-                <div className="flex space-x-2">
-                  <div className="flex-1">
-                    <Label className="text-xs">Visibility</Label>
-                    <Select 
-                      value={lessonContent.metadata.visibility}
-                      onValueChange={(value: any) => {
-                        setLessonContent(prev => ({
-                          ...prev,
-                          metadata: { ...prev.metadata, visibility: value }
-                        }));
-                        setUnsavedChanges(true);
-                      }}
-                    >
-                      <SelectTrigger className="h-8">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="private">
-                          <div className="flex items-center">
-                            <Lock className="h-3 w-3 mr-2" />
-                            Private
-                          </div>
-                        </SelectItem>
-                        <SelectItem value="public">
-                          <div className="flex items-center">
-                            <Globe className="h-3 w-3 mr-2" />
-                            Public
-                          </div>
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="flex-1">
-                    <Label className="text-xs">Pricing</Label>
-                    <Select 
-                      value={lessonContent.metadata.pricing}
-                      onValueChange={(value: any) => {
-                        setLessonContent(prev => ({
-                          ...prev,
-                          metadata: { ...prev.metadata, pricing: value }
-                        }));
-                        setUnsavedChanges(true);
-                      }}
-                    >
-                      <SelectTrigger className="h-8">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="free">Free</SelectItem>
-                        <SelectItem value="paid">Paid</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
 
-        {/* Right Panel - Content Editor */}
+        {/* Center Panel - Content Editor */}
         <div className="flex-1 overflow-hidden flex">
           <div className="flex-1 overflow-hidden">
             {currentView === 'edit' ? (
-            <div className="h-full overflow-y-auto p-6">
-              {selectedBlock ? (
-                // Edit selected block
-                (() => {
-                  let targetSection: LessonSection | undefined;
-                  let targetBlock: LessonBlock | undefined;
-                  
-                  for (const section of lessonContent.sections) {
-                    const block = section.blocks.find(b => b.id === selectedBlock);
-                    if (block) {
-                      targetSection = section;
-                      targetBlock = block;
-                      break;
+              <div className="h-full overflow-y-auto p-6">
+                {selectedBlock ? (
+                  // Edit selected block
+                  (() => {
+                    let targetSection: LessonSection | undefined;
+                    let targetBlock: LessonBlock | undefined;
+                    
+                    for (const section of lessonContent.sections) {
+                      const block = section.blocks.find(b => b.id === selectedBlock);
+                      if (block) {
+                        targetSection = section;
+                        targetBlock = block;
+                        break;
+                      }
                     }
-                  }
 
-                  return targetSection && targetBlock ? (
-                    <div className="max-w-3xl">
-                      <div className="mb-4">
-                        <div className="flex items-center space-x-2 text-sm text-gray-600 mb-2">
-                          <span>{targetSection.title}</span>
-                          <span>•</span>
-                          <span className="capitalize">{targetBlock.type} Block</span>
-                          {targetBlock.metadata?.aiGenerated && (
-                            <Badge variant="outline" className="text-purple-600 border-purple-600">
-                              <Sparkles className="h-3 w-3 mr-1" />
-                              AI Generated
-                            </Badge>
-                          )}
-                          {targetBlock.metadata?.imported && (
-                            <Badge variant="outline" className="text-green-600 border-green-600">
-                              <Upload className="h-3 w-3 mr-1" />
-                              Imported
-                            </Badge>
-                          )}
+                    return targetSection && targetBlock ? (
+                      <div className="max-w-3xl">
+                        <div className="mb-4">
+                          <div className="flex items-center space-x-2 text-sm text-gray-600 mb-2">
+                            <span>{targetSection.title}</span>
+                            <span>•</span>
+                            <span className="capitalize">{targetBlock.type} Block</span>
+                            {targetBlock.metadata?.aiGenerated && (
+                              <Badge variant="outline" className="text-purple-600 border-purple-600">
+                                <Sparkles className="h-3 w-3 mr-1" />
+                                AI Generated
+                              </Badge>
+                            )}
+                            {targetBlock.metadata?.imported && (
+                              <Badge variant="outline" className="text-green-600 border-green-600">
+                                <Upload className="h-3 w-3 mr-1" />
+                                Imported
+                              </Badge>
+                            )}
+                          </div>
+                          <h2 className="text-xl font-semibold">Edit {targetBlock.type} Block</h2>
                         </div>
-                        <h2 className="text-xl font-semibold">Edit {targetBlock.type} Block</h2>
-                      </div>
 
+                        <Card>
+                          <CardContent className="p-6">
+                            {renderBlockEditor(targetSection.id, targetBlock)}
+                          </CardContent>
+                        </Card>
+
+                        <div className="mt-6">
+                          <h3 className="font-medium mb-3">Preview</h3>
+                          <div className="border rounded-lg p-4 bg-white">
+                            {renderBlockPreview(targetBlock)}
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="text-center text-gray-500 mt-20">
+                        <BookOpen className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                        <h3 className="text-lg font-medium mb-2">No Block Selected</h3>
+                        <p>Select a block from the left panel to edit its content</p>
+                      </div>
+                    );
+                  })()
+                ) : (
+                  // Show lesson overview
+                  <div className="max-w-3xl">
+                    <div className="mb-6">
+                      <h2 className="text-xl font-semibold mb-2">Lesson Overview</h2>
+                      <p className="text-gray-600">
+                        Manage your lesson structure and content from the left panel. Select a block to edit it here.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                       <Card>
-                        <CardContent className="p-6">
-                          {renderBlockEditor(targetSection.id, targetBlock)}
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm flex items-center">
+                            <Clock className="h-4 w-4 mr-2" />
+                            Lesson Stats
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="pt-0">
+                          <div className="space-y-2 text-sm">
+                            <div className="flex justify-between">
+                              <span>Sections:</span>
+                              <span>{lessonContent.sections.length}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span>Total Blocks:</span>
+                              <span>{lessonContent.sections.reduce((sum, s) => sum + s.blocks.length, 0)}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span>Duration:</span>
+                              <span>{lessonContent.metadata.duration} min</span>
+                            </div>
+                          </div>
                         </CardContent>
                       </Card>
 
-                      <div className="mt-6">
-                        <h3 className="font-medium mb-3">Preview</h3>
-                        <div className="border rounded-lg p-4 bg-white">
-                          {renderBlockPreview(targetBlock)}
-                        </div>
+                      <Card>
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm flex items-center">
+                            <Target className="h-4 w-4 mr-2" />
+                            Quick Actions
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="pt-0 space-y-2">
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="w-full justify-start"
+                            onClick={() => setShowImportDialog(true)}
+                          >
+                            <Upload className="h-4 w-4 mr-2" />
+                            Import Content
+                          </Button>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="w-full justify-start"
+                            onClick={() => setShowAISidebar(true)}
+                          >
+                            <Wand2 className="h-4 w-4 mr-2" />
+                            AI Generate
+                          </Button>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="w-full justify-start"
+                            onClick={addSection}
+                          >
+                            <Plus className="h-4 w-4 mr-2" />
+                            Add Section
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              // Preview mode
+              <div className="h-full overflow-y-auto bg-white">
+                <div className="max-w-4xl mx-auto p-8">
+                  <div className="mb-8">
+                    <h1 className="text-3xl font-bold mb-4">{lessonContent.title}</h1>
+                    {lessonContent.metadata.description && (
+                      <p className="text-lg text-gray-600 mb-4">{lessonContent.metadata.description}</p>
+                    )}
+                    <div className="flex items-center space-x-4 text-sm text-gray-500">
+                      <div className="flex items-center">
+                        <Clock className="h-4 w-4 mr-1" />
+                        {lessonContent.metadata.duration} minutes
                       </div>
+                      <Badge variant="outline" className="capitalize">
+                        {lessonContent.metadata.difficulty}
+                      </Badge>
                     </div>
-                  ) : (
-                    <div className="text-center text-gray-500 mt-20">
-                      <BookOpen className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                      <h3 className="text-lg font-medium mb-2">No Block Selected</h3>
-                      <p>Select a block from the left panel to edit its content</p>
-                    </div>
-                  );
-                })()
-              ) : (
-                // Show lesson overview
-                <div className="max-w-3xl">
-                  <div className="mb-6">
-                    <h2 className="text-xl font-semibold mb-2">Lesson Overview</h2>
-                    <p className="text-gray-600">
-                      Manage your lesson structure and content from the left panel. Select a block to edit it here.
-                    </p>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                    <Card>
-                      <CardHeader className="pb-3">
-                        <CardTitle className="text-sm flex items-center">
-                          <Clock className="h-4 w-4 mr-2" />
-                          Lesson Stats
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="pt-0">
-                        <div className="space-y-2 text-sm">
-                          <div className="flex justify-between">
-                            <span>Sections:</span>
-                            <span>{lessonContent.sections.length}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span>Total Blocks:</span>
-                            <span>{lessonContent.sections.reduce((sum, s) => sum + s.blocks.length, 0)}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span>Duration:</span>
-                            <span>{lessonContent.metadata.duration} min</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span>Difficulty:</span>
-                            <Badge variant="outline" className="capitalize">
-                              {lessonContent.metadata.difficulty}
-                            </Badge>
+                  <div className="space-y-8">
+                    {lessonContent.sections.map((section, sectionIndex) => (
+                      <div key={section.id} className="space-y-6">
+                        <div className="border-l-4 border-blue-500 pl-4">
+                          <h2 className="text-2xl font-semibold">{section.title}</h2>
+                        </div>
+                        
+                        <div className="space-y-6">
+                          {section.blocks.map((block) => (
+                            <div key={block.id} className="space-y-2">
+                              {renderBlockPreview(block)}
+                            </div>
+                          ))}
+                        </div>
+                        
+                        {sectionIndex < lessonContent.sections.length - 1 && (
+                          <Separator className="my-8" />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Enhanced AI Generator Sidebar */}
+          {showAISidebar && (
+            <div className="w-80 bg-white border-l flex flex-col">
+              <div className="p-4 border-b">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-medium flex items-center">
+                    <Wand2 className="h-4 w-4 mr-2 text-purple-500" />
+                    AI Generator
+                  </h3>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6"
+                    onClick={() => setShowAISidebar(false)}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                {/* Generation Mode */}
+                <div>
+                  <Label className="text-sm font-medium">Generation Mode</Label>
+                  <Tabs value={aiGenerationMode} onValueChange={(value: any) => setAiGenerationMode(value)} className="w-full">
+                    <TabsList className="grid w-full grid-cols-3">
+                      <TabsTrigger value="prompt">Prompt</TabsTrigger>
+                      <TabsTrigger value="file">File</TabsTrigger>
+                      <TabsTrigger value="context">Context</TabsTrigger>
+                    </TabsList>
+                    
+                    <TabsContent value="prompt" className="space-y-3">
+                      <div>
+                        <Label className="text-xs">AI Operation</Label>
+                        <Select value={aiOperation} onValueChange={(value: any) => setAIOperation(value)}>
+                          <SelectTrigger className="h-8">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="outline">Lesson Outline</SelectItem>
+                            <SelectItem value="full-lesson">Full Lesson</SelectItem>
+                            <SelectItem value="generate">Custom Generate</SelectItem>
+                            <SelectItem value="flashify">Create Flashcards</SelectItem>
+                            <SelectItem value="quizify">Create Quiz</SelectItem>
+                            <SelectItem value="simplify">Simplify Content</SelectItem>
+                            <SelectItem value="enrich">Enrich Content</SelectItem>
+                            <SelectItem value="image-suggestions">Image Suggestions</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div>
+                        <Label className="text-xs">Prompt</Label>
+                        <Textarea
+                          value={aiPrompt}
+                          onChange={(e) => setAiPrompt(e.target.value)}
+                          placeholder="Describe what you want to generate..."
+                          className="h-20 text-sm"
+                        />
+                      </div>
+                    </TabsContent>
+
+                    <TabsContent value="file" className="space-y-3">
+                      <div className="text-center p-4 border-2 border-dashed border-gray-300 rounded-lg">
+                        <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+                        <p className="text-sm text-gray-600">Drop files here or click to upload</p>
+                        <p className="text-xs text-gray-500 mt-1">PDF, Word, TXT files supported</p>
+                      </div>
+                    </TabsContent>
+
+                    <TabsContent value="context" className="space-y-3">
+                      {selectedBlockForAI && (
+                        <div className="p-3 bg-purple-50 rounded-lg">
+                          <p className="text-sm text-purple-800 mb-2">Selected Block</p>
+                          <div className="flex items-center space-x-2">
+                            <FileText className="h-4 w-4" />
+                            <span className="text-sm font-medium">Block content selected</span>
                           </div>
                         </div>
-                      </CardContent>
-                    </Card>
+                      )}
+                      
+                      <div className="space-y-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="w-full justify-start"
+                          onClick={() => executeAIOperation('', 'summarize')}
+                          disabled={isGenerating}
+                        >
+                          <Brain className="h-4 w-4 mr-2" />
+                          Summarize
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="w-full justify-start"
+                          onClick={() => executeAIOperation('', 'quizify')}
+                          disabled={isGenerating}
+                        >
+                          <HelpCircle className="h-4 w-4 mr-2" />
+                          Turn into Quiz
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="w-full justify-start"
+                          onClick={() => executeAIOperation('', 'flashify')}
+                          disabled={isGenerating}
+                        >
+                          <Sparkles className="h-4 w-4 mr-2" />
+                          Make Flashcards
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="w-full justify-start"
+                          onClick={() => executeAIOperation('', 'simplify')}
+                          disabled={isGenerating}
+                        >
+                          <Lightbulb className="h-4 w-4 mr-2" />
+                          Simplify
+                        </Button>
+                      </div>
+                    </TabsContent>
+                  </Tabs>
+                </div>
 
-                    <Card>
-                      <CardHeader className="pb-3">
-                        <CardTitle className="text-sm flex items-center">
-                          <Target className="h-4 w-4 mr-2" />
-                          Quick Actions
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="pt-0 space-y-2">
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="w-full justify-start"
-                          onClick={() => setShowImportDialog(true)}
-                        >
-                          <Upload className="h-4 w-4 mr-2" />
-                          Import Content
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="w-full justify-start"
-                          onClick={() => setShowAIDialog(true)}
-                        >
-                          <Wand2 className="h-4 w-4 mr-2" />
-                          AI Generate
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="w-full justify-start"
-                          onClick={addSection}
-                        >
-                          <Plus className="h-4 w-4 mr-2" />
-                          Add Section
-                        </Button>
-                      </CardContent>
-                    </Card>
+                {/* AI Settings */}
+                <div className="space-y-3">
+                  <Label className="text-sm font-medium">Generation Settings</Label>
+                  
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <Label className="text-xs">Difficulty</Label>
+                      <Select 
+                        value={aiSettings.difficulty}
+                        onValueChange={(value: any) => setAiSettings(prev => ({ ...prev, difficulty: value }))}
+                      >
+                        <SelectTrigger className="h-8">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="beginner">Beginner</SelectItem>
+                          <SelectItem value="intermediate">Intermediate</SelectItem>
+                          <SelectItem value="expert">Expert</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div>
+                      <Label className="text-xs">Tone</Label>
+                      <Select 
+                        value={aiSettings.tone}
+                        onValueChange={(value: any) => setAiSettings(prev => ({ ...prev, tone: value }))}
+                      >
+                        <SelectTrigger className="h-8">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="formal">Formal</SelectItem>
+                          <SelectItem value="conversational">Conversational</SelectItem>
+                          <SelectItem value="playful">Playful</SelectItem>
+                          <SelectItem value="academic">Academic</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
 
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-sm">Lesson Description</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <Textarea
-                        value={lessonContent.metadata.description || ''}
-                        onChange={(e) => {
-                          setLessonContent(prev => ({
-                            ...prev,
-                            metadata: { ...prev.metadata, description: e.target.value }
-                          }));
-                          setUnsavedChanges(true);
-                        }}
-                        placeholder="Enter a description for this lesson..."
-                        rows={4}
+                  <div>
+                    <Label className="text-xs">Content Length</Label>
+                    <Select 
+                      value={aiSettings.length}
+                      onValueChange={(value: any) => setAiSettings(prev => ({ ...prev, length: value }))}
+                    >
+                      <SelectTrigger className="h-8">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="short">Short</SelectItem>
+                        <SelectItem value="medium">Medium</SelectItem>
+                        <SelectItem value="in-depth">In-depth</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs">Include Definitions</Label>
+                      <Switch 
+                        checked={aiSettings.includeDefinitions}
+                        onCheckedChange={(checked) => setAiSettings(prev => ({ ...prev, includeDefinitions: checked }))}
                       />
-                    </CardContent>
-                  </Card>
-                </div>
-              )}
-            </div>
-          ) : (
-            // Preview mode
-            <div className="h-full overflow-y-auto bg-white">
-              <div className="max-w-4xl mx-auto p-8">
-                <div className="mb-8">
-                  <h1 className="text-3xl font-bold mb-4">{lessonContent.title}</h1>
-                  {lessonContent.metadata.description && (
-                    <p className="text-lg text-gray-600 mb-4">{lessonContent.metadata.description}</p>
-                  )}
-                  <div className="flex items-center space-x-4 text-sm text-gray-500">
-                    <div className="flex items-center">
-                      <Clock className="h-4 w-4 mr-1" />
-                      {lessonContent.metadata.duration} minutes
                     </div>
-                    <Badge variant="outline" className="capitalize">
-                      {lessonContent.metadata.difficulty}
-                    </Badge>
-                    <div className="flex items-center">
-                      {lessonContent.metadata.visibility === 'private' ? (
-                        <Lock className="h-4 w-4 mr-1" />
-                      ) : (
-                        <Globe className="h-4 w-4 mr-1" />
-                      )}
-                      {lessonContent.metadata.visibility}
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs">Kid-Friendly Language</Label>
+                      <Switch 
+                        checked={aiSettings.kidFriendly}
+                        onCheckedChange={(checked) => setAiSettings(prev => ({ ...prev, kidFriendly: checked }))}
+                      />
                     </div>
                   </div>
                 </div>
 
-                <div className="space-y-8">
-                  {lessonContent.sections.map((section, sectionIndex) => (
-                    <div key={section.id} className="space-y-6">
-                      <div className="border-l-4 border-blue-500 pl-4">
-                        <h2 className="text-2xl font-semibold">{section.title}</h2>
-                      </div>
-                      
-                      <div className="space-y-6">
-                        {section.blocks.map((block, blockIndex) => (
-                          <div key={block.id} className="space-y-2">
-                            {renderBlockPreview(block)}
-                          </div>
-                        ))}
-                      </div>
-                      
-                      {sectionIndex < lessonContent.sections.length - 1 && (
-                        <Separator className="my-8" />
-                      )}
-                    </div>
-                  ))}
+                {/* Target Section */}
+                <div>
+                  <Label className="text-xs">Target Section</Label>
+                  <Select value={targetSectionId || 'new-section'} onValueChange={(value) => setTargetSectionId(value === 'new-section' ? null : value)}>
+                    <SelectTrigger className="h-8">
+                      <SelectValue placeholder="Add to new section" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="new-section">Create New Section</SelectItem>
+                      {lessonContent.sections.map(section => (
+                        <SelectItem key={section.id} value={section.id}>
+                          {section.title}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
+
+                {/* Generate Button */}
+                <Button
+                  onClick={() => executeAIOperation()}
+                  className="w-full bg-purple-600 hover:bg-purple-700"
+                  disabled={isGenerating || (aiGenerationMode === 'prompt' && !aiPrompt.trim())}
+                >
+                  {isGenerating ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Zap className="h-4 w-4 mr-2" />
+                      Generate Content
+                    </>
+                  )}
+                </Button>
               </div>
             </div>
           )}
-          </div>
         </div>
       </div>
     </div>
