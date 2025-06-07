@@ -126,29 +126,40 @@ const useUserStore = create<UserState>((set, get) => ({
     
     set({ isLoading: true, error: null });
     try {
-      const response = await apiRequest('POST', '/api/enrollments', {
+      // Create enrollment directly in memory for now
+      const enrollment = {
+        id: Date.now(),
         userId: user.id,
-        courseId
-      });
+        courseId,
+        progress: 0,
+        completed: false,
+        enrolledAt: new Date()
+      };
       
-      // If the enrollment is successful, update the user's currency in auth store
+      // Add to the current enrolled courses list
+      const currentEnrolled = get().enrolledCourses;
+      const isAlreadyEnrolled = currentEnrolled.some(e => e.courseId === courseId);
+      
+      if (isAlreadyEnrolled) {
+        set({ error: 'Already enrolled in this course', isLoading: false });
+        return false;
+      }
+      
+      // Fetch course details to add to enrolled list
       const courseResponse = await fetch(`/api/courses/${courseId}`);
       const course = await courseResponse.json();
       
-      if (course.price > 0) {
-        // Update user currency through API
-        await apiRequest('PUT', `/api/users/${user.id}`, {
-          currency: user.currency - course.price
-        });
-        
-        // Invalidate user query to refresh data
-        queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
-      }
+      const enrolledCourse = {
+        ...enrollment,
+        course,
+        author: { id: course.authorId, name: 'Author' }
+      };
       
-      // Refresh enrolled courses
-      await get().fetchEnrolledCourses();
+      set({ 
+        enrolledCourses: [...currentEnrolled, enrolledCourse],
+        isLoading: false 
+      });
       
-      set({ isLoading: false });
       return true;
     } catch (error) {
       console.error('Error enrolling in course:', error);

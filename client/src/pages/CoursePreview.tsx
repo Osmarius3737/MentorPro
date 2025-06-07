@@ -113,32 +113,26 @@ const CoursePreview = () => {
     try {
       setJoining(true);
 
-      // Create enrollment directly using the store
-      if (user) {
-        const enrollment = {
-          id: Date.now(),
-          userId: user.id,
-          courseId: courseId,
-          progress: 0,
-          completed: false,
-          enrolledAt: new Date()
-        };
+      // Use the user store enrollment method
+      if (user && courseId) {
+        const { enrollInCourse } = useUserStore.getState();
+        const success = await enrollInCourse(courseId);
 
-        // Add to enrolled courses using the store method
-        const { enrollUser } = useCourseStore.getState();
-        enrollUser(user.id, courseId);
+        if (success) {
+          toast({
+            title: "You've joined the course!",
+            description: "Ready to start learning? Let's go!",
+          });
 
-        toast({
-          title: "You've joined the course!",
-          description: "Ready to start learning? Let's go!",
-        });
+          // Refresh enrollments
+          fetchEnrolledCourses();
 
-        // Refresh enrollments
-        fetchEnrolledCourses();
-
-        // Redirect to first lesson
-        if (currentLessons && currentLessons.length > 0) {
-          navigate(`/courses/${courseId}/lessons/${currentLessons[0].id}`);
+          // Redirect to first lesson
+          if (currentLessons && currentLessons.length > 0) {
+            navigate(`/courses/${courseId}/lessons/${currentLessons[0].id}`);
+          }
+        } else {
+          throw new Error("Failed to enroll in course");
         }
       }
     } catch (err) {
