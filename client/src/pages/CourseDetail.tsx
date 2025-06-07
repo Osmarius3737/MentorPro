@@ -336,20 +336,30 @@ const CourseDetail = () => {
                   </div>
                 ) : (
                   <>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6 justify-items-center">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-8 justify-items-center py-4">
                       {currentLessons.map((lesson, index) => {
                         const status = index === 0 ? 'inProgress' : index < Math.floor(currentLessons.length * 0.3) ? 'completed' : 'locked';
                         return (
                           <div key={lesson.id} className="flex flex-col items-center space-y-3 group">
                             <div className="relative">
+                              {/* Outer ring for visual depth */}
+                              <div className={`absolute inset-0 w-20 h-20 rounded-full border-4 ${
+                                status === 'locked' 
+                                  ? 'border-gray-200' 
+                                  : status === 'inProgress'
+                                  ? 'border-blue-200'
+                                  : 'border-green-200'
+                              }`}></div>
+                              
+                              {/* Main lesson circle */}
                               <button
-                                className={`relative w-20 h-20 rounded-full flex items-center justify-center font-bold text-lg transform transition-all duration-300 ring-4 ring-offset-2 ${
+                                className={`relative w-16 h-16 top-0.5 left-0.5 rounded-full flex items-center justify-center font-bold text-xl transform transition-all duration-200 border-b-4 ${
                                   status === 'locked' 
-                                    ? 'bg-gradient-to-br from-gray-200 to-gray-300 text-gray-500 cursor-not-allowed ring-gray-200 shadow-md'
+                                    ? 'bg-gray-300 text-gray-500 border-gray-400 cursor-not-allowed shadow-sm'
                                     : status === 'inProgress'
-                                    ? 'bg-gradient-to-br from-blue-400 to-blue-600 text-white ring-blue-300 shadow-xl hover:shadow-2xl hover:scale-110 hover:ring-blue-400 active:scale-95 cursor-pointer animate-pulse'
-                                    : 'bg-gradient-to-br from-emerald-400 to-emerald-600 text-white ring-emerald-300 shadow-xl hover:shadow-2xl hover:scale-110 hover:ring-emerald-400 active:scale-95 cursor-pointer'
-                                } group-hover:ring-offset-4`}
+                                    ? 'bg-blue-500 text-white border-blue-700 shadow-lg hover:bg-blue-600 hover:scale-105 active:scale-95 cursor-pointer'
+                                    : 'bg-green-500 text-white border-green-700 shadow-lg hover:bg-green-600 hover:scale-105 active:scale-95 cursor-pointer'
+                                }`}
                                 onClick={() => {
                                   if (status !== 'locked' && (isEnrolled || index === 0)) {
                                     window.location.href = `/courses/${courseId}/lessons/${lesson.id}`;
@@ -358,22 +368,33 @@ const CourseDetail = () => {
                                 disabled={status === 'locked' && !isEnrolled && index !== 0}
                                 aria-label={`Lesson ${index + 1} - ${status}`}
                               >
-                                {status === 'completed' && (
-                                  <div className="absolute inset-0 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 opacity-20 animate-ping"></div>
+                                {status === 'completed' ? (
+                                  <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                  </svg>
+                                ) : (
+                                  <span className="relative z-10">{index + 1}</span>
                                 )}
-                                <span className="relative z-10">{index + 1}</span>
                               </button>
+                              
+                              {/* Progress indicator for current lesson */}
                               {status === 'inProgress' && (
-                                <div className="absolute -top-1 -right-1 w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center shadow-lg">
-                                  <div className="w-2 h-2 bg-yellow-600 rounded-full animate-pulse"></div>
+                                <div className="absolute -top-1 -right-1 w-5 h-5 bg-orange-400 rounded-full border-2 border-white shadow-md">
+                                  <div className="w-full h-full bg-orange-500 rounded-full"></div>
                                 </div>
                               )}
                             </div>
+                            
                             <div className="text-center">
-                              <span className="text-sm font-medium text-gray-800 block max-w-24 truncate">
+                              <span className="text-sm font-medium text-gray-800 block max-w-20 truncate">
                                 {lesson.title}
                               </span>
-                              <span className="text-xs text-gray-500 capitalize">{status.replace('inProgress', 'in progress')}</span>
+                              <span className={`text-xs font-medium ${
+                                status === 'locked' ? 'text-gray-400' : 
+                                status === 'inProgress' ? 'text-blue-600' : 'text-green-600'
+                              }`}>
+                                {status === 'locked' ? 'Locked' : status === 'inProgress' ? 'Current' : 'Complete'}
+                              </span>
                             </div>
                           </div>
                         );
