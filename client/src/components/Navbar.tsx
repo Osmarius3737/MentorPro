@@ -13,7 +13,6 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/components/AuthProvider';
 import GlobalSearch from '@/components/GlobalSearch';
-import { BuddyTooltip, SparkTooltip, WisdomTooltip, RocketTooltip } from '@/components/MascotTooltip';
 import { 
   User,
   Menu,
@@ -103,36 +102,30 @@ const Navbar = () => {
           </div>
 
           <div className="hidden sm:ml-6 sm:flex sm:items-center space-x-4">
-            <WisdomTooltip content="Search through thousands of courses and find exactly what you need to learn!">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setIsSearchOpen(true)}
-                className="hidden md:flex items-center gap-2 text-muted-foreground hover:text-foreground"
-              >
-                <Search className="h-4 w-4" />
-                <span>Search...</span>
-                <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
-                  <Command className="h-2.5 w-2.5 mr-1" />
-                  K
-                </Badge>
-              </Button>
-            </WisdomTooltip>
+             <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsSearchOpen(true)}
+              className="hidden md:flex items-center gap-2 text-muted-foreground hover:text-foreground"
+            >
+              <Search className="h-4 w-4" />
+              <span>Search...</span>
+              <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
+                <Command className="h-2.5 w-2.5 mr-1" />
+                K
+              </Badge>
+            </Button>
             {isAuthenticated ? (
               <>
-                <SparkTooltip content="Stay updated with notifications about your courses and achievements!">
-                  <button className="rounded-full p-2 text-foreground/70 hover:bg-secondary hover:text-foreground transition-colors duration-200">
-                    <Bell className="w-5 h-5" />
-                  </button>
-                </SparkTooltip>
-                <RocketTooltip content="Your learning currency! Earn more by completing courses and challenges.">
-                  <div className="flex items-center px-3 py-1.5 rounded-full bg-secondary/50">
-                    <span className="flex items-center text-sm font-medium text-foreground/90">
-                      <Star className="text-accent w-4 h-4 mr-1.5" />
-                      <span>{user?.currency || 0}</span>
-                    </span>
-                  </div>
-                </RocketTooltip>
+                <button className="rounded-full p-2 text-foreground/70 hover:bg-secondary hover:text-foreground transition-colors duration-200">
+                  <Bell className="w-5 h-5" />
+                </button>
+                <div className="flex items-center px-3 py-1.5 rounded-full bg-secondary/50">
+                  <span className="flex items-center text-sm font-medium text-foreground/90">
+                    <Star className="text-accent w-4 h-4 mr-1.5" />
+                    <span>{user?.currency || 0}</span>
+                  </span>
+                </div>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="relative h-9 w-9 rounded-full p-0 overflow-hidden border-2 border-transparent hover:border-primary/20 transition-all duration-200">

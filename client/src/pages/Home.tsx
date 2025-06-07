@@ -6,7 +6,6 @@ import { Badge } from '@/components/ui/badge';
 import CategoryCard from '@/components/CategoryCard';
 import CourseCard from '@/components/CourseCard';
 import useCourseStore from '@/store/useCourseStore';
-import { SparkTooltip, WisdomTooltip, RocketTooltip, CrystalTooltip } from '@/components/MascotTooltip';
 import { 
   TrendingUp, 
   Sparkles, 
@@ -80,62 +79,35 @@ const Home = () => {
 
               <div className="flex flex-wrap gap-3 pt-2">
                 {/* Trending hashtags - TikTok style */}
-                {trendingHashtags.slice(0, 5).map((tag, index) => (
-                  <SparkTooltip 
+                {trendingHashtags.slice(0, 5).map(tag => (
+                  <Badge 
                     key={tag}
-                    content={`Explore trending ${tag} courses and join the learning community!`}
+                    variant="outline" 
+                    className="bg-white/10 hover:bg-white/20 border-none text-white px-3 py-1 text-sm rounded-full transition-all cursor-pointer backdrop-blur-sm"
                   >
-                    <Badge 
-                      variant="outline" 
-                      className="bg-white/10 hover:bg-white/20 border-none text-white px-3 py-1 text-sm rounded-full transition-all cursor-pointer backdrop-blur-sm"
-                    >
-                      <Hash className="h-3.5 w-3.5 mr-1" />
-                      {tag}
-                    </Badge>
-                  </SparkTooltip>
+                    <Hash className="h-3.5 w-3.5 mr-1" />
+                    {tag}
+                  </Badge>
                 ))}
-              </div>
-
-              {/* Mascot Demo Section */}
-              <div className="pt-6 flex flex-wrap gap-3">
-                <SparkTooltip content="Hi! I'm Spark ✨ - I love helping with exciting discoveries!">
-                  <Button variant="secondary" className="bg-white/20 hover:bg-white/30 text-white border-white/30">
-                    Hover for Spark
-                  </Button>
-                </SparkTooltip>
-                <WisdomTooltip content="Greetings! I'm Wisdom 🦉 - I guide you to knowledge and understanding.">
-                  <Button variant="secondary" className="bg-white/20 hover:bg-white/30 text-white border-white/30">
-                    Hover for Wisdom
-                  </Button>
-                </WisdomTooltip>
-                <RocketTooltip content="Hey there! I'm Rocket 🚀 - Let's blast off to new achievements!">
-                  <Button variant="secondary" className="bg-white/20 hover:bg-white/30 text-white border-white/30">
-                    Hover for Rocket
-                  </Button>
-                </RocketTooltip>
               </div>
 
               {/* Search with modern styling */}
               <div className="pt-4 max-w-md">
-                <CrystalTooltip content="Search through thousands of courses to find your perfect learning path!">
-                  <div className="relative flex items-center">
-                    <div className="absolute left-3 text-white/50">
-                      <Search className="h-5 w-5" />
-                    </div>
-                    <Input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search courses, topics, skills..."
-                      className="w-full bg-white/10 border-none pl-10 pr-16 py-6 text-white placeholder:text-white/50 focus:ring-2 focus:ring-white/30 rounded-full"
-                    />
-                    <RocketTooltip content="Launch your search and discover amazing learning opportunities!">
-                      <Button className="absolute right-1.5 bg-white/90 hover:bg-white transition-opacity text-indigo-500 rounded-full px-4 py-5">
-                        <Zap className="h-5 w-5" />
-                      </Button>
-                    </RocketTooltip>
+                <div className="relative flex items-center">
+                  <div className="absolute left-3 text-white/50">
+                    <Search className="h-5 w-5" />
                   </div>
-                </CrystalTooltip>
+                  <Input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search courses, topics, skills..."
+                    className="w-full bg-white/10 border-none pl-10 pr-16 py-6 text-white placeholder:text-white/50 focus:ring-2 focus:ring-white/30 rounded-full"
+                  />
+                  <Button className="absolute right-1.5 bg-white/90 hover:bg-white transition-opacity text-indigo-500 rounded-full px-4 py-5">
+                    <Zap className="h-5 w-5" />
+                  </Button>
+                </div>
               </div>
 
               {/* Stats with modern styling */}
@@ -189,12 +161,10 @@ const Home = () => {
                       </div>
                     </div>
 
-                    <RocketTooltip content="Begin your learning journey with thousands of expert-created courses!">
-                      <Button className="w-full bg-white hover:bg-white/90 text-purple-800 font-medium py-6 rounded-xl flex items-center justify-center">
-                        Get Started
-                        <MoveRight className="ml-2 h-5 w-5" />
-                      </Button>
-                    </RocketTooltip>
+                    <Button className="w-full bg-white hover:bg-white/90 text-purple-800 font-medium py-6 rounded-xl flex items-center justify-center">
+                      Get Started
+                      <MoveRight className="ml-2 h-5 w-5" />
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -217,12 +187,10 @@ const Home = () => {
             </p>
           </div>
 
-          <WisdomTooltip content="Discover all learning categories and find your passion!">
-            <Link href="/explore" className="mt-4 md:mt-0 group flex items-center text-base font-medium px-4 py-2 rounded-full bg-indigo-500/90 text-white hover:bg-indigo-600 transition-all">
-              See all categories
-              <MoveRight className="ml-2 h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
-            </Link>
-          </WisdomTooltip>
+          <Link href="/explore" className="mt-4 md:mt-0 group flex items-center text-base font-medium px-4 py-2 rounded-full bg-indigo-500/90 text-white hover:bg-indigo-600 transition-all">
+            See all categories
+            <MoveRight className="ml-2 h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+          </Link>
         </div>
 
         {/* Scrollable category row - TikTok/IG style */}

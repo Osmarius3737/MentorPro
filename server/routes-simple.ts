@@ -231,55 +231,39 @@ export async function registerSimpleRoutes(app: Express) {
   // Chat Companion API routes
   apiRouter.post("/chat/message", async (req: Request, res: Response) => {
     try {
-      const { openaiService } = await import("./openai-service");
-      const { message, context } = req.body;
-      
-      if (!message) {
-        return res.status(400).json({ error: 'Message is required' });
-      }
-
-      const response = await openaiService.generateChatResponse(message, context || {}, context?.personalityType);
-      res.json({ response });
+      const { handleChatMessage } = await import("./chat-companion");
+      await handleChatMessage(req, res);
     } catch (error) {
       console.error('Chat message error:', error);
       res.status(500).json({ 
         error: 'Failed to process chat message', 
-        message: 'Unable to generate response. Please try again.'
+        message: error.message 
       });
     }
   });
 
   apiRouter.get("/chat/personalities", async (req: Request, res: Response) => {
     try {
-      const { openaiService } = await import("./openai-service");
-      const personalities = openaiService.getPersonalities();
-      res.json({ personalities });
+      const { getChatPersonalities } = await import("./chat-companion");
+      await getChatPersonalities(req, res);
     } catch (error) {
       console.error('Get personalities error:', error);
       res.status(500).json({ 
         error: 'Failed to get personalities', 
-        message: 'Unable to load chat personalities.'
+        message: error.message 
       });
     }
   });
 
-  apiRouter.get("/chat/suggestions", async (req: Request, res: Response) => {
+  apiRouter.get("/chat/history", async (req: Request, res: Response) => {
     try {
-      const { openaiService } = await import("./openai-service");
-      const { courseId, lessonId } = req.query;
-      
-      const context = {
-        courseId: courseId ? parseInt(courseId as string) : undefined,
-        lessonId: lessonId ? parseInt(lessonId as string) : undefined
-      };
-      
-      const suggestions = await openaiService.generateContentSuggestions(context);
-      res.json({ suggestions });
+      const { getChatHistory } = await import("./chat-companion");
+      await getChatHistory(req, res);
     } catch (error) {
-      console.error('Get suggestions error:', error);
+      console.error('Get chat history error:', error);
       res.status(500).json({ 
-        error: 'Failed to get suggestions', 
-        message: 'Unable to load suggestions.'
+        error: 'Failed to get chat history', 
+        message: error.message 
       });
     }
   });

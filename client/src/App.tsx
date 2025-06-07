@@ -8,8 +8,6 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import { AuthProvider } from "@/components/AuthProvider";
 import { ThemeProvider } from "@/components/themes/ThemeContext";
 import ErrorBoundary from "@/components/ErrorBoundary";
-import { GlobalChatWidget } from "@/components/GlobalChatWidget";
-import { FloatingMascot } from "@/components/MascotTooltip";
 import Home from "@/pages/Home";
 import CourseDiscovery from "@/pages/CourseDiscovery";
 import CourseDetail from "@/pages/CourseDetail";
@@ -145,12 +143,6 @@ function App() {
               <Route component={NotFound} />
             </Switch>
           </Layout>
-          
-          {/* Global Chat Widget - Available on all pages */}
-          <GlobalChatWidget />
-          
-          {/* Floating Mascot Helper */}
-          <FloatingMascot />
         </TooltipProvider>
         </ThemeProvider>
       </AuthProvider>

@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import LessonContent from '@/components/LessonContent';
-import { ChatWidget } from '@/components/ChatWidget';
+import { TestChatButton } from '@/components/TestChatButton';
 import useCourseStore from '@/store/useCourseStore';
 import useUserStore from '@/store/useUserStore';
 import { useAuth } from '@/components/AuthProvider';
@@ -54,109 +54,6 @@ const LessonView = () => {
   const [liked, setLiked] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
-
-  // Chat functionality
-  const sendChatMessage = async (message: string) => {
-    const messagesContainer = document.getElementById('chat-messages');
-    if (!messagesContainer) return;
-
-    // Add user message
-    const userMessageDiv = document.createElement('div');
-    userMessageDiv.className = 'flex justify-end';
-    userMessageDiv.innerHTML = `
-      <div class="bg-blue-600 text-white rounded-lg px-3 py-2 max-w-[80%]">
-        <div class="flex items-start space-x-2">
-          <div>
-            <p class="text-sm">${message}</p>
-            <p class="text-xs text-blue-200 mt-1">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
-          </div>
-          <span class="text-lg">👤</span>
-        </div>
-      </div>
-    `;
-    messagesContainer.appendChild(userMessageDiv);
-
-    // Add loading indicator
-    const loadingDiv = document.createElement('div');
-    loadingDiv.className = 'flex justify-start';
-    loadingDiv.id = 'loading-message';
-    loadingDiv.innerHTML = `
-      <div class="bg-gray-100 rounded-lg px-3 py-2 max-w-[80%]">
-        <div class="flex items-start space-x-2">
-          <span class="text-lg">🧠</span>
-          <div class="flex space-x-1">
-            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
-            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
-          </div>
-        </div>
-      </div>
-    `;
-    messagesContainer.appendChild(loadingDiv);
-    messagesContainer.scrollTop = messagesContainer.scrollHeight;
-
-    try {
-      const response = await fetch('/api/chat/message', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          message,
-          context: {
-            courseId: Number(courseId),
-            lessonId: Number(lessonId)
-          }
-        }),
-      });
-
-      const data = await response.json();
-      
-      // Remove loading indicator
-      const loading = document.getElementById('loading-message');
-      if (loading) loading.remove();
-
-      // Add AI response
-      const aiMessageDiv = document.createElement('div');
-      aiMessageDiv.className = 'flex justify-start';
-      aiMessageDiv.innerHTML = `
-        <div class="bg-gray-100 rounded-lg px-3 py-2 max-w-[80%]">
-          <div class="flex items-start space-x-2">
-            <span class="text-lg">🧠</span>
-            <div>
-              <p class="text-sm">${data.response || 'Sorry, I encountered an error. Please try again.'}</p>
-              <p class="text-xs text-gray-500 mt-1">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
-            </div>
-          </div>
-        </div>
-      `;
-      messagesContainer.appendChild(aiMessageDiv);
-      messagesContainer.scrollTop = messagesContainer.scrollHeight;
-    } catch (error) {
-      console.error('Chat error:', error);
-      
-      // Remove loading indicator
-      const loading = document.getElementById('loading-message');
-      if (loading) loading.remove();
-
-      // Add error message
-      const errorDiv = document.createElement('div');
-      errorDiv.className = 'flex justify-start';
-      errorDiv.innerHTML = `
-        <div class="bg-red-100 border border-red-300 rounded-lg px-3 py-2 max-w-[80%]">
-          <div class="flex items-start space-x-2">
-            <span class="text-lg">❌</span>
-            <div>
-              <p class="text-sm text-red-700">Sorry, I'm having trouble connecting right now. Please try again.</p>
-              <p class="text-xs text-red-500 mt-1">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
-            </div>
-          </div>
-        </div>
-      `;
-      messagesContainer.appendChild(errorDiv);
-      messagesContainer.scrollTop = messagesContainer.scrollHeight;
-    }
-  };
 
   const { 
     currentCourse, 
@@ -923,92 +820,62 @@ const LessonView = () => {
         </>
       )}
 
-      {/* Interactive Chat System */}
-      <div className="fixed bottom-6 right-6 z-50">
-        <button
-          onClick={() => {
-            const chatPanel = document.getElementById('chat-panel');
-            if (chatPanel) {
-              chatPanel.style.display = chatPanel.style.display === 'none' ? 'block' : 'none';
-            }
-          }}
-          className="w-16 h-16 bg-blue-600 hover:bg-blue-700 rounded-full shadow-lg flex items-center justify-center text-white transition-all duration-200 hover:scale-105"
-        >
-          <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-          </svg>
-          <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
-        </button>
+      {/* Direct Chat Button Implementation */}
+      <div 
+        className="fixed bottom-6 right-6 w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center cursor-pointer shadow-2xl z-[9999] border-2 border-white hover:bg-blue-700 transition-all"
+        onClick={() => {
+          const chatDiv = document.getElementById('chat-interface');
+          if (chatDiv) {
+            chatDiv.style.display = chatDiv.style.display === 'none' ? 'block' : 'none';
+          }
+        }}
+      >
+        <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+        </svg>
+        <div className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full animate-pulse"></div>
+      </div>
 
-        <div
-          id="chat-panel"
-          className="absolute bottom-20 right-0 w-96 h-[500px] bg-white rounded-lg shadow-2xl border border-gray-200 flex flex-col"
-          style={{ display: 'none' }}
-        >
-          <div className="flex items-center justify-between p-4 bg-blue-600 text-white rounded-t-lg">
-            <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
-                🧠
-              </div>
-              <h3 className="font-semibold">Dr. Lyra - AI Tutor</h3>
-            </div>
-            <button
-              onClick={() => {
-                const chatPanel = document.getElementById('chat-panel');
-                if (chatPanel) chatPanel.style.display = 'none';
-              }}
-              className="text-white hover:text-gray-200"
-            >
-              ✕
-            </button>
-          </div>
-
-          <div id="chat-messages" className="flex-1 overflow-y-auto p-4 space-y-4">
-            <div className="flex justify-start">
-              <div className="bg-gray-100 rounded-lg px-3 py-2 max-w-[80%]">
-                <div className="flex items-start space-x-2">
-                  <span className="text-lg">🧠</span>
-                  <div>
-                    <p className="text-sm">Hi! I'm Dr. Lyra, your AI learning assistant. I'm here to help you understand this lesson better. Feel free to ask me any questions!</p>
-                    <p className="text-xs text-gray-500 mt-1">Just now</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-4 border-t border-gray-200">
-            <div className="flex space-x-2">
-              <input
-                id="chat-input"
-                type="text"
-                placeholder="Ask me anything about this lesson..."
-                className="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                onKeyPress={(e) => {
-                  if (e.key === 'Enter') {
-                    const input = e.target as HTMLInputElement;
-                    if (input.value.trim()) {
-                      sendChatMessage(input.value);
-                      input.value = '';
-                    }
-                  }
-                }}
-              />
-              <button
-                onClick={() => {
-                  const input = document.getElementById('chat-input') as HTMLInputElement;
-                  if (input.value.trim()) {
-                    sendChatMessage(input.value);
-                    input.value = '';
-                  }
-                }}
-                className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-4 py-2 transition-colors"
-              >
-                Send
-              </button>
-            </div>
+      {/* Direct Chat Interface */}
+      <div 
+        id="chat-interface"
+        className="fixed bottom-24 right-6 w-96 h-96 bg-white rounded-lg shadow-xl border border-gray-200 z-[9998] flex flex-col"
+        style={{ display: 'none' }}
+      >
+        <div className="p-4 bg-blue-600 text-white rounded-t-lg">
+          <h3 className="font-semibold">AI Chat Companion</h3>
+        </div>
+        <div className="flex-1 p-4 overflow-y-auto">
+          <div className="text-gray-500 text-center mt-8">
+            <svg className="mx-auto h-8 w-8 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+            <p>Chat companion is ready!</p>
+            <p className="text-sm mt-2">Click to start chatting with your AI tutor.</p>
           </div>
         </div>
+        <div className="p-4 border-t">
+          <div className="flex gap-2">
+            <input 
+              type="text" 
+              placeholder="Type your message..." 
+              className="flex-1 px-3 py-2 border rounded"
+            />
+            <button className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+              Send
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      {/* Additional debug button */}
+      <div className="fixed bottom-20 right-20 bg-red-500 text-white p-4 rounded z-[10000] font-bold">
+        CHAT DEBUG
+      </div>
+      
+      {/* Debug info */}
+      <div className="fixed top-4 left-4 bg-red-500 text-white p-2 rounded z-50 text-xs">
+        Course: {courseId || 'null'}, Lesson: {lessonId || 'null'}
       </div>
     </div>
   );
