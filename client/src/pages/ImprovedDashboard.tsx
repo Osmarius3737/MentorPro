@@ -31,15 +31,15 @@ const ImprovedDashboard = () => {
   const { user, isAuthenticated } = useAuth();
   const [selectedCourseForNotes, setSelectedCourseForNotes] = useState<number | null>(null);
 
-  // Fetch real data using React Query
+  // Fetch real data using React Query with proper API endpoints
   const { data: enrolledCourses = [], isLoading: enrollmentsLoading } = useQuery({
-    queryKey: ['/api/users', user?.id, 'enrollments'],
-    enabled: !!user?.id,
+    queryKey: [`/api/users/${user?.id}/enrollments`],
+    enabled: !!user?.id && isAuthenticated,
   });
 
   const { data: createdCourses = [], isLoading: createdCoursesLoading } = useQuery({
-    queryKey: ['/api/courses/author', user?.id],
-    enabled: !!user?.id,
+    queryKey: [`/api/courses/author/${user?.id}`],
+    enabled: !!user?.id && isAuthenticated,
   });
 
   const { data: allCourses = [], isLoading: allCoursesLoading } = useQuery({
@@ -81,32 +81,37 @@ const ImprovedDashboard = () => {
     );
   }
 
-  // Calculate real statistics
+  // Calculate real statistics with safe data handling
+  const safeEnrolledCourses = Array.isArray(enrolledCourses) ? enrolledCourses : [];
+  const safeCreatedCourses = Array.isArray(createdCourses) ? createdCourses : [];
+  const safeAllCourses = Array.isArray(allCourses) ? allCourses : [];
+  const safeCategories = Array.isArray(categories) ? categories : [];
+
   const stats = {
-    coursesCompleted: enrolledCourses.filter((e: any) => e.completed).length,
-    hoursSpent: enrolledCourses.reduce((total: number, e: any) => total + (e.progress || 0) * 0.1, 0),
-    enrolledCount: enrolledCourses.length,
-    createdCount: createdCourses.length,
-    totalPoints: user.currency || 0,
+    coursesCompleted: safeEnrolledCourses.filter((e: any) => e.completed).length,
+    hoursSpent: safeEnrolledCourses.reduce((total: number, e: any) => total + (e.progress || 0) * 0.1, 0),
+    enrolledCount: safeEnrolledCourses.length,
+    createdCount: safeCreatedCourses.length,
+    totalPoints: user?.currency || 0,
   };
 
   // Get recommendations from courses not enrolled in
-  const enrolledIds = enrolledCourses.map((e: any) => e.courseId);
-  const recommendations = allCourses
+  const enrolledIds = safeEnrolledCourses.map((e: any) => e.courseId);
+  const recommendations = safeAllCourses
     .filter((c: any) => !enrolledIds.includes(c.id) && c.published)
     .slice(0, 3);
 
   // Calculate subject distribution
-  const subjectDistribution = categories
+  const subjectDistribution = safeCategories
     .map((category: any) => ({
       name: category.name,
-      value: enrolledCourses.filter((e: any) => e.course?.categoryId === category.id).length,
+      value: safeEnrolledCourses.filter((e: any) => e.course?.categoryId === category.id).length,
       color: `hsl(${Math.random() * 360}, 70%, 50%)`
     }))
     .filter((item: any) => item.value > 0);
 
   // Generate recent activity from enrollments
-  const recentActivity = enrolledCourses.slice(0, 4).map((enrollment: any, index: number) => ({
+  const recentActivity = safeEnrolledCourses.slice(0, 4).map((enrollment: any, index: number) => ({
     id: index + 1,
     type: enrollment.completed ? 'completed' : 'progress',
     title: enrollment.completed ? 'Course Completed' : 'Learning Progress',
@@ -331,12 +336,12 @@ const ImprovedDashboard = () => {
               {/* Enrolled Courses */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Enrolled Courses ({enrolledCourses.length})</CardTitle>
+                  <CardTitle>Enrolled Courses ({safeEnrolledCourses.length})</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {enrolledCourses.length > 0 ? (
+                  {safeEnrolledCourses.length > 0 ? (
                     <div className="space-y-3">
-                      {enrolledCourses.map((enrollment: any) => (
+                      {safeEnrolledCourses.map((enrollment: any) => (
                         <div key={enrollment.id} className="p-3 border rounded-lg">
                           <div className="flex justify-between items-start mb-2">
                             <h4 className="font-medium">{enrollment.course?.title || 'Course'}</h4>
@@ -376,12 +381,12 @@ const ImprovedDashboard = () => {
               {/* Created Courses */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Created Courses ({createdCourses.length})</CardTitle>
+                  <CardTitle>Created Courses ({safeCreatedCourses.length})</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {createdCourses.length > 0 ? (
+                  {safeCreatedCourses.length > 0 ? (
                     <div className="space-y-3">
-                      {createdCourses.slice(0, 5).map((course: any) => (
+                      {safeCreatedCourses.slice(0, 5).map((course: any) => (
                         <div key={course.id} className="p-3 border rounded-lg">
                           <div className="flex justify-between items-start mb-2">
                             <h4 className="font-medium">{course.title}</h4>
@@ -421,11 +426,11 @@ const ImprovedDashboard = () => {
 
           <TabsContent value="notes">
             <div className="space-y-6">
-              {enrolledCourses.length > 0 ? (
+              {safeEnrolledCourses.length > 0 ? (
                 <div>
                   <h3 className="text-lg font-medium mb-4">Select a course to manage notes and flashcards:</h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                    {enrolledCourses.map((enrollment: any) => (
+                    {safeEnrolledCourses.map((enrollment: any) => (
                       <Card 
                         key={enrollment.courseId} 
                         className={`cursor-pointer transition-colors ${
