@@ -45,12 +45,13 @@ export function CourseNotesFlashcards({ courseId, userId }: CourseNotesFlashcard
 
   // Notes queries and mutations
   const { data: notes = [], isLoading: notesLoading } = useQuery<CourseNote[]>({
-    queryKey: ['/api/course-notes', courseId, userId],
+    queryKey: [`/api/course-notes?courseId=${courseId}&userId=${userId}`],
+    enabled: !!courseId && !!userId,
   });
 
   const createNoteMutation = useMutation({
     mutationFn: async (noteData: { title: string; content: string }) => {
-      return fetch('/api/course-notes', {
+      const response = await fetch('/api/course-notes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -59,22 +60,25 @@ export function CourseNotesFlashcards({ courseId, userId }: CourseNotesFlashcard
           userId,
         }),
       });
+      return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/course-notes', courseId, userId] });
+      queryClient.invalidateQueries({ queryKey: [`/api/course-notes?courseId=${courseId}&userId=${userId}`] });
       toast({ title: "Note created successfully" });
     },
   });
 
   const updateNoteMutation = useMutation({
     mutationFn: async ({ id, ...noteData }: { id: number; title: string; content: string }) => {
-      return apiRequest(`/api/course-notes/${id}`, {
+      const response = await fetch(`/api/course-notes/${id}`, {
         method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(noteData),
       });
+      return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/course-notes', courseId, userId] });
+      queryClient.invalidateQueries({ queryKey: [`/api/course-notes?courseId=${courseId}&userId=${userId}`] });
       setEditingNote(null);
       toast({ title: "Note updated successfully" });
     },
@@ -82,47 +86,53 @@ export function CourseNotesFlashcards({ courseId, userId }: CourseNotesFlashcard
 
   const deleteNoteMutation = useMutation({
     mutationFn: async (id: number) => {
-      return apiRequest(`/api/course-notes/${id}`, {
+      const response = await fetch(`/api/course-notes/${id}`, {
         method: 'DELETE',
       });
+      return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/course-notes', courseId, userId] });
+      queryClient.invalidateQueries({ queryKey: [`/api/course-notes?courseId=${courseId}&userId=${userId}`] });
       toast({ title: "Note deleted successfully" });
     },
   });
 
   // Flashcards queries and mutations
   const { data: flashcards = [], isLoading: flashcardsLoading } = useQuery<CourseFlashcard[]>({
-    queryKey: ['/api/course-flashcards', courseId, userId],
+    queryKey: [`/api/course-flashcards?courseId=${courseId}&userId=${userId}`],
+    enabled: !!courseId && !!userId,
   });
 
   const createFlashcardMutation = useMutation({
     mutationFn: async (flashcardData: { question: string; answer: string; difficulty: number }) => {
-      return apiRequest('/api/course-flashcards', {
+      const response = await fetch('/api/course-flashcards', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...flashcardData,
           courseId,
           userId,
         }),
       });
+      return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/course-flashcards', courseId, userId] });
+      queryClient.invalidateQueries({ queryKey: [`/api/course-flashcards?courseId=${courseId}&userId=${userId}`] });
       toast({ title: "Flashcard created successfully" });
     },
   });
 
   const updateFlashcardMutation = useMutation({
     mutationFn: async ({ id, ...flashcardData }: { id: number; question: string; answer: string; difficulty: number }) => {
-      return apiRequest(`/api/course-flashcards/${id}`, {
+      const response = await fetch(`/api/course-flashcards/${id}`, {
         method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(flashcardData),
       });
+      return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/course-flashcards', courseId, userId] });
+      queryClient.invalidateQueries({ queryKey: [`/api/course-flashcards?courseId=${courseId}&userId=${userId}`] });
       setEditingFlashcard(null);
       toast({ title: "Flashcard updated successfully" });
     },
@@ -130,12 +140,13 @@ export function CourseNotesFlashcards({ courseId, userId }: CourseNotesFlashcard
 
   const deleteFlashcardMutation = useMutation({
     mutationFn: async (id: number) => {
-      return apiRequest(`/api/course-flashcards/${id}`, {
+      const response = await fetch(`/api/course-flashcards/${id}`, {
         method: 'DELETE',
       });
+      return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/course-flashcards', courseId, userId] });
+      queryClient.invalidateQueries({ queryKey: [`/api/course-flashcards?courseId=${courseId}&userId=${userId}`] });
       toast({ title: "Flashcard deleted successfully" });
     },
   });

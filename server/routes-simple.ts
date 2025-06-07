@@ -271,6 +271,126 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
 
+  // Course Notes endpoints
+  apiRouter.get("/course-notes", async (req: Request, res: Response) => {
+    try {
+      const { courseId, userId } = req.query;
+      // For now, return empty array as we don't have database tables set up
+      res.json([]);
+    } catch (error) {
+      console.error('Error fetching course notes:', error);
+      res.status(500).json({ message: "Error fetching course notes" });
+    }
+  });
+
+  apiRouter.post("/course-notes", async (req: Request, res: Response) => {
+    try {
+      const { title, content, courseId, userId } = req.body;
+      // For now, return a mock response
+      const note = {
+        id: Date.now(),
+        title,
+        content,
+        courseId,
+        userId,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      res.json(note);
+    } catch (error) {
+      console.error('Error creating course note:', error);
+      res.status(500).json({ message: "Error creating course note" });
+    }
+  });
+
+  apiRouter.patch("/course-notes/:id", async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const { title, content } = req.body;
+      // Return updated note
+      const note = {
+        id: parseInt(id),
+        title,
+        content,
+        updatedAt: new Date().toISOString()
+      };
+      res.json(note);
+    } catch (error) {
+      console.error('Error updating course note:', error);
+      res.status(500).json({ message: "Error updating course note" });
+    }
+  });
+
+  apiRouter.delete("/course-notes/:id", async (req: Request, res: Response) => {
+    try {
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error deleting course note:', error);
+      res.status(500).json({ message: "Error deleting course note" });
+    }
+  });
+
+  // Course Flashcards endpoints
+  apiRouter.get("/course-flashcards", async (req: Request, res: Response) => {
+    try {
+      const { courseId, userId } = req.query;
+      // For now, return empty array
+      res.json([]);
+    } catch (error) {
+      console.error('Error fetching course flashcards:', error);
+      res.status(500).json({ message: "Error fetching course flashcards" });
+    }
+  });
+
+  apiRouter.post("/course-flashcards", async (req: Request, res: Response) => {
+    try {
+      const { question, answer, difficulty, courseId, userId } = req.body;
+      const flashcard = {
+        id: Date.now(),
+        question,
+        answer,
+        difficulty,
+        courseId,
+        userId,
+        reviewCount: 0,
+        lastReviewed: null,
+        nextReview: null,
+        createdAt: new Date().toISOString()
+      };
+      res.json(flashcard);
+    } catch (error) {
+      console.error('Error creating course flashcard:', error);
+      res.status(500).json({ message: "Error creating course flashcard" });
+    }
+  });
+
+  apiRouter.patch("/course-flashcards/:id", async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const { question, answer, difficulty } = req.body;
+      const flashcard = {
+        id: parseInt(id),
+        question,
+        answer,
+        difficulty,
+        updatedAt: new Date().toISOString()
+      };
+      res.json(flashcard);
+    } catch (error) {
+      console.error('Error updating course flashcard:', error);
+      res.status(500).json({ message: "Error updating course flashcard" });
+    }
+  });
+
+  apiRouter.delete("/course-flashcards/:id", async (req: Request, res: Response) => {
+    try {
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error deleting course flashcard:', error);
+      res.status(500).json({ message: "Error deleting course flashcard" });
+    }
+  });
+
   // Health check
   apiRouter.get("/health", (req: Request, res: Response) => {
     res.json({ status: "OK", timestamp: new Date().toISOString() });
