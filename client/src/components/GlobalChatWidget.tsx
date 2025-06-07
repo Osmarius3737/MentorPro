@@ -184,22 +184,55 @@ export function GlobalChatWidget() {
       {isOpen && (
         <div className="fixed bottom-24 right-6 z-[9998] w-96 max-w-[calc(100vw-3rem)] h-[500px] max-h-[calc(100vh-8rem)] bg-white rounded-xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden">
           {/* Header */}
-          <div className="flex items-center justify-between p-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
-                <Bot className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="font-semibold">Dr. Lyra</h3>
-                <p className="text-xs text-blue-100">AI Learning Assistant</p>
-              </div>
+          <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white">
+            <div className="flex items-center justify-between p-4">
+              <button
+                onClick={() => setShowPersonalities(!showPersonalities)}
+                className="flex items-center space-x-3 hover:bg-white hover:bg-opacity-10 rounded-lg p-2 -m-2 transition-colors"
+              >
+                <div className="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center text-lg">
+                  {currentPersonality.emoji}
+                </div>
+                <div className="text-left">
+                  <h3 className="font-semibold">{currentPersonality.name}</h3>
+                  <p className="text-xs text-blue-100">{currentPersonality.description}</p>
+                </div>
+              </button>
+              <button
+                onClick={() => setIsOpen(false)}
+                className="text-white hover:text-gray-200 transition-colors p-1 rounded"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
-            <button
-              onClick={() => setIsOpen(false)}
-              className="text-white hover:text-gray-200 transition-colors p-1 rounded"
-            >
-              <X className="w-5 h-5" />
-            </button>
+
+            {/* Personality Selection */}
+            {showPersonalities && (
+              <div className="border-t border-white border-opacity-20 p-2 max-h-64 overflow-y-auto">
+                <h4 className="text-sm font-medium mb-2 px-2">Choose Your AI Assistant:</h4>
+                <div className="space-y-1">
+                  {personalities.map((personality) => (
+                    <button
+                      key={personality.id}
+                      onClick={() => switchPersonality(personality)}
+                      className={`w-full flex items-center space-x-3 p-2 rounded-lg transition-colors ${
+                        currentPersonality.id === personality.id
+                          ? 'bg-white bg-opacity-20'
+                          : 'hover:bg-white hover:bg-opacity-10'
+                      }`}
+                    >
+                      <div className="w-8 h-8 bg-white bg-opacity-20 rounded-full flex items-center justify-center text-sm">
+                        {personality.emoji}
+                      </div>
+                      <div className="text-left flex-1">
+                        <p className="font-medium text-sm">{personality.name}</p>
+                        <p className="text-xs text-blue-100">{personality.description}</p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Messages */}
@@ -276,9 +309,29 @@ export function GlobalChatWidget() {
                 <Send className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-xs text-gray-500 mt-2 text-center">
-              AI assistant powered by OpenAI • Available 24/7
-            </p>
+            <div className="flex items-center justify-between text-xs text-gray-500 mt-2">
+              <span>Powered by OpenAI GPT-4o</span>
+              <div className="flex space-x-2">
+                <button
+                  onClick={() => setMessages([{
+                    id: Date.now().toString(),
+                    role: 'assistant',
+                    content: currentPersonality.greeting,
+                    timestamp: new Date()
+                  }])}
+                  className="text-blue-600 hover:text-blue-700 font-medium"
+                >
+                  Clear Chat
+                </button>
+                <span>•</span>
+                <button
+                  onClick={() => setShowPersonalities(true)}
+                  className="text-blue-600 hover:text-blue-700 font-medium"
+                >
+                  Switch AI
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

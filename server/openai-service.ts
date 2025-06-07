@@ -157,7 +157,8 @@ export class OpenAIService {
     personalityType?: string
   ): Promise<string> {
     try {
-      const personality = personalities[personalityType] || personalities.tutor;
+      const selectedPersonality = context.personalityType || personalityType || 'tutor';
+      const personality = personalities[selectedPersonality as keyof typeof personalities] || personalities.tutor;
       
       // Build context-aware system prompt
       let systemPrompt = personality.systemPrompt;

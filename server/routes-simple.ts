@@ -238,7 +238,7 @@ export async function registerSimpleRoutes(app: Express) {
         return res.status(400).json({ error: 'Message is required' });
       }
 
-      const response = await openaiService.generateChatResponse(message, context || {});
+      const response = await openaiService.generateChatResponse(message, context || {}, context?.personalityType);
       res.json({ response });
     } catch (error) {
       console.error('Chat message error:', error);
