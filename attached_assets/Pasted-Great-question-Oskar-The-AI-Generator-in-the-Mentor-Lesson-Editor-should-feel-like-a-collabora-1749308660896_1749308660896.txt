@@ -1,0 +1,136 @@
+Great question, Oskar. The **AI Generator in the Mentor Lesson Editor** should feel like a collaborative co-creator — not just a text generator. Here's a comprehensive description of how it should work:
+
+---
+
+## 🧠 **AI Generator in the Lesson Editor – How It Should Work**
+
+### 🧭 **Goal:**
+
+Help lesson creators generate **high-quality, structured, and pedagogically sound** content from minimal input (topics, files, or pasted text) — while keeping full control over the output.
+
+---
+
+## 🎛️ **Core User Interface (Panel or Sidebar)**
+
+### 📍 Location:
+
+* A **dedicated collapsible sidebar** on the right of the Lesson Editor.
+* Optionally, a floating **“⚡ Generate with AI”** button at the top of each block.
+
+---
+
+### 🧩 **Main Features**
+
+#### 1. 🔍 **Prompt-Based Generation**
+
+Let users type a prompt such as:
+
+> "Generate a beginner-level lesson on photosynthesis"
+
+Then AI returns:
+
+* 🧾 Suggested **lesson outline** (headings)
+* 📚 Suggested **text blocks** for each section
+* 🧠 Optional: auto-generated **flashcards** and **quizzes**
+
+---
+
+#### 2. 📥 **File/Text-Based Generation**
+
+If a user uploads or pastes content (e.g. a PDF or article), AI should offer to:
+
+* Extract content
+* Generate **summary**
+* Generate **lesson structure**
+* Generate **flashcards**
+* Generate **quizzes**
+
+With toggles like:
+
+* [x] Include diagrams
+* [x] Include definitions
+* [x] Use kid-friendly language
+
+---
+
+#### 3. ⚙️ **Generation Modes**
+
+| Mode                    | Output Example                              |
+| ----------------------- | ------------------------------------------- |
+| **Lesson Outline**      | Headings + short blurbs                     |
+| **Full Lesson**         | Structured blocks: intro, examples, summary |
+| **Flashcards**          | Q/A pairs from the content                  |
+| **Quiz**                | MCQs, T/F, Fill-in                          |
+| **Summary**             | TL;DR version                               |
+| **Explain Like I'm 12** | Simple version of complex content           |
+| **Image Suggestions**   | Prompts for DALL·E or image search          |
+
+---
+
+#### 4. ✏️ **Block-Level Smart Actions**
+
+Each text block should have a “magic wand” menu with:
+
+* 🧠 Regenerate
+* 🔍 Summarize
+* 🎯 Make flashcards from this
+* 📋 Turn into quiz
+* ✨ Simplify / Enrich
+* 🌍 Translate
+
+Example:
+
+> You highlight a paragraph → Click "🎯 Make flashcards" → Instantly get 3 editable Q\&A cards
+
+---
+
+#### 5. 📌 **Customization Options**
+
+Before generation, user can set:
+
+* **Language**
+* **Difficulty level** (beginner, intermediate, expert)
+* **Tone** (formal, conversational, playful, academic)
+* **Content length** (short, medium, in-depth)
+* [ ] Avoid copyrighted phrases
+
+---
+
+#### 6. ✅ **Editable & Transparent Output**
+
+* All AI output goes into **editable blocks**
+* Highlight AI-generated sections with a soft icon or label (“AI-generated”)
+* Allow “📌 Pin” to lock a block
+* Include a **history or undo** for regenerated content
+
+---
+
+#### 7. 🧩 **Integration With Lesson Flow**
+
+Generated content can be:
+
+* Inserted **directly into the lesson** (drag-and-drop or auto-insert)
+* Previewed in **quiz/flashcard mode**
+* Stored as **draft suggestions** before final inclusion
+
+---
+
+### 💡 Example Use Case
+
+> Oskar uploads a PDF about human respiration.
+> He selects "Generate Outline + Flashcards."
+> AI returns 4 lesson sections + 10 editable flashcards.
+> Oskar edits a section, clicks “Generate Quiz” on it — AI gives 5 MCQs.
+> He fine-tunes the quiz, clicks "Preview as learner," and saves.
+
+---
+
+## 🧰 Optional Advanced Features
+
+* 🌐 **Contextual database**: pull definitions from trusted sources (e.g., Wikipedia, Britannica)
+* 💬 **Chat-with-AI**: “Explain this better”, “Add historical context”
+* 📂 **Lesson Templates**: AI can suggest a layout for math, history, science, etc.
+
+---
+
+Would you like a **visual wireframe or UX prototype** of this AI Generator panel next?
