@@ -225,6 +225,32 @@ export const communityCommentInteractions = pgTable("community_comment_interacti
   pk: primaryKey(t.userId, t.commentId, t.type),
 }));
 
+// Personal course notes table
+export const courseNotes = pgTable("course_notes", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  courseId: integer("course_id").notNull().references(() => courses.id),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Personal course flashcards table
+export const courseFlashcards = pgTable("course_flashcards", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  courseId: integer("course_id").notNull().references(() => courses.id),
+  question: text("question").notNull(),
+  answer: text("answer").notNull(),
+  difficulty: integer("difficulty").notNull().default(1), // 1-5
+  reviewCount: integer("review_count").notNull().default(0),
+  lastReviewed: timestamp("last_reviewed"),
+  nextReview: timestamp("next_review"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 // Zod schemas for insertions
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -358,6 +384,18 @@ export const insertCommunityCommentInteractionSchema = createInsertSchema(commun
   createdAt: true,
 });
 
+export const insertCourseNoteSchema = createInsertSchema(courseNotes).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCourseFlashcardSchema = createInsertSchema(courseFlashcards).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types for exports
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -406,3 +444,9 @@ export type InsertCommunityPostInteraction = z.infer<typeof insertCommunityPostI
 
 export type CommunityCommentInteraction = typeof communityCommentInteractions.$inferSelect;
 export type InsertCommunityCommentInteraction = z.infer<typeof insertCommunityCommentInteractionSchema>;
+
+export type CourseNote = typeof courseNotes.$inferSelect;
+export type InsertCourseNote = z.infer<typeof insertCourseNoteSchema>;
+
+export type CourseFlashcard = typeof courseFlashcards.$inferSelect;
+export type InsertCourseFlashcard = z.infer<typeof insertCourseFlashcardSchema>;
