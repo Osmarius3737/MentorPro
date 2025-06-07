@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { StickyNote, Brain, Plus, Edit, Trash2, Save, X } from 'lucide-react';
+import { StickyNote, Brain, Plus, Edit, Trash2, Save, X, Upload, FileText, Download } from 'lucide-react';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 
 interface CourseNote {
@@ -42,6 +42,9 @@ export function CourseNotesFlashcards({ courseId, userId, courseTitle }: CourseN
   const [editingNote, setEditingNote] = useState<CourseNote | null>(null);
   const [editingFlashcard, setEditingFlashcard] = useState<CourseFlashcard | null>(null);
   const [showFlashcardReview, setShowFlashcardReview] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const [showImportDialog, setShowImportDialog] = useState(false);
+  const [importType, setImportType] = useState<'pdf' | 'apkg' | null>(null);
   const { toast } = useToast();
 
   // Notes queries and mutations
@@ -151,6 +154,126 @@ export function CourseNotesFlashcards({ courseId, userId, courseTitle }: CourseN
       toast({ title: "Flashcard deleted successfully" });
     },
   });
+
+  // File import handlers
+  const handleFileImport = async (file: File, type: 'pdf' | 'apkg') => {
+    setIsImporting(true);
+    
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('courseId', courseId.toString());
+      formData.append('userId', userId);
+      formData.append('type', type);
+
+      const endpoint = type === 'pdf' ? '/api/import/pdf-to-notes' : '/api/import/apkg-to-flashcards';
+      
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to import ${type.toUpperCase()} file`);
+      }
+
+      const result = await response.json();
+      
+      // Refresh relevant data
+      if (type === 'pdf') {
+        queryClient.invalidateQueries({ queryKey: [`/api/course-notes?courseId=${courseId}&userId=${userId}`] });
+        toast({ 
+          title: "PDF imported successfully", 
+          description: `Created ${result.notesCount || 1} note(s) from PDF content` 
+        });
+      } else {
+        queryClient.invalidateQueries({ queryKey: [`/api/course-flashcards?courseId=${courseId}&userId=${userId}`] });
+        toast({ 
+          title: "Anki deck imported successfully", 
+          description: `Imported ${result.flashcardsCount || 0} flashcard(s)` 
+        });
+      }
+      
+      setShowImportDialog(false);
+      setImportType(null);
+    } catch (error) {
+      console.error('Import error:', error);
+      toast({ 
+        title: "Import failed", 
+        description: error instanceof Error ? error.message : "Failed to import file",
+        variant: "destructive" 
+      });
+    } finally {
+      setIsImporting(false);
+    }
+  };
+
+  const FileImportDialog = () => (
+    <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Import Files</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <Button
+              variant="outline"
+              className="h-24 flex-col space-y-2"
+              onClick={() => setImportType('pdf')}
+            >
+              <FileText className="h-8 w-8 text-red-500" />
+              <span className="text-sm">Import PDF</span>
+              <span className="text-xs text-gray-500">Convert to notes</span>
+            </Button>
+            <Button
+              variant="outline"
+              className="h-24 flex-col space-y-2"
+              onClick={() => setImportType('apkg')}
+            >
+              <Brain className="h-8 w-8 text-blue-500" />
+              <span className="text-sm">Import Anki</span>
+              <span className="text-xs text-gray-500">APKG deck file</span>
+            </Button>
+          </div>
+          
+          {importType && (
+            <div className="border-2 border-dashed border-gray-200 rounded-lg p-6 text-center">
+              <input
+                type="file"
+                accept={importType === 'pdf' ? '.pdf' : '.apkg'}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    handleFileImport(file, importType);
+                  }
+                }}
+                className="hidden"
+                id="file-input"
+              />
+              <label htmlFor="file-input" className="cursor-pointer">
+                <Upload className="h-12 w-12 text-gray-400 mx-auto mb-2" />
+                <p className="text-sm text-gray-600">
+                  Click to select {importType === 'pdf' ? 'PDF' : 'APKG'} file
+                </p>
+                <p className="text-xs text-gray-400 mt-1">
+                  {importType === 'pdf' 
+                    ? 'PDF content will be converted to course notes' 
+                    : 'Anki flashcards will be imported to this course'}
+                </p>
+              </label>
+            </div>
+          )}
+          
+          {isImporting && (
+            <div className="text-center py-4">
+              <div className="animate-spin h-6 w-6 border-2 border-blue-500 border-t-transparent rounded-full mx-auto mb-2"></div>
+              <p className="text-sm text-gray-600">Processing file...</p>
+            </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
 
   const NoteEditor = ({ note, onSave, onCancel }: { 
     note?: CourseNote; 
@@ -264,13 +387,22 @@ export function CourseNotesFlashcards({ courseId, userId, courseTitle }: CourseN
           <TabsContent value="notes" className="space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="text-lg font-medium">Course Notes</h3>
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button size="sm">
-                    <Plus className="h-4 w-4 mr-2" />
-                    Add Note
-                  </Button>
-                </DialogTrigger>
+              <div className="flex gap-2">
+                <Button 
+                  size="sm" 
+                  variant="outline"
+                  onClick={() => setShowImportDialog(true)}
+                >
+                  <Upload className="h-4 w-4 mr-2" />
+                  Import
+                </Button>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button size="sm">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add Note
+                    </Button>
+                  </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
                     <DialogTitle>Create New Note</DialogTitle>
@@ -281,6 +413,7 @@ export function CourseNotesFlashcards({ courseId, userId, courseTitle }: CourseN
                   />
                 </DialogContent>
               </Dialog>
+              </div>
             </div>
 
             {notesLoading ? (
@@ -431,6 +564,7 @@ export function CourseNotesFlashcards({ courseId, userId, courseTitle }: CourseN
             )}
           </TabsContent>
         </Tabs>
+        <FileImportDialog />
       </CardContent>
     </Card>
   );
