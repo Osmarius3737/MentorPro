@@ -1048,24 +1048,46 @@ Respond only with valid JSON array format.`;
                   content: userPrompt
                 }
               ],
-              response_format: { type: "json_object" },
+              // Remove response_format to get raw JSON array
               max_tokens: 1200,
               temperature: 0.7,
             });
 
             const flashcardsContent = aiResponse.choices[0]?.message?.content || '';
+            console.log('OpenAI response for flashcards:', flashcardsContent);
             
             try {
-              const parsedFlashcards = JSON.parse(flashcardsContent);
+              const parsedResponse = JSON.parse(flashcardsContent);
+              console.log('Parsed flashcard response:', parsedResponse);
+              let flashcards = [];
+              
+              // Handle different response formats from OpenAI
+              if (Array.isArray(parsedResponse)) {
+                flashcards = parsedResponse;
+              } else if (parsedResponse.flashcards && Array.isArray(parsedResponse.flashcards)) {
+                flashcards = parsedResponse.flashcards;
+              } else if (parsedResponse.cards && Array.isArray(parsedResponse.cards)) {
+                flashcards = parsedResponse.cards;
+              } else if (typeof parsedResponse === 'object' && parsedResponse !== null) {
+                // If it's an object, try to extract array values
+                const values = Object.values(parsedResponse);
+                const arrayValue = values.find(val => Array.isArray(val));
+                if (arrayValue) {
+                  flashcards = arrayValue;
+                }
+              }
+              
               result = {
                 blocks: [{
                   type: 'flashcard-pack',
                   content: {
-                    title: `${prompt} Flashcard Pack`,
-                    cards: Array.isArray(parsedFlashcards) ? parsedFlashcards.map((card: any, index: number) => ({
+                    title: language === 'polish' ? `${prompt} - Materiały do nauki` :
+                           language === 'spanish' ? `${prompt} - Materiales de estudio` :
+                           `${prompt} - Study Materials`,
+                    cards: flashcards.slice(0, numCards).map((card: any, index: number) => ({
                       id: `card-${index}`,
-                      front: card.front || card.question || 'Question',
-                      back: card.back || card.answer || 'Answer',
+                      front: card.front || card.question || card.pregunta || 'Question',
+                      back: card.back || card.answer || card.respuesta || 'Answer',
                       difficulty: card.difficulty || 1,
                       tags: card.tags || [prompt.toLowerCase()],
                       lastReviewed: null,
@@ -1073,7 +1095,7 @@ Respond only with valid JSON array format.`;
                       repetitions: 0,
                       easeFactor: 2.5,
                       interval: 1
-                    })) : [],
+                    })),
                     totalCards: numCards,
                     studyMode: 'spaced-repetition'
                   }
