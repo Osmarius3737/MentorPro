@@ -1107,20 +1107,68 @@ Respond only with valid JSON array format.`;
               };
             } catch (parseError) {
               console.error('JSON parsing error for flashcards:', parseError);
-              console.log('Raw AI response that failed to parse:', flashcardsContent);
               
-              // If parsing fails, create educational content based on the prompt
-              result = {
-                blocks: [{
-                  type: 'flashcard-pack',
-                  content: {
-                    title: `${prompt} - Materiały do nauki`,
-                    cards: createEducationalFlashcards(prompt, numCards),
-                    totalCards: numCards,
-                    studyMode: 'spaced-repetition'
-                  }
-                }]
-              };
+              // Try extracting JSON from text if direct parsing fails
+              const jsonMatch = flashcardsContent.match(/\[[\s\S]*\]/);
+              if (jsonMatch) {
+                try {
+                  const extractedFlashcards = JSON.parse(jsonMatch[0]);
+                  result = {
+                    blocks: [{
+                      type: 'flashcard-pack',
+                      content: {
+                        title: language === 'polish' ? `${prompt} - Materiały do nauki` :
+                               language === 'spanish' ? `${prompt} - Materiales de estudio` :
+                               `${prompt} - Study Materials`,
+                        cards: extractedFlashcards.slice(0, numCards).map((card: any, index: number) => ({
+                          id: `card-${index}`,
+                          front: card.front || card.question || card.pregunta || 'Question',
+                          back: card.back || card.answer || card.respuesta || 'Answer',
+                          difficulty: card.difficulty || 1,
+                          tags: card.tags || [prompt.toLowerCase()],
+                          lastReviewed: null,
+                          nextReview: null,
+                          repetitions: 0,
+                          easeFactor: 2.5,
+                          interval: 1
+                        })),
+                        totalCards: numCards,
+                        studyMode: 'spaced-repetition'
+                      }
+                    }]
+                  };
+                } catch {
+                  // Final fallback: use educational content
+                  result = {
+                    blocks: [{
+                      type: 'flashcard-pack',
+                      content: {
+                        title: language === 'polish' ? `${prompt} - Materiały do nauki` :
+                               language === 'spanish' ? `${prompt} - Materiales de estudio` :
+                               `${prompt} - Study Materials`,
+                        cards: createEducationalFlashcards(prompt, numCards),
+                        totalCards: numCards,
+                        studyMode: 'spaced-repetition'
+                      }
+                    }]
+                  };
+                }
+              } else {
+                // Final fallback: use educational content
+                result = {
+                  blocks: [{
+                    type: 'flashcard-pack',
+                    content: {
+                      title: language === 'polish' ? `${prompt} - Materiały do nauki` :
+                             language === 'spanish' ? `${prompt} - Materiales de estudio` :
+                             `${prompt} - Study Materials`,
+                      cards: createEducationalFlashcards(prompt, numCards),
+                      totalCards: numCards,
+                      studyMode: 'spaced-repetition'
+                    }
+                  }]
+                };
+              }
             }
           } catch (aiError) {
             console.error('OpenAI API error for flashcards:', aiError);
