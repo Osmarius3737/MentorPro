@@ -127,7 +127,47 @@
     @apply font-medium tracking-tight;
     letter-spacing: -0.02em;
   }
+}
 
+/* Mentor Reader Interactive Text Styles */
+.mentor-reader-content .mentor-word {
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.mentor-reader-content .mentor-word:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  text-decoration: none;
+}
+
+.mentor-reader-content .word-unknown {
+  background: linear-gradient(120deg, #fef3c7 0%, #fde68a 100%);
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  font-weight: 500;
+}
+
+.mentor-reader-content .word-learning {
+  background: linear-gradient(120deg, #dbeafe 0%, #bfdbfe 100%);
+  color: #1e40af;
+  border: 1px solid #3b82f6;
+  font-weight: 500;
+}
+
+.mentor-reader-content .word-known {
+  background: linear-gradient(120deg, #d1fae5 0%, #a7f3d0 100%);
+  color: #047857;
+  border: 1px solid #10b981;
+  font-weight: 500;
+}
+
+.mentor-reader-content p {
+  margin-bottom: 1.8em !important;
+  text-align: justify;
+  text-justify: inter-word;
+  line-height: 2.2 !important;
+}
 
 /* Course Theme Variables */
 [data-course-theme="galaxy"] {
