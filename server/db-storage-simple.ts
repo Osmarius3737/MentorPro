@@ -1,7 +1,7 @@
 import { db } from './db';
-import { users, categories, courses, lessons, enrollments, conceptMaps, userKnowledge, conceptDefinitions } from '@shared/schema-simple';
-import type { User, InsertUser, Category, InsertCategory, Course, InsertCourse, Lesson, InsertLesson, Enrollment, InsertEnrollment, ConceptMap, InsertConceptMap, UserKnowledge, InsertUserKnowledge, ConceptDefinition, InsertConceptDefinition } from '@shared/schema-simple';
-import { eq, and } from 'drizzle-orm';
+import { users, categories, courses, lessons, enrollments } from '@shared/schema-simple';
+import type { User, InsertUser, Category, InsertCategory, Course, InsertCourse, Lesson, InsertLesson, Enrollment, InsertEnrollment } from '@shared/schema-simple';
+import { eq } from 'drizzle-orm';
 
 export class SimpleDbStorage {
   // User methods
@@ -239,120 +239,6 @@ export class SimpleDbStorage {
     } catch (error) {
       console.error('Error deleting enrollment:', error);
       return false;
-    }
-  }
-
-  // Concept Map methods
-  async getConceptMapByLessonId(lessonId: number): Promise<ConceptMap | undefined> {
-    try {
-      const result = await db.select().from(conceptMaps).where(eq(conceptMaps.lessonId, lessonId)).limit(1);
-      return result[0];
-    } catch (error) {
-      console.error('Error getting concept map:', error);
-      return undefined;
-    }
-  }
-
-  async createConceptMap(mapData: InsertConceptMap): Promise<ConceptMap> {
-    try {
-      const result = await db.insert(conceptMaps).values(mapData).returning();
-      return result[0];
-    } catch (error) {
-      console.error('Error creating concept map:', error);
-      throw new Error('Failed to create concept map');
-    }
-  }
-
-  async updateConceptMap(id: number, mapData: Partial<ConceptMap>): Promise<ConceptMap | undefined> {
-    try {
-      const result = await db.update(conceptMaps)
-        .set({ ...mapData, updatedAt: new Date() })
-        .where(eq(conceptMaps.id, id))
-        .returning();
-      return result[0];
-    } catch (error) {
-      console.error('Error updating concept map:', error);
-      return undefined;
-    }
-  }
-
-  // User Knowledge methods
-  async getUserKnowledge(userId: string, lessonId?: number): Promise<UserKnowledge[]> {
-    try {
-      if (lessonId) {
-        const result = await db.select().from(userKnowledge)
-          .where(and(eq(userKnowledge.userId, userId), eq(userKnowledge.lessonId, lessonId)));
-        return result;
-      } else {
-        const result = await db.select().from(userKnowledge).where(eq(userKnowledge.userId, userId));
-        return result;
-      }
-    } catch (error) {
-      console.error('Error getting user knowledge:', error);
-      return [];
-    }
-  }
-
-  async updateUserKnowledge(userId: string, conceptId: string, lessonId: number, data: Partial<UserKnowledge>): Promise<UserKnowledge> {
-    try {
-      // Try to update existing record first
-      const existing = await db.select().from(userKnowledge)
-        .where(and(
-          eq(userKnowledge.userId, userId),
-          eq(userKnowledge.conceptId, conceptId),
-          eq(userKnowledge.lessonId, lessonId)
-        )).limit(1);
-
-      if (existing.length > 0) {
-        const result = await db.update(userKnowledge)
-          .set({ ...data, updatedAt: new Date() })
-          .where(eq(userKnowledge.id, existing[0].id))
-          .returning();
-        return result[0];
-      } else {
-        // Create new record
-        const newData: InsertUserKnowledge = {
-          userId,
-          conceptId,
-          lessonId,
-          ...data
-        };
-        const result = await db.insert(userKnowledge).values(newData).returning();
-        return result[0];
-      }
-    } catch (error) {
-      console.error('Error updating user knowledge:', error);
-      throw new Error('Failed to update user knowledge');
-    }
-  }
-
-  // Concept Definition methods
-  async getConceptDefinition(conceptId: string): Promise<ConceptDefinition | undefined> {
-    try {
-      const result = await db.select().from(conceptDefinitions).where(eq(conceptDefinitions.conceptId, conceptId)).limit(1);
-      return result[0];
-    } catch (error) {
-      console.error('Error getting concept definition:', error);
-      return undefined;
-    }
-  }
-
-  async createConceptDefinition(definitionData: InsertConceptDefinition): Promise<ConceptDefinition> {
-    try {
-      const result = await db.insert(conceptDefinitions).values(definitionData).returning();
-      return result[0];
-    } catch (error) {
-      console.error('Error creating concept definition:', error);
-      throw new Error('Failed to create concept definition');
-    }
-  }
-
-  async getConceptDefinitionsByCategory(category: string): Promise<ConceptDefinition[]> {
-    try {
-      return await db.select().from(conceptDefinitions).where(eq(conceptDefinitions.category, category));
-    } catch (error) {
-      console.error('Error getting concept definitions by category:', error);
-      return [];
     }
   }
 }
