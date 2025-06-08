@@ -1053,12 +1053,16 @@ Respond only with valid JSON array format.`;
               temperature: 0.7,
             });
 
-            const flashcardsContent = aiResponse.choices[0]?.message?.content || '';
-            console.log('OpenAI response for flashcards:', flashcardsContent);
+            let flashcardsContent = aiResponse.choices[0]?.message?.content || '';
+            
+            // Clean markdown code blocks if present
+            flashcardsContent = flashcardsContent
+              .replace(/^```(\w+)?/gm, '')  // Remove opening code blocks
+              .replace(/```$/gm, '')        // Remove closing code blocks
+              .trim();
             
             try {
               const parsedResponse = JSON.parse(flashcardsContent);
-              console.log('Parsed flashcard response:', parsedResponse);
               let flashcards = [];
               
               // Handle different response formats from OpenAI
