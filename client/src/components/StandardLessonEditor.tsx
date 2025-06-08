@@ -208,7 +208,7 @@ const StandardLessonEditor = ({
     difficulty: 'beginner' as 'beginner' | 'intermediate' | 'expert',
     tone: 'conversational' as 'formal' | 'conversational' | 'playful' | 'academic',
     length: 'medium' as 'short' | 'medium' | 'in-depth',
-    language: 'english',
+    language: 'english' as 'english' | 'polish' | 'spanish',
     includeDiagrams: false,
     includeDefinitions: true,
     kidFriendly: false,
@@ -1713,6 +1713,27 @@ const StandardLessonEditor = ({
                 {/* AI Settings */}
                 <div className="space-y-3">
                   <Label className="text-sm font-medium">Generation Settings</Label>
+                  
+                  {/* Language Selection - Most prominent */}
+                  <div>
+                    <Label className="text-xs flex items-center">
+                      <Languages className="h-3 w-3 mr-1" />
+                      Content Language
+                    </Label>
+                    <Select 
+                      value={aiSettings.language}
+                      onValueChange={(value: any) => setAiSettings(prev => ({ ...prev, language: value }))}
+                    >
+                      <SelectTrigger className="h-8">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="english">🇺🇸 English</SelectItem>
+                        <SelectItem value="polish">🇵🇱 Polish</SelectItem>
+                        <SelectItem value="spanish">🇪🇸 Spanish</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                   
                   <div className="grid grid-cols-2 gap-2">
                     <div>

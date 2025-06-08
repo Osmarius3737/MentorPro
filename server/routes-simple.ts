@@ -958,20 +958,22 @@ Przykład dobrego pytania:
         case 'flashify':
           try {
             const numCards = options.numFlashcards || 8;
-            const aiResponse = await openai.chat.completions.create({
-              model: "gpt-3.5-turbo",
-              messages: [
-                {
-                  role: "system",
-                  content: `Jesteś ekspertem edukacyjnym tworzącym fiszki do nauki. Twórz konkretne, szczegółowe fiszki edukacyjne w języku polskim. 
+            const language = options.language || 'english';
+            
+            // Language-specific system prompts
+            let systemPrompt = '';
+            let userPrompt = '';
+            
+            if (language === 'polish') {
+              systemPrompt = `Jesteś ekspertem edukacyjnym tworzącym fiszki do nauki. Twórz konkretne, szczegółowe fiszki edukacyjne w języku polskim.
 
 WAŻNE: NIE używaj ogólnych sformułowań jak "Pytanie 1", "Kluczowa koncepcja", czy placeholderów. Każda fiszka musi zawierać konkretną wiedzę merytoryczną.
 
-Utwórz dokładnie ${numCards} fiszek o wysokiej jakości na poziomie ${settings.difficulty || 'podstawowym'}. 
+Utwórz dokładnie ${numCards} fiszek o wysokiej jakości na poziomie ${settings.difficulty || 'podstawowym'}.
 
 Format odpowiedzi to tablica JSON z obiektami zawierającymi:
 - "front": konkretne pytanie lub termin (po polsku)
-- "back": szczegółowa odpowiedź lub definicja (po polsku)  
+- "back": szczegółowa odpowiedź lub definicja (po polsku)
 - "difficulty": poziom trudności 1-5
 - "tags": tablica słów kluczowych
 
@@ -981,13 +983,72 @@ Przykład dobrej fiszki:
   "back": "Nabłonek zbudowany z jednej warstwy płaskich komórek. Występuje w pęcherzykach płucnych, gdzie umożliwia wymianę gazową dzięki małej grubości.",
   "difficulty": 2,
   "tags": ["nabłonek", "histologia", "tkanka nabłonkowa"]
-}`
+}
+
+Odpowiedz tylko w formacie tablicy JSON.`;
+              userPrompt = `Utwórz ${numCards} fiszek edukacyjnych na temat: ${prompt}. Każda fiszka musi zawierać konkretną wiedzę merytoryczną, nie używaj placeholderów ani ogólników.`;
+            } else if (language === 'spanish') {
+              systemPrompt = `Eres un experto educativo creando tarjetas de estudio. Crea tarjetas educativas específicas y detalladas en español.
+
+IMPORTANTE: NO uses frases genéricas como "Pregunta 1", "Concepto clave" o marcadores de posición. Cada tarjeta debe contener conocimiento educativo concreto.
+
+Crea exactamente ${numCards} tarjetas de alta calidad a nivel ${settings.difficulty || 'principiante'}.
+
+El formato de respuesta es un array JSON con objetos que contienen:
+- "front": pregunta o término específico (en español)
+- "back": respuesta o definición detallada (en español)
+- "difficulty": nivel de dificultad 1-5
+- "tags": array de palabras clave
+
+Ejemplo de buena tarjeta:
+{
+  "front": "¿Qué es el epitelio escamoso simple?",
+  "back": "Una sola capa de células planas. Se encuentra en los alvéolos pulmonares donde permite el intercambio de gases debido a su delgado grosor.",
+  "difficulty": 2,
+  "tags": ["epitelio", "histología", "tejido epitelial"]
+}
+
+Responde solo en formato de array JSON.`;
+              userPrompt = `Crea ${numCards} tarjetas educativas sobre: ${prompt}. Cada tarjeta debe contener conocimiento educativo concreto, no uses marcadores de posición ni frases genéricas.`;
+            } else {
+              // English (default)
+              systemPrompt = `You are an educational expert creating study flashcards. Create specific, detailed educational flashcards in English.
+
+IMPORTANT: Do NOT use generic phrases like "Question 1", "Key concept", or placeholders. Each flashcard must contain concrete educational knowledge.
+
+Create exactly ${numCards} high-quality flashcards at ${settings.difficulty || 'beginner'} level.
+
+Response format is a JSON array with objects containing:
+- "front": specific question or term (in English)
+- "back": detailed answer or definition (in English)
+- "difficulty": difficulty level 1-5
+- "tags": array of keywords
+
+Example good flashcard:
+{
+  "front": "What is simple squamous epithelium?",
+  "back": "Single layer of flat cells. Found in lung alveoli where it enables gas exchange due to its thin structure.",
+  "difficulty": 2,
+  "tags": ["epithelium", "histology", "epithelial tissue"]
+}
+
+Respond only with valid JSON array format.`;
+              userPrompt = `Create ${numCards} educational flashcards about: ${prompt}. Each flashcard must contain concrete educational knowledge, do not use placeholders or generic terms.`;
+            }
+            
+            const aiResponse = await openai.chat.completions.create({
+              model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+              messages: [
+                {
+                  role: "system",
+                  content: systemPrompt
                 },
                 {
                   role: "user",
-                  content: `Utwórz ${numCards} fiszek edukacyjnych na temat: ${prompt}. Każda fiszka musi zawierać konkretną wiedzę merytoryczną, nie używaj placeholderów ani ogólników.`
+                  content: userPrompt
                 }
               ],
+              response_format: { type: "json_object" },
               max_tokens: 1200,
               temperature: 0.7,
             });
