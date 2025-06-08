@@ -1,0 +1,91 @@
+Absolutely! Here's a clear and professional **English description** of how the **Mentor Reader Map System** is supposed to work and how it integrates with other features of the **Mentor** app.
+
+---
+
+## 🗺️ Mentor Reader Concept Map System
+
+### 🔍 Overview
+
+The **Mentor Reader Map System** is a feature designed to visualize and track knowledge by generating **interactive concept maps** based on lesson content. These maps help learners explore, connect, and review the key ideas they encounter in their studies. It's deeply integrated with other parts of the Mentor platform, especially the **Lesson Preview**, **AI Content Generator**, and the **user's learning profile**.
+
+---
+
+## 🎯 Purpose
+
+* Help learners **see the structure** of what they are about to learn.
+* Enable **deeper understanding** through relationships between concepts.
+* Serve as a **hub for active recall, quizzes, and progress tracking**.
+
+---
+
+## 🧩 How It Works
+
+### 1. **Concept Extraction**
+
+When a course creator writes a lesson (or uploads a text), the **Mentor Reader AI** automatically:
+
+* Parses the text
+* Identifies key concepts (e.g. "enzyme", "substrate", "activation energy")
+* Builds a **concept graph** showing relationships between them
+
+### 2. **Lesson Preview Integration**
+
+In the Lesson Preview screen, the learner sees:
+
+* A short description of the lesson
+* A **mini interactive map** of the key concepts
+* Examples of what they will learn
+* An option to **“Explore the Map”** before starting the full lesson
+
+### 3. **Exploration Mode**
+
+Clicking “Explore the Map” opens a full-screen viewer where users can:
+
+* Click on any concept node to see a definition, analogies, or linked concepts
+* Mark concepts as "known", "new", or "to review"
+* Trigger the AI Content Generator to create flashcards or quizzes based on selected nodes
+* Connect new ideas across lessons
+
+### 4. **Integration with Learning Engine**
+
+All concepts in the map are:
+
+* Tracked per user (personal knowledge graph)
+* Connected with spaced repetition system (SRS)
+* Used to adapt quiz difficulty and lesson recommendations
+* Logged for gamification (XP, achievements, course mastery)
+
+---
+
+## 🔄 Integration with Other Features
+
+| Feature                     | Integration                                                                        |
+| --------------------------- | ---------------------------------------------------------------------------------- |
+| **Lesson Builder**          | Auto-generates concept maps from texts; creators can edit or enrich them manually. |
+| **AI Content Generator**    | Can generate summaries, analogies, flashcards, and quizzes from any concept node.  |
+| **Spaced Repetition (SRS)** | Users can add concepts from maps to their review queue.                            |
+| **User Profile**            | Each user builds a personal “Mentor Mind Map” from all learned lessons.            |
+| **XP / Skill Progression**  | Users earn XP for exploring, unlocking, or mastering nodes and relationships.      |
+| **Gamified Learning Paths** | Concept mastery contributes to course progress and character stats (in RPG mode).  |
+
+---
+
+## 🧪 MVP Scope (Minimal Viable Version)
+
+* Load a lesson → generate concept map
+* Display simplified concept map in Lesson Preview
+* Enable "Explore" mode with basic definitions and tagging
+* Allow user to export concepts to SRS or flashcards
+
+---
+
+## 🌱 Future Extensions
+
+* Auto-link related concepts across lessons and courses
+* Visual comparison of learner's known vs. unknown areas
+* Integration with collaborative study (shared maps, team reviews)
+* Add AI-generated **explanatory paths**: e.g. "To understand X, learn A → B → X"
+
+---
+
+Would you like this turned into a pitch-style document or product brief? I can also sketch out the **data model**, **API structure**, or a basic **UI prototype** for the map component if you're ready to move forward.
