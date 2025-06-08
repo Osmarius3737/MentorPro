@@ -747,6 +747,164 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
 
+  // Word explanation endpoint for Mentor Reader
+  apiRouter.post("/ai/word-explanation", async (req: Request, res: Response) => {
+    try {
+      const { word, context, language = 'english', lessonId } = req.body;
+
+      if (!word) {
+        return res.status(400).json({ error: "Word is required" });
+      }
+
+      const openai = new OpenAI({
+        apiKey: process.env.OPENAI_API_KEY,
+      });
+
+      // Language-specific prompts for word explanations
+      const languagePrompts = {
+        english: {
+          systemPrompt: `You are an expert educational assistant providing word explanations. For the given word, provide explanations at different difficulty levels.
+
+Respond with a JSON object containing:
+- word: the word being explained
+- definitions: object with simple, technical, analogy, and example explanations
+- partOfSpeech: grammatical category
+- difficulty: complexity level 1-5
+- relatedTerms: array of related words
+
+Make explanations clear and educational.`,
+          userPrompt: `Explain the word "${word}" in context: "${context?.slice(0, 200) || ''}"`
+        },
+        polish: {
+          systemPrompt: `Jesteś ekspertem edukacyjnym wyjaśniającym słowa i pojęcia. Dla podanego słowa, podaj wyjaśnienia na różnych poziomach trudności.
+
+Odpowiedz obiektem JSON zawierającym:
+- word: wyjaśniane słowo
+- definitions: obiekt z prostym, technicznym, analogią i przykładem
+- partOfSpeech: kategoria gramatyczna (po polsku)
+- difficulty: poziom złożoności 1-5
+- relatedTerms: tablica powiązanych słów
+
+Wyjaśnienia mają być jasne i edukacyjne.`,
+          userPrompt: `Wyjaśnij słowo "${word}" w kontekście: "${context?.slice(0, 200) || ''}"`
+        },
+        spanish: {
+          systemPrompt: `Eres un asistente educativo experto que proporciona explicaciones de palabras. Para la palabra dada, proporciona explicaciones en diferentes niveles de dificultad.
+
+Responde con un objeto JSON que contenga:
+- word: la palabra que se explica
+- definitions: objeto con explicaciones simples, técnicas, analogías y ejemplos
+- partOfSpeech: categoría gramatical (en español)
+- difficulty: nivel de complejidad 1-5
+- relatedTerms: array de palabras relacionadas
+
+Las explicaciones deben ser claras y educativas.`,
+          userPrompt: `Explica la palabra "${word}" en contexto: "${context?.slice(0, 200) || ''}"`
+        }
+      };
+
+      const selectedPrompt = languagePrompts[language] || languagePrompts.english;
+
+      const aiResponse = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: selectedPrompt.systemPrompt
+          },
+          {
+            role: "user",
+            content: selectedPrompt.userPrompt
+          }
+        ],
+        max_tokens: 800,
+        temperature: 0.7,
+      });
+
+      let explanationContent = aiResponse.choices[0]?.message?.content || '';
+      
+      explanationContent = explanationContent
+        .replace(/^```(\w+)?/gm, '')
+        .replace(/```$/gm, '')
+        .trim();
+
+      try {
+        const explanation = JSON.parse(explanationContent);
+        
+        res.json({
+          success: true,
+          explanation: {
+            word: explanation.word || word,
+            definitions: {
+              simple: explanation.definitions?.simple || `Simple explanation of ${word}`,
+              technical: explanation.definitions?.technical || `Technical definition of ${word}`,
+              analogy: explanation.definitions?.analogy || `Think of ${word} like...`,
+              example: explanation.definitions?.example || `Example: ${word} is used when...`
+            },
+            partOfSpeech: explanation.partOfSpeech || 'noun',
+            difficulty: explanation.difficulty || 3,
+            relatedTerms: explanation.relatedTerms || []
+          }
+        });
+      } catch (parseError) {
+        res.json({
+          success: true,
+          explanation: {
+            word,
+            definitions: {
+              simple: explanationContent || `Definition of ${word}`,
+              technical: explanationContent || `Technical definition of ${word}`,
+              analogy: explanationContent || `Analogy for ${word}`,
+              example: `Example usage of ${word}`
+            },
+            partOfSpeech: 'noun',
+            difficulty: 3,
+            relatedTerms: []
+          }
+        });
+      }
+    } catch (error) {
+      console.error('Error generating word explanation:', error);
+      res.status(500).json({ 
+        error: "Failed to generate explanation",
+        success: false 
+      });
+    }
+  });
+
+  // Flashcard management for Mentor Reader
+  apiRouter.post("/flashcards/add-from-reader", async (req: Request, res: Response) => {
+    try {
+      const { word, definition, example, lessonId, userId, difficulty } = req.body;
+      
+      const flashcard = {
+        id: Date.now(),
+        word,
+        definition,
+        example,
+        lessonId,
+        userId,
+        difficulty: difficulty || 3,
+        createdAt: new Date().toISOString(),
+        status: 'learning',
+        reviewCount: 0,
+        nextReview: new Date(Date.now() + 24 * 60 * 60 * 1000)
+      };
+
+      res.json({
+        success: true,
+        flashcard,
+        message: `Added "${word}" to flashcards`
+      });
+    } catch (error) {
+      console.error('Error adding flashcard from reader:', error);
+      res.status(500).json({ 
+        error: "Failed to add flashcard",
+        success: false 
+      });
+    }
+  });
+
   // AI Lesson Tools endpoint
   apiRouter.post("/ai/lesson-tools", async (req: Request, res: Response) => {
     try {

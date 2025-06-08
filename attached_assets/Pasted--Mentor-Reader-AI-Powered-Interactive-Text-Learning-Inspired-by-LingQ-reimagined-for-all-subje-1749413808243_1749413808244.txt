@@ -1,0 +1,60 @@
+📚 Mentor Reader – AI-Powered Interactive Text Learning
+
+Inspired by LingQ, reimagined for all subjects
+
+🧠 What It Is
+The Mentor Reader is an AI-enhanced system that allows learners to read through educational content (lessons, articles, stories, notes, etc.) while interacting with words and concepts in real time, just like in LingQ. It supports vocabulary development, concept understanding, and seamless integration with flashcards, quizzes, and spaced repetition.
+
+🔍 How It Works
+1. Smart Text Display
+
+Each lesson (or any uploaded/imported content) is displayed as clean, readable text with:
+
+Clickable words and phrases (auto-detected as important or unknown)
+Definitions, synonyms, images, examples, or simple explanations shown on click
+Phrases, idioms, and compound terms recognized contextually
+2. Word Tracking (LingQ-style)
+
+Unknown words are highlighted (e.g. blue or yellow)
+Clicking a word gives multiple explanation options from AI or user-added content
+Users can mark words as known (they turn neutral) or add them to review
+Phrases and concepts can also be saved, not just single words
+3. AI-Powered Understanding
+
+AI explains terms in different levels of difficulty (basic, analogy, technical)
+Users can ask, “Explain like I’m 12” or “Give a metaphor” to clarify
+Each explanation can generate flashcards or quiz prompts
+🔄 Integration with Mentor Features
+Feature	Integration
+Lesson Preview	Shows total words, % known, list of new terms; encourages pre-reading
+Flashcards / SRS	Any word/phrase saved is instantly available as a flashcard
+Quizzes	Auto-generates cloze exercises, match-the-definition, etc.
+XP / RPG Progression	Reading and mastering terms contributes XP and in-game rewards
+Course Progress	Reading comprehension and vocab mastery are tracked as lesson completion criteria
+
+🔧 Creator Tools
+Course creators can:
+
+Upload any article, script, or lesson content
+Choose which words to pre-mark as important
+Provide custom definitions or allow AI to generate them
+Optionally disable AI definitions for advanced learners
+🌱 MVP Version Could Include:
+Text reader with AI-selected clickable terms
+Word status: New / Learning / Known
+Definitions on click (AI + custom)
+Save to flashcards / review
+Basic vocabulary stats: total words, % known, most common unknowns
+🌐 Use Cases
+Language Learning (like LingQ)
+Biology/Medicine – click on “glycolysis” to get a one-sentence summary + diagram
+Law/Philosophy – explain “habeas corpus” or “categorical imperative” in simple terms
+STEM – integrate formulas, visuals, or symbolic interpretations
+Would you like me to design a UI mockup (like how it would look on web/mobile), or write a dev-friendly feature spec for how to build it into Mentor?
+
+
+
+
+
+
+
