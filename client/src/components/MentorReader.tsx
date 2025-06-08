@@ -124,14 +124,22 @@ const MentorReader: React.FC<MentorReaderProps> = ({
           class="mentor-word ${statusClass}" 
           data-word="${cleanWord}"
           data-original="${word}"
-          style="cursor: pointer; padding: 1px 2px; border-radius: 3px; transition: all 0.2s;"
+          style="cursor: pointer; padding: 2px 4px; margin: 0 1px; border-radius: 4px; transition: all 0.2s; display: inline-block;"
         >${word}</span>`;
       }
       
       return word;
     }).join('');
 
-    setProcessedContent(processed);
+    // Add proper paragraph spacing by converting newlines to paragraph breaks
+    const paragraphed = processed
+      .split('\n\n')
+      .map(paragraph => paragraph.trim())
+      .filter(paragraph => paragraph.length > 0)
+      .map(paragraph => `<p style="margin-bottom: 1.5em; text-align: justify;">${paragraph}</p>`)
+      .join('');
+
+    setProcessedContent(paragraphed);
   };
 
   const shouldBeClickable = (word: string): boolean => {
@@ -351,10 +359,17 @@ const MentorReader: React.FC<MentorReaderProps> = ({
 
       {/* Interactive Content */}
       <Card>
-        <CardContent className="p-6">
+        <CardContent className="p-8">
           <div
             ref={contentRef}
-            className="prose max-w-none leading-relaxed"
+            className="prose prose-xl max-w-none text-gray-800 mentor-reader-content"
+            style={{ 
+              lineHeight: '2.2',
+              fontSize: '19px',
+              letterSpacing: '0.03em',
+              wordSpacing: '0.15em',
+              fontFamily: 'system-ui, -apple-system, sans-serif'
+            }}
             dangerouslySetInnerHTML={{ __html: processedContent }}
             onClick={handleWordClick}
           />
