@@ -72,6 +72,7 @@ export default function ModernLessonView() {
   const [currentBlockIndex, setCurrentBlockIndex] = useState(0);
   const [completedBlocks, setCompletedBlocks] = useState<Set<string>>(new Set());
   const [isPlaying, setIsPlaying] = useState(false);
+  const [viewMode, setViewMode] = useState<'lesson' | 'reader'>('lesson');
   
   // Chat state
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -194,6 +195,40 @@ export default function ModernLessonView() {
 
   const markBlockComplete = (blockId: string) => {
     setCompletedBlocks(prev => new Set([...Array.from(prev), blockId]));
+  };
+
+  // Extract all text content for Mentor Reader
+  const extractTextContent = (content: any): string => {
+    if (!content) return '';
+    
+    let allText = '';
+    
+    if (content.sections) {
+      content.sections.forEach((section: LessonSection) => {
+        section.blocks.forEach((block: ContentBlock) => {
+          if (block.type === 'text') {
+            const textContent = block.content.text || block.content;
+            // Strip HTML tags for pure text
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = textContent;
+            allText += tempDiv.textContent || tempDiv.innerText || '';
+            allText += '\n\n';
+          }
+        });
+      });
+    } else if (content.blocks) {
+      content.blocks.forEach((block: ContentBlock) => {
+        if (block.type === 'text') {
+          const textContent = block.content.text || block.content;
+          const tempDiv = document.createElement('div');
+          tempDiv.innerHTML = textContent;
+          allText += tempDiv.textContent || tempDiv.innerText || '';
+          allText += '\n\n';
+        }
+      });
+    }
+    
+    return allText.trim();
   };
 
   // Chat functions
@@ -352,6 +387,28 @@ export default function ModernLessonView() {
             </div>
 
             <div className="flex items-center space-x-4">
+              {/* View Mode Toggle */}
+              <div className="flex bg-gray-100 rounded-lg p-1">
+                <Button
+                  variant={viewMode === 'lesson' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setViewMode('lesson')}
+                  className="text-xs"
+                >
+                  <FileText className="h-3 w-3 mr-1" />
+                  Lesson
+                </Button>
+                <Button
+                  variant={viewMode === 'reader' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setViewMode('reader')}
+                  className="text-xs"
+                >
+                  <Languages className="h-3 w-3 mr-1" />
+                  Reader
+                </Button>
+              </div>
+              
               <div className="text-sm text-gray-600">
                 {completedCount} / {totalBlocks} completed
               </div>
@@ -462,46 +519,68 @@ export default function ModernLessonView() {
               </CardHeader>
 
               <CardContent className="p-8">
-                {currentBlock && (
-                  <div className="space-y-6">
-                    {renderContentBlock(currentBlock)}
-                  </div>
-                )}
+                {viewMode === 'lesson' ? (
+                  <>
+                    {currentBlock && (
+                      <div className="space-y-6">
+                        {renderContentBlock(currentBlock)}
+                      </div>
+                    )}
 
-                {/* Navigation Controls */}
-                <div className="flex items-center justify-between mt-8 pt-6 border-t">
-                  <Button
-                    variant="outline"
-                    onClick={goToPrevBlock}
-                    disabled={currentSectionIndex === 0 && currentBlockIndex === 0}
-                  >
-                    <ChevronLeft className="h-4 w-4 mr-2" />
-                    Previous
-                  </Button>
-
-                  <div className="flex items-center space-x-2">
-                    {!completedBlocks.has(currentBlock?.id || '') && (
+                    {/* Navigation Controls */}
+                    <div className="flex items-center justify-between mt-8 pt-6 border-t">
                       <Button
                         variant="outline"
-                        onClick={() => markBlockComplete(currentBlock?.id || '')}
+                        onClick={goToPrevBlock}
+                        disabled={currentSectionIndex === 0 && currentBlockIndex === 0}
                       >
-                        <CheckCircle className="h-4 w-4 mr-2" />
-                        Mark Complete
+                        <ChevronLeft className="h-4 w-4 mr-2" />
+                        Previous
                       </Button>
-                    )}
-                  </div>
 
-                  <Button
-                    onClick={goToNextBlock}
-                    disabled={
-                      currentSectionIndex === processedContent.sections.length - 1 &&
-                      currentBlockIndex === currentSection?.blocks.length - 1
-                    }
-                  >
-                    Next
-                    <ChevronRight className="h-4 w-4 ml-2" />
-                  </Button>
-                </div>
+                      <div className="flex items-center space-x-2">
+                        {!completedBlocks.has(currentBlock?.id || '') && (
+                          <Button
+                            variant="outline"
+                            onClick={() => markBlockComplete(currentBlock?.id || '')}
+                          >
+                            <CheckCircle className="h-4 w-4 mr-2" />
+                            Mark Complete
+                          </Button>
+                        )}
+
+                        <Button
+                          onClick={goToNextBlock}
+                          disabled={
+                            currentSectionIndex === processedContent.sections.length - 1 &&
+                            currentBlockIndex === currentSection?.blocks.length - 1
+                          }
+                        >
+                          Next
+                          <ChevronRight className="h-4 w-4 ml-2" />
+                        </Button>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="text-center py-4">
+                      <h3 className="text-lg font-semibold mb-2 flex items-center justify-center">
+                        <Languages className="h-5 w-5 mr-2" />
+                        Interactive Reading Mode
+                      </h3>
+                      <p className="text-sm text-gray-600">
+                        Click on any word or phrase to get AI-powered explanations and add terms to your flashcards
+                      </p>
+                    </div>
+                    
+                    <MentorReader
+                      content={extractTextContent(lesson.content)}
+                      lessonId={lesson.id}
+                      language="english"
+                    />
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
