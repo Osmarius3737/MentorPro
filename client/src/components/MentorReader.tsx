@@ -88,7 +88,9 @@ const MentorReader: React.FC<MentorReaderProps> = ({
     unknownWords: 0,
     readingLevel: 'intermediate' as 'beginner' | 'intermediate' | 'advanced'
   });
-  const [showStats, setShowStats] = useState(false);
+  const [showProgress, setShowProgress] = useState(false);
+  const [currentLanguage, setCurrentLanguage] = useState<'english' | 'polish' | 'spanish'>(language);
+  const [readingMode, setReadingMode] = useState<'beginner' | 'intermediate' | 'advanced'>('intermediate');
   const contentRef = useRef<HTMLDivElement>(null);
 
   // Process content and identify clickable terms
@@ -308,14 +310,26 @@ const MentorReader: React.FC<MentorReaderProps> = ({
               <BookOpen className="h-5 w-5 text-blue-600" />
               <CardTitle className="text-lg">Mentor Reader</CardTitle>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowStats(!showStats)}
-            >
-              <BarChart3 className="h-4 w-4 mr-2" />
-              Stats
-            </Button>
+            <div className="flex items-center space-x-2">
+              <Select value={currentLanguage} onValueChange={(value: 'english' | 'polish' | 'spanish') => setCurrentLanguage(value)}>
+                <SelectTrigger className="w-28">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="english">English</SelectItem>
+                  <SelectItem value="polish">Polski</SelectItem>
+                  <SelectItem value="spanish">Español</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowProgress(!showProgress)}
+              >
+                <BarChart3 className="h-4 w-4 mr-2" />
+                Progress
+              </Button>
+            </div>
           </div>
         </CardHeader>
         
