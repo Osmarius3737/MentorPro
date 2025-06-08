@@ -54,8 +54,15 @@ export async function registerSimpleRoutes(app: Express) {
   // Courses routes
   apiRouter.get("/courses", async (req: Request, res: Response) => {
     try {
+      const published = req.query.published === 'true';
       const courses = await simpleDbStorage.getAllCourses();
-      res.json(courses);
+      
+      // Filter by published status if requested
+      const filteredCourses = published 
+        ? courses.filter(course => course.published === true)
+        : courses;
+      
+      res.json(filteredCourses);
     } catch (error) {
       console.error('Error fetching courses:', error);
       res.status(500).json({ message: "Error fetching courses" });
@@ -76,6 +83,30 @@ export async function registerSimpleRoutes(app: Express) {
     } catch (error) {
       console.error('Error fetching course:', error);
       res.status(500).json({ message: "Error fetching course" });
+    }
+  });
+
+  apiRouter.get("/courses/category/:categoryId", async (req: Request, res: Response) => {
+    try {
+      const categoryId = parseInt(req.params.categoryId);
+      const published = req.query.published === 'true';
+      
+      if (isNaN(categoryId)) {
+        return res.status(400).json({ message: "Invalid category ID" });
+      }
+      
+      const allCourses = await simpleDbStorage.getAllCourses();
+      let coursesByCategory = allCourses.filter(course => course.categoryId === categoryId);
+      
+      // Filter by published status if requested
+      if (published) {
+        coursesByCategory = coursesByCategory.filter(course => course.published === true);
+      }
+      
+      res.json(coursesByCategory);
+    } catch (error) {
+      console.error('Error fetching courses by category:', error);
+      res.status(500).json({ message: "Error fetching courses" });
     }
   });
 
