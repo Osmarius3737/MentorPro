@@ -17,8 +17,12 @@ import {
   Clock,
   ChevronLeft,
   ChevronRight,
-  Sparkles
+  Sparkles,
+  Languages,
+  Eye,
+  FileText
 } from 'lucide-react';
+import MentorReader from '@/components/MentorReader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
