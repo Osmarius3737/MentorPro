@@ -46,7 +46,7 @@ import {
   Book,
   Loader2
 } from 'lucide-react';
-import { UpsertUser } from '@shared/schema';
+import { User } from '@shared/schema-simple';
 
 // Create profile schema based on UpsertUser schema
 const profileSchema = z.object({
