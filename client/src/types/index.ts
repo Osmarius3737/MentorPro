@@ -21,7 +21,12 @@ export interface Course {
   updatedAt: string;
   published: boolean;
   estimatedTime?: string;
+  estimatedDuration?: string;
   lessonTheme?: string;
+  featured?: boolean;
+  tags?: string[];
+  averageRating?: number;
+  lessonCount?: number;
 }
 
 export interface User {
