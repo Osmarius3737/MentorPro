@@ -50,6 +50,9 @@ interface MentorReaderProps {
   lessonId: number;
   userId?: string;
   language?: 'english' | 'polish' | 'spanish';
+  sectionTitle?: string;
+  currentSectionIndex?: number;
+  totalSections?: number;
 }
 
 interface WordExplanation {
@@ -87,7 +90,10 @@ const MentorReader: React.FC<MentorReaderProps> = ({
   content, 
   lessonId, 
   userId,
-  language = 'english'
+  language = 'english',
+  sectionTitle,
+  currentSectionIndex = 0,
+  totalSections = 1
 }) => {
   const { toast } = useToast();
   const [wordStatuses, setWordStatuses] = useState<Map<string, WordStatus>>(new Map());
@@ -266,9 +272,40 @@ const MentorReader: React.FC<MentorReaderProps> = ({
 
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = content;
+    
+    // Add section title if provided
+    let processedHtml = '';
+    if (sectionTitle) {
+      processedHtml += `<div class="section-title-display" style="
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        font-size: 1.5rem;
+        font-weight: 700;
+        text-align: center;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        position: relative;
+        overflow: hidden;
+      ">
+        <div style="
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: linear-gradient(45deg, rgba(255,255,255,0.1) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.1) 75%);
+          background-size: 20px 20px;
+          opacity: 0.3;
+        "></div>
+        <span style="position: relative; z-index: 1;">📚 ${sectionTitle}</span>
+      </div>`;
+    }
+    
     const textContent = tempDiv.textContent || tempDiv.innerText || '';
-
     const words = textContent.split(/(\s+|[.,!?;:()"])/);
+    
     const processed = words.map((word, index) => {
       const cleanWord = word.toLowerCase().replace(/[.,!?;:()"]/g, '');
       
@@ -284,7 +321,7 @@ const MentorReader: React.FC<MentorReaderProps> = ({
           class="mentor-word ${statusClass}" 
           data-word="${cleanWord}"
           data-original="${word}"
-          style="cursor: pointer; padding: 2px 4px; margin: 0 1px; border-radius: 4px; transition: all 0.2s; display: inline-block;"
+          style="cursor: pointer; padding: 3px 6px; margin: 0 2px; border-radius: 8px; transition: all 0.3s ease; display: inline-block; font-weight: 500;"
         >${word}</span>`;
       }
       
@@ -295,10 +332,10 @@ const MentorReader: React.FC<MentorReaderProps> = ({
       .split('\n\n')
       .map(paragraph => paragraph.trim())
       .filter(paragraph => paragraph.length > 0)
-      .map(paragraph => `<p style="margin-bottom: 1.5em; text-align: justify;">${paragraph}</p>`)
+      .map(paragraph => `<p style="margin-bottom: 2rem; text-align: justify; line-height: 2; font-size: 1.1rem;">${paragraph}</p>`)
       .join('');
 
-    setProcessedContent(paragraphed);
+    setProcessedContent(processedHtml + paragraphed);
   };
 
   const shouldBeClickable = (word: string): boolean => {
@@ -420,58 +457,80 @@ const MentorReader: React.FC<MentorReaderProps> = ({
   };
 
   return (
-    <div className="space-y-4">
-      {/* Clean Header with Help */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center space-x-2">
-          <BookOpen className="h-5 w-5 text-blue-600" />
-          <h2 className="text-lg font-semibold">Interactive Reader</h2>
-        </div>
-        <div className="flex items-center space-x-2">
-          {showHelp && (
-            <div className="bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 text-sm text-blue-700">
-              <span className="font-medium">Tip:</span> Select text and press <kbd className="px-1 py-0.5 bg-blue-100 rounded text-xs">Ctrl+E</kbd> for AI explanations
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                onClick={() => setShowHelp(false)}
-                className="ml-2 h-auto p-1 text-blue-600"
-              >
-                ×
-              </Button>
+    <div className="space-y-6">
+      {/* Youthful Header */}
+      <div className="bg-gradient-to-r from-purple-500 via-pink-500 to-indigo-500 rounded-2xl p-6 text-white shadow-xl">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center space-x-3">
+            <div className="p-2 bg-white/20 rounded-xl backdrop-blur-sm">
+              <Sparkles className="h-6 w-6" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold">Smart Reading Mode</h2>
+              <p className="text-white/80 text-sm">Click words • Select text + Ctrl+E for AI magic ✨</p>
+            </div>
+          </div>
+          
+          {/* Section Navigation */}
+          {totalSections > 1 && (
+            <div className="flex items-center space-x-2 bg-white/10 rounded-xl px-4 py-2 backdrop-blur-sm">
+              <span className="text-sm font-medium">Section {currentSectionIndex + 1} of {totalSections}</span>
             </div>
           )}
+        </div>
+
+        <div className="flex items-center justify-between">
+          {showHelp && (
+            <div className="bg-white/15 border border-white/20 rounded-xl px-4 py-3 text-sm backdrop-blur-sm flex-1 mr-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                  <Brain className="h-4 w-4" />
+                  <span>Select any text and press <kbd className="px-2 py-1 bg-white/20 rounded text-xs font-mono">Ctrl+E</kbd> for instant explanations!</span>
+                </div>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => setShowHelp(false)}
+                  className="text-white hover:bg-white/20 h-6 w-6 p-0"
+                >
+                  ×
+                </Button>
+              </div>
+            </div>
+          )}
+          
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
             onClick={() => setShowStats(!showStats)}
+            className="text-white hover:bg-white/20 border-white/30"
           >
-            <BarChart3 className="h-4 w-4 mr-1" />
+            <BarChart3 className="h-4 w-4 mr-2" />
             {showStats ? 'Hide' : 'Show'} Stats
           </Button>
         </div>
       </div>
 
-      {/* Collapsible Stats */}
+      {/* Modern Stats Card */}
       {showStats && (
-        <Card className="mb-4">
-          <CardContent className="p-4">
-            <div className="grid grid-cols-4 gap-4 text-sm">
-              <div className="text-center">
-                <div className="text-xl font-bold text-gray-900">{readingStats.totalWords}</div>
-                <div className="text-gray-600">Total</div>
+        <Card className="mb-6 border-0 shadow-lg bg-gradient-to-br from-blue-50 to-indigo-50">
+          <CardContent className="p-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="bg-white rounded-xl p-4 text-center shadow-sm border border-gray-100">
+                <div className="text-2xl font-bold text-gray-800 mb-1">{readingStats.totalWords}</div>
+                <div className="text-xs text-gray-500 uppercase tracking-wide">Total Words</div>
               </div>
-              <div className="text-center">
-                <div className="text-xl font-bold text-green-600">{readingStats.knownWords}</div>
-                <div className="text-gray-600">Known</div>
+              <div className="bg-white rounded-xl p-4 text-center shadow-sm border border-green-100">
+                <div className="text-2xl font-bold text-green-600 mb-1">{readingStats.knownWords}</div>
+                <div className="text-xs text-green-500 uppercase tracking-wide">Known 🎯</div>
               </div>
-              <div className="text-center">
-                <div className="text-xl font-bold text-yellow-600">{readingStats.learningWords}</div>
-                <div className="text-gray-600">Learning</div>
+              <div className="bg-white rounded-xl p-4 text-center shadow-sm border border-yellow-100">
+                <div className="text-2xl font-bold text-yellow-600 mb-1">{readingStats.learningWords}</div>
+                <div className="text-xs text-yellow-500 uppercase tracking-wide">Learning 📚</div>
               </div>
-              <div className="text-center">
-                <div className="text-xl font-bold text-blue-600">{readingStats.unknownWords}</div>
-                <div className="text-gray-600">New</div>
+              <div className="bg-white rounded-xl p-4 text-center shadow-sm border border-blue-100">
+                <div className="text-2xl font-bold text-blue-600 mb-1">{readingStats.unknownWords}</div>
+                <div className="text-xs text-blue-500 uppercase tracking-wide">New ⭐</div>
               </div>
             </div>
           </CardContent>
@@ -479,17 +538,17 @@ const MentorReader: React.FC<MentorReaderProps> = ({
       )}
 
       {/* Interactive Content */}
-      <Card>
+      <Card className="border-0 shadow-xl bg-white rounded-2xl overflow-hidden">
         <CardContent className="p-8">
           <div
             ref={contentRef}
             className="prose prose-xl max-w-none text-gray-800 mentor-reader-content"
             style={{ 
-              lineHeight: '2.2',
-              fontSize: '19px',
-              letterSpacing: '0.03em',
-              wordSpacing: '0.15em',
-              fontFamily: 'system-ui, -apple-system, sans-serif'
+              lineHeight: '2.4',
+              fontSize: '1.125rem',
+              letterSpacing: '0.02em',
+              wordSpacing: '0.1em',
+              fontFamily: 'Inter, system-ui, -apple-system, sans-serif'
             }}
             dangerouslySetInnerHTML={{ __html: processedContent }}
             onClick={handleWordClick}
@@ -497,38 +556,39 @@ const MentorReader: React.FC<MentorReaderProps> = ({
         </CardContent>
       </Card>
 
-      {/* Smart Text Selection Tooltip */}
+      {/* Modern Selection Tooltip */}
       {showSelectionTooltip && currentSelection && (
         <div
-          className="fixed z-50 bg-white border border-gray-200 rounded-lg shadow-lg p-3 min-w-48"
+          className="fixed z-50 bg-gradient-to-br from-purple-600 to-pink-600 text-white border-0 rounded-2xl shadow-2xl p-4 min-w-56 backdrop-blur-lg"
           style={{
-            left: `${tooltipPosition.x - 96}px`,
-            top: `${tooltipPosition.y - 60}px`,
+            left: `${tooltipPosition.x - 112}px`,
+            top: `${tooltipPosition.y - 80}px`,
             transform: 'translateX(-50%)'
           }}
         >
-          <div className="text-sm font-medium text-gray-800 mb-2">
-            "{currentSelection.text.length > 30 ? currentSelection.text.substring(0, 30) + '...' : currentSelection.text}"
+          <div className="text-sm font-medium mb-3 text-center">
+            "{currentSelection.text.length > 35 ? currentSelection.text.substring(0, 35) + '...' : currentSelection.text}"
           </div>
           <div className="flex items-center space-x-2">
             <Button
               size="sm"
               onClick={handleSmartTextSelection}
-              className="flex-1"
+              className="flex-1 bg-white/20 hover:bg-white/30 text-white border-0 rounded-xl"
             >
-              <Sparkles className="h-3 w-3 mr-1" />
-              AI Explain
+              <Sparkles className="h-4 w-4 mr-2" />
+              AI Magic ✨
             </Button>
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
               onClick={() => setShowSelectionTooltip(false)}
+              className="text-white hover:bg-white/20 rounded-xl"
             >
-              Cancel
+              ×
             </Button>
           </div>
-          <div className="mt-2 text-xs text-gray-500 text-center">
-            or press <kbd className="px-1 py-0.5 bg-gray-100 rounded text-xs">Ctrl+E</kbd>
+          <div className="mt-3 text-xs text-white/80 text-center">
+            or press <kbd className="px-2 py-1 bg-white/20 rounded-lg text-xs font-mono">Ctrl+E</kbd>
           </div>
         </div>
       )}
@@ -762,23 +822,26 @@ const MentorReader: React.FC<MentorReaderProps> = ({
         </div>
       )}
 
-      {/* Legend */}
-      <Card className="bg-gray-50">
-        <CardContent className="p-4">
+      {/* Modern Legend */}
+      <Card className="bg-gradient-to-r from-gray-50 to-blue-50 border-0 shadow-md rounded-2xl">
+        <CardContent className="p-5">
           <div className="flex items-center justify-between text-sm">
-            <span className="font-medium">Word Status:</span>
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-1">
-                <div className="w-3 h-3 bg-blue-200 rounded"></div>
-                <span>Unknown</span>
+            <div className="flex items-center space-x-2">
+              <Target className="h-4 w-4 text-purple-600" />
+              <span className="font-semibold text-gray-700">Word Progress</span>
+            </div>
+            <div className="flex items-center space-x-6">
+              <div className="flex items-center space-x-2">
+                <div className="w-4 h-4 bg-gradient-to-r from-blue-400 to-blue-500 rounded-full shadow-sm"></div>
+                <span className="text-gray-600">Unknown ⭐</span>
               </div>
-              <div className="flex items-center space-x-1">
-                <div className="w-3 h-3 bg-yellow-200 rounded"></div>
-                <span>Learning</span>
+              <div className="flex items-center space-x-2">
+                <div className="w-4 h-4 bg-gradient-to-r from-yellow-400 to-orange-400 rounded-full shadow-sm"></div>
+                <span className="text-gray-600">Learning 📚</span>
               </div>
-              <div className="flex items-center space-x-1">
-                <div className="w-3 h-3 bg-green-200 rounded"></div>
-                <span>Known</span>
+              <div className="flex items-center space-x-2">
+                <div className="w-4 h-4 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full shadow-sm"></div>
+                <span className="text-gray-600">Known 🎯</span>
               </div>
             </div>
           </div>
