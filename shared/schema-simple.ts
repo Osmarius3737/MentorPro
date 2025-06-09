@@ -52,8 +52,9 @@ export const lessons = pgTable("lessons", {
   courseId: integer("course_id").notNull().references(() => courses.id),
   title: text("title").notNull(),
   content: json("content").notNull(),
-  lessonOrder: integer("lesson_order").notNull(),
-  icon: text("icon").default("book"),
+  order: integer("order").notNull(),
+  hashtags: text("hashtags").array().default([]),
+  biome: text("biome"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

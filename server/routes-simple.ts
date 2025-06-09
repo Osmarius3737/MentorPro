@@ -171,7 +171,7 @@ export async function registerSimpleRoutes(app: Express) {
           courseId: duplicatedCourse.id,
           title: lesson.title,
           content: lesson.content,
-          lessonOrder: lesson.lessonOrder || 0
+          order: lesson.order || 0
         });
       }
       
@@ -291,7 +291,7 @@ export async function registerSimpleRoutes(app: Express) {
         title: req.body.title,
         courseId: parseInt(req.body.courseId),
         content: req.body.content || { blocks: [] },
-        lessonOrder: parseInt(req.body.lessonOrder) || 0,
+        order: parseInt(req.body.lessonOrder) || 0,
       });
 
       console.log('Validated lesson data:', validatedData);
