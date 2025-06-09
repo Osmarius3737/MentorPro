@@ -67,6 +67,23 @@ interface WordExplanation {
   relatedTerms: string[];
 }
 
+interface TextSelection {
+  text: string;
+  startOffset: number;
+  endOffset: number;
+  range: Range | null;
+}
+
+interface SmartExplanation {
+  selectedText: string;
+  explanation: string;
+  translation?: string;
+  examples: string[];
+  context: string;
+  canSaveAsFlashcard: boolean;
+  creditCost: number;
+}
+
 const MentorReader: React.FC<MentorReaderProps> = ({ 
   content, 
   lessonId, 
@@ -90,12 +107,170 @@ const MentorReader: React.FC<MentorReaderProps> = ({
   });
   const [showStats, setShowStats] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
+  
+  // Smart text selection state
+  const [currentSelection, setCurrentSelection] = useState<TextSelection | null>(null);
+  const [smartExplanation, setSmartExplanation] = useState<SmartExplanation | null>(null);
+  const [isLoadingSmartExplanation, setIsLoadingSmartExplanation] = useState(false);
+  const [showSelectionTooltip, setShowSelectionTooltip] = useState(false);
+  const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
+  const [userCredits, setUserCredits] = useState(50); // Mock user credits
 
   // Process content and identify clickable terms
   useEffect(() => {
     processContentForReading();
     calculateReadingStats();
   }, [content, wordStatuses]);
+
+  // Add keyboard shortcut and text selection handlers
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'e') {
+        e.preventDefault();
+        handleSmartTextSelection();
+      }
+      if (e.key === 'Escape') {
+        setShowSelectionTooltip(false);
+        setSmartExplanation(null);
+      }
+    };
+
+    const handleMouseUp = () => {
+      const selection = window.getSelection();
+      if (selection && selection.toString().trim().length > 0) {
+        const selectedText = selection.toString().trim();
+        const range = selection.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+        
+        setCurrentSelection({
+          text: selectedText,
+          startOffset: range.startOffset,
+          endOffset: range.endOffset,
+          range: range.cloneRange()
+        });
+
+        setTooltipPosition({
+          x: rect.left + rect.width / 2,
+          y: rect.top - 10
+        });
+
+        setShowSelectionTooltip(true);
+      } else {
+        setShowSelectionTooltip(false);
+        setCurrentSelection(null);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mouseup', handleMouseUp);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, []);
+
+  // Handle smart text selection
+  const handleSmartTextSelection = async () => {
+    if (!currentSelection || !currentSelection.text) {
+      toast({
+        title: "No text selected",
+        description: "Please select some text first, then press Ctrl+E",
+        variant: "default"
+      });
+      return;
+    }
+
+    if (userCredits < 3) {
+      toast({
+        title: "Insufficient credits",
+        description: "You need at least 3 credits to use AI explanations",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsLoadingSmartExplanation(true);
+    setShowSelectionTooltip(false);
+
+    try {
+      const response = await fetch('/api/smart-text-explanation', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          selectedText: currentSelection.text,
+          context: content.substring(0, 500), // Send some context
+          language: language,
+          explanationLevel: explanationLevel
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to get explanation');
+      }
+
+      const data = await response.json();
+      setSmartExplanation(data);
+      setUserCredits(prev => prev - data.creditCost);
+      
+      toast({
+        title: "AI explanation generated",
+        description: `Used ${data.creditCost} credits. ${userCredits - data.creditCost} remaining.`,
+        variant: "default"
+      });
+
+    } catch (error) {
+      console.error('Smart explanation error:', error);
+      toast({
+        title: "Explanation failed",
+        description: "Could not generate AI explanation. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoadingSmartExplanation(false);
+    }
+  };
+
+  // Save explanation as flashcard
+  const saveAsFlashcard = async () => {
+    if (!smartExplanation) return;
+
+    try {
+      const response = await fetch('/api/flashcards', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          front: smartExplanation.selectedText,
+          back: smartExplanation.explanation,
+          lessonId: lessonId,
+          userId: userId,
+          language: language
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to save flashcard');
+      }
+
+      toast({
+        title: "Flashcard saved",
+        description: "Added to your study deck",
+        variant: "default"
+      });
+
+    } catch (error) {
+      console.error('Save flashcard error:', error);
+      toast({
+        title: "Save failed",
+        description: "Could not save flashcard. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
 
   const processContentForReading = () => {
     if (!content) return;
@@ -506,6 +681,166 @@ const MentorReader: React.FC<MentorReaderProps> = ({
           </PopoverContent>
         </Popover>
       )}
+
+      {/* Smart Text Selection Tooltip */}
+      {showSelectionTooltip && currentSelection && (
+        <div
+          className="fixed z-50 bg-white border border-gray-200 rounded-lg shadow-lg p-3 min-w-48"
+          style={{
+            left: `${tooltipPosition.x - 96}px`,
+            top: `${tooltipPosition.y - 60}px`,
+            transform: 'translateX(-50%)'
+          }}
+        >
+          <div className="text-sm font-medium text-gray-800 mb-2">
+            "{currentSelection.text.length > 30 ? currentSelection.text.substring(0, 30) + '...' : currentSelection.text}"
+          </div>
+          <div className="flex items-center space-x-2">
+            <Button
+              size="sm"
+              onClick={handleSmartTextSelection}
+              disabled={userCredits < 3}
+              className="flex-1"
+            >
+              <Sparkles className="h-3 w-3 mr-1" />
+              AI Explain (3 credits)
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowSelectionTooltip(false)}
+            >
+              Cancel
+            </Button>
+          </div>
+          <div className="mt-2 text-xs text-gray-500 text-center">
+            or press <kbd className="px-1 py-0.5 bg-gray-100 rounded text-xs">Ctrl+E</kbd>
+          </div>
+        </div>
+      )}
+
+      {/* Smart Explanation Panel */}
+      {smartExplanation && (
+        <Card className="mt-6 border-2 border-purple-200 bg-gradient-to-br from-purple-50 to-indigo-50">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-lg flex items-center">
+                <Sparkles className="h-5 w-5 mr-2 text-purple-600" />
+                Smart Explanation
+              </CardTitle>
+              <div className="flex items-center space-x-2">
+                <Badge variant="secondary" className="text-xs">
+                  <Zap className="h-3 w-3 mr-1" />
+                  {smartExplanation.creditCost} credits used
+                </Badge>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSmartExplanation(null)}
+                >
+                  ×
+                </Button>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="bg-white rounded-lg p-4 border border-purple-100">
+              <div className="text-sm font-medium text-purple-800 mb-2">Selected Text:</div>
+              <div className="text-lg font-semibold text-gray-800 bg-purple-50 px-3 py-2 rounded border-l-4 border-purple-400">
+                "{smartExplanation.selectedText}"
+              </div>
+            </div>
+
+            <div className="bg-white rounded-lg p-4 border border-indigo-100">
+              <div className="text-sm font-medium text-indigo-800 mb-2">AI Explanation:</div>
+              <div className="text-gray-700 leading-relaxed">
+                {smartExplanation.explanation}
+              </div>
+            </div>
+
+            {smartExplanation.translation && (
+              <div className="bg-white rounded-lg p-4 border border-green-100">
+                <div className="text-sm font-medium text-green-800 mb-2 flex items-center">
+                  <Languages className="h-4 w-4 mr-1" />
+                  Translation:
+                </div>
+                <div className="text-gray-700 italic">
+                  {smartExplanation.translation}
+                </div>
+              </div>
+            )}
+
+            {smartExplanation.examples.length > 0 && (
+              <div className="bg-white rounded-lg p-4 border border-yellow-100">
+                <div className="text-sm font-medium text-yellow-800 mb-2 flex items-center">
+                  <Lightbulb className="h-4 w-4 mr-1" />
+                  Examples:
+                </div>
+                <ul className="list-disc list-inside space-y-1 text-gray-700">
+                  {smartExplanation.examples.map((example, index) => (
+                    <li key={index} className="text-sm">{example}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between pt-2">
+              <div className="text-xs text-gray-500">
+                Context: {smartExplanation.context.substring(0, 100)}...
+              </div>
+              {smartExplanation.canSaveAsFlashcard && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={saveAsFlashcard}
+                  className="flex items-center"
+                >
+                  <Plus className="h-4 w-4 mr-1" />
+                  Save as Flashcard
+                </Button>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Loading State for Smart Explanation */}
+      {isLoadingSmartExplanation && (
+        <Card className="mt-6 border-2 border-purple-200">
+          <CardContent className="p-8">
+            <div className="flex items-center justify-center">
+              <div className="text-center">
+                <Brain className="h-12 w-12 animate-pulse text-purple-600 mx-auto mb-4" />
+                <p className="text-lg font-medium text-gray-800 mb-2">AI is analyzing your selection...</p>
+                <p className="text-sm text-gray-600">This usually takes a few seconds</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Usage Instructions */}
+      <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
+        <CardContent className="p-4">
+          <div className="flex items-start space-x-3">
+            <div className="flex-shrink-0">
+              <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                <Sparkles className="h-4 w-4 text-blue-600" />
+              </div>
+            </div>
+            <div className="flex-grow">
+              <h3 className="text-sm font-medium text-blue-900 mb-1">Smart Text Selection</h3>
+              <p className="text-sm text-blue-700 mb-2">
+                Select any text and press <kbd className="px-1 py-0.5 bg-blue-100 rounded text-xs">Ctrl+E</kbd> for AI-powered explanations.
+              </p>
+              <div className="flex items-center justify-between text-xs text-blue-600">
+                <span>Credits remaining: {userCredits}</span>
+                <span>Cost: 3 credits per explanation</span>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Legend */}
       <Card className="bg-gray-50">
