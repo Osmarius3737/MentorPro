@@ -99,7 +99,7 @@ export const courseVersions = pgTable("course_versions", {
   price: integer("price").notNull().default(0),
   published: boolean("published").notNull().default(false),
   estimatedTime: text("estimated_time"),
-  hashtags: text("hashtags").array().default({}),
+  hashtags: text("hashtags").array().default([]),
   lessonTheme: text("lesson_theme").default('standard'),
   changes: jsonb("changes"), // JSON describing what changed
   changeNote: text("change_note"), // User-provided description of changes
@@ -115,7 +115,7 @@ export const lessonVersions = pgTable("lesson_versions", {
   title: text("title").notNull(),
   content: json("content").notNull(),
   order: integer("order").notNull(),
-  hashtags: text("hashtags").array().default({}),
+  hashtags: text("hashtags").array().default([]),
   changes: jsonb("changes"), // JSON describing what changed
   changeNote: text("change_note"), // User-provided description of changes
   createdBy: varchar("created_by").notNull().references(() => users.id),

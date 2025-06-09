@@ -468,7 +468,7 @@ export async function registerSimpleRoutes(app: Express) {
       if (hashtags && typeof hashtags === 'string') {
         const hashtagArray = hashtags.split(',').map(tag => tag.trim());
         filteredCourses = filteredCourses.filter(course => 
-          course.hashtags && hashtagArray.some(tag => course.hashtags.includes(tag))
+          course.hashtags && course.hashtags.length > 0 && hashtagArray.some(tag => course.hashtags!.includes(tag))
         );
       }
       
@@ -482,18 +482,18 @@ export async function registerSimpleRoutes(app: Express) {
   apiRouter.get("/search/popular-hashtags", async (req: Request, res: Response) => {
     try {
       const allCourses = await simpleDbStorage.getAllCourses();
-      const hashtagCount = {};
+      const hashtagCount: Record<string, number> = {};
       
       allCourses.forEach(course => {
         if (course.hashtags) {
-          course.hashtags.forEach(tag => {
+          course.hashtags.forEach((tag: string) => {
             hashtagCount[tag] = (hashtagCount[tag] || 0) + 1;
           });
         }
       });
       
       const sortedHashtags = Object.entries(hashtagCount)
-        .sort(([,a], [,b]) => b - a)
+        .sort(([,a], [,b]) => (b as number) - (a as number))
         .slice(0, 20)
         .map(([tag]) => tag);
       
