@@ -417,6 +417,113 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
 
+  // Smart text explanation endpoint for Mentor Reader
+  apiRouter.post("/smart-text-explanation", async (req: Request, res: Response) => {
+    try {
+      const { selectedText, context, language, explanationLevel } = req.body;
+      
+      if (!selectedText) {
+        return res.status(400).json({ message: "Selected text is required" });
+      }
+
+      const OpenAI = (await import('openai')).default;
+      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+      const languagePrompts = {
+        english: {
+          systemPrompt: `You are an educational AI assistant that provides comprehensive explanations of selected text. Analyze the provided text and give educational insights.
+
+Respond with a JSON object containing:
+- explanation: comprehensive explanation of the selected text
+- examples: array of 2-3 practical usage examples
+- context: relevant background information
+- translation: only if the text is not in English
+
+Make explanations clear and educational.`,
+          userPrompt: `Explain this text: "${selectedText}"\n\nContext: ${context || 'No additional context'}\n\nExplanation level: ${explanationLevel || 'simple'}`
+        },
+        polish: {
+          systemPrompt: `Jesteś edukacyjnym asystentem AI, który dostarcza kompleksowe wyjaśnienia wybranego tekstu. Przeanalizuj podany tekst i przekaż wgląd edukacyjny.
+
+Odpowiedz obiektem JSON zawierającym:
+- explanation: kompleksowe wyjaśnienie wybranego tekstu
+- examples: tablica 2-3 praktycznych przykładów użycia
+- context: istotne informacje kontekstowe
+- translation: tylko jeśli tekst nie jest po polsku
+
+Wyjaśnienia powinny być jasne i edukacyjne.`,
+          userPrompt: `Wyjaśnij ten tekst: "${selectedText}"\n\nKontekst: ${context || 'Brak dodatkowego kontekstu'}\n\nPoziom wyjaśnienia: ${explanationLevel || 'prosty'}`
+        },
+        spanish: {
+          systemPrompt: `Eres un asistente educativo de IA que proporciona explicaciones completas del texto seleccionado. Analiza el texto proporcionado y brinda perspectivas educativas.
+
+Responde con un objeto JSON que contenga:
+- explanation: explicación completa del texto seleccionado
+- examples: array de 2-3 ejemplos prácticos de uso
+- context: información de contexto relevante
+- translation: solo si el texto no está en español
+
+Las explicaciones deben ser claras y educativas.`,
+          userPrompt: `Explica este texto: "${selectedText}"\n\nContexto: ${context || 'Sin contexto adicional'}\n\nNivel de explicación: ${explanationLevel || 'simple'}`
+        }
+      };
+
+      const selectedPrompt = languagePrompts[language as keyof typeof languagePrompts] || languagePrompts.english;
+
+      const aiResponse = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: selectedPrompt.systemPrompt
+          },
+          {
+            role: "user",
+            content: selectedPrompt.userPrompt
+          }
+        ],
+        response_format: { type: "json_object" },
+        max_tokens: 800,
+        temperature: 0.7
+      });
+
+      const aiContent = aiResponse.choices[0].message.content;
+      let parsedResponse;
+      
+      try {
+        parsedResponse = JSON.parse(aiContent || '{}');
+      } catch (parseError) {
+        // Fallback if JSON parsing fails
+        parsedResponse = {
+          explanation: aiContent || 'Unable to generate explanation',
+          examples: [`Example: ${selectedText} is commonly used in educational contexts.`],
+          context: context?.substring(0, 200) || 'No context provided'
+        };
+      }
+
+      // Calculate credit cost based on text length
+      const creditCost = Math.max(2, Math.min(5, Math.ceil(selectedText.length / 50)));
+
+      const smartExplanation = {
+        selectedText: selectedText,
+        explanation: parsedResponse.explanation || 'Unable to generate explanation',
+        translation: parsedResponse.translation || undefined,
+        examples: Array.isArray(parsedResponse.examples) ? parsedResponse.examples : [`Example: ${selectedText} is commonly used in educational contexts.`],
+        context: parsedResponse.context || context?.substring(0, 200) || 'No context provided',
+        canSaveAsFlashcard: true,
+        creditCost: creditCost
+      };
+
+      res.json(smartExplanation);
+    } catch (error) {
+      console.error('Smart text explanation error:', error);
+      res.status(500).json({ 
+        error: 'Failed to generate smart explanation', 
+        message: (error as Error).message 
+      });
+    }
+  });
+
   // Course Notes endpoints
   apiRouter.get("/course-notes", async (req: Request, res: Response) => {
     try {
