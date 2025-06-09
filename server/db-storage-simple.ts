@@ -175,12 +175,26 @@ export class SimpleDbStorage {
   async createLesson(lessonData: InsertLesson): Promise<Lesson> {
     try {
       console.log('Creating lesson with data:', lessonData);
-      const result = await db.insert(lessons).values(lessonData).returning();
+      
+      // Validate the data structure
+      const validatedData = {
+        courseId: lessonData.courseId,
+        title: lessonData.title,
+        content: lessonData.content,
+        lessonOrder: lessonData.lessonOrder || 0,
+        icon: lessonData.icon || 'book'
+      };
+      
+      console.log('Validated lesson data for insertion:', validatedData);
+      
+      const result = await db.insert(lessons).values(validatedData).returning();
       console.log('Lesson created successfully:', result[0]);
       return result[0];
     } catch (error) {
-      console.error('Error creating lesson:', error);
-      throw new Error('Failed to create lesson');
+      console.error('Error creating lesson - detailed error:', error);
+      console.error('Error message:', error?.message);
+      console.error('Error code:', error?.code);
+      throw new Error(`Failed to create lesson: ${error?.message || 'Unknown error'}`);
     }
   }
 
