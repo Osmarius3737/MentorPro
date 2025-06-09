@@ -4,8 +4,8 @@ import { Express } from "express";
 import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
-import { storage } from "./storage";
-import { User as SelectUser } from "@shared/schema";
+import { simpleDbStorage } from "./db-storage-simple";
+import { User as SelectUser } from "@shared/schema-simple";
 import MemoryStore from "memorystore";
 
 declare global {
@@ -64,7 +64,7 @@ export function setupAuth(app: Express) {
         
         // Try database first, but fallback to mock user if database is unavailable
         try {
-          const user = await storage.getUserByEmail(email);
+          const user = await simpleDbStorage.getUserByEmail(email);
           
           // For development: create a default user if none exists
           if (!user) {
@@ -76,22 +76,20 @@ export function setupAuth(app: Express) {
               password: await hashPassword(password),
               firstName: 'Demo',
               lastName: 'User',
-              profileImageUrl: 'https://github.com/shadcn.png',
+              displayName: null,
               currency: 500,
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString()
+              createdAt: new Date(),
+              updatedAt: new Date()
             };
             
-            const createdUser = await storage.upsertUser(mockUser);
+            const createdUser = await simpleDbStorage.createUser(mockUser);
             return done(null, createdUser);
           }
           
           // If user exists but no password is set (for development)
           if (!user.password) {
-            const updatedUser = await storage.updateUser(user.id, {
-              password: await hashPassword(password)
-            });
-            return done(null, updatedUser);
+            // For simple storage, we'll just accept the login
+            return done(null, user);
           }
           
           // Normal flow - validate password
@@ -106,9 +104,10 @@ export function setupAuth(app: Express) {
           const fallbackUser = {
             id: '123456',
             email: email,
+            password: null,
             firstName: 'Demo',
             lastName: 'User',
-            profileImageUrl: 'https://github.com/shadcn.png',
+            displayName: null,
             currency: 500,
             createdAt: new Date(),
             updatedAt: new Date()
