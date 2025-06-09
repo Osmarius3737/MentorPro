@@ -19,6 +19,7 @@ export const users = pgTable("users", {
   firstName: text("first_name"),
   lastName: text("last_name"),
   displayName: text("display_name"),
+  role: varchar("role", { length: 50 }).notNull().default("user"),
   currency: integer("currency").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -32,12 +33,12 @@ export const categories = pgTable("categories", {
   courseCount: integer("course_count").notNull().default(0),
 });
 
-// Simple courses table without problematic columns
+// Simple courses table with hashtags instead of categories
 export const courses = pgTable('courses', {
   id: serial('id').primaryKey(),
   title: varchar('title', { length: 255 }).notNull(),
   description: text('description').notNull(),
-  categoryId: integer('category_id').notNull().references(() => categories.id),
+  hashtags: text('hashtags').array().default([]),
   authorId: varchar('author_id', { length: 255 }).notNull(),
   published: boolean('published').notNull().default(false),
   lessonTheme: varchar('lesson_theme', { length: 50 }).default('standard'),

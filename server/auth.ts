@@ -108,6 +108,7 @@ export function setupAuth(app: Express) {
             firstName: 'Demo',
             lastName: 'User',
             displayName: null,
+            role: email === 'cesarzoskar@gmail.com' ? 'dev' : 'user',
             currency: 500,
             createdAt: new Date(),
             updatedAt: new Date()
@@ -141,6 +142,7 @@ export function setupAuth(app: Express) {
         firstName: 'Demo',
         lastName: 'User',
         displayName: null,
+        role: 'user',
         currency: 500,
         createdAt: new Date(),
         updatedAt: new Date()
@@ -169,6 +171,7 @@ export function setupAuth(app: Express) {
         firstName,
         lastName,
         displayName: null,
+        role: email === 'cesarzoskar@gmail.com' ? 'dev' : 'user',
         currency: 100, // Starting currency
         createdAt: new Date(),
         updatedAt: new Date()
