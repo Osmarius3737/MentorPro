@@ -26,28 +26,29 @@ export async function registerSimpleRoutes(app: Express) {
     },
   });
 
-  // Categories routes
-  apiRouter.get("/categories", async (req: Request, res: Response) => {
+  // Hashtag-based course discovery
+  apiRouter.get("/hashtags/trending", async (req: Request, res: Response) => {
     try {
-      const categories = await simpleDbStorage.getAllCategories();
-      res.json(categories);
+      const allCourses = await simpleDbStorage.getAllCourses();
+      const hashtagCount: Record<string, number> = {};
+      
+      allCourses.forEach(course => {
+        if (course.hashtags) {
+          course.hashtags.forEach(tag => {
+            hashtagCount[tag] = (hashtagCount[tag] || 0) + 1;
+          });
+        }
+      });
+      
+      const trendingHashtags = Object.entries(hashtagCount)
+        .sort(([,a], [,b]) => (b as number) - (a as number))
+        .slice(0, 10)
+        .map(([tag, count]) => ({ tag, count }));
+      
+      res.json(trendingHashtags);
     } catch (error) {
-      console.error('Error fetching categories:', error);
-      res.status(500).json({ message: "Error fetching categories" });
-    }
-  });
-
-  apiRouter.get("/categories/:id", async (req: Request, res: Response) => {
-    try {
-      const id = parseInt(req.params.id);
-      const category = await simpleDbStorage.getCategoryById(id);
-      if (!category) {
-        return res.status(404).json({ message: "Category not found" });
-      }
-      res.json(category);
-    } catch (error) {
-      console.error('Error fetching category:', error);
-      res.status(500).json({ message: "Error fetching category" });
+      console.error('Error fetching trending hashtags:', error);
+      res.status(500).json({ message: "Error fetching trending hashtags" });
     }
   });
 
