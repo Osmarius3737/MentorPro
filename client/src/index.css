@@ -206,6 +206,51 @@ nav {
   line-height: 2.2 !important;
 }
 
+/* Phrase-specific styling */
+.mentor-reader-content .mentor-phrase {
+  border: 2px solid currentColor !important;
+  font-weight: 600;
+  position: relative;
+}
+
+.mentor-reader-content .mentor-phrase::after {
+  content: "📚";
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  font-size: 12px;
+  background: currentColor;
+  color: white;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.8;
+}
+
+/* Importance-based styling */
+.mentor-reader-content .importance-5 {
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+}
+
+.mentor-reader-content .importance-4 {
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.5);
+}
+
+.mentor-reader-content .importance-3 {
+  box-shadow: 0 0 4px rgba(59, 130, 246, 0.5);
+}
+
+.mentor-reader-content .importance-2 {
+  box-shadow: 0 0 3px rgba(16, 185, 129, 0.4);
+}
+
+.mentor-reader-content .importance-1 {
+  box-shadow: 0 0 2px rgba(107, 114, 128, 0.3);
+}
+
 @layer components {
   /* Modern, minimalist form inputs */
   .input-clean {
