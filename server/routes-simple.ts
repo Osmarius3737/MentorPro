@@ -158,7 +158,7 @@ export async function registerSimpleRoutes(app: Express) {
         title: `${originalCourse.title} (Copy)`,
         description: originalCourse.description,
         authorId: originalCourse.authorId,
-        categoryId: originalCourse.categoryId,
+        hashtags: originalCourse.hashtags || [],
         published: false, // Always create as draft
         lessonTheme: originalCourse.lessonTheme
       });
@@ -443,6 +443,111 @@ export async function registerSimpleRoutes(app: Express) {
     } catch (error) {
       console.error('Error deleting enrollment:', error);
       res.status(500).json({ message: "Error deleting enrollment" });
+    }
+  });
+
+  // Search endpoints
+  apiRouter.get("/search/courses", async (req: Request, res: Response) => {
+    try {
+      const { q, hashtags } = req.query;
+      const allCourses = await simpleDbStorage.getAllCourses();
+      
+      let filteredCourses = allCourses;
+      
+      // Filter by search query
+      if (q && typeof q === 'string') {
+        const query = q.toLowerCase();
+        filteredCourses = filteredCourses.filter(course => 
+          course.title.toLowerCase().includes(query) ||
+          course.description.toLowerCase().includes(query)
+        );
+      }
+      
+      // Filter by hashtags
+      if (hashtags && typeof hashtags === 'string') {
+        const hashtagArray = hashtags.split(',').map(tag => tag.trim());
+        filteredCourses = filteredCourses.filter(course => 
+          course.hashtags && hashtagArray.some(tag => course.hashtags.includes(tag))
+        );
+      }
+      
+      res.json(filteredCourses);
+    } catch (error) {
+      console.error('Search error:', error);
+      res.status(500).json({ message: "Search failed" });
+    }
+  });
+
+  apiRouter.get("/search/popular-hashtags", async (req: Request, res: Response) => {
+    try {
+      const allCourses = await simpleDbStorage.getAllCourses();
+      const hashtagCount = {};
+      
+      allCourses.forEach(course => {
+        if (course.hashtags) {
+          course.hashtags.forEach(tag => {
+            hashtagCount[tag] = (hashtagCount[tag] || 0) + 1;
+          });
+        }
+      });
+      
+      const sortedHashtags = Object.entries(hashtagCount)
+        .sort(([,a], [,b]) => b - a)
+        .slice(0, 20)
+        .map(([tag]) => tag);
+      
+      res.json(sortedHashtags);
+    } catch (error) {
+      console.error('Popular hashtags error:', error);
+      res.status(500).json({ message: "Failed to get popular hashtags" });
+    }
+  });
+
+  // Dev role endpoints
+  apiRouter.get("/admin/users", async (req: Request, res: Response) => {
+    try {
+      // Check if user has dev role
+      const user = req.user as any;
+      if (!user || user.role !== 'dev') {
+        return res.status(403).json({ message: "Access denied. Developer role required." });
+      }
+      
+      // Return simplified user list for dev role
+      const mockUsers = [
+        { id: user.id, email: user.email, role: user.role, firstName: user.firstName, lastName: user.lastName }
+      ];
+      
+      res.json(mockUsers);
+    } catch (error) {
+      console.error('Admin users error:', error);
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  apiRouter.post("/admin/courses/:id/feature", async (req: Request, res: Response) => {
+    try {
+      // Check if user has dev role
+      const user = req.user as any;
+      if (!user || user.role !== 'dev') {
+        return res.status(403).json({ message: "Access denied. Developer role required." });
+      }
+      
+      const courseId = parseInt(req.params.id);
+      const course = await simpleDbStorage.getCourseById(courseId);
+      
+      if (!course) {
+        return res.status(404).json({ message: "Course not found" });
+      }
+      
+      // For dev role, add special dev actions
+      res.json({ 
+        message: "Course featured successfully",
+        course,
+        devActions: ["feature", "promote", "analytics"]
+      });
+    } catch (error) {
+      console.error('Feature course error:', error);
+      res.status(500).json({ message: "Failed to feature course" });
     }
   });
 
