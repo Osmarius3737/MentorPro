@@ -578,6 +578,7 @@ export default function ModernLessonView() {
                       content={extractTextContent(lesson.content)}
                       lessonId={lesson.id}
                       language="english"
+                      subject={course?.title || 'General'}
                     />
                   </div>
                 )}

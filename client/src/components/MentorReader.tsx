@@ -130,8 +130,8 @@ const MentorReader: React.FC<MentorReaderProps> = ({
         subject
       });
 
-      if (response.phrases) {
-        setDetectedPhrases(response.phrases);
+      if (response && (response as any).phrases) {
+        setDetectedPhrases((response as any).phrases);
       }
     } catch (error) {
       console.error('Failed to detect phrases:', error);
@@ -308,16 +308,19 @@ const MentorReader: React.FC<MentorReaderProps> = ({
     setIsLoadingExplanation(true);
 
     try {
-      const response = await apiRequest('POST', '/api/ai/word-explanation', {
+      const isPhrase = target.getAttribute('data-is-phrase') === 'true';
+      const phraseType = target.getAttribute('data-phrase-type');
+
+      const response = await apiRequest('/api/ai/word-explanation', 'POST', {
         word: original || word,
-        context: content.slice(0, 500), // Send context for better explanations
+        context: content.slice(0, 500),
         language,
-        lessonId
+        lessonId,
+        isPhrase
       });
 
-      const result = await response.json();
-      if (result.success) {
-        setExplanation(result.explanation);
+      if (response) {
+        setExplanation(response as unknown as WordExplanation);
       }
     } catch (error) {
       console.error('Error getting word explanation:', error);
