@@ -16,6 +16,7 @@ import {
   TabsTrigger 
 } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Select,
   SelectContent,
@@ -23,6 +24,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import CourseManagementCard from '@/components/CourseManagementCard';
 import useCourseStore from '@/store/useCourseStore';
 import { useToast } from '@/hooks/use-toast';
@@ -43,7 +55,10 @@ import {
   Upload,
   Settings,
   Sparkles,
-  Star
+  Star,
+  Trash2,
+  CheckSquare,
+  Square
 } from 'lucide-react';
 
 interface CourseStats {
@@ -61,6 +76,8 @@ const CourseManagement = () => {
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft'>('all');
   const [sortBy, setSortBy] = useState('updated'); // 'updated', 'created', 'enrollments', 'rating'
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [selectedCourses, setSelectedCourses] = useState<Set<number>>(new Set());
+  const [isDeleting, setIsDeleting] = useState(false);
   const [courseStats, setCourseStats] = useState<CourseStats>({
     totalCourses: 0,
     publishedCourses: 0,
@@ -155,10 +172,99 @@ const CourseManagement = () => {
     fetchCategories();
     fetchFeaturedCourses();
     fetchCourseStatistics();
+    setSelectedCourses(new Set());
     toast({
       title: "Refreshed",
       description: "Course data has been updated",
     });
+  };
+
+  // Handle course selection for bulk operations
+  const handleCourseSelect = (courseId: number, selected: boolean) => {
+    const newSelection = new Set(selectedCourses);
+    if (selected) {
+      newSelection.add(courseId);
+    } else {
+      newSelection.delete(courseId);
+    }
+    setSelectedCourses(newSelection);
+  };
+
+  const handleSelectAll = () => {
+    if (selectedCourses.size === sortedCourses.length) {
+      setSelectedCourses(new Set());
+    } else {
+      setSelectedCourses(new Set(sortedCourses.map(c => c.id)));
+    }
+  };
+
+  // Bulk delete functionality
+  const handleBulkDelete = async () => {
+    if (selectedCourses.size === 0) return;
+
+    setIsDeleting(true);
+    try {
+      const deletePromises = Array.from(selectedCourses).map(courseId =>
+        fetch(`/api/courses/${courseId}`, { method: 'DELETE' })
+      );
+
+      const results = await Promise.allSettled(deletePromises);
+      const successful = results.filter(r => r.status === 'fulfilled').length;
+      const failed = results.filter(r => r.status === 'rejected').length;
+
+      if (successful > 0) {
+        toast({
+          title: "Courses deleted",
+          description: `Successfully deleted ${successful} course${successful > 1 ? 's' : ''}${failed > 0 ? `, ${failed} failed` : ''}`,
+        });
+        
+        fetchFeaturedCourses();
+        fetchCourseStatistics();
+        setSelectedCourses(new Set());
+      }
+    } catch (error) {
+      toast({
+        title: "Delete failed",
+        description: "Could not delete selected courses. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  // Bulk publish/unpublish functionality
+  const handleBulkPublish = async (publish: boolean) => {
+    if (selectedCourses.size === 0) return;
+
+    try {
+      const updatePromises = Array.from(selectedCourses).map(courseId =>
+        fetch(`/api/courses/${courseId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ published: publish })
+        })
+      );
+
+      const results = await Promise.allSettled(updatePromises);
+      const successful = results.filter(r => r.status === 'fulfilled').length;
+
+      if (successful > 0) {
+        toast({
+          title: publish ? "Courses published" : "Courses unpublished",
+          description: `Successfully ${publish ? 'published' : 'unpublished'} ${successful} course${successful > 1 ? 's' : ''}`,
+        });
+        
+        fetchFeaturedCourses();
+        setSelectedCourses(new Set());
+      }
+    } catch (error) {
+      toast({
+        title: "Update failed",
+        description: "Could not update selected courses. Please try again.",
+        variant: "destructive"
+      });
+    }
   };
 
   const filteredCourses = featuredCourses.filter(course => {
@@ -302,6 +408,19 @@ const CourseManagement = () => {
           <CardContent className="p-6">
             <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between">
               <div className="flex flex-col sm:flex-row gap-4 flex-1">
+                {sortedCourses.length > 0 && (
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      checked={selectedCourses.size === sortedCourses.length && sortedCourses.length > 0}
+                      onCheckedChange={handleSelectAll}
+                      id="select-all"
+                    />
+                    <label htmlFor="select-all" className="text-sm font-medium cursor-pointer">
+                      Select All ({sortedCourses.length})
+                    </label>
+                  </div>
+                )}
+                
                 <div className="relative flex-1 max-w-md">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                   <Input
@@ -337,6 +456,60 @@ const CourseManagement = () => {
               </div>
               
               <div className="flex items-center space-x-2">
+                {selectedCourses.size > 0 && (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleBulkPublish(true)}
+                      className="text-green-600 border-green-600 hover:bg-green-50"
+                    >
+                      <Eye className="h-4 w-4 mr-1" />
+                      Publish ({selectedCourses.size})
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleBulkPublish(false)}
+                      className="text-orange-600 border-orange-600 hover:bg-orange-50"
+                    >
+                      <EyeOff className="h-4 w-4 mr-1" />
+                      Unpublish ({selectedCourses.size})
+                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={isDeleting}
+                          className="text-red-600 border-red-600 hover:bg-red-50"
+                        >
+                          <Trash2 className="h-4 w-4 mr-1" />
+                          Delete ({selectedCourses.size})
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete Selected Courses</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Are you sure you want to delete {selectedCourses.size} selected course{selectedCourses.size > 1 ? 's' : ''}? This action cannot be undone and will permanently remove the courses and all their lessons.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={handleBulkDelete}
+                            className="bg-red-600 hover:bg-red-700"
+                            disabled={isDeleting}
+                          >
+                            {isDeleting ? "Deleting..." : "Delete Courses"}
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </>
+                )}
+                
                 <Button
                   variant={viewMode === 'grid' ? 'default' : 'outline'}
                   size="sm"
