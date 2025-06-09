@@ -35,19 +35,10 @@ import {
   Zap
 } from 'lucide-react';
 
-interface DetectedPhrase {
-  text: string;
-  startIndex: number;
-  endIndex: number;
-  type: 'technical' | 'academic' | 'idiom' | 'compound' | 'collocation';
-  importance: 1 | 2 | 3 | 4 | 5;
-}
-
 interface WordStatus {
   id: string;
   word: string;
   phrase?: string;
-  isPhrase?: boolean;
   status: 'unknown' | 'learning' | 'known';
   definition?: string;
   examples?: string[];
@@ -60,13 +51,11 @@ interface MentorReaderProps {
   lessonId: number;
   userId?: string;
   language?: 'english' | 'polish' | 'spanish';
-  subject?: string;
 }
 
 interface WordExplanation {
   word: string;
   phrase?: string;
-  isPhrase?: boolean;
   definitions: {
     simple: string;
     technical: string;
@@ -82,17 +71,13 @@ const MentorReader: React.FC<MentorReaderProps> = ({
   content, 
   lessonId, 
   userId,
-  language = 'english',
-  subject
+  language = 'english'
 }) => {
   const { toast } = useToast();
   const [wordStatuses, setWordStatuses] = useState<Map<string, WordStatus>>(new Map());
   const [selectedWord, setSelectedWord] = useState<string | null>(null);
   const [explanation, setExplanation] = useState<WordExplanation | null>(null);
   const [isLoadingExplanation, setIsLoadingExplanation] = useState(false);
-  const [detectedPhrases, setDetectedPhrases] = useState<DetectedPhrase[]>([]);
-  const [isDetectingPhrases, setIsDetectingPhrases] = useState(false);
-  const [phraseDetectionEnabled, setPhraseDetectionEnabled] = useState(true);
   const [explanationLevel, setExplanationLevel] = useState<'simple' | 'technical' | 'analogy'>('simple');
   const [processedContent, setProcessedContent] = useState<string>('');
   const [readingStats, setReadingStats] = useState({
@@ -108,46 +93,9 @@ const MentorReader: React.FC<MentorReaderProps> = ({
 
   // Process content and identify clickable terms
   useEffect(() => {
-    if (phraseDetectionEnabled && content) {
-      detectPhrasesInContent();
-    } else {
-      processContentForReading();
-    }
+    processContentForReading();
     calculateReadingStats();
-  }, [content, wordStatuses, detectedPhrases, phraseDetectionEnabled]);
-
-  // Detect phrases using AI
-  const detectPhrasesInContent = async () => {
-    setIsDetectingPhrases(true);
-    try {
-      const tempDiv = document.createElement('div');
-      tempDiv.innerHTML = content;
-      const textContent = tempDiv.textContent || tempDiv.innerText || '';
-
-      const response = await apiRequest('POST', '/api/ai/detect-phrases', {
-        text: textContent,
-        language,
-        subject
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        if (data && data.phrases) {
-          setDetectedPhrases(data.phrases);
-        }
-      }
-    } catch (error) {
-      console.error('Failed to detect phrases:', error);
-      toast({
-        title: "Phrase Detection Failed",
-        description: "Continuing with word-level highlighting.",
-        variant: "destructive"
-      });
-    } finally {
-      setIsDetectingPhrases(false);
-      processContentForReading();
-    }
-  };
+  }, [content, wordStatuses]);
 
   const processContentForReading = () => {
     if (!content) return;
@@ -157,43 +105,9 @@ const MentorReader: React.FC<MentorReaderProps> = ({
     tempDiv.innerHTML = content;
     const textContent = tempDiv.textContent || tempDiv.innerText || '';
 
-    let processed = textContent;
-
-    // First, mark detected phrases if available
-    if (detectedPhrases.length > 0) {
-      // Sort phrases by start index in descending order to avoid index shifting
-      const sortedPhrases = [...detectedPhrases].sort((a, b) => b.startIndex - a.startIndex);
-      
-      sortedPhrases.forEach(phrase => {
-        const phraseKey = phrase.text.toLowerCase();
-        const status = wordStatuses.get(phraseKey)?.status || 'unknown';
-        const statusClass = getStatusClass(status);
-        const importanceClass = `importance-${phrase.importance}`;
-        
-        const before = processed.substring(0, phrase.startIndex);
-        const after = processed.substring(phrase.endIndex);
-        
-        const wrappedPhrase = `<span 
-          class="mentor-word mentor-phrase ${statusClass} ${importanceClass}" 
-          data-word="${phraseKey}"
-          data-original="${phrase.text}"
-          data-is-phrase="true"
-          data-phrase-type="${phrase.type}"
-          style="cursor: pointer; padding: 2px 4px; margin: 0 1px; border-radius: 4px; transition: all 0.2s; display: inline-block; border: 2px solid currentColor;"
-        >${phrase.text}</span>`;
-        
-        processed = before + wrappedPhrase + after;
-      });
-    }
-
-    // Then process remaining individual words
-    const words = processed.split(/(\s+|[.,!?;:()"])/);
-    const finalProcessed = words.map((word, index) => {
-      // Skip if this word is already part of a phrase
-      if (word.includes('mentor-phrase')) {
-        return word;
-      }
-
+    // Split into words and wrap important terms
+    const words = textContent.split(/(\s+|[.,!?;:()"])/);
+    const processed = words.map((word, index) => {
       const cleanWord = word.toLowerCase().replace(/[.,!?;:()"]/g, '');
       
       // Skip empty words, punctuation, and very short words
@@ -210,7 +124,6 @@ const MentorReader: React.FC<MentorReaderProps> = ({
           class="mentor-word ${statusClass}" 
           data-word="${cleanWord}"
           data-original="${word}"
-          data-is-phrase="false"
           style="cursor: pointer; padding: 2px 4px; margin: 0 1px; border-radius: 4px; transition: all 0.2s; display: inline-block;"
         >${word}</span>`;
       }
@@ -219,7 +132,7 @@ const MentorReader: React.FC<MentorReaderProps> = ({
     }).join('');
 
     // Add proper paragraph spacing by converting newlines to paragraph breaks
-    const paragraphed = finalProcessed
+    const paragraphed = processed
       .split('\n\n')
       .map(paragraph => paragraph.trim())
       .filter(paragraph => paragraph.length > 0)
@@ -311,22 +224,16 @@ const MentorReader: React.FC<MentorReaderProps> = ({
     setIsLoadingExplanation(true);
 
     try {
-      const isPhrase = target.getAttribute('data-is-phrase') === 'true';
-      const phraseType = target.getAttribute('data-phrase-type');
-
       const response = await apiRequest('POST', '/api/ai/word-explanation', {
         word: original || word,
-        context: content.slice(0, 500),
+        context: content.slice(0, 500), // Send context for better explanations
         language,
-        lessonId,
-        isPhrase
+        lessonId
       });
 
-      if (response.ok) {
-        const data = await response.json();
-        if (data) {
-          setExplanation(data);
-        }
+      const result = await response.json();
+      if (result.success) {
+        setExplanation(result.explanation);
       }
     } catch (error) {
       console.error('Error getting word explanation:', error);
@@ -408,39 +315,16 @@ const MentorReader: React.FC<MentorReaderProps> = ({
             <div className="flex items-center space-x-2">
               <BookOpen className="h-5 w-5 text-blue-600" />
               <CardTitle className="text-lg">Mentor Reader</CardTitle>
-              {isDetectingPhrases && (
-                <div className="flex items-center text-xs text-blue-600">
-                  <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-600 mr-1"></div>
-                  Detecting phrases...
-                </div>
-              )}
             </div>
-            <div className="flex items-center space-x-2">
-              <Button
-                variant={phraseDetectionEnabled ? "default" : "outline"}
-                size="sm"
-                onClick={() => setPhraseDetectionEnabled(!phraseDetectionEnabled)}
-                className="text-xs"
-              >
-                <Brain className="h-3 w-3 mr-1" />
-                {phraseDetectionEnabled ? "Phrase Mode" : "Word Mode"}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowStats(!showStats)}
-              >
-                <BarChart3 className="h-4 w-4 mr-2" />
-                Stats
-              </Button>
-            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowStats(!showStats)}
+            >
+              <BarChart3 className="h-4 w-4 mr-2" />
+              Stats
+            </Button>
           </div>
-          
-          {phraseDetectionEnabled && detectedPhrases.length > 0 && (
-            <div className="text-xs text-gray-600 mt-2">
-              Found {detectedPhrases.length} important phrases in this text
-            </div>
-          )}
         </CardHeader>
         
         {showStats && (

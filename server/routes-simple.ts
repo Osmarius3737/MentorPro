@@ -778,109 +778,10 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
 
-  // Phrase detection endpoint for Mentor Reader
-  apiRouter.post("/ai/detect-phrases", async (req: Request, res: Response) => {
-    try {
-      const { text, language = 'english', subject } = req.body;
-
-      if (!text) {
-        return res.status(400).json({ error: "Text is required" });
-      }
-
-      const openai = new OpenAI({
-        apiKey: process.env.OPENAI_API_KEY,
-      });
-
-      const systemPrompt = `You are an expert NLP assistant that detects meaningful multi-word phrases in educational text. 
-
-Analyze the given text and identify:
-1. Technical terms (2-4 words)
-2. Academic concepts 
-3. Compound expressions
-4. Fixed phrases and collocations
-5. Scientific/medical terminology
-6. Idiomatic expressions
-
-IMPORTANT: Return ONLY a valid JSON object with NO additional text or formatting.
-
-Required JSON structure:
-{
-  "phrases": [
-    {
-      "text": "phrase text",
-      "startIndex": number,
-      "endIndex": number,
-      "type": "technical|academic|idiom|compound|collocation",
-      "importance": 1-5
-    }
-  ]
-}
-
-Rules:
-- Only detect educationally significant phrases
-- Avoid common phrases like "in the", "of the"
-- Ensure all string values are properly escaped
-- Use double quotes only
-- No trailing commas`;
-
-      const userPrompt = `Subject: ${subject || 'General'}
-Language: ${language}
-
-Text to analyze:
-"${text}"
-
-Detect important multi-word phrases that should be treated as single learning units.`;
-
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o",
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt }
-        ],
-        response_format: { type: "json_object" },
-        temperature: 0.3,
-        max_tokens: 1000
-      });
-
-      const responseContent = response.choices[0].message.content || "{}";
-      
-      try {
-        const result = JSON.parse(responseContent);
-        res.json(result);
-      } catch (parseError) {
-        console.error('JSON parsing error for phrase detection:', parseError);
-        console.error('Raw response content:', responseContent);
-        
-        // Attempt to fix common JSON issues
-        let fixedContent = responseContent
-          .replace(/[\u0000-\u001F\u007F-\u009F]/g, '') // Remove control characters
-          .replace(/\n/g, ' ') // Replace newlines with spaces
-          .replace(/"/g, '"') // Replace smart quotes
-          .replace(/'/g, "'"); // Replace smart apostrophes
-        
-        try {
-          const fixedResult = JSON.parse(fixedContent);
-          res.json(fixedResult);
-        } catch (secondParseError) {
-          console.error('Second JSON parsing attempt failed:', secondParseError);
-          // Fallback: return empty phrases array
-          res.json({ phrases: [] });
-        }
-      }
-
-    } catch (error) {
-      console.error('Phrase detection error:', error);
-      res.status(500).json({ 
-        error: 'Failed to detect phrases', 
-        message: error instanceof Error ? error.message : 'Unknown error' 
-      });
-    }
-  });
-
   // Word explanation endpoint for Mentor Reader
   apiRouter.post("/ai/word-explanation", async (req: Request, res: Response) => {
     try {
-      const { word, context, language = 'english', lessonId, isPhrase = false } = req.body;
+      const { word, context, language = 'english', lessonId } = req.body;
 
       if (!word) {
         return res.status(400).json({ error: "Word is required" });
@@ -890,21 +791,20 @@ Detect important multi-word phrases that should be treated as single learning un
         apiKey: process.env.OPENAI_API_KEY,
       });
 
-      // Language-specific prompts for word/phrase explanations
+      // Language-specific prompts for word explanations
       const languagePrompts = {
         english: {
-          systemPrompt: `You are an expert educational assistant providing ${isPhrase ? 'phrase' : 'word'} explanations. For the given ${isPhrase ? 'phrase' : 'word'}, provide explanations at different difficulty levels.
+          systemPrompt: `You are an expert educational assistant providing word explanations. For the given word, provide explanations at different difficulty levels.
 
 Respond with a JSON object containing:
-- word: the ${isPhrase ? 'phrase' : 'word'} being explained
+- word: the word being explained
 - definitions: object with simple, technical, analogy, and example explanations
 - partOfSpeech: grammatical category
 - difficulty: complexity level 1-5
-- relatedTerms: array of related ${isPhrase ? 'phrases' : 'words'}
-- isPhrase: boolean indicating if this is a multi-word expression
+- relatedTerms: array of related words
 
 Make explanations clear and educational.`,
-          userPrompt: `Explain the ${isPhrase ? 'phrase' : 'word'} "${word}" in context: "${context?.slice(0, 200) || ''}"`
+          userPrompt: `Explain the word "${word}" in context: "${context?.slice(0, 200) || ''}"`
         },
         polish: {
           systemPrompt: `Jesteś ekspertem edukacyjnym wyjaśniającym słowa i pojęcia. Dla podanego słowa, podaj wyjaśnienia na różnych poziomach trudności.
