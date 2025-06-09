@@ -563,6 +563,8 @@ const CourseManagement = () => {
                 lessonCount={course.lessonCount || 0}
                 enrollmentCount={course.enrollmentCount || 0}
                 isOwner={true}
+                isSelected={selectedCourses.has(course.id)}
+                onSelect={handleCourseSelect}
                 onUpdate={() => {
                   fetchFeaturedCourses();
                   fetchCourseStatistics();
