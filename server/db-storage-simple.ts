@@ -35,6 +35,19 @@ export class SimpleDbStorage {
     }
   }
 
+  async updateUserPassword(id: string, hashedPassword: string): Promise<User | undefined> {
+    try {
+      const result = await db.update(users)
+        .set({ password: hashedPassword, updatedAt: new Date() })
+        .where(eq(users.id, id))
+        .returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error updating user password:', error);
+      return undefined;
+    }
+  }
+
   // Category methods
   async getAllCategories(): Promise<Category[]> {
     try {
@@ -206,7 +219,7 @@ export class SimpleDbStorage {
         createdAt: enrollments.createdAt,
         updatedAt: enrollments.updatedAt
       }).from(enrollments).where(eq(enrollments.userId, userId));
-      
+
       return result;
     } catch (error) {
       console.error('Error getting user enrollments:', error);
@@ -222,7 +235,7 @@ export class SimpleDbStorage {
         progress: 0,
         completed: false
       };
-      
+
       const result = await db.insert(enrollments).values(enrollmentData).returning();
       return result[0];
     } catch (error) {
