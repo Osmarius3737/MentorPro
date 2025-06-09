@@ -38,11 +38,8 @@ export default function CreateCourse() {
       const coursePayload = {
         title: data.title,
         description: data.description,
-        categoryId: data.categoryId,
+        hashtags: data.hashtags,
         lessonTheme: data.lessonTheme,
-        price: 0,
-        estimatedTime: '',
-        thumbnail: '',
         published: false,
         authorId: user?.id
       };
@@ -91,21 +88,9 @@ export default function CreateCourse() {
     }
   };
 
-  if (categoriesLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 flex items-center justify-center">
-        <div className="animate-pulse text-center">
-          <div className="w-16 h-16 bg-gray-200 rounded-full mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading categories...</p>
-        </div>
-      </div>
-    );
-  }
-
   if (showWizard) {
     return (
       <CourseCreationWizard
-        categories={categories}
         onComplete={handleWizardComplete}
         onCancel={handleWizardCancel}
       />
@@ -120,7 +105,6 @@ export default function CreateCourse() {
           <PixelRPGCourseEditor
             course={createdCourse}
             lessons={[]}
-            categories={categories}
             onSave={handleCourseEditorSave}
             onCancel={handleCourseEditorCancel}
             onEditLesson={handleEditLesson}
@@ -133,7 +117,6 @@ export default function CreateCourse() {
           <GalaxyCourseEditor
             course={createdCourse}
             lessons={[]}
-            categories={categories}
             onSave={handleCourseEditorSave}
             onCancel={handleCourseEditorCancel}
             onEditLesson={handleEditLesson}
@@ -146,7 +129,6 @@ export default function CreateCourse() {
           <DNACourseEditor
             course={createdCourse}
             lessons={[]}
-            categories={categories}
             onSave={handleCourseEditorSave}
             onCancel={handleCourseEditorCancel}
             onEditLesson={handleEditLesson}
