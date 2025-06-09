@@ -121,6 +121,88 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
 
+  // Course statistics endpoint
+  apiRouter.get("/courses/statistics", async (req: Request, res: Response) => {
+    try {
+      const courses = await simpleDbStorage.getAllCourses();
+      
+      const stats = {
+        totalCourses: courses.length,
+        publishedCourses: courses.filter(c => c.published).length,
+        draftCourses: courses.filter(c => !c.published).length,
+        totalEnrollments: courses.reduce((sum, c) => sum + (c.enrollmentCount || 0), 0),
+        averageRating: courses.length > 0 ? 
+          courses.reduce((sum, c) => sum + (c.rating || 0), 0) / courses.length : 0,
+        totalLessons: 0 // Will be calculated if needed
+      };
+      
+      res.json(stats);
+    } catch (error) {
+      console.error('Error fetching course statistics:', error);
+      res.status(500).json({ message: "Error fetching statistics" });
+    }
+  });
+
+  // Duplicate course endpoint
+  apiRouter.post("/courses/:id/duplicate", async (req: Request, res: Response) => {
+    try {
+      const courseId = parseInt(req.params.id);
+      const originalCourse = await simpleDbStorage.getCourseById(courseId);
+      
+      if (!originalCourse) {
+        return res.status(404).json({ message: 'Course not found' });
+      }
+      
+      const duplicatedCourse = await simpleDbStorage.createCourse({
+        title: `${originalCourse.title} (Copy)`,
+        description: originalCourse.description,
+        authorId: originalCourse.authorId,
+        categoryId: originalCourse.categoryId,
+        price: originalCourse.price,
+        published: false, // Always create as draft
+        lessonTheme: originalCourse.lessonTheme
+      });
+      
+      // Copy lessons if they exist
+      const lessons = await simpleDbStorage.getLessonsByCourse(courseId);
+      for (const lesson of lessons) {
+        await simpleDbStorage.createLesson({
+          courseId: duplicatedCourse.id,
+          title: lesson.title,
+          content: lesson.content,
+          order: lesson.order
+        });
+      }
+      
+      res.json(duplicatedCourse);
+    } catch (error) {
+      console.error('Error duplicating course:', error);
+      res.status(500).json({ message: 'Error duplicating course' });
+    }
+  });
+
+  // Export courses endpoint
+  apiRouter.get("/courses/export", async (req: Request, res: Response) => {
+    try {
+      const courses = await simpleDbStorage.getAllCourses();
+      const exportData = {
+        exportDate: new Date().toISOString(),
+        courses: courses,
+        metadata: {
+          totalCourses: courses.length,
+          version: '1.0'
+        }
+      };
+      
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Content-Disposition', 'attachment; filename=courses-export.json');
+      res.json(exportData);
+    } catch (error) {
+      console.error('Error exporting courses:', error);
+      res.status(500).json({ message: 'Error exporting courses' });
+    }
+  });
+
   apiRouter.post("/courses", async (req: Request, res: Response) => {
     try {
       console.log('Course creation request body:', req.body);
