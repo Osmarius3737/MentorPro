@@ -66,7 +66,7 @@ const useCourseStore = create<CourseState>((set, get) => ({
   fetchCoursesByCategory: async (categoryId) => {
     set({ isLoading: true, error: null });
     try {
-      const response = await fetch(`/api/courses/category/${categoryId}?published=true`);
+      const response = await fetch(`/api/courses/category/${categoryId}`);
       if (!response.ok) throw new Error('Failed to fetch courses by category');
       
       const courses = await response.json();

@@ -778,10 +778,71 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
 
+  // Phrase detection endpoint for Mentor Reader
+  apiRouter.post("/ai/detect-phrases", async (req: Request, res: Response) => {
+    try {
+      const { text, language = 'english', subject } = req.body;
+
+      if (!text) {
+        return res.status(400).json({ error: "Text is required" });
+      }
+
+      const openai = new OpenAI({
+        apiKey: process.env.OPENAI_API_KEY,
+      });
+
+      const systemPrompt = `You are an expert NLP assistant that detects meaningful multi-word phrases in educational text. 
+
+Analyze the given text and identify:
+1. Technical terms (2-4 words)
+2. Academic concepts 
+3. Compound expressions
+4. Fixed phrases and collocations
+5. Scientific/medical terminology
+6. Idiomatic expressions
+
+Return a JSON object with:
+- phrases: array of objects with {text, startIndex, endIndex, type, importance}
+- type can be: "technical", "academic", "idiom", "compound", "collocation"
+- importance: 1-5 (5 being most important to understand)
+
+Only detect phrases that are educationally significant. Avoid detecting common phrases like "in the", "of the", etc.`;
+
+      const userPrompt = `Subject: ${subject || 'General'}
+Language: ${language}
+
+Text to analyze:
+"${text}"
+
+Detect important multi-word phrases that should be treated as single learning units.`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.3,
+        max_tokens: 1000
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || "{}");
+      res.json(result);
+
+    } catch (error) {
+      console.error('Phrase detection error:', error);
+      res.status(500).json({ 
+        error: 'Failed to detect phrases', 
+        message: error instanceof Error ? error.message : 'Unknown error' 
+      });
+    }
+  });
+
   // Word explanation endpoint for Mentor Reader
   apiRouter.post("/ai/word-explanation", async (req: Request, res: Response) => {
     try {
-      const { word, context, language = 'english', lessonId } = req.body;
+      const { word, context, language = 'english', lessonId, isPhrase = false } = req.body;
 
       if (!word) {
         return res.status(400).json({ error: "Word is required" });
@@ -791,20 +852,21 @@ export async function registerSimpleRoutes(app: Express) {
         apiKey: process.env.OPENAI_API_KEY,
       });
 
-      // Language-specific prompts for word explanations
+      // Language-specific prompts for word/phrase explanations
       const languagePrompts = {
         english: {
-          systemPrompt: `You are an expert educational assistant providing word explanations. For the given word, provide explanations at different difficulty levels.
+          systemPrompt: `You are an expert educational assistant providing ${isPhrase ? 'phrase' : 'word'} explanations. For the given ${isPhrase ? 'phrase' : 'word'}, provide explanations at different difficulty levels.
 
 Respond with a JSON object containing:
-- word: the word being explained
+- word: the ${isPhrase ? 'phrase' : 'word'} being explained
 - definitions: object with simple, technical, analogy, and example explanations
 - partOfSpeech: grammatical category
 - difficulty: complexity level 1-5
-- relatedTerms: array of related words
+- relatedTerms: array of related ${isPhrase ? 'phrases' : 'words'}
+- isPhrase: boolean indicating if this is a multi-word expression
 
 Make explanations clear and educational.`,
-          userPrompt: `Explain the word "${word}" in context: "${context?.slice(0, 200) || ''}"`
+          userPrompt: `Explain the ${isPhrase ? 'phrase' : 'word'} "${word}" in context: "${context?.slice(0, 200) || ''}"`
         },
         polish: {
           systemPrompt: `Jesteś ekspertem edukacyjnym wyjaśniającym słowa i pojęcia. Dla podanego słowa, podaj wyjaśnienia na różnych poziomach trudności.
