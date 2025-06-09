@@ -125,29 +125,24 @@ export function setupAuth(app: Express) {
   );
 
   passport.serializeUser((user, done) => {
+    console.log("Serializing user:", user.id);
     done(null, user.id);
   });
 
   passport.deserializeUser(async (id: string, done) => {
     try {
+      console.log("Deserializing user:", id);
       const user = await simpleDbStorage.getUser(id);
-      done(null, user);
+      if (user) {
+        console.log("User found during deserialization:", user.id);
+        done(null, user);
+      } else {
+        console.log("User not found during deserialization");
+        done(null, false);
+      }
     } catch (error) {
-      // If database is unavailable, return fallback user
-      console.log("Database unavailable during deserialization, using fallback user");
-      const fallbackUser = {
-        id: '123456',
-        email: 'demo@example.com',
-        password: null,
-        firstName: 'Demo',
-        lastName: 'User',
-        displayName: null,
-        role: 'user',
-        currency: 500,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      };
-      done(null, fallbackUser);
+      console.error("Error during user deserialization:", error);
+      done(error, null);
     }
   });
 

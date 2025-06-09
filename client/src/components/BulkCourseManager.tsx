@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Trash2, BookOpen, Clock, Star } from 'lucide-react';
 import { apiRequest, queryClient } from '@/lib/queryClient';
-import { Course } from '@shared/schema';
+import { Course } from '@shared/schema-simple';
 
 interface BulkCourseManagerProps {
   userId: string;

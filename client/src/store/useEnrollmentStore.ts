@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { queryClient, apiRequest } from '@/lib/queryClient';
-import { type Enrollment } from '@shared/schema';
+import { type Enrollment } from '@shared/schema-simple';
 // import { useAuth } from '@/components/AuthProvider';
 
 interface EnrollmentState {
