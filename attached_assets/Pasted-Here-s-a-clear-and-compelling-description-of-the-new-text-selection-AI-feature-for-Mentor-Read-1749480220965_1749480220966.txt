@@ -1,0 +1,68 @@
+Here’s a clear and compelling description of the new **text selection AI feature** for **Mentor Reader** — written in English for use in product specs, announcements, or team documentation:
+
+---
+
+## ✨ Introducing Smart Text Selection in Mentor Reader
+
+We're adding a powerful new feature to Mentor Reader that turns any selected text into an interactive learning opportunity — powered by AI.
+
+### 🧠 How It Works
+
+1. While reading, users can **highlight any word, phrase, or full sentence** in the lesson.
+
+2. Press a **keyboard shortcut** (e.g. `Ctrl + E`) or use a **context menu**.
+
+3. Mentor sends the selected text to the AI engine (e.g. GPT-4o), which analyzes:
+
+   * the meaning of the selected phrase,
+   * its context in the surrounding sentence or paragraph,
+   * and generates relevant learning content:
+
+     * ✅ A definition or explanation,
+     * 🌍 A translation (if needed),
+     * 💡 An example sentence or usage,
+     * 📘 Optionally: a flashcard or note to save.
+
+4. The AI response is instantly shown in a **tooltip**, **popup**, or side panel — and can be saved to the user’s **Knowledge Collection** or converted into a **flashcard**.
+
+---
+
+### 🧩 Integration with the Mentor System
+
+* **Mentor AI**: Uses the same model and cost logic as flashcard/content generation — integrated with the credit system.
+* **Credit usage**: Each AI-enhanced phrase uses 2–3 credits, depending on prompt size.
+* **Flashcard Sync**: Phrases can be saved to the user’s flashcard deck with one click.
+* **Creator Tools**: When reviewing a lesson in "edit mode", course creators can predefine phrases and add AI explanations manually or semi-automatically.
+
+---
+
+### 🛠 Use Cases
+
+| Use Case          | Example                                                                                  |
+| ----------------- | ---------------------------------------------------------------------------------------- |
+| Language Learning | Highlight idioms or grammar structures for instant clarification.                        |
+| Science Courses   | Select technical terms like “oxidative phosphorylation” to get simplified definitions.   |
+| History/Law       | Highlight full concepts like “social contract theory” and get a contextual explanation.  |
+| Any Field         | Build personal understanding by actively engaging with text, not just passively reading. |
+
+---
+
+### 🔐 Optional Modes
+
+* **Manual-only**: Free users can highlight and save phrases without AI explanations.
+* **AI Mode**: Requires credits, returns full smart content.
+* **Batch Mode (Future)**: Highlight multiple phrases in one go — useful for advanced learners and educators.
+
+---
+
+### 🌱 Future Additions
+
+* Phrasebank syncing across lessons
+* “Challenge me on this” mode — turn phrase into a quiz
+* Community-enhanced phrases with upvotes and suggestions
+
+---
+
+This feature brings Mentor Reader closer to a true **AI-powered textbook**, enabling learners to build active understanding in real time — phrase by phrase.
+
+Let me know if you'd like a short version for marketing, or a technical spec for developers.
