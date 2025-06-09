@@ -153,8 +153,8 @@ const NewExplore = () => {
     // Filter by hashtags
     if (selectedHashtags.length > 0) {
       courses = courses.filter(course => 
-        course.hashtags && selectedHashtags.some(tag => 
-          course.hashtags.includes(tag)
+        course.hashtags && course.hashtags.length > 0 && selectedHashtags.some(tag => 
+          (course.hashtags || []).includes(tag)
         )
       );
     }
@@ -166,7 +166,9 @@ const NewExplore = () => {
     
     if (selectedDuration) {
       courses = courses.filter(course => {
-        const duration = course.estimatedDuration || 0;
+        const duration = typeof course.estimatedDuration === 'string' 
+          ? parseInt(course.estimatedDuration) || 0 
+          : course.estimatedDuration || 0;
         switch (selectedDuration) {
           case 'short': return duration <= 3;
           case 'medium': return duration > 3 && duration <= 10;

@@ -12,7 +12,7 @@ import { Course } from '@/types';
 
 interface CourseCardProps {
   course: Course;
-  authorName: string;
+  authorName?: string;
   lessonCount?: number;
 }
 
