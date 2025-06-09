@@ -296,6 +296,35 @@ export function setupAuth(app: Express) {
     
     res.status(200).json(userWithoutPassword);
   });
+
+  // Dev endpoint to change password for dev account
+  app.post("/api/dev/change-password", async (req, res) => {
+    try {
+      const { email, newPassword } = req.body;
+      
+      // Only allow changing password for the dev account
+      if (email !== 'cesarzoskar@gmail.com') {
+        return res.status(403).json({ message: "Only dev account password can be changed" });
+      }
+      
+      // Hash the new password
+      const hashedPassword = await hashPassword(newPassword);
+      
+      // Update the user's password in the database
+      const user = await simpleDbStorage.getUserByEmail(email);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Update password
+      await simpleDbStorage.updateUserPassword(user.id, hashedPassword);
+      
+      res.status(200).json({ message: "Password updated successfully" });
+    } catch (error) {
+      console.error("Error changing password:", error);
+      res.status(500).json({ message: "Failed to change password" });
+    }
+  });
 }
 
 // Middleware to protect routes
