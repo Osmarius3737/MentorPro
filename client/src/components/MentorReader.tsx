@@ -17,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { apiRequest } from '@/lib/queryClient';
 import { 
   BookOpen, 
   Brain, 
@@ -115,7 +114,6 @@ const MentorReader: React.FC<MentorReaderProps> = ({
   const [isLoadingSmartExplanation, setIsLoadingSmartExplanation] = useState(false);
   const [showSelectionTooltip, setShowSelectionTooltip] = useState(false);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
-  // Removed credit system
 
   // Process content and identify clickable terms
   useEffect(() => {
@@ -182,8 +180,6 @@ const MentorReader: React.FC<MentorReaderProps> = ({
       return;
     }
 
-    // Credit system removed - free AI explanations
-
     setIsLoadingSmartExplanation(true);
     setShowSelectionTooltip(false);
 
@@ -195,7 +191,7 @@ const MentorReader: React.FC<MentorReaderProps> = ({
         },
         body: JSON.stringify({
           selectedText: currentSelection.text,
-          context: content.substring(0, 500), // Send some context
+          context: content.substring(0, 500),
           language: language,
           explanationLevel: explanationLevel
         })
@@ -268,22 +264,18 @@ const MentorReader: React.FC<MentorReaderProps> = ({
   const processContentForReading = () => {
     if (!content) return;
 
-    // Clean HTML content and extract text
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = content;
     const textContent = tempDiv.textContent || tempDiv.innerText || '';
 
-    // Split into words and wrap important terms
     const words = textContent.split(/(\s+|[.,!?;:()"])/);
     const processed = words.map((word, index) => {
       const cleanWord = word.toLowerCase().replace(/[.,!?;:()"]/g, '');
       
-      // Skip empty words, punctuation, and very short words
       if (!cleanWord || cleanWord.length < 3 || /^\s+$/.test(word)) {
         return word;
       }
 
-      // Check if word should be clickable (important terms, uncommon words, etc.)
       if (shouldBeClickable(cleanWord)) {
         const status = wordStatuses.get(cleanWord)?.status || 'unknown';
         const statusClass = getStatusClass(status);
@@ -299,7 +291,6 @@ const MentorReader: React.FC<MentorReaderProps> = ({
       return word;
     }).join('');
 
-    // Add proper paragraph spacing by converting newlines to paragraph breaks
     const paragraphed = processed
       .split('\n\n')
       .map(paragraph => paragraph.trim())
@@ -311,35 +302,25 @@ const MentorReader: React.FC<MentorReaderProps> = ({
   };
 
   const shouldBeClickable = (word: string): boolean => {
-    // Words that should be clickable (adjust based on subject matter)
     const commonWords = new Set([
       'the', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by',
       'from', 'up', 'about', 'into', 'through', 'during', 'before', 'after', 'above',
       'below', 'between', 'among', 'this', 'that', 'these', 'those', 'have', 'has',
-      'had', 'will', 'would', 'could', 'should', 'may', 'might', 'can', 'must'
+      'had', 'will', 'would', 'could', 'should', 'may', 'might', 'can', 'must',
+      'are', 'was', 'were', 'been', 'being', 'get', 'got', 'do', 'did', 'does'
     ]);
-
-    // Don't make very common words clickable
-    if (commonWords.has(word)) return false;
     
-    // Make technical/scientific terms clickable
-    if (word.length > 6) return true;
-    
-    // Make words with Latin/Greek roots clickable
-    if (/[ae]tion$|ology$|graphy$|metry$|scope$|phile$|phobia$/.test(word)) return true;
-    
-    // Check if word is already tracked
-    if (wordStatuses.has(word)) return true;
-    
-    return word.length > 4; // Medium length words are potentially clickable
+    return !commonWords.has(word) && word.length >= 4;
   };
 
   const getStatusClass = (status: string): string => {
     switch (status) {
-      case 'unknown': return 'bg-blue-100 hover:bg-blue-200 text-blue-800';
-      case 'learning': return 'bg-yellow-100 hover:bg-yellow-200 text-yellow-800';
-      case 'known': return 'bg-green-100 hover:bg-green-200 text-green-800';
-      default: return 'bg-gray-100 hover:bg-gray-200 text-gray-800';
+      case 'known':
+        return 'word-known';
+      case 'learning':
+        return 'word-learning';
+      default:
+        return 'word-unknown';
     }
   };
 
@@ -351,32 +332,34 @@ const MentorReader: React.FC<MentorReaderProps> = ({
     const textContent = tempDiv.textContent || tempDiv.innerText || '';
     
     const words = textContent.split(/\s+/).filter(word => word.length > 0);
-    const uniqueWords = new Set(words.map(w => w.toLowerCase().replace(/[.,!?;:()"]/g, '')));
+    const uniqueWords = new Set(words.map(word => word.toLowerCase().replace(/[.,!?;:()"]/g, '')));
     
-    let known = 0, learning = 0, unknown = 0;
-    
+    let knownCount = 0;
+    let learningCount = 0;
+    let unknownCount = 0;
+
     uniqueWords.forEach(word => {
-      const status = wordStatuses.get(word)?.status;
-      if (status === 'known') known++;
-      else if (status === 'learning') learning++;
-      else if (shouldBeClickable(word)) unknown++;
+      const status = wordStatuses.get(word)?.status || 'unknown';
+      switch (status) {
+        case 'known':
+          knownCount++;
+          break;
+        case 'learning':
+          learningCount++;
+          break;
+        default:
+          unknownCount++;
+      }
     });
 
     setReadingStats({
       totalWords: words.length,
       uniqueWords: uniqueWords.size,
-      knownWords: known,
-      learningWords: learning,
-      unknownWords: unknown,
-      readingLevel: calculateReadingLevel(words.length, uniqueWords.size, known)
+      knownWords: knownCount,
+      learningWords: learningCount,
+      unknownWords: unknownCount,
+      readingLevel: 'intermediate'
     });
-  };
-
-  const calculateReadingLevel = (total: number, unique: number, known: number): 'beginner' | 'intermediate' | 'advanced' => {
-    const comprehensionRate = known / unique;
-    if (comprehensionRate > 0.8) return 'advanced';
-    if (comprehensionRate > 0.6) return 'intermediate';
-    return 'beginner';
   };
 
   const handleWordClick = async (event: React.MouseEvent<HTMLDivElement>) => {
@@ -384,146 +367,116 @@ const MentorReader: React.FC<MentorReaderProps> = ({
     if (!target.classList.contains('mentor-word')) return;
 
     const word = target.getAttribute('data-word');
-    const original = target.getAttribute('data-original');
-    
     if (!word) return;
 
     setSelectedWord(word);
     setIsLoadingExplanation(true);
 
     try {
-      const response = await apiRequest('POST', '/api/ai/word-explanation', {
-        word: original || word,
-        context: content.slice(0, 500), // Send context for better explanations
-        language,
-        lessonId
+      const response = await fetch('/api/ai/word-explanation', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          word,
+          context: content.substring(0, 500),
+          difficulty: explanationLevel,
+          language: language
+        })
       });
 
-      const result = await response.json();
-      if (result.success) {
-        setExplanation(result.explanation);
+      if (!response.ok) {
+        throw new Error('Failed to get word explanation');
       }
+
+      const data = await response.json();
+      setExplanation(data.explanation);
     } catch (error) {
-      console.error('Error getting word explanation:', error);
+      console.error('Word explanation error:', error);
       toast({
-        title: "Error",
-        description: "Failed to get word explanation. Please try again.",
-        variant: "destructive",
+        title: "Explanation failed",
+        description: "Could not get word explanation. Please try again.",
+        variant: "destructive"
       });
     } finally {
       setIsLoadingExplanation(false);
     }
   };
 
-  const updateWordStatus = (word: string, newStatus: 'unknown' | 'learning' | 'known') => {
-    const newWordStatuses = new Map(wordStatuses);
-    
-    if (newWordStatuses.has(word)) {
-      const existing = newWordStatuses.get(word)!;
-      newWordStatuses.set(word, {
-        ...existing,
-        status: newStatus,
-        reviewCount: existing.reviewCount + 1
-      });
-    } else {
-      newWordStatuses.set(word, {
-        id: `${word}-${Date.now()}`,
-        word,
-        status: newStatus,
-        definition: explanation?.definitions.simple,
-        addedAt: new Date(),
-        reviewCount: 1
-      });
-    }
-    
-    setWordStatuses(newWordStatuses);
-    
-    // Re-process content to update visual status
-    setTimeout(() => processContentForReading(), 100);
-    
-    toast({
-      title: "Word Status Updated",
-      description: `"${word}" marked as ${newStatus}`,
-    });
-  };
+  const updateWordStatus = (word: string, status: 'unknown' | 'learning' | 'known') => {
+    const newStatus: WordStatus = {
+      id: `${word}-${Date.now()}`,
+      word,
+      status,
+      addedAt: new Date(),
+      reviewCount: 0
+    };
 
-  const addToFlashcards = async () => {
-    if (!explanation || !selectedWord) return;
-
-    try {
-      await apiRequest('POST', '/api/flashcards/add-from-reader', {
-        word: selectedWord,
-        definition: explanation.definitions[explanationLevel],
-        example: explanation.definitions.example,
-        lessonId,
-        userId,
-        difficulty: explanation.difficulty
-      });
-
-      toast({
-        title: "Added to Flashcards",
-        description: `"${selectedWord}" has been added to your flashcard deck`,
-      });
-    } catch (error) {
-      console.error('Error adding to flashcards:', error);
-      toast({
-        title: "Error",
-        description: "Failed to add to flashcards. Please try again.",
-        variant: "destructive",
-      });
-    }
+    setWordStatuses(prev => new Map(prev.set(word, newStatus)));
+    
+    // Re-process content to update highlighting
+    processContentForReading();
   };
 
   return (
     <div className="space-y-4">
-      {/* Reading Stats Header */}
-      <Card>
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <BookOpen className="h-5 w-5 text-blue-600" />
-              <CardTitle className="text-lg">Mentor Reader</CardTitle>
+      {/* Clean Header with Help */}
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center space-x-2">
+          <BookOpen className="h-5 w-5 text-blue-600" />
+          <h2 className="text-lg font-semibold">Interactive Reader</h2>
+        </div>
+        <div className="flex items-center space-x-2">
+          {showHelp && (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 text-sm text-blue-700">
+              <span className="font-medium">Tip:</span> Select text and press <kbd className="px-1 py-0.5 bg-blue-100 rounded text-xs">Ctrl+E</kbd> for AI explanations
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => setShowHelp(false)}
+                className="ml-2 h-auto p-1 text-blue-600"
+              >
+                ×
+              </Button>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowStats(!showStats)}
-            >
-              <BarChart3 className="h-4 w-4 mr-2" />
-              Stats
-            </Button>
-          </div>
-        </CardHeader>
-        
-        {showStats && (
-          <CardContent className="pt-0">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowStats(!showStats)}
+          >
+            <BarChart3 className="h-4 w-4 mr-1" />
+            {showStats ? 'Hide' : 'Show'} Stats
+          </Button>
+        </div>
+      </div>
+
+      {/* Collapsible Stats */}
+      {showStats && (
+        <Card className="mb-4">
+          <CardContent className="p-4">
+            <div className="grid grid-cols-4 gap-4 text-sm">
               <div className="text-center">
-                <div className="text-2xl font-bold text-blue-600">{readingStats.totalWords}</div>
-                <div className="text-gray-600">Total Words</div>
+                <div className="text-xl font-bold text-gray-900">{readingStats.totalWords}</div>
+                <div className="text-gray-600">Total</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-green-600">{readingStats.knownWords}</div>
+                <div className="text-xl font-bold text-green-600">{readingStats.knownWords}</div>
                 <div className="text-gray-600">Known</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-yellow-600">{readingStats.learningWords}</div>
+                <div className="text-xl font-bold text-yellow-600">{readingStats.learningWords}</div>
                 <div className="text-gray-600">Learning</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-blue-600">{readingStats.unknownWords}</div>
-                <div className="text-gray-600">New Terms</div>
+                <div className="text-xl font-bold text-blue-600">{readingStats.unknownWords}</div>
+                <div className="text-gray-600">New</div>
               </div>
             </div>
-            <div className="mt-4 flex items-center justify-center">
-              <Badge variant="outline" className="text-sm">
-                <Target className="h-3 w-3 mr-1" />
-                Reading Level: {readingStats.readingLevel.charAt(0).toUpperCase() + readingStats.readingLevel.slice(1)}
-              </Badge>
-            </div>
           </CardContent>
-        )}
-      </Card>
+        </Card>
+      )}
 
       {/* Interactive Content */}
       <Card>
@@ -543,6 +496,42 @@ const MentorReader: React.FC<MentorReaderProps> = ({
           />
         </CardContent>
       </Card>
+
+      {/* Smart Text Selection Tooltip */}
+      {showSelectionTooltip && currentSelection && (
+        <div
+          className="fixed z-50 bg-white border border-gray-200 rounded-lg shadow-lg p-3 min-w-48"
+          style={{
+            left: `${tooltipPosition.x - 96}px`,
+            top: `${tooltipPosition.y - 60}px`,
+            transform: 'translateX(-50%)'
+          }}
+        >
+          <div className="text-sm font-medium text-gray-800 mb-2">
+            "{currentSelection.text.length > 30 ? currentSelection.text.substring(0, 30) + '...' : currentSelection.text}"
+          </div>
+          <div className="flex items-center space-x-2">
+            <Button
+              size="sm"
+              onClick={handleSmartTextSelection}
+              className="flex-1"
+            >
+              <Sparkles className="h-3 w-3 mr-1" />
+              AI Explain
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowSelectionTooltip(false)}
+            >
+              Cancel
+            </Button>
+          </div>
+          <div className="mt-2 text-xs text-gray-500 text-center">
+            or press <kbd className="px-1 py-0.5 bg-gray-100 rounded text-xs">Ctrl+E</kbd>
+          </div>
+        </div>
+      )}
 
       {/* Word Explanation Popover */}
       {selectedWord && (
@@ -612,48 +601,47 @@ const MentorReader: React.FC<MentorReaderProps> = ({
                         <SelectItem value="analogy">
                           <div className="flex items-center">
                             <Sparkles className="h-4 w-4 mr-2" />
-                            Analogy/Metaphor
+                            Analogy & Example
                           </div>
                         </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
-
-                  <div className="bg-gray-50 p-3 rounded-lg">
-                    <p className="text-sm leading-relaxed">
+                  
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <div className="text-sm text-gray-700 leading-relaxed">
                       {explanation.definitions[explanationLevel]}
-                    </p>
+                    </div>
                   </div>
 
-                  {explanation.definitions.example && (
-                    <div className="border-l-4 border-blue-500 pl-3">
-                      <p className="text-sm text-gray-700 italic">
-                        Example: {explanation.definitions.example}
-                      </p>
+                  <div className="space-y-2">
+                    <div className="text-sm font-medium text-gray-600">Part of Speech:</div>
+                    <Badge variant="outline">{explanation.partOfSpeech}</Badge>
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="text-sm font-medium text-gray-600">Example:</div>
+                    <div className="text-sm text-gray-700 italic bg-blue-50 p-3 rounded">
+                      {explanation.definitions.example}
+                    </div>
+                  </div>
+
+                  {explanation.relatedTerms.length > 0 && (
+                    <div className="space-y-2">
+                      <div className="text-sm font-medium text-gray-600">Related Terms:</div>
+                      <div className="flex flex-wrap gap-1">
+                        {explanation.relatedTerms.slice(0, 3).map((term, index) => (
+                          <Badge key={index} variant="secondary" className="text-xs">
+                            {term}
+                          </Badge>
+                        ))}
+                      </div>
                     </div>
                   )}
 
-                  <div className="flex items-center space-x-2">
-                    <Badge variant="outline" className="text-xs">
-                      {explanation.partOfSpeech}
-                    </Badge>
-                    <Badge variant="outline" className="text-xs">
-                      Level {explanation.difficulty}/5
-                    </Badge>
-                  </div>
-
                   <Separator />
 
-                  <div className="flex space-x-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={addToFlashcards}
-                      className="flex-1"
-                    >
-                      <Plus className="h-4 w-4 mr-2" />
-                      Add to Flashcards
-                    </Button>
+                  <div className="flex items-center space-x-2">
                     <Button
                       variant="outline"
                       size="sm"
@@ -673,42 +661,6 @@ const MentorReader: React.FC<MentorReaderProps> = ({
             </div>
           </PopoverContent>
         </Popover>
-      )}
-
-      {/* Smart Text Selection Tooltip */}
-      {showSelectionTooltip && currentSelection && (
-        <div
-          className="fixed z-50 bg-white border border-gray-200 rounded-lg shadow-lg p-3 min-w-48"
-          style={{
-            left: `${tooltipPosition.x - 96}px`,
-            top: `${tooltipPosition.y - 60}px`,
-            transform: 'translateX(-50%)'
-          }}
-        >
-          <div className="text-sm font-medium text-gray-800 mb-2">
-            "{currentSelection.text.length > 30 ? currentSelection.text.substring(0, 30) + '...' : currentSelection.text}"
-          </div>
-          <div className="flex items-center space-x-2">
-            <Button
-              size="sm"
-              onClick={handleSmartTextSelection}
-              className="flex-1"
-            >
-              <Sparkles className="h-3 w-3 mr-1" />
-              AI Explain
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowSelectionTooltip(false)}
-            >
-              Cancel
-            </Button>
-          </div>
-          <div className="mt-2 text-xs text-gray-500 text-center">
-            or press <kbd className="px-1 py-0.5 bg-gray-100 rounded text-xs">Ctrl+E</kbd>
-          </div>
-        </div>
       )}
 
       {/* Smart Text Explanation Popover */}
