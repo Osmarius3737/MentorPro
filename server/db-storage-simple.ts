@@ -35,19 +35,6 @@ export class SimpleDbStorage {
     }
   }
 
-  async updateUserPassword(id: string, hashedPassword: string): Promise<User | undefined> {
-    try {
-      const result = await db.update(users)
-        .set({ password: hashedPassword, updatedAt: new Date() })
-        .where(eq(users.id, id))
-        .returning();
-      return result[0];
-    } catch (error) {
-      console.error('Error updating user password:', error);
-      return undefined;
-    }
-  }
-
   // Category methods
   async getAllCategories(): Promise<Category[]> {
     try {
@@ -175,26 +162,12 @@ export class SimpleDbStorage {
   async createLesson(lessonData: InsertLesson): Promise<Lesson> {
     try {
       console.log('Creating lesson with data:', lessonData);
-      
-      // Validate the data structure
-      const validatedData = {
-        courseId: lessonData.courseId,
-        title: lessonData.title,
-        content: lessonData.content,
-        lessonOrder: lessonData.lessonOrder || 0,
-        icon: lessonData.icon || 'book'
-      };
-      
-      console.log('Validated lesson data for insertion:', validatedData);
-      
-      const result = await db.insert(lessons).values(validatedData).returning();
+      const result = await db.insert(lessons).values(lessonData).returning();
       console.log('Lesson created successfully:', result[0]);
       return result[0];
     } catch (error) {
-      console.error('Error creating lesson - detailed error:', error);
-      console.error('Error message:', error?.message);
-      console.error('Error code:', error?.code);
-      throw new Error(`Failed to create lesson: ${error?.message || 'Unknown error'}`);
+      console.error('Error creating lesson:', error);
+      throw new Error('Failed to create lesson');
     }
   }
 
@@ -233,7 +206,7 @@ export class SimpleDbStorage {
         createdAt: enrollments.createdAt,
         updatedAt: enrollments.updatedAt
       }).from(enrollments).where(eq(enrollments.userId, userId));
-
+      
       return result;
     } catch (error) {
       console.error('Error getting user enrollments:', error);
@@ -249,7 +222,7 @@ export class SimpleDbStorage {
         progress: 0,
         completed: false
       };
-
+      
       const result = await db.insert(enrollments).values(enrollmentData).returning();
       return result[0];
     } catch (error) {
