@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -61,6 +62,8 @@ interface CourseManagementCardProps {
   enrollmentCount?: number;
   isOwner?: boolean;
   onUpdate?: () => void;
+  isSelected?: boolean;
+  onSelect?: (courseId: number, selected: boolean) => void;
 }
 
 const CourseManagementCard = ({ 
@@ -69,7 +72,9 @@ const CourseManagementCard = ({
   lessonCount = 0,
   enrollmentCount = 0,
   isOwner = false,
-  onUpdate
+  onUpdate,
+  isSelected = false,
+  onSelect
 }: CourseManagementCardProps) => {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -230,27 +235,36 @@ const CourseManagementCard = ({
     <Card className="group hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br from-white to-gray-50">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
-          <div className="flex-1">
-            <div className="flex items-center space-x-2 mb-2">
-              <div className={`p-2 rounded-lg bg-gradient-to-r ${getThemeGradient()} text-white`}>
-                {getThemeIcon()}
-              </div>
-              <Badge variant={course.published ? "default" : "secondary"} className="text-xs">
-                {course.published ? "Published" : "Draft"}
-              </Badge>
-              {course.featured && (
-                <Badge variant="outline" className="text-xs border-yellow-500 text-yellow-700">
-                  <Star className="h-3 w-3 mr-1" />
-                  Featured
+          <div className="flex items-start space-x-3 flex-1">
+            {onSelect && (
+              <Checkbox
+                checked={isSelected}
+                onCheckedChange={(checked) => onSelect(course.id, checked as boolean)}
+                className="mt-1"
+              />
+            )}
+            <div className="flex-1">
+              <div className="flex items-center space-x-2 mb-2">
+                <div className={`p-2 rounded-lg bg-gradient-to-r ${getThemeGradient()} text-white`}>
+                  {getThemeIcon()}
+                </div>
+                <Badge variant={course.published ? "default" : "secondary"} className="text-xs">
+                  {course.published ? "Published" : "Draft"}
                 </Badge>
-              )}
+                {course.featured && (
+                  <Badge variant="outline" className="text-xs border-yellow-500 text-yellow-700">
+                    <Star className="h-3 w-3 mr-1" />
+                    Featured
+                  </Badge>
+                )}
+              </div>
+              <CardTitle className="text-lg font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
+                {course.title}
+              </CardTitle>
+              <p className="text-sm text-gray-600 mt-1 line-clamp-2">
+                {course.description}
+              </p>
             </div>
-            <CardTitle className="text-lg font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
-              {course.title}
-            </CardTitle>
-            <p className="text-sm text-gray-600 mt-1 line-clamp-2">
-              {course.description}
-            </p>
           </div>
           
           <DropdownMenu>
