@@ -402,16 +402,39 @@ const MentorReader: React.FC<MentorReaderProps> = ({
             <div className="flex items-center space-x-2">
               <BookOpen className="h-5 w-5 text-blue-600" />
               <CardTitle className="text-lg">Mentor Reader</CardTitle>
+              {isDetectingPhrases && (
+                <div className="flex items-center text-xs text-blue-600">
+                  <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-600 mr-1"></div>
+                  Detecting phrases...
+                </div>
+              )}
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowStats(!showStats)}
-            >
-              <BarChart3 className="h-4 w-4 mr-2" />
-              Stats
-            </Button>
+            <div className="flex items-center space-x-2">
+              <Button
+                variant={phraseDetectionEnabled ? "default" : "outline"}
+                size="sm"
+                onClick={() => setPhraseDetectionEnabled(!phraseDetectionEnabled)}
+                className="text-xs"
+              >
+                <Brain className="h-3 w-3 mr-1" />
+                {phraseDetectionEnabled ? "Phrase Mode" : "Word Mode"}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowStats(!showStats)}
+              >
+                <BarChart3 className="h-4 w-4 mr-2" />
+                Stats
+              </Button>
+            </div>
           </div>
+          
+          {phraseDetectionEnabled && detectedPhrases.length > 0 && (
+            <div className="text-xs text-gray-600 mt-2">
+              Found {detectedPhrases.length} important phrases in this text
+            </div>
+          )}
         </CardHeader>
         
         {showStats && (
