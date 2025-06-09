@@ -9,16 +9,10 @@ import GalaxyCourseEditor from '@/components/GalaxyCourseEditor';
 import DNACourseEditor from '@/components/DNACourseEditor';
 import { useAuth } from '@/components/AuthProvider';
 
-interface Category {
-  id: number;
-  name: string;
-  description: string;
-}
-
 interface CourseData {
   title: string;
   description: string;
-  categoryId: number;
+  hashtags: string[];
   lessonTheme: string;
 }
 
@@ -30,11 +24,7 @@ export default function CreateCourse() {
   const [courseData, setCourseData] = useState<CourseData | null>(null);
   const [createdCourse, setCreatedCourse] = useState(null);
 
-  // Fetch categories for the wizard
-  const { data: categories = [], isLoading: categoriesLoading } = useQuery<Category[]>({
-    queryKey: ['/api/categories'],
-    enabled: isAuthenticated
-  });
+  // Remove categories query since we use hashtags now
 
   React.useEffect(() => {
     if (!isAuthenticated) {

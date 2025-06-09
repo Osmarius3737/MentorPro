@@ -4,23 +4,16 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { ArrowLeft, ArrowRight, Sparkles, Hash, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
-interface Category {
-  id: number;
-  name: string;
-  description: string;
-}
-
 interface CourseCreationWizardProps {
-  categories: Category[];
   onComplete: (courseData: {
     title: string;
     description: string;
-    categoryId: number;
+    hashtags: string[];
     lessonTheme: string;
   }) => void;
   onCancel: () => void;
@@ -61,15 +54,16 @@ const courseThemes = [
   }
 ];
 
-export default function CourseCreationWizard({ categories, onComplete, onCancel }: CourseCreationWizardProps) {
+export default function CourseCreationWizard({ onComplete, onCancel }: CourseCreationWizardProps) {
   const { toast } = useToast();
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    categoryId: '',
+    hashtags: [] as string[],
     lessonTheme: ''
   });
+  const [hashtagInput, setHashtagInput] = useState('');
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -80,12 +74,30 @@ export default function CourseCreationWizard({ categories, onComplete, onCancel 
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  const addHashtag = () => {
+    const tag = hashtagInput.trim().toLowerCase();
+    if (tag && !formData.hashtags.includes(tag)) {
+      setFormData(prev => ({ 
+        ...prev, 
+        hashtags: [...prev.hashtags, tag] 
+      }));
+      setHashtagInput('');
+    }
+  };
+
+  const removeHashtag = (tagToRemove: string) => {
+    setFormData(prev => ({
+      ...prev,
+      hashtags: prev.hashtags.filter(tag => tag !== tagToRemove)
+    }));
+  };
+
   const handleNext = () => {
     if (currentStep === 1) {
-      if (!formData.title.trim() || !formData.description.trim() || !formData.categoryId) {
+      if (!formData.title.trim() || !formData.description.trim() || formData.hashtags.length === 0) {
         toast({
           title: "Missing Information",
-          description: "Please fill in all fields before continuing.",
+          description: "Please fill in all fields and add at least one hashtag before continuing.",
           variant: "destructive",
         });
         return;
@@ -110,7 +122,7 @@ export default function CourseCreationWizard({ categories, onComplete, onCancel 
       onComplete({
         title: formData.title,
         description: formData.description,
-        categoryId: parseInt(formData.categoryId),
+        hashtags: formData.hashtags,
         lessonTheme: formData.lessonTheme
       });
     }
@@ -124,7 +136,6 @@ export default function CourseCreationWizard({ categories, onComplete, onCancel 
     }
   };
 
-  const selectedCategory = categories.find(cat => cat.id.toString() === formData.categoryId);
   const selectedTheme = courseThemes.find(theme => theme.id === formData.lessonTheme);
 
   return (
@@ -207,22 +218,59 @@ export default function CourseCreationWizard({ categories, onComplete, onCancel 
                   </div>
 
                   <div>
-                    <Label htmlFor="categoryId">Category *</Label>
-                    <Select 
-                      value={formData.categoryId} 
-                      onValueChange={(value) => handleSelectChange('categoryId', value)}
-                    >
-                      <SelectTrigger className="mt-2">
-                        <SelectValue placeholder="Select a category" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {categories.map((category) => (
-                          <SelectItem key={category.id} value={category.id.toString()}>
-                            {category.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Label htmlFor="hashtags">Hashtags *</Label>
+                    <div className="mt-2 space-y-3">
+                      <div className="flex gap-2">
+                        <Input
+                          id="hashtags"
+                          value={hashtagInput}
+                          onChange={(e) => setHashtagInput(e.target.value)}
+                          placeholder="Enter a hashtag (e.g., javascript, beginner)"
+                          onKeyPress={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              addHashtag();
+                            }
+                          }}
+                          className="flex-1"
+                        />
+                        <Button
+                          type="button"
+                          onClick={addHashtag}
+                          variant="outline"
+                          size="sm"
+                          className="whitespace-nowrap"
+                        >
+                          <Hash className="h-4 w-4 mr-1" />
+                          Add
+                        </Button>
+                      </div>
+                      
+                      {formData.hashtags.length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                          {formData.hashtags.map((tag, index) => (
+                            <Badge
+                              key={index}
+                              variant="secondary"
+                              className="flex items-center gap-1 px-3 py-1"
+                            >
+                              #{tag}
+                              <button
+                                type="button"
+                                onClick={() => removeHashtag(tag)}
+                                className="ml-1 hover:text-red-500"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+                      
+                      <p className="text-sm text-gray-500">
+                        Add hashtags to help others discover your course. Press Enter or click Add to add each tag.
+                      </p>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -318,8 +366,14 @@ export default function CourseCreationWizard({ categories, onComplete, onCancel 
                       </div>
                       
                       <div>
-                        <Label className="text-sm text-gray-600">Category</Label>
-                        <p className="font-medium">{selectedCategory?.name}</p>
+                        <Label className="text-sm text-gray-600">Hashtags</Label>
+                        <div className="flex flex-wrap gap-1 mt-1">
+                          {formData.hashtags.map((tag, index) => (
+                            <Badge key={index} variant="secondary" className="text-xs">
+                              #{tag}
+                            </Badge>
+                          ))}
+                        </div>
                       </div>
                     </div>
 
