@@ -86,26 +86,28 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
 
-  apiRouter.get("/courses/category/:categoryId", async (req: Request, res: Response) => {
+  apiRouter.get("/courses/hashtag/:hashtag", async (req: Request, res: Response) => {
     try {
-      const categoryId = parseInt(req.params.categoryId);
+      const hashtag = req.params.hashtag;
       const published = req.query.published === 'true';
       
-      if (isNaN(categoryId)) {
-        return res.status(400).json({ message: "Invalid category ID" });
+      if (!hashtag) {
+        return res.status(400).json({ message: "Hashtag is required" });
       }
       
       const allCourses = await simpleDbStorage.getAllCourses();
-      let coursesByCategory = allCourses.filter(course => course.categoryId === categoryId);
+      let coursesByHashtag = allCourses.filter(course => 
+        course.hashtags && course.hashtags.includes(hashtag)
+      );
       
       // Filter by published status if requested
       if (published) {
-        coursesByCategory = coursesByCategory.filter(course => course.published === true);
+        coursesByHashtag = coursesByHashtag.filter(course => course.published === true);
       }
       
-      res.json(coursesByCategory);
+      res.json(coursesByHashtag);
     } catch (error) {
-      console.error('Error fetching courses by category:', error);
+      console.error('Error fetching courses by hashtag:', error);
       res.status(500).json({ message: "Error fetching courses" });
     }
   });
@@ -209,7 +211,7 @@ export async function registerSimpleRoutes(app: Express) {
       const validatedData = insertCourseSchema.parse({
         title: req.body.title,
         description: req.body.description,
-        categoryId: parseInt(req.body.categoryId),
+        hashtags: req.body.hashtags || [],
         authorId: req.body.authorId || 'demo-user-1', // Default author for testing
         published: Boolean(req.body.published),
         lessonTheme: req.body.lessonTheme || 'standard'
