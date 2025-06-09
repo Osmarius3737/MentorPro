@@ -124,7 +124,7 @@ const CourseManagement = () => {
   };
 
   const handleCreateCourse = () => {
-    setLocation('/courses/create');
+    setLocation('/create-course');
   };
 
   const handleImportCourse = () => {
