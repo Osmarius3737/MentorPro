@@ -27,7 +27,6 @@ import {
   BookMarked,
   Gamepad2,
   Sparkles,
-  School,
   Compass,
   Book,
   PlusCircle,
@@ -37,6 +36,7 @@ import {
   Palette,
   Loader2
 } from 'lucide-react';
+import tigerLogo from '@assets/ChatGPT Image 9.06.2025 o 21_35_35_1749498904620.png';
 
 const Navbar = () => {
   const [location] = useLocation();
@@ -63,7 +63,7 @@ const Navbar = () => {
   }, []);
 
   const navItems = [
-    { label: 'Home', path: '/', icon: <School className="w-4 h-4 mr-2" /> },
+    { label: 'Home', path: '/', icon: <Home className="w-4 h-4 mr-2" /> },
     { label: 'Explore', path: '/explore', icon: <Compass className="w-4 h-4 mr-2" /> },
     { label: 'Dashboard', path: '/dashboard', icon: <Book className="w-4 h-4 mr-2" /> },
     { label: 'Manage Courses', path: '/courses/manage', icon: <Settings className="w-4 h-4 mr-2" /> },
@@ -77,7 +77,11 @@ const Navbar = () => {
         <div className="flex justify-between h-16">
           <div className="flex items-center">
             <Link href="/" className="flex-shrink-0 flex items-center group">
-              <School className="text-primary w-6 h-6 mr-2 transition-transform duration-300 group-hover:scale-110" />
+              <img 
+                src={tigerLogo} 
+                alt="Tiger Mentor" 
+                className="w-8 h-8 mr-2 rounded-lg object-cover transition-transform duration-300 group-hover:scale-110" 
+              />
               <span className="font-heading font-bold text-xl text-primary tracking-tight">Mentor</span>
             </Link>
             <div className="hidden sm:ml-8 sm:flex sm:space-x-1">
@@ -130,7 +134,7 @@ const Navbar = () => {
                     <Button variant="ghost" className="relative h-9 w-9 rounded-full p-0 overflow-hidden border-2 border-transparent hover:border-primary/20 transition-all duration-200">
                       <Avatar className="h-full w-full">
                         <AvatarImage 
-                          src={user?.avatar || "https://github.com/shadcn.png"} 
+                          src="https://github.com/shadcn.png" 
                           alt={user?.displayName || "User"} 
                         />
                         <AvatarFallback className="bg-primary/10 text-primary font-medium">
@@ -248,7 +252,7 @@ const Navbar = () => {
                 <div className="flex-shrink-0">
                   <Avatar className="h-10 w-10 border-2 border-primary/10">
                     <AvatarImage 
-                      src={user?.avatar || "https://github.com/shadcn.png"} 
+                      src="https://github.com/shadcn.png" 
                       alt={user?.displayName || "User"} 
                     />
                     <AvatarFallback className="bg-primary/10 text-primary font-medium">

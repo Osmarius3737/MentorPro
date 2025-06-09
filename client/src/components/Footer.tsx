@@ -6,6 +6,7 @@ import {
   Github, 
   Youtube
 } from 'lucide-react';
+import tigerLogo from '@assets/ChatGPT Image 9.06.2025 o 21_35_35_1749498904620.png';
 
 const Footer = () => {
   const footerLinks = [
