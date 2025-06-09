@@ -21,10 +21,12 @@ export interface Course {
   updatedAt: string;
   published: boolean;
   estimatedTime?: string;
-  estimatedDuration?: string;
+  estimatedDuration?: string | number;
   lessonTheme?: string;
   featured?: boolean;
   tags?: string[];
+  hashtags?: string[];
+  difficulty?: 'beginner' | 'intermediate' | 'advanced';
   averageRating?: number;
   lessonCount?: number;
 }
