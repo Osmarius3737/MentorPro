@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerSimpleRoutes } from "./routes-simple";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth, requireAuth } from "./auth";
+import { addLessonOrderColumn } from "./migrate-lesson-order";
 
 const app = express();
 app.use(express.json());
@@ -41,6 +42,9 @@ app.use((req, res, next) => {
   try {
     // Set up authentication
     await setupAuth(app);
+
+    // Run database migrations
+    await addLessonOrderColumn();
 
     // Register routes
     await registerSimpleRoutes(app);
