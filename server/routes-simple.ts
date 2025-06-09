@@ -801,12 +801,27 @@ Analyze the given text and identify:
 5. Scientific/medical terminology
 6. Idiomatic expressions
 
-Return a JSON object with:
-- phrases: array of objects with {text, startIndex, endIndex, type, importance}
-- type can be: "technical", "academic", "idiom", "compound", "collocation"
-- importance: 1-5 (5 being most important to understand)
+IMPORTANT: Return ONLY a valid JSON object with NO additional text or formatting.
 
-Only detect phrases that are educationally significant. Avoid detecting common phrases like "in the", "of the", etc.`;
+Required JSON structure:
+{
+  "phrases": [
+    {
+      "text": "phrase text",
+      "startIndex": number,
+      "endIndex": number,
+      "type": "technical|academic|idiom|compound|collocation",
+      "importance": 1-5
+    }
+  ]
+}
+
+Rules:
+- Only detect educationally significant phrases
+- Avoid common phrases like "in the", "of the"
+- Ensure all string values are properly escaped
+- Use double quotes only
+- No trailing commas`;
 
       const userPrompt = `Subject: ${subject || 'General'}
 Language: ${language}
@@ -827,8 +842,31 @@ Detect important multi-word phrases that should be treated as single learning un
         max_tokens: 1000
       });
 
-      const result = JSON.parse(response.choices[0].message.content || "{}");
-      res.json(result);
+      const responseContent = response.choices[0].message.content || "{}";
+      
+      try {
+        const result = JSON.parse(responseContent);
+        res.json(result);
+      } catch (parseError) {
+        console.error('JSON parsing error for phrase detection:', parseError);
+        console.error('Raw response content:', responseContent);
+        
+        // Attempt to fix common JSON issues
+        let fixedContent = responseContent
+          .replace(/[\u0000-\u001F\u007F-\u009F]/g, '') // Remove control characters
+          .replace(/\n/g, ' ') // Replace newlines with spaces
+          .replace(/"/g, '"') // Replace smart quotes
+          .replace(/'/g, "'"); // Replace smart apostrophes
+        
+        try {
+          const fixedResult = JSON.parse(fixedContent);
+          res.json(fixedResult);
+        } catch (secondParseError) {
+          console.error('Second JSON parsing attempt failed:', secondParseError);
+          // Fallback: return empty phrases array
+          res.json({ phrases: [] });
+        }
+      }
 
     } catch (error) {
       console.error('Phrase detection error:', error);
