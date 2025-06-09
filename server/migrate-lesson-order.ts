@@ -2,19 +2,17 @@ import { pool } from './db-new';
 
 export async function addLessonOrderColumn() {
   try {
-    console.log('Checking if lesson_order column exists...');
+    console.log('Checking lesson table schema...');
     
-    // Check if column exists
-    const checkResult = await pool.query(`
+    // Check if lesson_order column exists
+    const checkOrderResult = await pool.query(`
       SELECT column_name 
       FROM information_schema.columns 
       WHERE table_name = 'lessons' AND column_name = 'lesson_order'
     `);
 
-    if (checkResult.rows.length === 0) {
+    if (checkOrderResult.rows.length === 0) {
       console.log('Adding lesson_order column...');
-      
-      // Add the column
       await pool.query(`
         ALTER TABLE lessons ADD COLUMN lesson_order INTEGER NOT NULL DEFAULT 0
       `);
@@ -31,14 +29,31 @@ export async function addLessonOrderColumn() {
         WHERE lessons.id = lesson_order_cte.id
       `);
       
-      console.log('✅ Successfully added lesson_order column and updated existing lessons');
+      console.log('✅ Successfully added lesson_order column');
     } else {
       console.log('✅ lesson_order column already exists');
+    }
+
+    // Check if icon column exists
+    const checkIconResult = await pool.query(`
+      SELECT column_name 
+      FROM information_schema.columns 
+      WHERE table_name = 'lessons' AND column_name = 'icon'
+    `);
+
+    if (checkIconResult.rows.length === 0) {
+      console.log('Adding icon column...');
+      await pool.query(`
+        ALTER TABLE lessons ADD COLUMN icon TEXT DEFAULT 'book'
+      `);
+      console.log('✅ Successfully added icon column');
+    } else {
+      console.log('✅ icon column already exists');
     }
     
     return true;
   } catch (error) {
-    console.error('❌ Error adding lesson_order column:', error);
+    console.error('❌ Error updating lesson schema:', error);
     return false;
   }
 }
