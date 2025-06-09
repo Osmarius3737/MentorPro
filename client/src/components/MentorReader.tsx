@@ -96,21 +96,7 @@ const MentorReader: React.FC<MentorReaderProps> = ({
   totalSections = 1
 }) => {
   const { toast } = useToast();
-  const [wordStatuses, setWordStatuses] = useState<Map<string, WordStatus>>(new Map());
-  const [selectedWord, setSelectedWord] = useState<string | null>(null);
-  const [explanation, setExplanation] = useState<WordExplanation | null>(null);
-  const [isLoadingExplanation, setIsLoadingExplanation] = useState(false);
-  const [explanationLevel, setExplanationLevel] = useState<'simple' | 'technical' | 'analogy'>('simple');
   const [processedContent, setProcessedContent] = useState<string>('');
-  const [readingStats, setReadingStats] = useState({
-    totalWords: 0,
-    uniqueWords: 0,
-    knownWords: 0,
-    learningWords: 0,
-    unknownWords: 0,
-    readingLevel: 'intermediate' as 'beginner' | 'intermediate' | 'advanced'
-  });
-  const [showStats, setShowStats] = useState(false);
   const [showHelp, setShowHelp] = useState(true);
   const contentRef = useRef<HTMLDivElement>(null);
   
@@ -121,11 +107,10 @@ const MentorReader: React.FC<MentorReaderProps> = ({
   const [showSelectionTooltip, setShowSelectionTooltip] = useState(false);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
 
-  // Process content and identify clickable terms
+  // Process content for reading
   useEffect(() => {
     processContentForReading();
-    calculateReadingStats();
-  }, [content, wordStatuses]);
+  }, [content, sectionTitle]);
 
   // Add keyboard shortcut and text selection handlers
   useEffect(() => {
@@ -270,9 +255,6 @@ const MentorReader: React.FC<MentorReaderProps> = ({
   const processContentForReading = () => {
     if (!content) return;
 
-    const tempDiv = document.createElement('div');
-    tempDiv.innerHTML = content;
-    
     // Add section title if provided
     let processedHtml = '';
     if (sectionTitle) {
@@ -303,39 +285,15 @@ const MentorReader: React.FC<MentorReaderProps> = ({
       </div>`;
     }
     
-    const textContent = tempDiv.textContent || tempDiv.innerText || '';
-    const words = textContent.split(/(\s+|[.,!?;:()"])/);
-    
-    const processed = words.map((word, index) => {
-      const cleanWord = word.toLowerCase().replace(/[.,!?;:()"]/g, '');
-      
-      if (!cleanWord || cleanWord.length < 3 || /^\s+$/.test(word)) {
-        return word;
-      }
-
-      if (shouldBeClickable(cleanWord)) {
-        const status = wordStatuses.get(cleanWord)?.status || 'unknown';
-        const statusClass = getStatusClass(status);
-        
-        return `<span 
-          class="mentor-word ${statusClass}" 
-          data-word="${cleanWord}"
-          data-original="${word}"
-          style="cursor: pointer; padding: 3px 6px; margin: 0 2px; border-radius: 8px; transition: all 0.3s ease; display: inline-block; font-weight: 500;"
-        >${word}</span>`;
-      }
-      
-      return word;
-    }).join('');
-
-    const paragraphed = processed
+    // Process content preserving HTML structure but making it selectable
+    const processedContent = content
       .split('\n\n')
       .map(paragraph => paragraph.trim())
       .filter(paragraph => paragraph.length > 0)
-      .map(paragraph => `<p style="margin-bottom: 2rem; text-align: justify; line-height: 2; font-size: 1.1rem;">${paragraph}</p>`)
+      .map(paragraph => `<p style="margin-bottom: 2rem; text-align: justify; line-height: 2.2; font-size: 1.1rem;">${paragraph}</p>`)
       .join('');
 
-    setProcessedContent(processedHtml + paragraphed);
+    setProcessedContent(processedHtml + processedContent);
   };
 
   const shouldBeClickable = (word: string): boolean => {

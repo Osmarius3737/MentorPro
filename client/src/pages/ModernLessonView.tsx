@@ -22,7 +22,7 @@ import {
   Eye,
   FileText
 } from 'lucide-react';
-import MentorReader from '@/components/MentorReader';
+import UnifiedLessonReader from '@/components/UnifiedLessonReader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -72,7 +72,7 @@ export default function ModernLessonView() {
   const [currentBlockIndex, setCurrentBlockIndex] = useState(0);
   const [completedBlocks, setCompletedBlocks] = useState<Set<string>>(new Set());
   const [isPlaying, setIsPlaying] = useState(false);
-  const [viewMode, setViewMode] = useState<'lesson' | 'reader'>('lesson');
+  const [viewMode, setViewMode] = useState<'lesson' | 'reader'>('reader');
   
   // Chat state
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -506,71 +506,49 @@ export default function ModernLessonView() {
               </CardHeader>
 
               <CardContent className="p-8">
-                {viewMode === 'lesson' ? (
-                  <>
-                    {currentBlock && (
-                      <div className="space-y-6">
-                        {renderContentBlock(currentBlock)}
-                      </div>
-                    )}
+                <UnifiedLessonReader
+                  content={extractSectionTextContent(currentSectionIndex)}
+                  lessonId={lesson.id}
+                  language="english"
+                  sectionTitle={currentSection?.title}
+                  currentSectionIndex={currentSectionIndex}
+                  totalSections={processedContent.sections.length}
+                />
 
-                    {/* Navigation Controls */}
-                    <div className="flex items-center justify-between mt-8 pt-6 border-t">
+                {/* Navigation Controls */}
+                <div className="flex items-center justify-between mt-8 pt-6 border-t">
+                  <Button
+                    variant="outline"
+                    onClick={goToPrevBlock}
+                    disabled={currentSectionIndex === 0 && currentBlockIndex === 0}
+                  >
+                    <ChevronLeft className="h-4 w-4 mr-2" />
+                    Previous Section
+                  </Button>
+
+                  <div className="flex items-center space-x-2">
+                    {!completedBlocks.has(currentBlock?.id || '') && (
                       <Button
                         variant="outline"
-                        onClick={goToPrevBlock}
-                        disabled={currentSectionIndex === 0 && currentBlockIndex === 0}
+                        onClick={() => markBlockComplete(currentBlock?.id || '')}
                       >
-                        <ChevronLeft className="h-4 w-4 mr-2" />
-                        Previous
+                        <CheckCircle className="h-4 w-4 mr-2" />
+                        Mark Complete
                       </Button>
+                    )}
 
-                      <div className="flex items-center space-x-2">
-                        {!completedBlocks.has(currentBlock?.id || '') && (
-                          <Button
-                            variant="outline"
-                            onClick={() => markBlockComplete(currentBlock?.id || '')}
-                          >
-                            <CheckCircle className="h-4 w-4 mr-2" />
-                            Mark Complete
-                          </Button>
-                        )}
-
-                        <Button
-                          onClick={goToNextBlock}
-                          disabled={
-                            currentSectionIndex === processedContent.sections.length - 1 &&
-                            currentBlockIndex === currentSection?.blocks.length - 1
-                          }
-                        >
-                          Next
-                          <ChevronRight className="h-4 w-4 ml-2" />
-                        </Button>
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <div className="space-y-4">
-                    <div className="text-center py-4">
-                      <h3 className="text-lg font-semibold mb-2 flex items-center justify-center">
-                        <Languages className="h-5 w-5 mr-2" />
-                        Interactive Reading Mode
-                      </h3>
-                      <p className="text-sm text-gray-600">
-                        Click on any word or phrase to get AI-powered explanations and add terms to your flashcards
-                      </p>
-                    </div>
-                    
-                    <MentorReader
-                      content={extractSectionTextContent(currentSectionIndex)}
-                      lessonId={lesson.id}
-                      language="english"
-                      sectionTitle={currentSection?.title}
-                      currentSectionIndex={currentSectionIndex}
-                      totalSections={processedContent.sections.length}
-                    />
+                    <Button
+                      onClick={goToNextBlock}
+                      disabled={
+                        currentSectionIndex === processedContent.sections.length - 1 &&
+                        currentBlockIndex === currentSection?.blocks.length - 1
+                      }
+                    >
+                      Next Section
+                      <ChevronRight className="h-4 w-4 ml-2" />
+                    </Button>
                   </div>
-                )}
+                </div>
               </CardContent>
             </Card>
           </div>
