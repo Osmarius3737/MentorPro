@@ -197,38 +197,25 @@ export default function ModernLessonView() {
     setCompletedBlocks(prev => new Set([...Array.from(prev), blockId]));
   };
 
-  // Extract all text content for Mentor Reader
-  const extractTextContent = (content: any): string => {
-    if (!content) return '';
+  // Extract text content from current section only
+  const extractSectionTextContent = (sectionIndex: number): string => {
+    if (!lesson?.content?.sections || !lesson.content.sections[sectionIndex]) return '';
     
-    let allText = '';
+    const section = lesson.content.sections[sectionIndex];
+    let sectionText = '';
     
-    if (content.sections) {
-      content.sections.forEach((section: LessonSection) => {
-        section.blocks.forEach((block: ContentBlock) => {
-          if (block.type === 'text') {
-            const textContent = block.content.text || block.content;
-            // Strip HTML tags for pure text
-            const tempDiv = document.createElement('div');
-            tempDiv.innerHTML = textContent;
-            allText += tempDiv.textContent || tempDiv.innerText || '';
-            allText += '\n\n';
-          }
-        });
-      });
-    } else if (content.blocks) {
-      content.blocks.forEach((block: ContentBlock) => {
-        if (block.type === 'text') {
-          const textContent = block.content.text || block.content;
-          const tempDiv = document.createElement('div');
-          tempDiv.innerHTML = textContent;
-          allText += tempDiv.textContent || tempDiv.innerText || '';
-          allText += '\n\n';
-        }
-      });
-    }
+    section.blocks.forEach((block: ContentBlock) => {
+      if (block.type === 'text') {
+        const textContent = block.content.text || block.content;
+        // Strip HTML tags for pure text
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = textContent;
+        sectionText += tempDiv.textContent || tempDiv.innerText || '';
+        sectionText += '\n\n';
+      }
+    });
     
-    return allText.trim();
+    return sectionText.trim();
   };
 
   // Chat functions
@@ -575,9 +562,12 @@ export default function ModernLessonView() {
                     </div>
                     
                     <MentorReader
-                      content={extractTextContent(lesson.content)}
+                      content={extractSectionTextContent(currentSectionIndex)}
                       lessonId={lesson.id}
                       language="english"
+                      sectionTitle={currentSection?.title}
+                      currentSectionIndex={currentSectionIndex}
+                      totalSections={processedContent.sections.length}
                     />
                   </div>
                 )}
