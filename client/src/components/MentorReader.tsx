@@ -124,14 +124,17 @@ const MentorReader: React.FC<MentorReaderProps> = ({
       tempDiv.innerHTML = content;
       const textContent = tempDiv.textContent || tempDiv.innerText || '';
 
-      const response = await apiRequest('/api/ai/detect-phrases', 'POST', {
+      const response = await apiRequest('POST', '/api/ai/detect-phrases', {
         text: textContent,
         language,
         subject
       });
 
-      if (response && (response as any).phrases) {
-        setDetectedPhrases((response as any).phrases);
+      if (response.ok) {
+        const data = await response.json();
+        if (data && data.phrases) {
+          setDetectedPhrases(data.phrases);
+        }
       }
     } catch (error) {
       console.error('Failed to detect phrases:', error);
@@ -311,7 +314,7 @@ const MentorReader: React.FC<MentorReaderProps> = ({
       const isPhrase = target.getAttribute('data-is-phrase') === 'true';
       const phraseType = target.getAttribute('data-phrase-type');
 
-      const response = await apiRequest('/api/ai/word-explanation', 'POST', {
+      const response = await apiRequest('POST', '/api/ai/word-explanation', {
         word: original || word,
         context: content.slice(0, 500),
         language,
@@ -319,8 +322,11 @@ const MentorReader: React.FC<MentorReaderProps> = ({
         isPhrase
       });
 
-      if (response) {
-        setExplanation(response as unknown as WordExplanation);
+      if (response.ok) {
+        const data = await response.json();
+        if (data) {
+          setExplanation(data);
+        }
       }
     } catch (error) {
       console.error('Error getting word explanation:', error);
