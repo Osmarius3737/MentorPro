@@ -92,8 +92,7 @@ const CourseManagement = () => {
   useEffect(() => {
     fetchCategories();
     fetchFeaturedCourses();
-    fetchCoursesByCategoryFn(null);
-  }, [fetchCategories, fetchFeaturedCourses, fetchCoursesByCategoryFn]);
+  }, [fetchCategories, fetchFeaturedCourses]);
 
   const fetchCourseStatistics = async () => {
     try {
@@ -155,7 +154,6 @@ const CourseManagement = () => {
   const handleRefresh = () => {
     fetchCategories();
     fetchFeaturedCourses();
-    fetchCoursesByCategoryFn(null);
     fetchCourseStatistics();
     toast({
       title: "Refreshed",

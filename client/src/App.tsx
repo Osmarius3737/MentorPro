@@ -10,6 +10,7 @@ import { ThemeProvider } from "@/components/themes/ThemeContext";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import Home from "@/pages/Home";
 import CourseDiscovery from "@/pages/CourseDiscovery";
+import CourseManagement from "@/pages/CourseManagement";
 import CourseDetail from "@/pages/CourseDetail";
 import CoursePreview from "@/pages/CoursePreview";
 import CoursePreviewPage from "@/pages/CoursePreviewPage";
@@ -54,6 +55,13 @@ function App() {
               <Route path="/" component={Home} />
               <Route path="/auth" component={AuthPage} />
               <Route path="/explore" component={CourseDiscovery} />
+              <Route path="/courses/manage">
+                {() => (
+                  <ProtectedRoute>
+                    <CourseManagement />
+                  </ProtectedRoute>
+                )}
+              </Route>
               <Route path="/courses/:id" component={CourseDetail} />
               <Route path="/galaxy/:courseId" component={GalaxyCoursePreview} />
               <Route path="/galaxy-lesson/:lessonId" component={GalaxyLessonView} />
