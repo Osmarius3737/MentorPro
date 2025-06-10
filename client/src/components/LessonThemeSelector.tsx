@@ -4,7 +4,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Palette, CheckCircle2 } from 'lucide-react';
 
-export type LessonThemeType = 'standard' | 'galaxy' | 'pixelrpg' | 'dna' | 'modern' | 'minimalist';
+export type LessonThemeType = 'standard' | 'galaxy' | 'pixelrpg' | 'dna' | 'modern' | 'language';
 
 interface LessonThemeOption {
   id: LessonThemeType;
@@ -55,11 +55,11 @@ const themeOptions: LessonThemeOption[] = [
     secondaryColor: 'bg-orange-400'
   },
   {
-    id: 'minimalist',
-    name: 'Minimalist',
-    description: 'Simple, clean and distraction-free',
-    previewColor: 'bg-zinc-700',
-    secondaryColor: 'bg-zinc-400'
+    id: 'language',
+    name: 'Language Course',
+    description: 'Optimized for language learning with vocabulary focus',
+    previewColor: 'bg-emerald-600',
+    secondaryColor: 'bg-blue-500'
   }
 ];
 
