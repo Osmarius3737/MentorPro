@@ -362,7 +362,13 @@ const CourseDetail = () => {
                                 }`}
                                 onClick={() => {
                                   if (status !== 'locked' && (isEnrolled || index === 0)) {
-                                    window.location.href = `/courses/${courseId}/lessons/${lesson.id}`;
+                                    // Check if this is a lesson course with comprehensible input
+                                    const isLessonCourse = lesson.content?.type === 'lesson' && lesson.content?.lessonText;
+                                    if (isLessonCourse) {
+                                      window.location.href = `/lessons/${lesson.id}`;
+                                    } else {
+                                      window.location.href = `/courses/${courseId}/lessons/${lesson.id}`;
+                                    }
                                   }
                                 }}
                                 disabled={status === 'locked' && !isEnrolled && index !== 0}
