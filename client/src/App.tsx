@@ -9,7 +9,7 @@ import { AuthProvider } from "@/components/AuthProvider";
 import { ThemeProvider } from "@/components/themes/ThemeContext";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import Home from "@/pages/Home";
-import CourseDiscovery from "@/pages/CourseDiscovery";
+import HashtagExplore from "@/pages/HashtagExplore";
 import CourseManagement from "@/pages/CourseManagement";
 import CourseDetail from "@/pages/CourseDetail";
 import CoursePreview from "@/pages/CoursePreview";
@@ -54,7 +54,7 @@ function App() {
               <Switch>
               <Route path="/" component={Home} />
               <Route path="/auth" component={AuthPage} />
-              <Route path="/explore" component={CourseDiscovery} />
+              <Route path="/explore" component={HashtagExplore} />
               <Route path="/courses/manage">
                 {() => (
                   <ProtectedRoute>
