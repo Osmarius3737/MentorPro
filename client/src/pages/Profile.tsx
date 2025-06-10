@@ -1,655 +1,517 @@
 import { useState, useEffect } from 'react';
-import { useAuth } from '@/components/AuthProvider';
-import { useToast } from '@/hooks/use-toast';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Camera, Edit3, Save, X, User, Mail, Calendar, BookOpen, Award, Settings, Bell, Shield, Palette } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Separator } from '@/components/ui/separator';
-import { 
-  Avatar, 
-  AvatarFallback, 
-  AvatarImage 
-} from '@/components/ui/avatar';
+import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-  User,
-  Shield,
-  Edit3,
-  CheckSquare,
-  BookOpen,
-  Clock,
-  Award,
-  Star,
-  Settings,
-  UserX,
-  Save,
-  Book,
-  Loader2
-} from 'lucide-react';
-// import { User } from '@shared/schema-simple';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import { Progress } from '@/components/ui/progress';
+import { useToast } from '@/hooks/use-toast';
+import { apiRequest } from '@/lib/queryClient';
 
-// Create profile schema based on UpsertUser schema
-const profileSchema = z.object({
-  firstName: z.string().nullable().optional(),
-  lastName: z.string().nullable().optional(),
-  displayName: z.string().nullable().optional(),
-  email: z.string().email().nullable().optional(),
-  bio: z.string().nullable().optional(),
-  avatar: z.string().nullable().optional(),
-});
-
-type ProfileFormValues = z.infer<typeof profileSchema>;
-
-const Profile = () => {
-  const [isEditing, setIsEditing] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const { user, updateUserInfo } = useAuth();
-  const { toast } = useToast();
-  const [enrolledCourses, setEnrolledCourses] = useState<any[]>([]);
-  const [achievements, setAchievements] = useState<any[]>([]);
-  const [stats, setStats] = useState({
-    coursesCompleted: 0,
-    hoursLearned: 0,
-    totalEnrollments: 0,
-  });
-
-  // Create form with react-hook-form and zod validation
-  const form = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileSchema),
-    defaultValues: {
-      firstName: user?.firstName || '',
-      lastName: user?.lastName || '',
-      displayName: user?.displayName || '',
-      email: user?.email || '',
-      bio: user?.bio || '',
-      avatar: user?.avatar || '',
-    },
-  });
-
-  // Update form when user data changes
-  useEffect(() => {
-    if (user) {
-      form.reset({
-        firstName: user.firstName || '',
-        lastName: user.lastName || '',
-        displayName: user.displayName || '',
-        email: user.email || '',
-        bio: user.bio || '',
-        avatar: user.avatar || '',
-      });
-    }
-  }, [user, form]);
-
-  // Fetch user's enrolled courses
-  useEffect(() => {
-    const fetchEnrolledCourses = async () => {
-      if (!user) return;
-      
-      try {
-        const response = await fetch(`/api/users/${user.id}/enrollments`);
-        if (response.ok) {
-          const data = await response.json();
-          setEnrolledCourses(data);
-          
-          // Calculate stats
-          const completed = data.filter((course: any) => course.completed).length;
-          setStats({
-            coursesCompleted: completed,
-            hoursLearned: Math.floor(data.length * 5), // Estimating 5 hours per course
-            totalEnrollments: data.length,
-          });
-        }
-      } catch (error) {
-        console.error('Error fetching enrolled courses:', error);
-      }
+interface UserProfile {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  profileImageUrl?: string;
+  bio?: string;
+  createdAt: string;
+  updatedAt: string;
+  preferences?: {
+    theme: 'light' | 'dark' | 'auto';
+    language: string;
+    notifications: {
+      email: boolean;
+      push: boolean;
+      courseUpdates: boolean;
+      achievements: boolean;
     };
-    
-    fetchEnrolledCourses();
-    
-    // Mock achievements for now
-    setAchievements([
-      { id: 1, title: 'First Course Completed', icon: <Award className="h-6 w-6 text-purple-500" />, date: '2023-05-15' },
-      { id: 2, title: 'Perfect Score', icon: <Star className="h-6 w-6 text-yellow-500" />, date: '2023-06-22' },
-      { id: 3, title: 'Consistent Learner', icon: <Clock className="h-6 w-6 text-blue-500" />, date: '2023-07-10' },
-    ]);
-  }, [user]);
+    privacy: {
+      profilePublic: boolean;
+      showProgress: boolean;
+      showAchievements: boolean;
+    };
+  };
+}
 
-  const onSubmit = async (data: ProfileFormValues) => {
-    if (!user) return;
-    
-    setIsLoading(true);
-    try {
-      // Prepare the data for the API
-      const updateData: Partial<UpsertUser> = {
-        id: user.id,
-        ...data
-      };
-      
-      const response = await fetch(`/api/users/${user.id}`, {
-        method: 'PUT',
+interface UserStats {
+  coursesEnrolled: number;
+  coursesCompleted: number;
+  totalStudyTime: number;
+  achievements: number;
+  currentStreak: number;
+}
+
+interface Enrollment {
+  id: number;
+  progress: number;
+  course: {
+    id: number;
+    title: string;
+    description: string;
+  };
+}
+
+export default function Profile() {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [isEditing, setIsEditing] = useState(false);
+  const [activeTab, setActiveTab] = useState('overview');
+  const [profileData, setProfileData] = useState<Partial<UserProfile>>({});
+
+  // Fetch user profile
+  const { data: user, isLoading: userLoading } = useQuery<UserProfile>({
+    queryKey: ['/api/user'],
+  });
+
+  // Fetch user stats
+  const { data: stats } = useQuery<UserStats>({
+    queryKey: ['/api/user/stats'],
+  });
+
+  // Fetch user enrollments
+  const { data: enrollments } = useQuery<Enrollment[]>({
+    queryKey: ['/api/user/enrollments'],
+  });
+
+  // Update profile mutation
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data: Partial<UserProfile>) => {
+      const response = await fetch(`/api/user/profile`, {
+        method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(updateData),
+        body: JSON.stringify(data),
       });
-      
-      if (response.ok) {
-        const updatedUser = await response.json();
-        updateUserInfo(updatedUser);
-        
-        toast({
-          title: 'Profile updated',
-          description: 'Your profile has been updated successfully.',
-        });
-        
-        setIsEditing(false);
-      } else {
+      if (!response.ok) {
         throw new Error('Failed to update profile');
       }
-    } catch (error) {
-      console.error('Error updating profile:', error);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/user'] });
+      setIsEditing(false);
       toast({
-        title: 'Error',
-        description: 'Failed to update your profile. Please try again.',
+        title: 'Profile updated',
+        description: 'Your profile has been successfully updated.',
+      });
+    },
+    onError: () => {
+      toast({
+        title: 'Update failed',
+        description: 'Failed to update profile. Please try again.',
         variant: 'destructive',
       });
-    } finally {
-      setIsLoading(false);
+    },
+  });
+
+  useEffect(() => {
+    if (user) {
+      setProfileData(user);
     }
+  }, [user]);
+
+  const handleSaveProfile = () => {
+    updateProfileMutation.mutate(profileData);
   };
 
-  if (!user) {
+  const handleCancelEdit = () => {
+    setProfileData(user || {});
+    setIsEditing(false);
+  };
+
+  const getInitials = (firstName?: string, lastName?: string) => {
+    return `${firstName?.charAt(0) || ''}${lastName?.charAt(0) || ''}`.toUpperCase();
+  };
+
+  if (userLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <CardTitle>Sign in Required</CardTitle>
-            <CardDescription>
-              Please sign in to view your profile
-            </CardDescription>
-          </CardHeader>
-          <CardFooter className="flex justify-center">
-            <Button asChild>
-              <a href="/auth">Sign In</a>
-            </Button>
-          </CardFooter>
-        </Card>
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="animate-pulse space-y-6">
+            <div className="h-48 bg-gray-200 rounded-xl"></div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="h-96 bg-gray-200 rounded-xl"></div>
+              <div className="lg:col-span-2 h-96 bg-gray-200 rounded-xl"></div>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto py-10 px-4 max-w-6xl">
-      <Tabs defaultValue="profile" className="w-full">
-        <TabsList className="mb-8">
-          <TabsTrigger value="profile" className="flex items-center">
-            <User className="mr-2 h-4 w-4" />
-            Profile
-          </TabsTrigger>
-          <TabsTrigger value="learning" className="flex items-center">
-            <BookOpen className="mr-2 h-4 w-4" />
-            My Learning
-          </TabsTrigger>
-          <TabsTrigger value="achievements" className="flex items-center">
-            <Award className="mr-2 h-4 w-4" />
-            Achievements
-          </TabsTrigger>
-          <TabsTrigger value="settings" className="flex items-center">
-            <Settings className="mr-2 h-4 w-4" />
-            Settings
-          </TabsTrigger>
-        </TabsList>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+      {/* Header Banner */}
+      <div className="relative h-48 bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-700 overflow-hidden">
+        <div className="absolute inset-0 bg-black/20"></div>
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent"></div>
         
-        <TabsContent value="profile">
-          <div className="grid gap-8 grid-cols-1 md:grid-cols-3">
-            <div className="md:col-span-1">
-              <Card>
-                <CardHeader>
-                  <div className="flex justify-center">
-                    <Avatar className="h-36 w-36">
-                      <AvatarImage 
-                        src={user.avatar || "https://github.com/shadcn.png"} 
-                        alt={user.displayName || "User"} 
-                      />
-                      <AvatarFallback className="text-4xl">
-                        {user.displayName?.charAt(0) || user.firstName?.charAt(0) || "U"}
-                      </AvatarFallback>
-                    </Avatar>
-                  </div>
-                  <CardTitle className="text-center mt-4">
-                    {user.displayName || `${user.firstName} ${user.lastName}`}
-                  </CardTitle>
-                  <div className="flex items-center justify-center mt-2 text-muted-foreground">
-                    <Star className="mr-1 h-4 w-4 text-accent-500" />
-                    <span>{user.currency || 0} credits</span>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div>
-                      <h3 className="font-medium text-sm text-muted-foreground">Email</h3>
-                      <p>{user.email}</p>
-                    </div>
-                    <div>
-                      <h3 className="font-medium text-sm text-muted-foreground">Member since</h3>
-                      <p>{new Date(user.createdAt).toLocaleDateString()}</p>
-                    </div>
-                    <Separator />
-                    <div className="grid grid-cols-3 gap-4 py-2">
-                      <div className="text-center">
-                        <div className="text-2xl font-bold">{stats.coursesCompleted}</div>
-                        <div className="text-xs text-muted-foreground">Completed</div>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-2xl font-bold">{stats.hoursLearned}</div>
-                        <div className="text-xs text-muted-foreground">Hours</div>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-2xl font-bold">{stats.totalEnrollments}</div>
-                        <div className="text-xs text-muted-foreground">Courses</div>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+        <div className="relative max-w-6xl mx-auto px-6 h-full flex items-end pb-6">
+          <div className="flex items-end gap-6">
+            {/* Profile Avatar */}
+            <div className="relative">
+              <Avatar className="w-32 h-32 border-4 border-white shadow-xl">
+                <AvatarImage src={user?.profileImageUrl} alt={`${user?.firstName} ${user?.lastName}`} />
+                <AvatarFallback className="text-2xl font-bold bg-gradient-to-br from-blue-500 to-purple-600 text-white">
+                  {getInitials(user?.firstName, user?.lastName)}
+                </AvatarFallback>
+              </Avatar>
+              <Button
+                size="sm"
+                variant="secondary"
+                className="absolute bottom-0 right-0 rounded-full w-10 h-10 p-0 shadow-lg"
+              >
+                <Camera className="h-4 w-4" />
+              </Button>
             </div>
-            
-            <div className="md:col-span-2">
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between">
-                  <div>
-                    <CardTitle>Profile Information</CardTitle>
-                    <CardDescription>
-                      Update your profile information
-                    </CardDescription>
-                  </div>
-                  <Button 
-                    variant={isEditing ? "outline" : "secondary"} 
-                    size="sm"
-                    onClick={() => setIsEditing(!isEditing)}
-                  >
-                    {isEditing ? (
-                      <>
-                        <UserX className="mr-2 h-4 w-4" />
-                        Cancel
-                      </>
-                    ) : (
-                      <>
-                        <Edit3 className="mr-2 h-4 w-4" />
-                        Edit Profile
-                      </>
-                    )}
-                  </Button>
-                </CardHeader>
-                <CardContent>
-                  <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                        <FormField
-                          control={form.control}
-                          name="firstName"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>First Name</FormLabel>
-                              <FormControl>
-                                <Input 
-                                  placeholder="John" 
-                                  {...field} 
-                                  value={field.value || ''}
-                                  disabled={!isEditing}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        
-                        <FormField
-                          control={form.control}
-                          name="lastName"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Last Name</FormLabel>
-                              <FormControl>
-                                <Input 
-                                  placeholder="Doe" 
-                                  {...field} 
-                                  value={field.value || ''}
-                                  disabled={!isEditing}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </div>
-                      
-                      <FormField
-                        control={form.control}
-                        name="displayName"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Display Name</FormLabel>
-                            <FormControl>
-                              <Input 
-                                placeholder="johndoe" 
-                                {...field} 
-                                value={field.value || ''}
-                                disabled={!isEditing}
-                              />
-                            </FormControl>
-                            <FormDescription>
-                              This is your public display name.
-                            </FormDescription>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <FormField
-                        control={form.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Email</FormLabel>
-                            <FormControl>
-                              <Input 
-                                placeholder="john.doe@example.com" 
-                                {...field} 
-                                value={field.value || ''}
-                                disabled={!isEditing}
-                                type="email"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <FormField
-                        control={form.control}
-                        name="bio"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Bio</FormLabel>
-                            <FormControl>
-                              <Textarea 
-                                placeholder="Tell us a little bit about yourself" 
-                                className="resize-none"
-                                {...field} 
-                                value={field.value || ''}
-                                disabled={!isEditing}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <FormField
-                        control={form.control}
-                        name="avatar"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Avatar URL</FormLabel>
-                            <FormControl>
-                              <Input 
-                                placeholder="https://example.com/avatar.jpg" 
-                                {...field} 
-                                value={field.value || ''}
-                                disabled={!isEditing}
-                              />
-                            </FormControl>
-                            <FormDescription>
-                              Enter a URL for your profile picture
-                            </FormDescription>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      {isEditing && (
-                        <Button type="submit" disabled={isLoading} className="w-full">
-                          {isLoading ? (
-                            <>
-                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                              Saving...
-                            </>
-                          ) : (
-                            <>
-                              <Save className="mr-2 h-4 w-4" />
-                              Save Changes
-                            </>
-                          )}
-                        </Button>
-                      )}
-                    </form>
-                  </Form>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </TabsContent>
-        
-        <TabsContent value="learning">
-          <Card className="border-none shadow-none">
-            <CardHeader>
-              <CardTitle>My Learning Journey</CardTitle>
-              <CardDescription>
-                Track your progress across all enrolled courses
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {enrolledCourses.length === 0 ? (
-                <div className="text-center py-12">
-                  <Book className="mx-auto h-12 w-12 text-muted-foreground opacity-50" />
-                  <h3 className="mt-4 text-lg font-semibold">No courses yet</h3>
-                  <p className="text-muted-foreground mt-2">
-                    You haven't enrolled in any courses yet
-                  </p>
-                  <Button className="mt-6" asChild>
-                    <a href="/explore">Browse Courses</a>
-                  </Button>
-                </div>
-              ) : (
-                <div className="space-y-8">
-                  {enrolledCourses.map((enrollment: any) => {
-                    // Safely handle enrollment structure in case course field is missing
-                    const courseTitle = enrollment.course?.title || 'Untitled Course';
-                    const courseCategoryName = enrollment.course?.categoryName || '';
-                    const courseId = enrollment.courseId || enrollment.course?.id;
-                    const hasThumbnail = enrollment.course && enrollment.course.thumbnail;
-                    
-                    return (
-                      <div key={enrollment.id} className="flex flex-col border rounded-lg overflow-hidden">
-                        <div className="flex items-center p-4 bg-background">
-                          <div className="mr-4">
-                            {hasThumbnail ? (
-                              <img 
-                                src={enrollment.course.thumbnail} 
-                                alt={courseTitle}
-                                className="h-16 w-16 object-cover rounded"
-                              />
-                            ) : (
-                              <div className="h-16 w-16 rounded bg-muted flex items-center justify-center">
-                                <BookOpen className="h-6 w-6 text-muted-foreground" />
-                              </div>
-                            )}
-                          </div>
-                          <div className="flex-1">
-                            <h3 className="font-semibold">{courseTitle}</h3>
-                            <div className="text-sm text-muted-foreground mt-1">
-                              {courseCategoryName}
-                            </div>
-                          </div>
-                          <div className="flex items-center">
-                            {enrollment.completed ? (
-                              <div className="flex items-center text-green-600 mr-4">
-                                <CheckSquare className="mr-1 h-4 w-4" />
-                                <span>Completed</span>
-                              </div>
-                            ) : (
-                              <div className="flex items-center mr-4">
-                                <Clock className="mr-1 h-4 w-4" />
-                                <span>{enrollment.progress}% completed</span>
-                              </div>
-                            )}
-                            <Button size="sm" variant="outline" asChild>
-                              <a href={`/courses/${courseId}`}>Resume</a>
-                            </Button>
-                          </div>
-                        </div>
-                        <div className="bg-muted h-2">
-                          <div 
-                            className={`h-full ${enrollment.completed ? 'bg-green-500' : 'bg-primary'}`}
-                            style={{ width: `${enrollment.progress}%` }}
-                          ></div>
-                        </div>
-                      </div>
-                    );
+
+            {/* Profile Info */}
+            <div className="text-white pb-4">
+              <h1 className="text-3xl font-bold mb-1">
+                {user?.firstName} {user?.lastName}
+              </h1>
+              <p className="text-blue-100 mb-2">{user?.email}</p>
+              <div className="flex items-center gap-4 text-sm text-blue-100">
+                <div className="flex items-center gap-1">
+                  <Calendar className="h-4 w-4" />
+                  Joined {new Date(user?.createdAt || '').toLocaleDateString('en-US', { 
+                    month: 'long', 
+                    year: 'numeric' 
                   })}
                 </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-        
-        <TabsContent value="achievements">
-          <Card className="border-none shadow-none">
-            <CardHeader>
-              <CardTitle>Achievements</CardTitle>
-              <CardDescription>
-                Your learning milestones and badges
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {achievements.length === 0 ? (
-                <div className="text-center py-12">
-                  <Award className="mx-auto h-12 w-12 text-muted-foreground opacity-50" />
-                  <h3 className="mt-4 text-lg font-semibold">No achievements yet</h3>
-                  <p className="text-muted-foreground mt-2">
-                    Complete courses to unlock achievements
-                  </p>
-                  <Button className="mt-6" asChild>
-                    <a href="/explore">Find Courses</a>
-                  </Button>
+              </div>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="ml-auto flex gap-3">
+            {isEditing ? (
+              <>
+                <Button onClick={handleSaveProfile} disabled={updateProfileMutation.isPending} className="bg-white text-blue-600 hover:bg-blue-50">
+                  <Save className="h-4 w-4 mr-2" />
+                  Save Changes
+                </Button>
+                <Button onClick={handleCancelEdit} variant="outline" className="border-white text-white hover:bg-white/10">
+                  <X className="h-4 w-4 mr-2" />
+                  Cancel
+                </Button>
+              </>
+            ) : (
+              <Button onClick={() => setIsEditing(true)} className="bg-white text-blue-600 hover:bg-blue-50">
+                <Edit3 className="h-4 w-4 mr-2" />
+                Edit Profile
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-6xl mx-auto px-6 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          {/* Sidebar - Stats & Quick Info */}
+          <div className="lg:col-span-1 space-y-6">
+            {/* Stats Cards */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Award className="h-5 w-5 text-orange-500" />
+                  Learning Stats
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-blue-600">{stats?.coursesEnrolled || 0}</div>
+                  <div className="text-sm text-gray-600">Courses Enrolled</div>
                 </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {achievements.map((achievement) => (
-                    <Card key={achievement.id} className="overflow-hidden">
-                      <div className="bg-muted py-6 flex justify-center">
-                        {achievement.icon}
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-green-600">{stats?.coursesCompleted || 0}</div>
+                  <div className="text-sm text-gray-600">Completed</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-purple-600">{stats?.currentStreak || 0}</div>
+                  <div className="text-sm text-gray-600">Day Streak</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-orange-600">{stats?.achievements || 0}</div>
+                  <div className="text-sm text-gray-600">Achievements</div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Progress Overview */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Learning Progress</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <div>
+                    <div className="flex justify-between text-sm mb-1">
+                      <span>Overall Progress</span>
+                      <span>{stats ? Math.round((stats.coursesCompleted / Math.max(stats.coursesEnrolled, 1)) * 100) : 0}%</span>
+                    </div>
+                    <Progress value={stats ? (stats.coursesCompleted / Math.max(stats.coursesEnrolled, 1)) * 100 : 0} className="h-2" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Main Content Area */}
+          <div className="lg:col-span-3">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+              <TabsList className="grid w-full grid-cols-4">
+                <TabsTrigger value="overview">Overview</TabsTrigger>
+                <TabsTrigger value="courses">Courses</TabsTrigger>
+                <TabsTrigger value="achievements">Achievements</TabsTrigger>
+                <TabsTrigger value="settings">Settings</TabsTrigger>
+              </TabsList>
+
+              {/* Overview Tab */}
+              <TabsContent value="overview" className="space-y-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>About</CardTitle>
+                    <CardDescription>Tell others about yourself</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {isEditing ? (
+                      <div className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="firstName">First Name</Label>
+                            <Input
+                              id="firstName"
+                              value={profileData.firstName || ''}
+                              onChange={(e) => setProfileData({ ...profileData, firstName: e.target.value })}
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="lastName">Last Name</Label>
+                            <Input
+                              id="lastName"
+                              value={profileData.lastName || ''}
+                              onChange={(e) => setProfileData({ ...profileData, lastName: e.target.value })}
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <Label htmlFor="bio">Bio</Label>
+                          <Textarea
+                            id="bio"
+                            placeholder="Tell us about yourself..."
+                            value={profileData.bio || ''}
+                            onChange={(e) => setProfileData({ ...profileData, bio: e.target.value })}
+                            rows={4}
+                          />
+                        </div>
                       </div>
-                      <CardContent className="pt-6">
-                        <h3 className="font-semibold text-center mb-2">{achievement.title}</h3>
-                        <p className="text-xs text-center text-muted-foreground">
-                          Earned on {new Date(achievement.date).toLocaleDateString()}
-                        </p>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-        
-        <TabsContent value="settings">
-          <Card>
-            <CardHeader>
-              <CardTitle>Account Settings</CardTitle>
-              <CardDescription>
-                Manage your account settings and preferences
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="space-y-2">
-                <h3 className="font-medium">Privacy</h3>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p>Public Profile</p>
-                    <p className="text-sm text-muted-foreground">
-                      Make your profile visible to other users
-                    </p>
-                  </div>
-                  <Button variant="outline" disabled>
-                    <Shield className="mr-2 h-4 w-4" />
-                    {user.isPublic ? 'Public' : 'Private'}
-                  </Button>
-                </div>
-              </div>
-              
-              <Separator />
-              
-              <div className="space-y-2">
-                <h3 className="font-medium">Notifications</h3>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p>Email Notifications</p>
-                    <p className="text-sm text-muted-foreground">
-                      Receive updates about courses and platform news
-                    </p>
-                  </div>
-                  <Button variant="outline" disabled>
-                    Currently Enabled
-                  </Button>
-                </div>
-              </div>
-              
-              <Separator />
-              
-              <div className="space-y-2">
-                <h3 className="font-medium">Account Management</h3>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p>Change Password</p>
-                    <p className="text-sm text-muted-foreground">
-                      Update your account password
-                    </p>
-                  </div>
-                  <Button variant="outline" disabled>
-                    Change Password
-                  </Button>
-                </div>
-                <div className="flex items-center justify-between pt-4">
-                  <div>
-                    <p className="text-red-600">Delete Account</p>
-                    <p className="text-sm text-muted-foreground">
-                      Permanently delete your account and all data
-                    </p>
-                  </div>
-                  <Button variant="destructive" disabled>
-                    Delete Account
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+                    ) : (
+                      <div className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label className="text-sm font-medium text-gray-600">First Name</Label>
+                            <p className="text-lg">{user?.firstName || 'Not set'}</p>
+                          </div>
+                          <div>
+                            <Label className="text-sm font-medium text-gray-600">Last Name</Label>
+                            <p className="text-lg">{user?.lastName || 'Not set'}</p>
+                          </div>
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium text-gray-600">Bio</Label>
+                          <p className="text-gray-900 mt-1">{user?.bio || 'No bio added yet.'}</p>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Recent Activity */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Recent Activity</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-3 p-3 bg-blue-50 rounded-lg">
+                        <BookOpen className="h-5 w-5 text-blue-600" />
+                        <div>
+                          <p className="font-medium">Started Web Development Fundamentals</p>
+                          <p className="text-sm text-gray-600">2 days ago</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
+                        <Award className="h-5 w-5 text-green-600" />
+                        <div>
+                          <p className="font-medium">Earned "First Steps" achievement</p>
+                          <p className="text-sm text-gray-600">1 week ago</p>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              {/* Courses Tab */}
+              <TabsContent value="courses" className="space-y-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>My Courses</CardTitle>
+                    <CardDescription>Courses you're currently enrolled in</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {enrollments && enrollments.length > 0 ? (
+                      <div className="grid gap-4">
+                        {enrollments.map((enrollment: Enrollment) => (
+                          <div key={enrollment.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                            <div className="flex justify-between items-start mb-2">
+                              <h3 className="font-semibold">{enrollment.course?.title}</h3>
+                              <Badge variant="outline">
+                                {enrollment.progress}% Complete
+                              </Badge>
+                            </div>
+                            <p className="text-gray-600 text-sm mb-3">{enrollment.course?.description}</p>
+                            <Progress value={enrollment.progress || 0} className="h-2" />
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-center py-8">
+                        <BookOpen className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                        <h3 className="font-semibold text-gray-900 mb-2">No courses yet</h3>
+                        <p className="text-gray-600">Start learning by enrolling in your first course!</p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              {/* Achievements Tab */}
+              <TabsContent value="achievements" className="space-y-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Achievements</CardTitle>
+                    <CardDescription>Your learning milestones and accomplishments</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="border rounded-lg p-4 text-center bg-gradient-to-br from-yellow-50 to-orange-50">
+                        <Award className="h-8 w-8 text-yellow-600 mx-auto mb-2" />
+                        <h3 className="font-semibold">First Steps</h3>
+                        <p className="text-sm text-gray-600">Completed your first lesson</p>
+                      </div>
+                      <div className="border rounded-lg p-4 text-center opacity-50">
+                        <Award className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                        <h3 className="font-semibold text-gray-500">Course Master</h3>
+                        <p className="text-sm text-gray-500">Complete your first course</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              {/* Settings Tab */}
+              <TabsContent value="settings" className="space-y-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Settings className="h-5 w-5" />
+                      Preferences
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    {/* Theme Settings */}
+                    <div>
+                      <Label className="text-base font-medium">Theme</Label>
+                      <Select defaultValue="light">
+                        <SelectTrigger className="w-full mt-2">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="light">Light</SelectItem>
+                          <SelectItem value="dark">Dark</SelectItem>
+                          <SelectItem value="auto">Auto</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <Separator />
+
+                    {/* Notification Settings */}
+                    <div>
+                      <Label className="text-base font-medium flex items-center gap-2">
+                        <Bell className="h-4 w-4" />
+                        Notifications
+                      </Label>
+                      <div className="space-y-4 mt-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <Label>Email notifications</Label>
+                            <p className="text-sm text-gray-600">Receive updates via email</p>
+                          </div>
+                          <Switch defaultChecked />
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <Label>Course updates</Label>
+                            <p className="text-sm text-gray-600">New lessons and content</p>
+                          </div>
+                          <Switch defaultChecked />
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <Label>Achievement alerts</Label>
+                            <p className="text-sm text-gray-600">When you earn new badges</p>
+                          </div>
+                          <Switch defaultChecked />
+                        </div>
+                      </div>
+                    </div>
+
+                    <Separator />
+
+                    {/* Privacy Settings */}
+                    <div>
+                      <Label className="text-base font-medium flex items-center gap-2">
+                        <Shield className="h-4 w-4" />
+                        Privacy
+                      </Label>
+                      <div className="space-y-4 mt-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <Label>Public profile</Label>
+                            <p className="text-sm text-gray-600">Allow others to see your profile</p>
+                          </div>
+                          <Switch />
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <Label>Show progress</Label>
+                            <p className="text-sm text-gray-600">Display learning progress publicly</p>
+                          </div>
+                          <Switch />
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
+          </div>
+        </div>
+      </div>
     </div>
   );
-};
-
-export default Profile;
+}
