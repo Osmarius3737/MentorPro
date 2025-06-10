@@ -69,6 +69,7 @@ const Navbar = () => {
     { label: 'Dashboard', path: '/dashboard', icon: <Book className="w-4 h-4 mr-2" /> },
     { label: 'Manage Courses', path: '/courses/manage', icon: <Settings className="w-4 h-4 mr-2" /> },
     { label: 'Create Course', path: '/create-course', icon: <PlusCircle className="w-4 h-4 mr-2" /> },
+    { label: 'Create Lesson Course', path: '/create-lesson-course', icon: <BookOpen className="w-4 h-4 mr-2" /> },
     { label: 'Games', path: '/games', icon: <Gamepad className="w-4 h-4 mr-2" /> },
   ];
 

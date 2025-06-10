@@ -208,19 +208,47 @@ export async function registerSimpleRoutes(app: Express) {
     try {
       console.log('Course creation request body:', req.body);
       
+      const { lessons, ...courseData } = req.body;
+      
       // Validate the request body
       const validatedData = insertCourseSchema.parse({
-        title: req.body.title,
-        description: req.body.description,
-        hashtags: req.body.hashtags || [],
-        authorId: req.body.authorId || 'demo-user-1', // Default author for testing
-        published: Boolean(req.body.published),
-        lessonTheme: req.body.lessonTheme || 'standard'
+        title: courseData.title,
+        description: courseData.description,
+        hashtags: courseData.hashtags || [],
+        authorId: courseData.authorId || 'demo-user-1', // Default author for testing
+        published: Boolean(courseData.published),
+        lessonTheme: courseData.lessonTheme || 'standard'
       });
 
       console.log('Validated course data:', validatedData);
 
       const newCourse = await simpleDbStorage.createCourse(validatedData);
+      
+      // If this is a lesson course with lessons, create them
+      if (lessons && Array.isArray(lessons) && lessons.length > 0) {
+        console.log(`Creating ${lessons.length} lessons for course ${newCourse.id}`);
+        
+        for (const lessonData of lessons) {
+          const lessonContent = {
+            type: 'lesson',
+            lessonText: lessonData.lessonText,
+            vocabulary: lessonData.vocabulary || [],
+            targetWords: lessonData.targetWords || [],
+            comprehensionQuestions: lessonData.comprehensionQuestions || [],
+            difficulty: lessonData.difficulty || 'beginner',
+            wordCount: lessonData.wordCount || lessonData.lessonText?.split(' ').length || 0,
+            estimatedReadingTime: lessonData.estimatedReadingTime || 5,
+          };
+          
+          await simpleDbStorage.createLesson({
+            courseId: newCourse.id,
+            title: lessonData.title,
+            content: lessonContent,
+            order: lessonData.order || 0,
+          });
+        }
+      }
+      
       res.status(201).json(newCourse);
     } catch (error) {
       console.error('Course creation error:', error);
