@@ -195,7 +195,7 @@ const CourseEditor = () => {
       setFormData({
         title: currentCourse.title || '',
         description: currentCourse.description || '',
-        hashtags: currentCourse.hashtags || [],
+        hashtags: (currentCourse as any).hashtags || [],
         price: currentCourse.price !== undefined ? currentCourse.price.toString() : '0',
         estimatedTime: currentCourse.estimatedTime || '',
         thumbnail: currentCourse.thumbnail || '',
@@ -484,7 +484,7 @@ const CourseEditor = () => {
       const courseData = {
         title: formData.title.trim(),
         description: formData.description.trim(),
-        categoryId: parseInt(formData.categoryId),
+        hashtags: formData.hashtags,
         price: parseInt(formData.price) || 0,
         estimatedTime: formData.estimatedTime?.trim() || null,
         thumbnail: formData.thumbnail?.trim() || null,
@@ -623,7 +623,7 @@ const CourseEditor = () => {
           errorMessage = "Please check all required fields are filled correctly.";
         } else if (error.message.includes('Missing required fields')) {
           errorTitle = "Missing Information";
-          errorMessage = "Please fill in all required fields (title, description, category).";
+          errorMessage = "Please fill in all required fields (title, description, hashtags).";
         } else if (error.message.includes('User not authenticated')) {
           errorTitle = "Authentication Error";
           errorMessage = "Your session has expired. Please log in again.";
@@ -823,32 +823,62 @@ const CourseEditor = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <Label htmlFor="categoryId">Category<span className="text-red-500">*</span></Label>
-                  <Select 
-                    value={formData.categoryId} 
-                    onValueChange={(value) => handleSelectChange('categoryId', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Array.isArray(categories) ? (
-                        categories.map((category: any) => (
-                          <SelectItem key={category.id} value={category.id.toString()}>
-                            {category.name}
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <>
-                          <SelectItem value="1">Languages</SelectItem>
-                          <SelectItem value="2">Programming</SelectItem>
-                          <SelectItem value="3">Arts & Design</SelectItem>
-                          <SelectItem value="4">Science</SelectItem>
-                          <SelectItem value="5">Health & Fitness</SelectItem>
-                        </>
-                      )}
-                    </SelectContent>
-                  </Select>
+                  <Label htmlFor="hashtags">Hashtags<span className="text-red-500">*</span></Label>
+                  <div className="space-y-2">
+                    <div className="flex space-x-2">
+                      <Input
+                        value={currentHashtag}
+                        onChange={(e) => setCurrentHashtag(e.target.value)}
+                        placeholder="Add a hashtag"
+                        onKeyPress={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            if (currentHashtag.trim() && !formData.hashtags.includes(currentHashtag.trim())) {
+                              setFormData(prev => ({
+                                ...prev,
+                                hashtags: [...prev.hashtags, currentHashtag.trim()]
+                              }));
+                              setCurrentHashtag('');
+                            }
+                          }
+                        }}
+                      />
+                      <Button 
+                        type="button"
+                        onClick={() => {
+                          if (currentHashtag.trim() && !formData.hashtags.includes(currentHashtag.trim())) {
+                            setFormData(prev => ({
+                              ...prev,
+                              hashtags: [...prev.hashtags, currentHashtag.trim()]
+                            }));
+                            setCurrentHashtag('');
+                          }
+                        }}
+                        className="shrink-0"
+                      >
+                        Add
+                      </Button>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {formData.hashtags.map((hashtag, index) => (
+                        <div key={index} className="flex items-center bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-sm">
+                          #{hashtag}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFormData(prev => ({
+                                ...prev,
+                                hashtags: prev.hashtags.filter((_, i) => i !== index)
+                              }));
+                            }}
+                            className="ml-1 text-blue-600 hover:text-blue-800"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
 
                 <div className="space-y-2">
@@ -944,15 +974,16 @@ const CourseEditor = () => {
                       course={{
                         ...formData,
                         id: courseId || 0,
-                        categoryId: parseInt(formData.categoryId) || 1,
+                        categoryId: 1, // Default category for preview
                         authorId: user?.id || '',
                         published: formData.published,
                         enrollmentCount: 0,
                         rating: 5,
-                        createdAt: new Date(),
-                        updatedAt: new Date(),
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString(),
+                        estimatedTime: formData.estimatedTime || '30 minutes',
                       }}
-                      lessons={lessons}
+                      lessons={lessons || []}
                       isEnrolled={false}
                       onEnroll={() => {}}
                       onLessonClick={() => {}}
@@ -1078,9 +1109,9 @@ const CourseEditor = () => {
                     </div>
                     <div className="flex items-start">
                       <div className={`flex-shrink-0 h-5 w-5 rounded-full ${
-                        formData.categoryId ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'
+                        formData.hashtags.length > 0 ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'
                       } mr-3 mt-0.5`}></div>
-                      <p className="text-sm">Course has a category</p>
+                      <p className="text-sm">Course has hashtags</p>
                     </div>
                     <div className="flex items-start">
                       <div className={`flex-shrink-0 h-5 w-5 rounded-full ${
@@ -1109,7 +1140,7 @@ const CourseEditor = () => {
           disabled={
             !formData.title || 
             !formData.description || 
-            !formData.categoryId || 
+            formData.hashtags.length === 0 || 
             isSaving
           }
           className="min-w-[140px] rounded-lg bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary shadow-md hover:shadow-lg transition-all duration-300 px-6"
