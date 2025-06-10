@@ -7,7 +7,7 @@ import {
   CardFooter 
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { User, Clock, Star, PlayCircle, Sparkles, Atom, BookOpen } from 'lucide-react';
+import { User, Clock, Star, PlayCircle, Sparkles, Atom, BookOpen, Globe, Languages, Brain } from 'lucide-react';
 import { Course } from '@/types';
 
 interface CourseCardProps {
@@ -46,7 +46,15 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
   const courseUrl = course.lessonTheme === 'galaxy' ? `/galaxy/${course.id}` :
                    course.lessonTheme === 'dna' ? `/dna/${course.id}` :
                    course.lessonTheme === 'pixelrpg' ? `/pixel/${course.id}` :
+                   course.lessonTheme === 'language-learning' ? `/courses/${course.id}` :
                    `/courses/${course.id}`;
+
+  // Language learning course styling
+  const isLanguageCourse = course.lessonTheme === 'language-learning';
+  const languageGradient = 'from-emerald-500 via-teal-500 to-cyan-500';
+  const languageBorder = 'border-emerald-200';
+  const languageText = 'text-emerald-700';
+  const languageIcon = 'text-emerald-600';
   
   return (
     <Link href={courseUrl}>
