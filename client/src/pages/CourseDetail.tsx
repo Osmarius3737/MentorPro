@@ -26,7 +26,11 @@ import {
   Calendar, 
   ChevronRight,
   AlertCircle,
-  Brain
+  Brain,
+  Globe,
+  Languages,
+  Target,
+  Sparkles
 } from 'lucide-react';
 import { CourseNotesFlashcards } from '@/components/CourseNotesFlashcards';
 
@@ -180,13 +184,51 @@ const CourseDetail = () => {
     );
   }
 
+  // Language learning theme detection
+  const isLanguageCourse = currentCourse?.lessonTheme === 'language-learning';
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 ${
+      isLanguageCourse ? 'bg-gradient-to-br from-emerald-50 via-white to-cyan-50 min-h-screen' : ''
+    }`}>
+      {/* Language Learning Header Banner */}
+      {isLanguageCourse && (
+        <div className="mb-8 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 rounded-xl p-6 text-white shadow-lg">
+          <div className="flex items-center gap-3 mb-3">
+            <Globe className="h-8 w-8" />
+            <div>
+              <h2 className="text-xl font-bold">Interactive Language Learning Course</h2>
+              <p className="text-emerald-100">Powered by comprehensible input methodology</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <div className="flex items-center gap-2 bg-white/20 px-3 py-1.5 rounded-full text-sm">
+              <Languages className="h-4 w-4" />
+              Interactive Reading
+            </div>
+            <div className="flex items-center gap-2 bg-white/20 px-3 py-1.5 rounded-full text-sm">
+              <Brain className="h-4 w-4" />
+              Vocabulary Tracking
+            </div>
+            <div className="flex items-center gap-2 bg-white/20 px-3 py-1.5 rounded-full text-sm">
+              <Target className="h-4 w-4" />
+              Comprehension Quizzes
+            </div>
+            <div className="flex items-center gap-2 bg-white/20 px-3 py-1.5 rounded-full text-sm">
+              <Sparkles className="h-4 w-4" />
+              AI-Generated Content
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {/* Main Content */}
         <div className="col-span-2">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold mb-2">{currentCourse?.title || 'Course Title'}</h1>
+            <h1 className={`text-3xl font-bold mb-2 ${
+              isLanguageCourse ? 'text-emerald-800' : ''
+            }`}>{currentCourse?.title || 'Course Title'}</h1>
             <div className="flex flex-wrap gap-4 mb-4">
               <div className="flex items-center text-sm text-neutral-500">
                 <User className="mr-1 h-4 w-4" />
