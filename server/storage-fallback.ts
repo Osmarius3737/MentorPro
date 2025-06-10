@@ -133,7 +133,7 @@ export class FallbackStorage {
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
-    for (const user of this.users.values()) {
+    for (const [, user] of this.users.entries()) {
       if (user.email === email) {
         return user;
       }
@@ -146,9 +146,9 @@ export class FallbackStorage {
       email: userData.email || '',
       firstName: userData.firstName || '',
       lastName: userData.lastName || '',
-      displayName: userData.displayName || null,
-      avatar: userData.avatar || null,
-      bio: userData.bio || null,
+      displayName: userData.displayName || undefined,
+      avatar: userData.avatar || undefined,
+      bio: userData.bio || undefined,
       isPublic: userData.isPublic ?? true,
       currency: userData.currency || 0,
       createdAt: new Date(),
