@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
-import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import CategoryCard from '@/components/CategoryCard';
 import CourseCard from '@/components/CourseCard';
+import useCourseStore from '@/store/useCourseStore';
 import { 
   TrendingUp, 
   Sparkles, 
@@ -23,23 +23,28 @@ import {
 } from 'lucide-react';
 
 const Home = () => {
+  const { 
+    categories, 
+    featuredCourses, 
+    fetchCategories, 
+    fetchFeaturedCourses,
+    isLoading,
+    error
+  } = useCourseStore();
+
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState('trending');
 
-  // Fetch categories using React Query
-  const { data: categories = [], isLoading: categoriesLoading, error: categoriesError } = useQuery({
-    queryKey: ['/api/categories'],
-  });
+  // Trending topics/hashtags for Gen Z vibe
+  const trendingHashtags = [
+    'coding', 'design', 'finance', 'ai', 'selfcare', 
+    'productivity', 'dataScience', 'crypto', 'creativity'
+  ];
 
-  // Fetch courses using React Query
-  const { data: courses = [], isLoading: coursesLoading, error: coursesError } = useQuery({
-    queryKey: ['/api/courses'],
-  });
-
-  // Fetch trending hashtags
-  const { data: trendingHashtags = [], isLoading: hashtagsLoading } = useQuery({
-    queryKey: ['/api/search/popular-hashtags'],
-  });
+  useEffect(() => {
+    fetchCategories();
+    fetchFeaturedCourses();
+  }, [fetchCategories, fetchFeaturedCourses]);
 
   return (
     <div className="pt-4 pb-16">
@@ -74,7 +79,7 @@ const Home = () => {
 
               <div className="flex flex-wrap gap-3 pt-2">
                 {/* Trending hashtags - TikTok style */}
-                {Array.isArray(trendingHashtags) && trendingHashtags.slice(0, 5).map((tag: string) => (
+                {trendingHashtags.slice(0, 5).map(tag => (
                   <Badge 
                     key={tag}
                     variant="outline" 
@@ -191,11 +196,11 @@ const Home = () => {
         {/* Scrollable category row - TikTok/IG style */}
         <div className="relative -mx-4 px-4 pb-4">
           <div className="flex overflow-x-auto py-2 px-2 -mx-2 space-x-4 no-scrollbar">
-            {categoriesLoading ? (
+            {isLoading ? (
               Array(6).fill(0).map((_, i) => (
                 <div key={i} className="flex-none w-60 h-28 bg-secondary/40 animate-pulse rounded-2xl"></div>
               ))
-            ) : categoriesError ? (
+            ) : error ? (
               <div className="flex-none w-full text-destructive font-medium flex items-center justify-center p-8 rounded-2xl bg-destructive/5">
                 <span className="bg-destructive/10 p-1.5 rounded-full mr-2">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-destructive h-4 w-4">
@@ -207,7 +212,7 @@ const Home = () => {
                 Failed to load categories
               </div>
             ) : (
-              Array.isArray(categories) && categories.map((category: any) => (
+              categories.map(category => (
                 <div 
                   key={category.id} 
                   className="flex-none w-64 transition-transform hover:scale-105 duration-300"
@@ -326,11 +331,11 @@ const Home = () => {
 
         {/* Modern course grid with hover effects */}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {coursesLoading ? (
+          {isLoading ? (
             Array(4).fill(0).map((_, i) => (
               <div key={i} className="h-80 bg-secondary/40 animate-pulse rounded-2xl"></div>
             ))
-          ) : coursesError ? (
+          ) : error ? (
             <div className="col-span-full text-destructive font-medium flex items-center justify-center p-10 rounded-2xl bg-destructive/5">
               <span className="bg-destructive/10 p-2 rounded-full mr-3">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-destructive h-5 w-5">
@@ -341,7 +346,7 @@ const Home = () => {
               </span>
               <span className="text-lg">Failed to load courses</span>
             </div>
-          ) : !Array.isArray(courses) || courses.length === 0 ? (
+          ) : featuredCourses.length === 0 ? (
             <div className="col-span-full flex flex-col items-center justify-center py-16 px-4 rounded-2xl bg-gradient-to-br from-fuchsia-50 to-pink-50 border border-pink-100">
               <Sparkles className="h-12 w-12 text-pink-300 mb-4" />
               <h3 className="text-xl font-semibold text-center mb-2">Courses coming soon!</h3>
@@ -353,7 +358,7 @@ const Home = () => {
               </Button>
             </div>
           ) : (
-            courses.slice(0, 8).map((course: any) => {
+            featuredCourses.slice(0, 8).map(course => {
               return (
               <div key={course.id} className="group relative overflow-hidden rounded-2xl transition-all duration-300 hover:shadow-xl">
                 {/* Course card with modern styling */}
@@ -366,7 +371,7 @@ const Home = () => {
                     <div className="flex justify-between">
                       {/* Category badge */}
                       <Badge className="bg-white/20 backdrop-blur-sm border-none text-white">
-                        {Array.isArray(categories) ? categories.find((c: any) => c.id === course.categoryId)?.name || 'Course' : 'Course'}
+                        {categories.find(c => c.id === course.categoryId)?.name || 'Course'}
                       </Badge>
 
                       {/* Rating */}
