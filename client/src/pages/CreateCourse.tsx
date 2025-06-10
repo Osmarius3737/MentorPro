@@ -7,6 +7,7 @@ import CourseCreationWizard from '@/components/CourseCreationWizard';
 import PixelRPGCourseEditor from '@/components/PixelRPGCourseEditor';
 import GalaxyCourseEditor from '@/components/GalaxyCourseEditor';
 import DNACourseEditor from '@/components/DNACourseEditor';
+import LanguageLearningCourseEditor from '@/components/LanguageLearningCourseEditor';
 import { useAuth } from '@/components/AuthProvider';
 
 interface CourseData {
@@ -100,6 +101,18 @@ export default function CreateCourse() {
   // Show the appropriate course editor based on theme
   if (courseData && createdCourse) {
     switch (courseData.lessonTheme) {
+      case 'language-learning':
+        return (
+          <LanguageLearningCourseEditor
+            course={createdCourse}
+            lessons={[]}
+            onSave={handleCourseEditorSave}
+            onCancel={handleCourseEditorCancel}
+            onEditLesson={handleEditLesson}
+            onCreateLesson={handleCreateLesson}
+          />
+        );
+      
       case 'pixel-rpg':
         return (
           <PixelRPGCourseEditor

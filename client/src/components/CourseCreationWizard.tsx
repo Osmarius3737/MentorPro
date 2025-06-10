@@ -29,6 +29,14 @@ const courseThemes = [
     features: ['Text lessons', 'Quizzes', 'Progress tracking']
   },
   {
+    id: 'language-learning',
+    name: 'Language Learning',
+    description: 'Interactive reading with comprehensible input methodology',
+    icon: '🌍',
+    color: 'from-emerald-600 to-cyan-600',
+    features: ['Interactive reading', 'Vocabulary tracking', 'Comprehension quizzes']
+  },
+  {
     id: 'galaxy',
     name: 'Galaxy Adventure',
     description: 'Space-themed learning journey through the cosmos',
