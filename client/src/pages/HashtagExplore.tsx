@@ -415,14 +415,14 @@ export default function HashtagExplore() {
             ) : (
               <div className={`grid gap-6 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1'}`}>
                 {filteredCourses.map((course: Course) => (
-                  <Card key={course.id} className="hover:shadow-md transition-shadow duration-200 cursor-pointer">
-                    <CardHeader className="pb-3">
+                  <Card key={course.id} className="hover:shadow-md transition-shadow duration-200 cursor-pointer h-full flex flex-col">
+                    <CardHeader className="pb-3 flex-shrink-0">
                       <div className="flex justify-between items-start gap-3">
                         <div className="flex-1">
                           <CardTitle className="text-lg font-semibold text-gray-900 line-clamp-2 mb-2">
                             {course.title}
                           </CardTitle>
-                          <CardDescription className="text-gray-600 line-clamp-2 text-sm">
+                          <CardDescription className="text-gray-600 line-clamp-3 text-sm">
                             {course.description}
                           </CardDescription>
                         </div>
@@ -438,9 +438,9 @@ export default function HashtagExplore() {
                       </div>
                     </CardHeader>
 
-                    <CardContent className="space-y-4">
+                    <CardContent className="flex flex-col flex-1 p-4">
                       {/* Hashtags */}
-                      <div className="flex flex-wrap gap-1">
+                      <div className="flex flex-wrap gap-1 mb-4">
                         {course.hashtags.slice(0, 3).map((hashtag: string) => (
                           <Badge 
                             key={hashtag} 
@@ -461,8 +461,11 @@ export default function HashtagExplore() {
                         )}
                       </div>
 
+                      {/* Spacer to push stats to bottom */}
+                      <div className="flex-1"></div>
+
                       {/* Course Stats */}
-                      <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+                      <div className="flex items-center justify-between pt-3 border-t border-gray-100 mt-auto">
                         <div className="flex items-center gap-4 text-sm text-gray-500">
                           <div className="flex items-center gap-1">
                             <Clock className="h-4 w-4" />
@@ -473,7 +476,7 @@ export default function HashtagExplore() {
                             <span>0 enrolled</span>
                           </div>
                         </div>
-                        <Button size="sm" variant="outline" className="px-3 whitespace-nowrap">
+                        <Button size="sm" variant="outline" className="px-4 py-2 text-sm whitespace-nowrap min-w-[100px]">
                           View Course
                         </Button>
                       </div>
