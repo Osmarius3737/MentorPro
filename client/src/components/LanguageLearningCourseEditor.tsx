@@ -17,7 +17,15 @@ import {
   Target,
   Edit,
   Trash2,
-  Languages
+  Languages,
+  Wand2,
+  Sparkles,
+  Bot,
+  Zap,
+  RefreshCw,
+  Brain,
+  MessageCircle,
+  Lightbulb
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
@@ -74,6 +82,10 @@ export default function LanguageLearningCourseEditor({
   const [newVocabWord, setNewVocabWord] = useState('');
   const [newVocabTranslation, setNewVocabTranslation] = useState('');
   const [newVocabDefinition, setNewVocabDefinition] = useState('');
+  const [isGeneratingLesson, setIsGeneratingLesson] = useState(false);
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [targetLanguage, setTargetLanguage] = useState('');
+  const [lessonTopic, setLessonTopic] = useState('');
 
   const handleAddVocabulary = () => {
     if (newVocabWord.trim() && newVocabTranslation.trim()) {
@@ -188,6 +200,51 @@ export default function LanguageLearningCourseEditor({
     }
   };
 
+  const handleGenerateAILesson = async () => {
+    if (!lessonTopic.trim() || !targetLanguage.trim()) {
+      toast({
+        title: "Missing Information",
+        description: "Please specify both the lesson topic and target language.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsGeneratingLesson(true);
+    try {
+      const response = await apiRequest('POST', '/api/ai/generate-language-lesson', {
+        topic: lessonTopic,
+        language: targetLanguage,
+        difficulty: lessonForm.difficulty,
+        prompt: aiPrompt
+      });
+
+      const generatedLesson = await response.json();
+
+      setLessonForm(prev => ({
+        ...prev,
+        title: generatedLesson.title || `${lessonTopic} - ${targetLanguage}`,
+        lessonText: generatedLesson.text || '',
+        vocabulary: generatedLesson.vocabulary || [],
+        targetWords: generatedLesson.targetWords || [],
+        comprehensionQuestions: generatedLesson.comprehensionQuestions || []
+      }));
+
+      toast({
+        title: "Lesson Generated",
+        description: "AI has created your language lesson with vocabulary and comprehension questions."
+      });
+    } catch (error) {
+      toast({
+        title: "Generation Failed",
+        description: "Failed to generate lesson. Please try again or create manually.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsGeneratingLesson(false);
+    }
+  };
+
   const handleCreateNewLesson = () => {
     setEditingLesson(null);
     setLessonForm({
@@ -225,12 +282,120 @@ export default function LanguageLearningCourseEditor({
             </div>
 
             <div className="space-y-8">
+              {/* AI Lesson Generator */}
+              <Card className="border-2 border-emerald-200 bg-gradient-to-r from-emerald-50 to-cyan-50">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-emerald-700">
+                    <Sparkles className="w-5 h-5" />
+                    AI Lesson Generator
+                    <Badge variant="outline" className="ml-2 text-emerald-600 border-emerald-300">
+                      <Bot className="w-3 h-3 mr-1" />
+                      Powered by Mentor AI
+                    </Badge>
+                  </CardTitle>
+                  <p className="text-emerald-600 text-sm">
+                    Generate complete lessons with reading text, vocabulary, and comprehension questions using AI
+                  </p>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="target-language" className="text-emerald-700">Target Language</Label>
+                      <Input
+                        id="target-language"
+                        value={targetLanguage}
+                        onChange={(e) => setTargetLanguage(e.target.value)}
+                        placeholder="e.g., Spanish, French, German"
+                        className="border-emerald-200 focus:border-emerald-400"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="lesson-topic" className="text-emerald-700">Lesson Topic</Label>
+                      <Input
+                        id="lesson-topic"
+                        value={lessonTopic}
+                        onChange={(e) => setLessonTopic(e.target.value)}
+                        placeholder="e.g., At the Restaurant, Family Life, Travel"
+                        className="border-emerald-200 focus:border-emerald-400"
+                      />
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="ai-prompt" className="text-emerald-700">Additional Instructions (optional)</Label>
+                    <Textarea
+                      id="ai-prompt"
+                      value={aiPrompt}
+                      onChange={(e) => setAiPrompt(e.target.value)}
+                      placeholder="Any specific requirements or style preferences for the lesson..."
+                      rows={3}
+                      className="border-emerald-200 focus:border-emerald-400"
+                    />
+                  </div>
+
+                  <div className="flex gap-4">
+                    <Button 
+                      onClick={handleGenerateAILesson}
+                      disabled={isGeneratingLesson || !targetLanguage.trim() || !lessonTopic.trim()}
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white flex-1"
+                    >
+                      {isGeneratingLesson ? (
+                        <>
+                          <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                          Generating Lesson...
+                        </>
+                      ) : (
+                        <>
+                          <Wand2 className="w-4 h-4 mr-2" />
+                          Generate AI Lesson
+                        </>
+                      )}
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      onClick={() => {
+                        setLessonForm({
+                          title: '',
+                          lessonText: '',
+                          vocabulary: [],
+                          targetWords: [],
+                          comprehensionQuestions: [],
+                          difficulty: 'beginner'
+                        });
+                        setTargetLanguage('');
+                        setLessonTopic('');
+                        setAiPrompt('');
+                      }}
+                      className="border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                    >
+                      <RefreshCw className="w-4 h-4 mr-2" />
+                      Reset Form
+                    </Button>
+                  </div>
+
+                  {isGeneratingLesson && (
+                    <div className="flex items-center gap-2 p-4 bg-emerald-100 rounded-lg">
+                      <Brain className="w-5 h-5 text-emerald-600 animate-pulse" />
+                      <span className="text-emerald-700 font-medium">
+                        AI is creating your lesson with vocabulary and comprehension questions...
+                      </span>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
               {/* Lesson Basics */}
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <BookOpen className="w-5 h-5" />
                     Lesson Basics
+                    {lessonForm.title && (
+                      <Badge variant="outline" className="ml-2">
+                        <Lightbulb className="w-3 h-3 mr-1" />
+                        {lessonForm.lessonText ? 'AI Generated' : 'Manual Entry'}
+                      </Badge>
+                    )}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">

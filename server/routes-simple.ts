@@ -1275,6 +1275,95 @@ Las explicaciones deben ser claras y educativas.`,
     }
   });
 
+  // AI Language Lesson Generation
+  apiRouter.post("/ai/generate-language-lesson", async (req: Request, res: Response) => {
+    try {
+      const { topic, language, difficulty, prompt } = req.body;
+
+      if (!topic || !language) {
+        return res.status(400).json({ 
+          message: "Topic and language are required" 
+        });
+      }
+
+      const openai = new OpenAI({ 
+        apiKey: process.env.OPENAI_API_KEY 
+      });
+
+      const systemPrompt = `You are a language learning expert specializing in comprehensible input methodology. Create engaging, interactive language lessons that help students learn through reading comprehension.
+
+Your task is to generate a complete language lesson in ${language} with the following components:
+1. A coherent, engaging reading text (100-200 words) appropriate for ${difficulty} level
+2. Key vocabulary words with translations and definitions
+3. Comprehension questions with multiple choice answers
+
+The lesson should:
+- Use natural, contextual language appropriate for the difficulty level
+- Include cultural elements when relevant
+- Focus on practical, everyday vocabulary
+- Provide clear, unambiguous comprehension questions
+- Be engaging and relatable to language learners
+
+Respond with a JSON object containing:
+{
+  "title": "Lesson title in target language with English translation",
+  "text": "The main reading text in the target language",
+  "vocabulary": [
+    {
+      "word": "target language word",
+      "translation": "English translation",
+      "definition": "Clear definition in English"
+    }
+  ],
+  "targetWords": ["array", "of", "key", "vocabulary", "words"],
+  "comprehensionQuestions": [
+    {
+      "question": "Question in the target language",
+      "options": ["option1", "option2", "option3", "option4"],
+      "correctAnswer": 0
+    }
+  ]
+}`;
+
+      const userPrompt = `Create a ${difficulty} level ${language} lesson about "${topic}".
+      
+${prompt ? `Additional requirements: ${prompt}` : ''}
+
+Focus on practical vocabulary and real-world scenarios. Make the text engaging and appropriate for language learners at the ${difficulty} level.`;
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.7,
+        max_tokens: 2000
+      });
+
+      const generatedLesson = JSON.parse(completion.choices[0].message.content);
+
+      // Validate the generated content
+      if (!generatedLesson.text || !generatedLesson.vocabulary || !generatedLesson.comprehensionQuestions) {
+        throw new Error('Generated lesson is missing required components');
+      }
+
+      // Add metadata
+      generatedLesson.wordCount = generatedLesson.text.split(' ').length;
+      generatedLesson.estimatedReadingTime = Math.ceil(generatedLesson.wordCount / 200 * 60); // words per minute
+      generatedLesson.difficulty = difficulty;
+
+      res.json(generatedLesson);
+    } catch (error: any) {
+      console.error('Error generating language lesson:', error);
+      res.status(500).json({ 
+        message: "Failed to generate language lesson",
+        error: error.message 
+      });
+    }
+  });
+
   // Flashcard management for Mentor Reader
   apiRouter.post("/flashcards/add-from-reader", async (req: Request, res: Response) => {
     try {
