@@ -168,13 +168,15 @@ const CourseEditor = () => {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    categoryId: '',
+    hashtags: [] as string[],
     price: '0',
     estimatedTime: '',
     thumbnail: '',
     published: false,
     lessonTheme: 'standard',
   });
+
+  const [currentHashtag, setCurrentHashtag] = useState('');
 
   // Lessons state
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -193,7 +195,7 @@ const CourseEditor = () => {
       setFormData({
         title: currentCourse.title || '',
         description: currentCourse.description || '',
-        categoryId: currentCourse.categoryId ? currentCourse.categoryId.toString() : '',
+        hashtags: currentCourse.hashtags || [],
         price: currentCourse.price !== undefined ? currentCourse.price.toString() : '0',
         estimatedTime: currentCourse.estimatedTime || '',
         thumbnail: currentCourse.thumbnail || '',

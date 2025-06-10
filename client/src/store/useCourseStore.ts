@@ -48,11 +48,11 @@ const useCourseStore = create<CourseState>((set, get) => ({
   fetchFeaturedCourses: async () => {
     set({ isLoading: true, error: null });
     try {
-      const response = await fetch('/api/courses');
+      const response = await fetch('/api/courses?published=true');
       if (!response.ok) throw new Error('Failed to fetch featured courses');
       
       const courses = await response.json();
-      // Sort by enrollment count to get featured courses, show all courses
+      // Sort by enrollment count to get featured courses, show only published courses
       const featuredCourses = [...courses].sort((a, b) => (b.enrollmentCount || 0) - (a.enrollmentCount || 0));
       set({ featuredCourses, isLoading: false });
     } catch (error) {
