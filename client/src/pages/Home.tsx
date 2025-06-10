@@ -35,6 +35,7 @@ import {
 const Home = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedHashtag, setSelectedHashtag] = useState<string | null>(null);
+  const [selectedTheme, setSelectedTheme] = useState<string | null>(null);
 
   // Fetch trending hashtags
   const { data: trendingHashtags = [], isLoading: hashtagsLoading } = useQuery({
@@ -46,7 +47,7 @@ const Home = () => {
     queryKey: ['/api/courses'],
   });
 
-  // Filter courses based on selected hashtag or search query
+  // Filter courses based on selected hashtag, theme, or search query
   const filteredCourses = allCourses.filter((course: any) => {
     const matchesSearch = !searchQuery || 
       course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -55,7 +56,9 @@ const Home = () => {
     const matchesHashtag = !selectedHashtag || 
       (course.hashtags && course.hashtags.includes(selectedHashtag));
     
-    return matchesSearch && matchesHashtag;
+    const matchesTheme = !selectedTheme || course.lessonTheme === selectedTheme;
+    
+    return matchesSearch && matchesHashtag && matchesTheme;
   });
 
   // Get featured courses (published and highly rated)
@@ -151,6 +154,52 @@ const Home = () => {
                     </Badge>
                   ))
                 )}
+              </div>
+
+              {/* Theme Filters */}
+              <div className="flex flex-wrap gap-2 pt-4">
+                <Badge 
+                  variant="outline" 
+                  className={`${selectedTheme === null ? 'bg-white/20 border-white' : 'bg-white/10 hover:bg-white/20'} border-none text-white px-3 py-1 text-sm rounded-full transition-all cursor-pointer backdrop-blur-sm`}
+                  onClick={() => setSelectedTheme(null)}
+                >
+                  All Themes
+                </Badge>
+                <Badge 
+                  variant="outline" 
+                  className={`${selectedTheme === 'language-learning' ? 'bg-white/20 border-white' : 'bg-white/10 hover:bg-white/20'} border-none text-white px-3 py-1 text-sm rounded-full transition-all cursor-pointer backdrop-blur-sm`}
+                  onClick={() => setSelectedTheme('language-learning')}
+                >
+                  🌍 Language Learning
+                </Badge>
+                <Badge 
+                  variant="outline" 
+                  className={`${selectedTheme === 'standard' ? 'bg-white/20 border-white' : 'bg-white/10 hover:bg-white/20'} border-none text-white px-3 py-1 text-sm rounded-full transition-all cursor-pointer backdrop-blur-sm`}
+                  onClick={() => setSelectedTheme('standard')}
+                >
+                  📚 Standard
+                </Badge>
+                <Badge 
+                  variant="outline" 
+                  className={`${selectedTheme === 'pixel-rpg' ? 'bg-white/20 border-white' : 'bg-white/10 hover:bg-white/20'} border-none text-white px-3 py-1 text-sm rounded-full transition-all cursor-pointer backdrop-blur-sm`}
+                  onClick={() => setSelectedTheme('pixel-rpg')}
+                >
+                  🎮 Pixel RPG
+                </Badge>
+                <Badge 
+                  variant="outline" 
+                  className={`${selectedTheme === 'galaxy' ? 'bg-white/20 border-white' : 'bg-white/10 hover:bg-white/20'} border-none text-white px-3 py-1 text-sm rounded-full transition-all cursor-pointer backdrop-blur-sm`}
+                  onClick={() => setSelectedTheme('galaxy')}
+                >
+                  🌌 Galaxy
+                </Badge>
+                <Badge 
+                  variant="outline" 
+                  className={`${selectedTheme === 'dna' ? 'bg-white/20 border-white' : 'bg-white/10 hover:bg-white/20'} border-none text-white px-3 py-1 text-sm rounded-full transition-all cursor-pointer backdrop-blur-sm`}
+                  onClick={() => setSelectedTheme('dna')}
+                >
+                  🧬 DNA
+                </Badge>
               </div>
 
               {/* Search with modern styling */}
