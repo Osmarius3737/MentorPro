@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/hooks/useAuth';
 import { 
   User, Users, Heart, MessageCircle, Share2, Settings, Camera, 
   MapPin, Calendar, Link as LinkIcon, Trophy, Star, Bookmark,
@@ -39,56 +40,91 @@ const interests = [
 ];
 
 export default function SocialProfile() {
+  const { user, isLoading } = useAuth();
+  
+  // Show loading state while user data is being fetched
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading your profile...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show auth required if no user
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <CardTitle>Authentication Required</CardTitle>
+            <CardDescription>Please sign in to view your profile</CardDescription>
+          </CardHeader>
+          <CardContent className="text-center">
+            <Button asChild>
+              <a href="/auth">Sign In</a>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
   const [isEditing, setIsEditing] = useState(false);
   const [selectedTheme, setSelectedTheme] = useState('ocean');
   const [profileData, setProfileData] = useState({
-    displayName: 'Alex Chen',
-    username: '@alexchen',
-    bio: 'Frontend developer passionate about creating beautiful user experiences. Coffee enthusiast ☕',
-    location: 'San Francisco, CA',
-    website: 'alexchen.dev',
-    joinedDate: '2024-01-15',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
+    displayName: user?.displayName || `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'User',
+    username: user?.email ? `@${user.email.split('@')[0]}` : '@user',
+    bio: 'Learning enthusiast exploring new technologies and skills',
+    location: '',
+    website: '',
+    joinedDate: user?.createdAt || new Date().toISOString(),
+    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
     coverImage: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=200&fit=crop',
     isPrivate: false,
     showEmail: false,
     showStats: true,
-    selectedInterests: ['tech', 'design', 'music']
+    selectedInterests: ['tech']
   });
 
+  // Update profile data when user changes
+  useEffect(() => {
+    if (user) {
+      setProfileData(prev => ({
+        ...prev,
+        displayName: user.displayName || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'User',
+        username: user.email ? `@${user.email.split('@')[0]}` : '@user',
+        joinedDate: user.createdAt || new Date().toISOString()
+      }));
+    }
+  }, [user]);
+
   const [socialStats, setSocialStats] = useState({
-    followers: 1234,
-    following: 567,
-    likes: 2845,
-    posts: 89
+    followers: 0,
+    following: 3,
+    likes: 12,
+    posts: 2
   });
 
   const [posts, setPosts] = useState([
     {
       id: 1,
-      content: 'Just completed an amazing React course! The instructor made complex concepts so easy to understand. 🚀',
-      timestamp: '2 hours ago',
-      likes: 24,
-      comments: 8,
+      content: 'Just started my learning journey on this platform! Excited to explore all the courses available.',
+      timestamp: '1 day ago',
+      likes: 5,
+      comments: 2,
       liked: false,
-      course: 'React Development Fundamentals'
+      course: 'Getting Started'
     },
     {
       id: 2,
-      content: 'Working on a personal project using Three.js. The 3D web is fascinating!',
-      timestamp: '1 day ago',
-      likes: 18,
-      comments: 5,
-      liked: true,
-      image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=300&fit=crop'
-    },
-    {
-      id: 3,
-      content: 'Attending the JavaScript conference this weekend. Looking forward to learning about the latest trends!',
-      timestamp: '3 days ago',
-      likes: 31,
-      comments: 12,
-      liked: false
+      content: 'Setting up my profile and exploring the hashtag-based course discovery system. The interface looks great!',
+      timestamp: '2 days ago',
+      likes: 3,
+      comments: 1,
+      liked: true
     }
   ]);
 
