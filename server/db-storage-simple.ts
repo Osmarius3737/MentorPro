@@ -7,29 +7,8 @@ export class SimpleDbStorage {
   // User methods
   async getUser(id: string): Promise<User | undefined> {
     try {
-      const result = await db.select({
-        id: users.id,
-        email: users.email,
-        password: users.password,
-        firstName: users.firstName,
-        lastName: users.lastName,
-        role: users.role,
-        currency: users.currency,
-        createdAt: users.createdAt,
-        updatedAt: users.updatedAt,
-      }).from(users).where(eq(users.id, id)).limit(1);
-      
-      if (result[0]) {
-        // Add fallback values for missing columns
-        return {
-          ...result[0],
-          displayName: result[0].firstName || 'User',
-          avatar: 'https://github.com/shadcn.png' as string,
-          bio: '' as string,
-          isPublic: true as boolean,
-        } as User;
-      }
-      return undefined;
+      const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+      return result[0];
     } catch (error) {
       console.error('Error getting user:', error);
       return undefined;

@@ -78,11 +78,7 @@ const Navbar = () => {
         <div className="flex justify-between h-16">
           <div className="flex items-center">
             <Link href="/" className="flex-shrink-0 flex items-center group">
-              <img 
-                src="/generated-icon.png" 
-                alt="Mentor" 
-                className="w-8 h-8 mr-2 transition-transform duration-300 group-hover:scale-110"
-              />
+              <School className="text-primary w-6 h-6 mr-2 transition-transform duration-300 group-hover:scale-110" />
               <span className="font-heading font-bold text-xl text-primary tracking-tight">Mentor</span>
             </Link>
             <div className="hidden sm:ml-8 sm:flex sm:space-x-1">
