@@ -1,4 +1,4 @@
-import { pool } from './db-new';
+import { pool, db } from './db-new';
 import { users, categories, courses, lessons, enrollments } from '@shared/schema';
 import type { User, InsertUser, Category, InsertCategory, Course, InsertCourse, Lesson, InsertLesson, Enrollment, InsertEnrollment } from '@shared/schema';
 import { eq, sql, and } from 'drizzle-orm';
