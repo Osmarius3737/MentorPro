@@ -75,7 +75,10 @@ export async function setupAuth(app: Express) {
               password: await hashPassword(password),
               firstName: 'Demo',
               lastName: 'User',
-              displayName: null,
+              displayName: 'Demo User',
+              avatar: 'https://github.com/shadcn.png',
+              bio: 'Demo user for testing',
+              isPublic: true,
               currency: 500,
               createdAt: new Date(),
               updatedAt: new Date()
@@ -133,7 +136,7 @@ export async function setupAuth(app: Express) {
   passport.deserializeUser(async (id: string, done) => {
     try {
       console.log("Deserializing user:", id);
-      const user = await simpleDbStorage.getUser(id);
+      const user = await fallbackStorage.getUser(id);
       if (user) {
         console.log("User found during deserialization:", user.id);
         done(null, user);
@@ -153,7 +156,7 @@ export async function setupAuth(app: Express) {
       const { email, password, firstName, lastName } = req.body;
       
       // Check if user already exists
-      const existingUser = await simpleDbStorage.getUserByEmail(email);
+      const existingUser = await fallbackStorage.getUserByEmail(email);
       if (existingUser) {
         return res.status(400).json({ message: "User already exists" });
       }
@@ -166,14 +169,16 @@ export async function setupAuth(app: Express) {
         password: hashedPassword,
         firstName,
         lastName,
-        displayName: null,
-        role: email === 'cesarzoskar@gmail.com' ? 'dev' : 'user',
+        displayName: `${firstName} ${lastName}`,
+        avatar: 'https://github.com/shadcn.png',
+        bio: 'New user',
+        isPublic: true,
         currency: 100, // Starting currency
         createdAt: new Date(),
         updatedAt: new Date()
       };
       
-      const user = await simpleDbStorage.createUser(newUser);
+      const user = await fallbackStorage.createUser(newUser);
       
       // Log in the new user
       req.login(user, (err) => {
@@ -244,14 +249,17 @@ export async function setupAuth(app: Express) {
     
     // Store the user if it doesn't exist
     try {
-      const existingUser = await simpleDbStorage.getUserByEmail(mockUser.email);
+      const existingUser = await fallbackStorage.getUserByEmail(mockUser.email);
       let user;
       
       if (!existingUser) {
-        user = await simpleDbStorage.createUser({
+        user = await fallbackStorage.createUser({
           ...mockUser,
           password: 'password123', // Simple password for dev
-          displayName: null,
+          displayName: 'Demo User',
+          avatar: 'https://github.com/shadcn.png',
+          bio: 'Demo user for testing',
+          isPublic: true,
           createdAt: new Date(),
           updatedAt: new Date()
         });
@@ -300,7 +308,7 @@ export async function setupAuth(app: Express) {
 }
 
 // Middleware to protect routes
-export const requireAuth = (req: Express.Request, res: Express.Response, next: Express.NextFunction) => {
+export const requireAuth = (req: any, res: any, next: any) => {
   if (!req.isAuthenticated()) {
     return res.status(401).json({ message: "Authentication required" });
   }
