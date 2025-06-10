@@ -32,6 +32,7 @@ import ModernLessonView from "@/pages/ModernLessonView";
 import LessonEditor from "@/pages/NewLessonEditor";
 import CreateCourse from "@/pages/CreateCourse";
 import CreateLesson from "@/pages/CreateLesson";
+import CreateLessonCourse from "@/pages/CreateLessonCourse";
 import Dashboard from "@/pages/ImprovedDashboard";
 import MyCourses from "@/pages/MyCourses";
 import MentorStore from "@/pages/MentorStore";

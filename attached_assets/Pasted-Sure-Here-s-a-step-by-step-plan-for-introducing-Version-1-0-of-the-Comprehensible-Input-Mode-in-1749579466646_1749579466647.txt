@@ -1,0 +1,86 @@
+Sure! Here’s a step-by-step plan for **introducing Version 1.0 of the Comprehensible Input Mode** in Mentor, described in English:
+
+---
+
+# Launch Plan for Version 1.0 — Comprehensible Input Mode in Mentor
+
+---
+
+## 🎯 Goal:
+
+To provide learners with simple, natural, and engaging language input that helps them acquire vocabulary and grammar intuitively — inspired by LingQ and Dreaming Spanish methods.
+
+---
+
+## Step-by-step introduction plan:
+
+### 1. **Design core lesson format**
+
+* Create short, themed lessons (80–150 words) with simple vocabulary suitable for beginner levels (A1/A2).
+* Divide lessons into small segments (3–5 parts) to make reading and listening easier.
+
+### 2. **Add synchronized audio playback**
+
+* Use text-to-speech (TTS) with natural intonation.
+* Implement synchronized highlighting of text as audio plays, helping learners connect spoken and written language.
+
+### 3. **Implement interactive vocabulary tooltips**
+
+* Make all new/target vocabulary clickable.
+* On click, show translation, example sentence, and pronunciation audio.
+* Allow learners to “collect” words into a personal vocabulary list for review later.
+
+### 4. **Incorporate spaced repetition basics**
+
+* Track how often learners see and interact with each word.
+* Provide reminders or simple flashcard-like reviews for vocabulary from the lessons.
+
+### 5. **Add minimal, contextualized translations**
+
+* Avoid full sentence-by-sentence translations.
+* Provide short, context-based explanations or synonyms in the target language.
+* Make translations accessible only on demand (e.g., on clicking a word or phrase).
+
+### 6. **Create simple comprehension quizzes**
+
+* After each lesson, offer 3–5 quiz questions (multiple choice, true/false, matching).
+* Test understanding of the lesson’s main vocabulary and concepts.
+
+### 7. **Set up user progress tracking and motivation tools**
+
+* Show progress metrics: vocabulary learned, lessons completed.
+* Encourage regular practice with notifications or motivational messages.
+
+### 8. **Pilot and gather user feedback**
+
+* Release to a small group of users.
+* Collect feedback on lesson clarity, UI usability, and learning effectiveness.
+* Iterate quickly based on input.
+
+---
+
+## Summary of the MVP features:
+
+| Feature                         | Description                                       |
+| ------------------------------- | ------------------------------------------------- |
+| Short thematic lessons          | Simple, meaningful texts with repeated vocabulary |
+| Audio with synced text          | Natural TTS + text highlighting                   |
+| Interactive vocabulary tooltips | Clickable words with translations and audio       |
+| Personal vocabulary list        | Words saved for review and spaced repetition      |
+| Minimal, on-demand translations | Contextual help only when requested               |
+| Comprehension quizzes           | Reinforce understanding through short tests       |
+| Progress tracking               | Visual feedback on learning milestones            |
+
+---
+
+## Benefits of this approach
+
+* Low development complexity, fast to launch
+* Provides rich, natural language input (like Dreaming Spanish)
+* Uses proven vocabulary learning techniques (like LingQ)
+* Encourages learner autonomy and curiosity
+* Prepares the ground for more advanced interactive features in future versions
+
+---
+
+If you want, I can help prepare detailed technical specs or UI mockups for this initial release. Would you like me to?
