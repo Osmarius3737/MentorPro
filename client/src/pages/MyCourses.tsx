@@ -267,6 +267,9 @@ const MyCourses = () => {
         </Card>
       ) : (
         <div className="space-y-6">
+          <div className="mb-4 text-sm text-gray-600">
+            Showing {courses.length} courses
+          </div>
           <div className="grid grid-cols-1 gap-6">
             {courses.map(course => {
               const category = categories.find(c => c.id === course.categoryId);
