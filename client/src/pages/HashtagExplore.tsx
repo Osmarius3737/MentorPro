@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Search, Tag, TrendingUp, Clock, Users, Star, Filter, Grid, List } from 'lucide-react';
+import { Search, Tag, TrendingUp, Clock, Users, Star, Filter, Grid, List, Sparkles, BookOpen, Play, ArrowRight } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 
 interface Course {
   id: number;
@@ -104,67 +105,97 @@ export default function HashtagExplore() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900 dark:to-indigo-900">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white py-12">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold mb-4">Explore Courses by Hashtags</h1>
-            <p className="text-xl text-blue-100 max-w-2xl mx-auto">
-              Discover learning paths through our hashtag-based discovery system
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-gray-950 dark:via-slate-900 dark:to-indigo-950">
+      {/* Enhanced Hero Section */}
+      <div className="relative overflow-hidden">
+        {/* Background with animated gradient */}
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700">
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent animate-pulse"></div>
+        </div>
+        
+        <div className="relative container mx-auto px-4 py-16">
+          <div className="text-center mb-12">
+            <div className="flex items-center justify-center gap-2 mb-4">
+              <Sparkles className="h-8 w-8 text-yellow-300 animate-pulse" />
+              <h1 className="text-5xl font-black text-white bg-gradient-to-r from-white to-blue-100 bg-clip-text text-transparent">
+                Discover by Hashtags
+              </h1>
+              <Sparkles className="h-8 w-8 text-yellow-300 animate-pulse" />
+            </div>
+            <p className="text-xl text-blue-100 max-w-3xl mx-auto leading-relaxed">
+              Find your perfect learning path through our intelligent hashtag-based discovery system
             </p>
           </div>
 
-          {/* Search Bar */}
-          <div className="max-w-2xl mx-auto relative">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
-            <Input
-              type="text"
-              placeholder="Search courses, topics, or hashtags..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-12 pr-20 py-4 text-lg bg-white/10 border-white/20 text-white placeholder-blue-200 focus:bg-white/20"
-            />
-            <Button 
-              onClick={() => setSearchQuery('')}
-              variant="ghost" 
-              className="absolute right-2 top-1/2 transform -translate-y-1/2 text-blue-200 hover:text-white hover:bg-white/20"
-            >
-              Clear
-            </Button>
+          {/* Enhanced Search Bar */}
+          <div className="max-w-3xl mx-auto">
+            <div className="relative group">
+              <div className="absolute -inset-1 bg-gradient-to-r from-pink-600 to-purple-600 rounded-2xl blur opacity-30 group-hover:opacity-50 transition duration-300"></div>
+              <div className="relative bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 p-2">
+                <div className="flex items-center">
+                  <Search className="absolute left-6 text-white/70 h-6 w-6 z-10" />
+                  <Input
+                    type="text"
+                    placeholder="Search courses, topics, or hashtags..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-14 pr-28 py-6 text-lg bg-transparent border-0 text-white placeholder-white/60 focus:ring-0 focus:outline-none w-full"
+                  />
+                  <Button 
+                    onClick={() => setSearchQuery('')}
+                    variant="ghost" 
+                    size="sm"
+                    className="absolute right-3 text-white/70 hover:text-white hover:bg-white/20 px-4 py-2 rounded-xl"
+                  >
+                    Clear
+                  </Button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       <div className="container mx-auto px-4 py-8">
         <div className="flex flex-col lg:flex-row gap-8">
-          {/* Sidebar - Filters */}
+          {/* Enhanced Sidebar - Filters */}
           <div className="lg:w-1/4 space-y-6">
             {/* Popular Hashtags */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <TrendingUp className="h-5 w-5 text-blue-600" />
-                  Popular Hashtags
+            <Card className="border-0 shadow-xl bg-white/80 backdrop-blur-sm">
+              <CardHeader className="pb-4">
+                <CardTitle className="flex items-center gap-3 text-lg">
+                  <div className="p-2 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg">
+                    <TrendingUp className="h-5 w-5 text-white" />
+                  </div>
+                  <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent font-bold">
+                    Trending Tags
+                  </span>
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-0">
                 {hashtagsLoading ? (
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     {[...Array(6)].map((_, i) => (
-                      <div key={i} className="h-6 bg-gray-200 rounded animate-pulse" />
+                      <div key={i} className="h-8 bg-gradient-to-r from-gray-200 to-gray-300 rounded-full animate-pulse" />
                     ))}
                   </div>
                 ) : (
                   <div className="flex flex-wrap gap-2">
-                    {typedHashtags.slice(0, 12).map((hashtag: string) => (
+                    {typedHashtags.slice(0, 12).map((hashtag: string, index: number) => (
                       <Badge
                         key={hashtag}
                         variant={selectedHashtags.includes(hashtag) ? "default" : "secondary"}
-                        className="cursor-pointer hover:scale-105 transition-transform"
+                        className={cn(
+                          "cursor-pointer transition-all duration-200 hover:scale-110 hover:shadow-lg",
+                          selectedHashtags.includes(hashtag) 
+                            ? "bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-md" 
+                            : "bg-gray-100 hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 border-gray-200",
+                          index < 3 && "animate-pulse"
+                        )}
                         onClick={() => toggleHashtag(hashtag)}
                       >
                         #{hashtag}
+                        {index < 3 && <Sparkles className="ml-1 h-3 w-3" />}
                       </Badge>
                     ))}
                   </div>
@@ -173,21 +204,30 @@ export default function HashtagExplore() {
             </Card>
 
             {/* All Hashtags Filter */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Tag className="h-5 w-5 text-green-600" />
-                  All Hashtags
+            <Card className="border-0 shadow-xl bg-white/80 backdrop-blur-sm">
+              <CardHeader className="pb-4">
+                <CardTitle className="flex items-center gap-3 text-lg">
+                  <div className="p-2 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg">
+                    <Tag className="h-5 w-5 text-white" />
+                  </div>
+                  <span className="bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent font-bold">
+                    All Tags
+                  </span>
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="max-h-64 overflow-y-auto">
+              <CardContent className="pt-0">
+                <div className="max-h-72 overflow-y-auto custom-scrollbar">
                   <div className="flex flex-wrap gap-2">
                     {allHashtags.map((hashtag: string) => (
                       <Badge
                         key={hashtag}
                         variant={selectedHashtags.includes(hashtag) ? "default" : "outline"}
-                        className="cursor-pointer hover:scale-105 transition-transform text-xs"
+                        className={cn(
+                          "cursor-pointer transition-all duration-200 hover:scale-105 text-xs",
+                          selectedHashtags.includes(hashtag)
+                            ? "bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-md"
+                            : "bg-white hover:bg-green-50 border-green-200 hover:border-green-300"
+                        )}
                         onClick={() => toggleHashtag(hashtag)}
                       >
                         #{hashtag}
@@ -200,39 +240,54 @@ export default function HashtagExplore() {
 
             {/* Active Filters */}
             {(selectedHashtags.length > 0 || searchQuery) && (
-              <Card>
-                <CardHeader>
+              <Card className="border-0 shadow-xl bg-white/80 backdrop-blur-sm border-l-4 border-l-orange-500">
+                <CardHeader className="pb-4">
                   <CardTitle className="flex items-center gap-2 justify-between">
-                    <span className="flex items-center gap-2">
-                      <Filter className="h-5 w-5 text-orange-600" />
-                      Active Filters
+                    <span className="flex items-center gap-3">
+                      <div className="p-2 bg-gradient-to-br from-orange-500 to-red-600 rounded-lg">
+                        <Filter className="h-5 w-5 text-white" />
+                      </div>
+                      <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent font-bold">
+                        Active Filters
+                      </span>
                     </span>
-                    <Button variant="ghost" size="sm" onClick={clearAllFilters}>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      onClick={clearAllFilters}
+                      className="hover:bg-red-50 hover:text-red-600 transition-colors"
+                    >
                       Clear All
                     </Button>
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-2">
+                <CardContent className="pt-0">
+                  <div className="space-y-3">
                     {searchQuery && (
-                      <div className="flex items-center gap-2">
-                        <Badge variant="destructive">Search: {searchQuery}</Badge>
+                      <div className="flex items-center gap-2 p-2 bg-red-50 rounded-lg">
+                        <Badge variant="destructive" className="bg-gradient-to-r from-red-500 to-pink-600">
+                          Search: {searchQuery}
+                        </Badge>
                         <Button 
                           variant="ghost" 
                           size="sm"
                           onClick={() => setSearchQuery('')}
+                          className="hover:bg-red-100 h-6 w-6 p-0 rounded-full"
                         >
                           ×
                         </Button>
                       </div>
                     )}
                     {selectedHashtags.map(hashtag => (
-                      <div key={hashtag} className="flex items-center gap-2">
-                        <Badge variant="default">#{hashtag}</Badge>
+                      <div key={hashtag} className="flex items-center gap-2 p-2 bg-blue-50 rounded-lg">
+                        <Badge className="bg-gradient-to-r from-blue-500 to-purple-600 text-white">
+                          #{hashtag}
+                        </Badge>
                         <Button 
                           variant="ghost" 
                           size="sm"
                           onClick={() => toggleHashtag(hashtag)}
+                          className="hover:bg-blue-100 h-6 w-6 p-0 rounded-full"
                         >
                           ×
                         </Button>
