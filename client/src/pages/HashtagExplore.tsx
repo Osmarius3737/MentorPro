@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Search, Tag, TrendingUp, Clock, Users, Star, Filter, Grid, List, Sparkles, BookOpen, Play, ArrowRight } from 'lucide-react';
+import { Search, Tag, TrendingUp, Clock, Users, Filter, Grid, List, BookOpen } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -134,11 +134,9 @@ export default function HashtagExplore() {
         <div className="relative container mx-auto px-4 py-16">
           <div className="text-center mb-12">
             <div className="flex items-center justify-center gap-2 mb-4">
-              <Sparkles className="h-8 w-8 text-yellow-300 animate-pulse" />
               <h1 className="text-5xl font-black text-white bg-gradient-to-r from-white to-blue-100 bg-clip-text text-transparent">
                 Discover by Hashtags
               </h1>
-              <Sparkles className="h-8 w-8 text-yellow-300 animate-pulse" />
             </div>
             <p className="text-xl text-blue-100 max-w-3xl mx-auto leading-relaxed">
               Find your perfect learning path through our intelligent hashtag-based discovery system
