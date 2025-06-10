@@ -1,7 +1,7 @@
 import { db } from './db-new';
-import { users, categories, courses, lessons, enrollments } from '@shared/schema-simple';
-import type { User, InsertUser, Category, InsertCategory, Course, InsertCourse, Lesson, InsertLesson, Enrollment, InsertEnrollment } from '@shared/schema-simple';
-import { eq } from 'drizzle-orm';
+import { users, categories, courses, lessons, enrollments, achievements, userAchievements, userStats } from '@shared/schema-simple';
+import type { User, InsertUser, Category, InsertCategory, Course, InsertCourse, Lesson, InsertLesson, Enrollment, InsertEnrollment, Achievement, InsertAchievement, UserAchievement, InsertUserAchievement, UserStats, InsertUserStats } from '@shared/schema-simple';
+import { eq, sql, and } from 'drizzle-orm';
 
 export class SimpleDbStorage {
   // User methods
