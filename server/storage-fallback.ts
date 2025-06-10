@@ -133,12 +133,8 @@ export class FallbackStorage {
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
-    for (const [, user] of this.users.entries()) {
-      if (user.email === email) {
-        return user;
-      }
-    }
-    return undefined;
+    const users = Array.from(this.users.values());
+    return users.find(user => user.email === email);
   }
 
   async createUser(userData: Partial<User> & { id: string }): Promise<User> {
@@ -184,10 +180,10 @@ export class FallbackStorage {
   async createCourse(courseData: Omit<Course, 'id' | 'createdAt' | 'updatedAt'>): Promise<Course> {
     const course: Course = {
       id: this.nextCourseId++,
-      categoryId: 1, // Default category
       createdAt: new Date(),
       updatedAt: new Date(),
-      ...courseData
+      ...courseData,
+      categoryId: courseData.categoryId || 1 // Default category if not provided
     };
     this.courses.set(course.id, course);
     return course;
