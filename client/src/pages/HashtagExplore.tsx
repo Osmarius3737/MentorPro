@@ -47,8 +47,12 @@ export default function HashtagExplore() {
     retry: 3,
   });
 
+  // Type-safe course filtering
+  const typedCourses = courses as Course[];
+  const typedHashtags = popularHashtags as string[];
+
   // Filter and sort courses
-  const filteredCourses = courses
+  const filteredCourses = typedCourses
     .filter((course: Course) => course.published)
     .filter((course: Course) => {
       // Text search
@@ -153,7 +157,7 @@ export default function HashtagExplore() {
                   </div>
                 ) : (
                   <div className="flex flex-wrap gap-2">
-                    {popularHashtags.slice(0, 12).map((hashtag: string) => (
+                    {typedHashtags.slice(0, 12).map((hashtag: string) => (
                       <Badge
                         key={hashtag}
                         variant={selectedHashtags.includes(hashtag) ? "default" : "secondary"}
