@@ -8,6 +8,24 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 
+// Custom scrollbar styles
+const customScrollbarStyles = `
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 3px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: linear-gradient(to bottom, #3b82f6, #8b5cf6);
+    border-radius: 3px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(to bottom, #2563eb, #7c3aed);
+  }
+`;
+
 interface Course {
   id: number;
   title: string;
@@ -301,37 +319,52 @@ export default function HashtagExplore() {
 
           {/* Main Content */}
           <div className="lg:w-3/4">
-            {/* Controls */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-              <div>
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+            {/* Enhanced Controls */}
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 mb-8">
+              <div className="space-y-2">
+                <h2 className="text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 dark:from-white dark:to-gray-300 bg-clip-text text-transparent">
                   {filteredCourses.length} Course{filteredCourses.length !== 1 ? 's' : ''} Found
                 </h2>
-                <p className="text-gray-600 dark:text-gray-300">
-                  {selectedHashtags.length > 0 && `Filtered by: ${selectedHashtags.map(tag => `#${tag}`).join(', ')}`}
-                </p>
+                {selectedHashtags.length > 0 && (
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-gray-600 dark:text-gray-400">Filtered by:</span>
+                    <div className="flex flex-wrap gap-1">
+                      {selectedHashtags.map(tag => (
+                        <Badge key={tag} variant="outline" className="text-xs">
+                          #{tag}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center gap-4">
-                {/* Sort */}
+                {/* Enhanced Sort */}
                 <Select value={sortBy} onValueChange={setSortBy}>
-                  <SelectTrigger className="w-40">
+                  <SelectTrigger className="w-44 bg-white/80 backdrop-blur-sm border-0 shadow-lg">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="newest">Newest</SelectItem>
-                    <SelectItem value="popular">Most Popular</SelectItem>
-                    <SelectItem value="rating">Highest Rated</SelectItem>
-                    <SelectItem value="title">A-Z</SelectItem>
+                    <SelectItem value="newest">📅 Newest</SelectItem>
+                    <SelectItem value="popular">🔥 Most Popular</SelectItem>
+                    <SelectItem value="rating">⭐ Highest Rated</SelectItem>
+                    <SelectItem value="title">🔤 A-Z</SelectItem>
                   </SelectContent>
                 </Select>
 
-                {/* View Mode */}
-                <div className="flex rounded-lg border">
+                {/* Enhanced View Mode */}
+                <div className="flex rounded-xl bg-white/80 backdrop-blur-sm p-1 shadow-lg">
                   <Button
                     variant={viewMode === 'grid' ? 'default' : 'ghost'}
                     size="sm"
                     onClick={() => setViewMode('grid')}
+                    className={cn(
+                      "rounded-lg transition-all duration-200",
+                      viewMode === 'grid' 
+                        ? "bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-md" 
+                        : "hover:bg-gray-100"
+                    )}
                   >
                     <Grid className="h-4 w-4" />
                   </Button>
@@ -339,6 +372,12 @@ export default function HashtagExplore() {
                     variant={viewMode === 'list' ? 'default' : 'ghost'}
                     size="sm"
                     onClick={() => setViewMode('list')}
+                    className={cn(
+                      "rounded-lg transition-all duration-200",
+                      viewMode === 'list' 
+                        ? "bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-md" 
+                        : "hover:bg-gray-100"
+                    )}
                   >
                     <List className="h-4 w-4" />
                   </Button>
@@ -378,70 +417,109 @@ export default function HashtagExplore() {
                 </CardContent>
               </Card>
             ) : (
-              <div className={`grid gap-6 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1'}`}>
+              <div className={`grid gap-8 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1'}`}>
                 {filteredCourses.map((course: Course) => (
-                  <Card key={course.id} className="group hover:shadow-lg transition-all duration-300 cursor-pointer">
-                    <CardHeader>
-                      <div className="flex justify-between items-start">
-                        <div className="flex-1">
-                          <CardTitle className="group-hover:text-blue-600 transition-colors line-clamp-2">
-                            {course.title}
-                          </CardTitle>
-                          <CardDescription className="mt-2 line-clamp-3">
+                  <Card key={course.id} className="group relative bg-white/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all duration-500 cursor-pointer overflow-hidden hover:-translate-y-2">
+                    {/* Course Theme Indicator */}
+                    <div className={cn(
+                      "absolute top-0 left-0 w-full h-2 bg-gradient-to-r",
+                      course.lessonTheme === 'pixel-rpg' && "from-green-400 to-emerald-600",
+                      course.lessonTheme === 'galaxy' && "from-purple-400 to-indigo-600", 
+                      course.lessonTheme === 'dna' && "from-blue-400 to-cyan-600",
+                      course.lessonTheme === 'standard' && "from-gray-400 to-slate-600"
+                    )}></div>
+
+                    <CardHeader className="pb-4">
+                      <div className="flex justify-between items-start gap-4">
+                        <div className="flex-1 space-y-3">
+                          <div className="flex items-center gap-2">
+                            <BookOpen className="h-5 w-5 text-blue-600" />
+                            <CardTitle className="group-hover:bg-gradient-to-r group-hover:from-blue-600 group-hover:to-purple-600 group-hover:bg-clip-text group-hover:text-transparent transition-all duration-300 line-clamp-2 text-lg font-bold">
+                              {course.title}
+                            </CardTitle>
+                          </div>
+                          <CardDescription className="text-gray-600 line-clamp-3 leading-relaxed">
                             {course.description}
                           </CardDescription>
                         </div>
-                        {course.price > 0 && (
-                          <Badge variant="secondary" className="ml-2">
+                        {course.price > 0 ? (
+                          <Badge className="bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg">
                             ${course.price}
+                          </Badge>
+                        ) : (
+                          <Badge className="bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg">
+                            FREE
                           </Badge>
                         )}
                       </div>
                     </CardHeader>
-                    <CardContent>
-                      {/* Hashtags */}
-                      <div className="flex flex-wrap gap-2 mb-4">
-                        {course.hashtags.slice(0, 3).map((hashtag: string) => (
-                          <Badge 
-                            key={hashtag} 
-                            variant="outline" 
-                            className="text-xs cursor-pointer hover:bg-blue-50"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleHashtag(hashtag);
-                            }}
-                          >
-                            #{hashtag}
-                          </Badge>
-                        ))}
-                        {course.hashtags.length > 3 && (
-                          <Badge variant="outline" className="text-xs">
-                            +{course.hashtags.length - 3} more
-                          </Badge>
-                        )}
+
+                    <CardContent className="space-y-6">
+                      {/* Enhanced Hashtags */}
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <Tag className="h-4 w-4 text-gray-500" />
+                          <span className="text-sm font-medium text-gray-700">Topics</span>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {course.hashtags.slice(0, 3).map((hashtag: string) => (
+                            <Badge 
+                              key={hashtag} 
+                              variant="outline" 
+                              className="text-xs cursor-pointer hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 hover:border-blue-300 transition-all duration-200 hover:scale-105"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleHashtag(hashtag);
+                              }}
+                            >
+                              #{hashtag}
+                            </Badge>
+                          ))}
+                          {course.hashtags.length > 3 && (
+                            <Badge variant="outline" className="text-xs bg-gray-50">
+                              +{course.hashtags.length - 3} more
+                            </Badge>
+                          )}
+                        </div>
                       </div>
 
-                      {/* Course Stats */}
-                      <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-300">
-                        <div className="flex items-center gap-4">
-                          <div className="flex items-center gap-1">
-                            <Clock className="h-4 w-4" />
-                            {course.estimatedTime}
+                      {/* Enhanced Course Stats */}
+                      <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+                        <div className="flex items-center gap-6">
+                          <div className="flex items-center gap-2">
+                            <div className="p-1 bg-blue-100 rounded-full">
+                              <Clock className="h-3 w-3 text-blue-600" />
+                            </div>
+                            <span className="text-sm text-gray-600 font-medium">{course.estimatedTime}</span>
                           </div>
-                          <div className="flex items-center gap-1">
-                            <Users className="h-4 w-4" />
-                            {course.enrollmentCount}
+                          <div className="flex items-center gap-2">
+                            <div className="p-1 bg-green-100 rounded-full">
+                              <Users className="h-3 w-3 text-green-600" />
+                            </div>
+                            <span className="text-sm text-gray-600 font-medium">{course.enrollmentCount}</span>
                           </div>
-                          <div className="flex items-center gap-1">
-                            <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                            {course.rating}
+                          <div className="flex items-center gap-2">
+                            <div className="p-1 bg-yellow-100 rounded-full">
+                              <Star className="h-3 w-3 text-yellow-600 fill-current" />
+                            </div>
+                            <span className="text-sm text-gray-600 font-medium">{course.rating}</span>
                           </div>
                         </div>
-                        <Badge variant="outline" className="text-xs">
-                          {course.lessonTheme}
-                        </Badge>
+                        
+                        {/* Action Button */}
+                        <Button 
+                          size="sm" 
+                          className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-200 group-hover:scale-105"
+                        >
+                          <Play className="h-4 w-4 mr-1" />
+                          Start
+                          <ArrowRight className="h-4 w-4 ml-1 transition-transform group-hover:translate-x-1" />
+                        </Button>
                       </div>
                     </CardContent>
+
+                    {/* Hover Overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
                   </Card>
                 ))}
               </div>
