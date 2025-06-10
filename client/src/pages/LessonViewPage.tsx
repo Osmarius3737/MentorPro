@@ -76,6 +76,14 @@ export default function LessonViewPage() {
     enabled: !!courseId,
   });
 
+  // Check if this is a language learning lesson and redirect
+  useEffect(() => {
+    if (lesson && lesson.content?.type === 'lesson' && lesson.content?.lessonText) {
+      setLocation(`/lessons/${lesson.id}`);
+      return;
+    }
+  }, [lesson, setLocation]);
+
   const blocks: ContentBlock[] = lesson?.content?.blocks || [];
   const totalBlocks = blocks.length;
   const progress = totalBlocks > 0 ? (completedBlocks.size / totalBlocks) * 100 : 0;
