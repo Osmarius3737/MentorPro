@@ -4,6 +4,7 @@ import * as schema from "@shared/schema";
 
 // Create a unified database connection with proper error handling
 const createDatabaseConnection = () => {
+  // Use Neon database configuration directly
   const config = {
     host: process.env.PGHOST,
     port: parseInt(process.env.PGPORT || '5432'),
@@ -15,6 +16,13 @@ const createDatabaseConnection = () => {
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 10000,
   };
+
+  console.log('Attempting to connect to Neon database:', {
+    host: config.host,
+    database: config.database,
+    user: config.user,
+    port: config.port
+  });
 
   if (!config.host || !config.user || !config.password || !config.database) {
     console.warn('Database environment variables missing - using fallback mode');

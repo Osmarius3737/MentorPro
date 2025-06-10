@@ -178,11 +178,54 @@ export class SimpleDbStorage {
   // Course methods
   async getAllCourses(): Promise<Course[]> {
     try {
-      return await db.select().from(courses);
+      const result = await db.select().from(courses);
+      console.log(`Retrieved ${result.length} courses from database`);
+      return result;
     } catch (error) {
-      console.log('Database schema incompatible, using fallback storage');
-      // Return fallback data when database schema is incompatible
-      return Array.from(this.fallbackCourses.values());
+      console.error('Drizzle ORM query failed:', error);
+      // Try direct SQL query to access the actual database
+      try {
+        const rawQuery = `
+          SELECT 
+            id, 
+            title, 
+            description, 
+            category_id as "categoryId",
+            author_id as "authorId", 
+            price, 
+            estimated_time as "estimatedTime",
+            thumbnail, 
+            published, 
+            rating, 
+            enrollment_count as "enrollmentCount",
+            hashtags, 
+            lesson_theme as "lessonTheme",
+            current_version as "currentVersion",
+            created_at as "createdAt", 
+            updated_at as "updatedAt"
+          FROM courses 
+          ORDER BY id
+        `;
+        const result = await db.execute(sql.raw(rawQuery));
+        console.log(`Retrieved ${result.rows.length} courses using direct SQL`);
+        
+        // Transform the raw data to match the expected Course type
+        const transformedCourses = result.rows.map((row: any) => ({
+          ...row,
+          hashtags: row.hashtags || [],
+          categoryId: row.categoryId || 1,
+          price: row.price || 0,
+          rating: row.rating || 0,
+          enrollmentCount: row.enrollmentCount || 0,
+          currentVersion: row.currentVersion || 1,
+          lessonTheme: row.lessonTheme || 'standard'
+        }));
+        
+        return transformedCourses;
+      } catch (rawError) {
+        console.error('Direct SQL query also failed:', rawError);
+        return Array.from(this.fallbackCourses.values());
+      }
     }
   }
 
