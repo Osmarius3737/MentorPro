@@ -1,4 +1,4 @@
-import { db } from './db-new';
+import { pool } from './db-new';
 import { users, categories, courses, lessons, enrollments } from '@shared/schema';
 import type { User, InsertUser, Category, InsertCategory, Course, InsertCourse, Lesson, InsertLesson, Enrollment, InsertEnrollment } from '@shared/schema';
 import { eq, sql, and } from 'drizzle-orm';
@@ -178,72 +178,150 @@ export class SimpleDbStorage {
   // Course methods
   async getAllCourses(): Promise<Course[]> {
     try {
-      const result = await db.select().from(courses);
-      console.log(`Retrieved ${result.length} courses from database`);
-      return result;
+      // Use direct PostgreSQL connection to bypass schema issues
+      const rawQuery = `
+        SELECT 
+          id, 
+          title, 
+          description, 
+          category_id as "categoryId",
+          author_id as "authorId", 
+          price, 
+          estimated_time as "estimatedTime",
+          thumbnail, 
+          published, 
+          rating, 
+          enrollment_count as "enrollmentCount",
+          hashtags, 
+          lesson_theme as "lessonTheme",
+          1 as "currentVersion",
+          created_at as "createdAt", 
+          updated_at as "updatedAt"
+        FROM courses 
+        ORDER BY id
+      `;
+      
+      const client = await pool.connect();
+      const result = await client.query(rawQuery);
+      client.release();
+      
+      console.log(`Retrieved ${result.rows.length} courses from Neon database`);
+      
+      // Transform the raw data to match the expected Course type
+      const transformedCourses = result.rows.map((row: any) => ({
+        ...row,
+        hashtags: row.hashtags || [],
+        categoryId: row.categoryId || 1,
+        price: row.price || 0,
+        rating: row.rating || 0,
+        enrollmentCount: row.enrollmentCount || 0,
+        currentVersion: 1,
+        lessonTheme: row.lessonTheme || 'standard'
+      }));
+      
+      return transformedCourses;
     } catch (error) {
-      console.error('Drizzle ORM query failed:', error);
-      // Try direct SQL query to access the actual database
-      try {
-        const rawQuery = `
-          SELECT 
-            id, 
-            title, 
-            description, 
-            category_id as "categoryId",
-            author_id as "authorId", 
-            price, 
-            estimated_time as "estimatedTime",
-            thumbnail, 
-            published, 
-            rating, 
-            enrollment_count as "enrollmentCount",
-            hashtags, 
-            lesson_theme as "lessonTheme",
-            current_version as "currentVersion",
-            created_at as "createdAt", 
-            updated_at as "updatedAt"
-          FROM courses 
-          ORDER BY id
-        `;
-        const result = await db.execute(sql.raw(rawQuery));
-        console.log(`Retrieved ${result.rows.length} courses using direct SQL`);
-        
-        // Transform the raw data to match the expected Course type
-        const transformedCourses = result.rows.map((row: any) => ({
-          ...row,
-          hashtags: row.hashtags || [],
-          categoryId: row.categoryId || 1,
-          price: row.price || 0,
-          rating: row.rating || 0,
-          enrollmentCount: row.enrollmentCount || 0,
-          currentVersion: row.currentVersion || 1,
-          lessonTheme: row.lessonTheme || 'standard'
-        }));
-        
-        return transformedCourses;
-      } catch (rawError) {
-        console.error('Direct SQL query also failed:', rawError);
-        return Array.from(this.fallbackCourses.values());
-      }
+      console.error('Failed to connect to Neon database:', error);
+      return Array.from(this.fallbackCourses.values());
     }
   }
 
   async getCourseById(id: number): Promise<Course | undefined> {
     try {
-      const result = await db.select().from(courses).where(eq(courses.id, id)).limit(1);
-      return result[0];
+      const rawQuery = `
+        SELECT 
+          id, 
+          title, 
+          description, 
+          category_id as "categoryId",
+          author_id as "authorId", 
+          price, 
+          estimated_time as "estimatedTime",
+          thumbnail, 
+          published, 
+          rating, 
+          enrollment_count as "enrollmentCount",
+          hashtags, 
+          lesson_theme as "lessonTheme",
+          1 as "currentVersion",
+          created_at as "createdAt", 
+          updated_at as "updatedAt"
+        FROM courses 
+        WHERE id = $1
+        LIMIT 1
+      `;
+      
+      const client = await pool.connect();
+      const result = await client.query(rawQuery, [id]);
+      client.release();
+      
+      if (result.rows.length === 0) {
+        return undefined;
+      }
+      
+      const row = result.rows[0];
+      return {
+        ...row,
+        hashtags: row.hashtags || [],
+        categoryId: row.categoryId || 1,
+        price: row.price || 0,
+        rating: row.rating || 0,
+        enrollmentCount: row.enrollmentCount || 0,
+        currentVersion: 1,
+        lessonTheme: row.lessonTheme || 'standard'
+      };
     } catch (error) {
-      console.log('Database schema incompatible, using fallback storage');
+      console.error('Failed to get course by ID from Neon database:', error);
       return this.fallbackCourses.get(id);
     }
   }
 
   async getCoursesByAuthor(authorId: string): Promise<Course[]> {
     try {
-      return await db.select().from(courses).where(eq(courses.authorId, authorId));
+      // Use direct PostgreSQL connection to bypass schema issues
+      const rawQuery = `
+        SELECT 
+          id, 
+          title, 
+          description, 
+          category_id as "categoryId",
+          author_id as "authorId", 
+          price, 
+          estimated_time as "estimatedTime",
+          thumbnail, 
+          published, 
+          rating, 
+          enrollment_count as "enrollmentCount",
+          hashtags, 
+          lesson_theme as "lessonTheme",
+          1 as "currentVersion",
+          created_at as "createdAt", 
+          updated_at as "updatedAt"
+        FROM courses 
+        WHERE author_id = $1
+        ORDER BY id
+      `;
+      
+      const client = await pool.connect();
+      const result = await client.query(rawQuery, [authorId]);
+      client.release();
+      
+      console.log(`Retrieved ${result.rows.length} courses for author ${authorId} from Neon database`);
+      
+      const transformedCourses = result.rows.map((row: any) => ({
+        ...row,
+        hashtags: row.hashtags || [],
+        categoryId: row.categoryId || 1,
+        price: row.price || 0,
+        rating: row.rating || 0,
+        enrollmentCount: row.enrollmentCount || 0,
+        currentVersion: 1,
+        lessonTheme: row.lessonTheme || 'standard'
+      }));
+      
+      return transformedCourses;
     } catch (error) {
-      console.log('Database schema incompatible, using fallback storage');
+      console.error('Failed to get author courses from Neon database:', error);
       return Array.from(this.fallbackCourses.values()).filter(course => course.authorId === authorId);
     }
   }
