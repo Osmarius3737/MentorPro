@@ -232,7 +232,11 @@ const CourseDetail = () => {
                       className="w-full mt-4" 
                       asChild
                     >
-                      <Link href={`/courses/${courseId}/lessons/${currentLessons[0].id}`}>
+                      <Link href={
+                        currentLessons[0].content?.type === 'lesson' && currentLessons[0].content?.lessonText
+                          ? `/lessons/${currentLessons[0].id}`
+                          : `/courses/${courseId}/lessons/${currentLessons[0].id}`
+                      }>
                         {enrollmentDetails.progress > 0 ? 'Continue Learning' : 'Start Learning'}
                       </Link>
                     </Button>
