@@ -44,10 +44,7 @@ export const courses = pgTable('courses', {
   hashtags: text('hashtags').array().default([]),
   authorId: varchar('author_id', { length: 255 }).notNull(),
   published: boolean('published').notNull().default(false),
-  courseType: varchar('course_type', { length: 50 }).default('standard'), // 'standard' or 'lesson'
   lessonTheme: varchar('lesson_theme', { length: 50 }).default('standard'),
-  targetLanguage: varchar('target_language', { length: 50 }).default('english'),
-  difficulty: varchar('difficulty', { length: 20 }).default('beginner'), // beginner, intermediate, advanced
   price: integer('price').notNull().default(0),
   estimatedTime: varchar('estimated_time', { length: 100 }).default('30 minutes'),
   thumbnail: text('thumbnail').default(''),
@@ -58,21 +55,12 @@ export const courses = pgTable('courses', {
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
 
-// Lessons table with comprehensible input support
+// Lessons table
 export const lessons = pgTable("lessons", {
   id: serial("id").primaryKey(),
   courseId: integer("course_id").notNull().references(() => courses.id),
   title: text("title").notNull(),
   content: json("content").notNull(),
-  // Comprehensible input specific fields
-  lessonText: text("lesson_text"), // Main text content for reading
-  audioUrl: text("audio_url"), // Text-to-speech or recorded audio
-  vocabulary: json("vocabulary").default([]), // [{word, translation, definition, audioUrl}]
-  comprehensionQuestions: json("comprehension_questions").default([]), // Quiz questions
-  targetWords: text("target_words").array().default([]), // Key vocabulary for this lesson
-  difficulty: varchar("difficulty", { length: 20 }).default("beginner"),
-  wordCount: integer("word_count").default(0),
-  estimatedReadingTime: integer("estimated_reading_time").default(5), // minutes
   order: integer("order").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
