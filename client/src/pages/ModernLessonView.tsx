@@ -109,9 +109,22 @@ export default function ModernLessonView() {
     enabled: !!lesson?.courseId,
   });
 
+  // Check if this is a language learning lesson and redirect
+  useEffect(() => {
+    if (lesson && lesson.content?.type === 'lesson' && lesson.content?.lessonText) {
+      setLocation(`/lessons/${lesson.id}`);
+      return;
+    }
+  }, [lesson, setLocation]);
+
   // Process lesson content into a unified structure
   const processedContent = React.useMemo(() => {
     if (!lesson?.content) return { sections: [], allBlocks: [] };
+    
+    // Prevent error for language learning lessons by returning empty structure
+    if (lesson.content?.type === 'lesson' && lesson.content?.lessonText) {
+      return { sections: [], allBlocks: [] };
+    }
 
     const allBlocks: ContentBlock[] = [];
     const sections: LessonSection[] = [];
