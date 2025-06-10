@@ -4,8 +4,7 @@ import { Express } from "express";
 import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
-import { simpleDbStorage } from "./db-storage-simple";
-import { User as SelectUser } from "@shared/schema-simple";
+import { fallbackStorage, User as SelectUser } from "./storage-fallback";
 import MemoryStore from "memorystore";
 
 declare global {
@@ -62,9 +61,9 @@ export async function setupAuth(app: Express) {
       try {
         console.log("Login attempt with email:", email);
         
-        // Try database first, but fallback to mock user if database is unavailable
+        // Use fallback storage for reliable authentication
         try {
-          const user = await simpleDbStorage.getUserByEmail(email);
+          const user = await fallbackStorage.getUserByEmail(email);
           
           // For development: create a default user if none exists
           if (!user) {
@@ -82,7 +81,7 @@ export async function setupAuth(app: Express) {
               updatedAt: new Date()
             };
             
-            const createdUser = await simpleDbStorage.createUser(mockUser);
+            const createdUser = await fallbackStorage.createUser(mockUser);
             return done(null, createdUser);
           }
           
@@ -108,7 +107,9 @@ export async function setupAuth(app: Express) {
             firstName: 'Demo',
             lastName: 'User',
             displayName: null,
-            role: email === 'cesarzoskar@gmail.com' ? 'dev' : 'user',
+            avatar: null,
+            bio: null,
+            isPublic: true,
             currency: 500,
             createdAt: new Date(),
             updatedAt: new Date()
