@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { useAuth } from '@/components/AuthProvider';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { apiRequest } from '@/lib/queryClient';
 import {
   Card,
   CardContent,
@@ -44,7 +45,9 @@ import {
   UserX,
   Save,
   Book,
-  Loader2
+  Loader2,
+  Upload,
+  Camera
 } from 'lucide-react';
 // import { User } from '@shared/schema-simple';
 
@@ -381,6 +384,43 @@ const Profile = () => {
                                 type="email"
                               />
                             </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="avatar"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Profile Picture</FormLabel>
+                            <FormControl>
+                              <div className="space-y-4">
+                                <div className="flex items-center space-x-4">
+                                  <Avatar className="h-20 w-20">
+                                    <AvatarImage 
+                                      src={field.value || user.avatar || "https://github.com/shadcn.png"} 
+                                      alt="Preview" 
+                                    />
+                                    <AvatarFallback>
+                                      <Camera className="h-8 w-8 text-muted-foreground" />
+                                    </AvatarFallback>
+                                  </Avatar>
+                                  <div className="flex-1">
+                                    <Input
+                                      placeholder="Enter image URL"
+                                      value={field.value || ''}
+                                      onChange={field.onChange}
+                                      disabled={!isEditing}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            </FormControl>
+                            <FormDescription>
+                              Enter a URL to your profile picture
+                            </FormDescription>
                             <FormMessage />
                           </FormItem>
                         )}

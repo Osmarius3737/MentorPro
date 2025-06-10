@@ -353,6 +353,10 @@ export async function registerSimpleRoutes(app: Express) {
       email: "cesarzoskar@gmail.com",
       firstName: "Demo",
       lastName: "User",
+      displayName: "Demo User",
+      avatar: "https://github.com/shadcn.png",
+      bio: "Demo user for testing the application",
+      isPublic: true,
       profileImageUrl: "https://github.com/shadcn.png",
       currency: 1000,
       createdAt: new Date(),
@@ -368,6 +372,10 @@ export async function registerSimpleRoutes(app: Express) {
       email: "cesarzoskar@gmail.com",
       firstName: "Demo",
       lastName: "User",
+      displayName: "Demo User",
+      avatar: "https://github.com/shadcn.png",
+      bio: "Demo user for testing the application",
+      isPublic: true,
       profileImageUrl: "https://github.com/shadcn.png",
       currency: 1000,
       createdAt: new Date(),
@@ -384,6 +392,10 @@ export async function registerSimpleRoutes(app: Express) {
         email: "cesarzoskar@gmail.com",
         firstName: "Demo",
         lastName: "User",
+        displayName: "Demo User",
+        avatar: "https://github.com/shadcn.png",
+        bio: "Demo user for testing the application",
+        isPublic: true,
         profileImageUrl: "https://github.com/shadcn.png",
         currency: 1000,
         createdAt: new Date(),
@@ -392,6 +404,43 @@ export async function registerSimpleRoutes(app: Express) {
       res.json(demoUser);
     } else {
       res.status(404).json({ message: "User not found" });
+    }
+  });
+
+  apiRouter.put("/users/:id", async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const updateData = req.body;
+      
+      if (id === "123456") {
+        // For demo purposes, return updated user data
+        const updatedUser = {
+          id: "123456",
+          email: "cesarzoskar@gmail.com",
+          firstName: updateData.firstName || "Demo",
+          lastName: updateData.lastName || "User",
+          displayName: updateData.displayName || "Demo User",
+          avatar: updateData.avatar || "https://github.com/shadcn.png",
+          bio: updateData.bio || "Demo user for testing the application",
+          isPublic: updateData.isPublic !== undefined ? updateData.isPublic : true,
+          profileImageUrl: updateData.avatar || "https://github.com/shadcn.png",
+          currency: 1000,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        };
+        res.json(updatedUser);
+      } else {
+        // For real users, use the database
+        const updatedUser = await simpleDbStorage.updateUser(id, updateData);
+        if (!updatedUser) {
+          return res.status(404).json({ message: "User not found" });
+        }
+        const { password, ...userWithoutPassword } = updatedUser;
+        res.json(userWithoutPassword);
+      }
+    } catch (error) {
+      console.error('Error updating user:', error);
+      res.status(500).json({ message: "Error updating user profile" });
     }
   });
 
