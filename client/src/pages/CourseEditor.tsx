@@ -272,9 +272,13 @@ const CourseEditor = () => {
       case 'pixel-rpg':
         return (
           <PixelRPGCourseEditor
-            course={currentCourse}
+            course={{
+              ...currentCourse,
+              estimatedTime: currentCourse.estimatedTime || '30 minutes',
+              thumbnail: currentCourse.thumbnail || ''
+            } as Course}
             lessons={currentLessons || []}
-            categories={categories || []}
+            categories={[]}
             onSave={handleSave}
             onCancel={handleCancel}
             onEditLesson={handleEditLesson}
@@ -286,9 +290,13 @@ const CourseEditor = () => {
       case 'galaxy':
         return (
           <SimpleGalaxyCourseEditor
-            course={currentCourse}
+            course={{
+              ...currentCourse,
+              estimatedTime: currentCourse.estimatedTime || '30 minutes',
+              thumbnail: currentCourse.thumbnail || ''
+            } as Course}
             lessons={currentLessons || []}
-            categories={categories || []}
+            categories={[]}
             onSave={handleSave}
             onCancel={handleCancel}
             onEditLesson={handleEditLesson}
@@ -300,9 +308,13 @@ const CourseEditor = () => {
       case 'dna':
         return (
           <SimpleDNACourseEditor
-            course={currentCourse}
+            course={{
+              ...currentCourse,
+              estimatedTime: currentCourse.estimatedTime || '30 minutes',
+              thumbnail: currentCourse.thumbnail || ''
+            } as Course}
             lessons={currentLessons || []}
-            categories={categories || []}
+            categories={[]}
             onSave={handleSave}
             onCancel={handleCancel}
             onEditLesson={handleEditLesson}
