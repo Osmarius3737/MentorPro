@@ -33,6 +33,7 @@ import LessonEditor from "@/pages/NewLessonEditor";
 import CreateCourse from "@/pages/CreateCourse";
 import CreateLesson from "@/pages/CreateLesson";
 import CreateLessonCourse from "@/pages/CreateLessonCourse";
+import LessonView from "@/pages/LessonView";
 import Dashboard from "@/pages/ImprovedDashboard";
 import MyCourses from "@/pages/MyCourses";
 import MentorStore from "@/pages/MentorStore";
@@ -100,6 +101,9 @@ function App() {
                     <CreateLessonCourse />
                   </ProtectedRoute>
                 )}
+              </Route>
+              <Route path="/lessons/:lessonId">
+                {({ lessonId }) => <LessonView />}
               </Route>
               <Route path="/courses/:id/edit">
                 {({ id }) => (
