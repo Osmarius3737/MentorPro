@@ -234,11 +234,279 @@ export class SimpleDbStorage {
   async deleteEnrollment(userId: string, courseId: number): Promise<boolean> {
     try {
       const result = await db.delete(enrollments)
-        .where(eq(enrollments.userId, userId) && eq(enrollments.courseId, courseId));
+        .where(and(eq(enrollments.userId, userId), eq(enrollments.courseId, courseId)));
       return true;
     } catch (error) {
       console.error('Error deleting enrollment:', error);
       return false;
+    }
+  }
+
+  // Achievement methods
+  async getAllAchievements(): Promise<Achievement[]> {
+    try {
+      return await db.select().from(achievements).where(eq(achievements.isActive, true));
+    } catch (error) {
+      console.error('Error getting achievements:', error);
+      return [];
+    }
+  }
+
+  async getUserAchievements(userId: string): Promise<UserAchievement[]> {
+    try {
+      return await db.select().from(userAchievements).where(eq(userAchievements.userId, userId));
+    } catch (error) {
+      console.error('Error getting user achievements:', error);
+      return [];
+    }
+  }
+
+  async unlockAchievement(userId: string, achievementId: number): Promise<UserAchievement | null> {
+    try {
+      // Check if already unlocked
+      const existing = await db.select().from(userAchievements)
+        .where(and(eq(userAchievements.userId, userId), eq(userAchievements.achievementId, achievementId)))
+        .limit(1);
+      
+      if (existing.length > 0) {
+        return null; // Already unlocked
+      }
+
+      const result = await db.insert(userAchievements).values({
+        userId,
+        achievementId,
+        unlockedAt: new Date(),
+        progress: {}
+      }).returning();
+
+      // Award points to user stats
+      const achievement = await db.select().from(achievements).where(eq(achievements.id, achievementId)).limit(1);
+      if (achievement.length > 0) {
+        await this.updateUserStats(userId, { achievementPoints: achievement[0].points });
+      }
+
+      return result[0];
+    } catch (error) {
+      console.error('Error unlocking achievement:', error);
+      return null;
+    }
+  }
+
+  async getUserStats(userId: string): Promise<UserStats | null> {
+    try {
+      const result = await db.select().from(userStats).where(eq(userStats.userId, userId)).limit(1);
+      if (result.length === 0) {
+        // Create initial stats
+        const newStats = await db.insert(userStats).values({
+          userId,
+          coursesCompleted: 0,
+          lessonsCompleted: 0,
+          currentStreak: 0,
+          longestStreak: 0,
+          totalStudyTime: 0,
+          achievementPoints: 0,
+          level: 1,
+          experience: 0,
+          lastActivityDate: new Date()
+        }).returning();
+        return newStats[0];
+      }
+      return result[0];
+    } catch (error) {
+      console.error('Error getting user stats:', error);
+      return null;
+    }
+  }
+
+  async updateUserStats(userId: string, updates: Partial<UserStats>): Promise<UserStats | null> {
+    try {
+      // Ensure user stats exist
+      await this.getUserStats(userId);
+      
+      const result = await db.update(userStats)
+        .set({
+          ...updates,
+          updatedAt: new Date()
+        })
+        .where(eq(userStats.userId, userId))
+        .returning();
+      
+      return result[0] || null;
+    } catch (error) {
+      console.error('Error updating user stats:', error);
+      return null;
+    }
+  }
+
+  async checkAndUnlockAchievements(userId: string, action: string, data?: any): Promise<UserAchievement[]> {
+    try {
+      const allAchievements = await this.getAllAchievements();
+      const userAchievements = await this.getUserAchievements(userId);
+      const userStats = await this.getUserStats(userId);
+      const unlockedIds = userAchievements.map(ua => ua.achievementId);
+      const newUnlocks: UserAchievement[] = [];
+
+      for (const achievement of allAchievements) {
+        if (unlockedIds.includes(achievement.id)) continue;
+
+        const requirement = achievement.requirement as any;
+        let shouldUnlock = false;
+
+        switch (achievement.type) {
+          case 'lesson_completion':
+            if (action === 'complete_lesson' && userStats && userStats.lessonsCompleted >= requirement.count) {
+              shouldUnlock = true;
+            }
+            break;
+          case 'course_completion':
+            if (action === 'complete_course' && userStats && userStats.coursesCompleted >= requirement.count) {
+              shouldUnlock = true;
+            }
+            break;
+          case 'streak':
+            if (action === 'daily_activity' && userStats && userStats.currentStreak >= requirement.count) {
+              shouldUnlock = true;
+            }
+            break;
+          case 'study_time':
+            if (userStats && userStats.totalStudyTime >= requirement.count) {
+              shouldUnlock = true;
+            }
+            break;
+          case 'course_creation':
+            if (action === 'create_course' && requirement.count === 1) {
+              shouldUnlock = true;
+            }
+            break;
+        }
+
+        if (shouldUnlock) {
+          const unlock = await this.unlockAchievement(userId, achievement.id);
+          if (unlock) {
+            newUnlocks.push(unlock);
+          }
+        }
+      }
+
+      return newUnlocks;
+    } catch (error) {
+      console.error('Error checking achievements:', error);
+      return [];
+    }
+  }
+
+  async initializeAchievementSystem(): Promise<void> {
+    try {
+      // Create tables if they don't exist
+      await db.execute(sql`
+        CREATE TABLE IF NOT EXISTS achievements (
+          id SERIAL PRIMARY KEY,
+          name VARCHAR(100) NOT NULL,
+          description TEXT NOT NULL,
+          icon VARCHAR(50) NOT NULL,
+          category VARCHAR(50) NOT NULL,
+          type VARCHAR(50) NOT NULL,
+          requirement JSONB NOT NULL,
+          points INTEGER NOT NULL DEFAULT 10,
+          rarity VARCHAR(20) NOT NULL DEFAULT 'common',
+          is_active BOOLEAN NOT NULL DEFAULT true,
+          created_at TIMESTAMP NOT NULL DEFAULT NOW()
+        );
+      `);
+
+      await db.execute(sql`
+        CREATE TABLE IF NOT EXISTS user_achievements (
+          id SERIAL PRIMARY KEY,
+          user_id VARCHAR(255) NOT NULL,
+          achievement_id INTEGER NOT NULL,
+          unlocked_at TIMESTAMP NOT NULL DEFAULT NOW(),
+          progress JSONB DEFAULT '{}'
+        );
+      `);
+
+      await db.execute(sql`
+        CREATE TABLE IF NOT EXISTS user_stats (
+          id SERIAL PRIMARY KEY,
+          user_id VARCHAR(255) NOT NULL UNIQUE,
+          courses_completed INTEGER NOT NULL DEFAULT 0,
+          lessons_completed INTEGER NOT NULL DEFAULT 0,
+          current_streak INTEGER NOT NULL DEFAULT 0,
+          longest_streak INTEGER NOT NULL DEFAULT 0,
+          total_study_time INTEGER NOT NULL DEFAULT 0,
+          achievement_points INTEGER NOT NULL DEFAULT 0,
+          level INTEGER NOT NULL DEFAULT 1,
+          experience INTEGER NOT NULL DEFAULT 0,
+          last_activity_date TIMESTAMP,
+          created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+        );
+      `);
+
+      // Insert default achievements
+      const defaultAchievements = [
+        {
+          name: 'First Steps',
+          description: 'Complete your first lesson',
+          icon: 'BookOpen',
+          category: 'learning',
+          type: 'lesson_completion',
+          requirement: { count: 1, action: 'complete_lesson' },
+          points: 10,
+          rarity: 'common'
+        },
+        {
+          name: 'Course Pioneer',
+          description: 'Complete your first course',
+          icon: 'Trophy',
+          category: 'learning',
+          type: 'course_completion',
+          requirement: { count: 1, action: 'complete_course' },
+          points: 50,
+          rarity: 'rare'
+        },
+        {
+          name: 'Dedicated Learner',
+          description: 'Complete 5 courses',
+          icon: 'Award',
+          category: 'learning',
+          type: 'course_completion',
+          requirement: { count: 5, action: 'complete_course' },
+          points: 100,
+          rarity: 'epic'
+        },
+        {
+          name: 'Week Warrior',
+          description: 'Maintain a 7-day learning streak',
+          icon: 'Flame',
+          category: 'progress',
+          type: 'streak',
+          requirement: { count: 7, action: 'daily_activity' },
+          points: 75,
+          rarity: 'rare'
+        },
+        {
+          name: 'Social Butterfly',
+          description: 'Create your first course',
+          icon: 'Users',
+          category: 'social',
+          type: 'course_creation',
+          requirement: { count: 1, action: 'create_course' },
+          points: 100,
+          rarity: 'rare'
+        }
+      ];
+
+      for (const achievement of defaultAchievements) {
+        await db.execute(sql`
+          INSERT INTO achievements (name, description, icon, category, type, requirement, points, rarity)
+          VALUES (${achievement.name}, ${achievement.description}, ${achievement.icon}, ${achievement.category}, ${achievement.type}, ${JSON.stringify(achievement.requirement)}, ${achievement.points}, ${achievement.rarity})
+          ON CONFLICT DO NOTHING
+        `);
+      }
+
+      console.log('✅ Achievement system initialized successfully');
+    } catch (error) {
+      console.error('Error initializing achievement system:', error);
     }
   }
 }
