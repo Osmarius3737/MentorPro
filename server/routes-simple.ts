@@ -1331,16 +1331,22 @@ ${prompt ? `Additional requirements: ${prompt}` : ''}
 
 Focus on practical vocabulary and real-world scenarios. Make the text engaging and appropriate for language learners at the ${difficulty} level.`;
 
-      const completion = await openai.chat.completions.create({
-        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt }
-        ],
-        response_format: { type: "json_object" },
-        temperature: 0.7,
-        max_tokens: 2000
-      });
+      // Set timeout for OpenAI request
+      const completion = await Promise.race([
+        openai.chat.completions.create({
+          model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt }
+          ],
+          response_format: { type: "json_object" },
+          temperature: 0.7,
+          max_tokens: 2000
+        }),
+        new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('AI generation timeout')), 30000)
+        )
+      ]);
 
       const generatedLesson = JSON.parse(completion.choices[0].message.content);
 
@@ -1357,10 +1363,41 @@ Focus on practical vocabulary and real-world scenarios. Make the text engaging a
       res.json(generatedLesson);
     } catch (error: any) {
       console.error('Error generating language lesson:', error);
-      res.status(500).json({ 
-        message: "Failed to generate language lesson",
-        error: error.message 
-      });
+      
+      // Provide fallback lesson template if AI generation fails
+      if (error.message === 'AI generation timeout') {
+        const fallbackLesson = {
+          title: `${topic} - ${language} Lesson`,
+          text: `This is a template lesson about ${topic}. Please customize the content for your students.`,
+          vocabulary: [
+            {
+              word: "example",
+              translation: "ejemplo",
+              definition: "A sample word to demonstrate vocabulary structure"
+            }
+          ],
+          targetWords: ["example"],
+          comprehensionQuestions: [
+            {
+              question: `What is this lesson about?`,
+              options: [`${topic}`, "Something else", "Unknown", "Not specified"],
+              correctAnswer: 0
+            }
+          ],
+          wordCount: 15,
+          estimatedReadingTime: 5,
+          difficulty: difficulty,
+          isTemplate: true
+        };
+        
+        res.json(fallbackLesson);
+      } else {
+        res.status(500).json({ 
+          message: "Failed to generate language lesson",
+          error: error.message,
+          suggestion: "Try creating a lesson manually using the lesson editor"
+        });
+      }
     }
   });
 
