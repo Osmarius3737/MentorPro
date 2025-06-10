@@ -415,32 +415,30 @@ export default function HashtagExplore() {
             ) : (
               <div className={`grid gap-6 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1'}`}>
                 {filteredCourses.map((course: Course) => (
-                  <Card key={course.id} className="hover:shadow-md transition-shadow duration-200 cursor-pointer h-full flex flex-col">
-                    <CardHeader className="pb-3 flex-shrink-0">
-                      <div className="flex justify-between items-start gap-3">
+                  <Card key={course.id} className="hover:shadow-md transition-shadow duration-200 cursor-pointer min-h-[320px] flex flex-col">
+                    <CardHeader className="pb-4 flex-shrink-0">
+                      <div className="flex justify-between items-start gap-3 mb-3">
                         <div className="flex-1">
-                          <CardTitle className="text-lg font-semibold text-gray-900 line-clamp-2 mb-2">
+                          <CardTitle className="text-xl font-semibold text-gray-900 line-clamp-2 mb-3">
                             {course.title}
                           </CardTitle>
-                          <CardDescription className="text-gray-600 line-clamp-3 text-sm">
+                          <CardDescription className="text-gray-600 line-clamp-3 text-sm leading-relaxed">
                             {course.description}
                           </CardDescription>
                         </div>
                         {course.price > 0 ? (
-                          <Badge variant="outline" className="text-green-600 border-green-200">
+                          <Badge variant="outline" className="text-green-600 border-green-200 text-sm px-2 py-1">
                             ${course.price}
                           </Badge>
                         ) : (
-                          <Badge className="bg-blue-100 text-blue-800">
+                          <Badge className="bg-blue-100 text-blue-800 text-sm px-2 py-1">
                             FREE
                           </Badge>
                         )}
                       </div>
-                    </CardHeader>
 
-                    <CardContent className="flex flex-col flex-1 p-4">
-                      {/* Hashtags */}
-                      <div className="flex flex-wrap gap-1 mb-4">
+                      {/* Hashtags moved to header */}
+                      <div className="flex flex-wrap gap-1.5">
                         {course.hashtags.slice(0, 3).map((hashtag: string) => (
                           <Badge 
                             key={hashtag} 
@@ -460,25 +458,29 @@ export default function HashtagExplore() {
                           </Badge>
                         )}
                       </div>
+                    </CardHeader>
 
-                      {/* Spacer to push stats to bottom */}
+                    <CardContent className="flex flex-col flex-1 px-6 pb-6">
+                      {/* Spacer to center the button */}
                       <div className="flex-1"></div>
 
-                      {/* Course Stats */}
-                      <div className="flex items-center justify-between pt-3 border-t border-gray-100 mt-auto">
-                        <div className="flex items-center gap-4 text-sm text-gray-500">
-                          <div className="flex items-center gap-1">
-                            <Clock className="h-4 w-4" />
-                            <span>{course.estimatedTime}</span>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <Users className="h-4 w-4" />
-                            <span>0 enrolled</span>
-                          </div>
-                        </div>
-                        <Button size="sm" variant="outline" className="px-4 py-2 text-sm whitespace-nowrap min-w-[100px]">
+                      {/* Centered View Course Button */}
+                      <div className="text-center mb-4">
+                        <Button variant="outline" className="px-6 py-2.5 text-sm font-medium min-w-[120px]">
                           View Course
                         </Button>
+                      </div>
+
+                      {/* Course Stats at bottom */}
+                      <div className="flex items-center justify-center gap-6 text-sm text-gray-500 pt-3 border-t border-gray-100">
+                        <div className="flex items-center gap-1">
+                          <Clock className="h-4 w-4" />
+                          <span>{course.estimatedTime}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Users className="h-4 w-4" />
+                          <span>0 enrolled</span>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
