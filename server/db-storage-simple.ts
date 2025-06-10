@@ -35,6 +35,20 @@ export class SimpleDbStorage {
     }
   }
 
+  async updateUser(id: string, userData: Partial<User>): Promise<User | undefined> {
+    try {
+      const result = await db
+        .update(users)
+        .set({ ...userData, updatedAt: new Date() })
+        .where(eq(users.id, id))
+        .returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error updating user:', error);
+      throw new Error('Failed to update user');
+    }
+  }
+
   // Category methods
   async getAllCategories(): Promise<Category[]> {
     try {
