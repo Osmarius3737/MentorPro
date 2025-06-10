@@ -34,51 +34,59 @@
   }
 }
 
-/* Modern CSS Variables for Light Theme */
+/* Tiger-inspired color scheme for Mentor */
 :root {
-  --background: 220 33% 98%; /* Slightly blue-tinted white */
-  --foreground: 225 25% 20%; /* Softer dark blue-gray */
-  --muted: 225 25% 95%;
-  --muted-foreground: 225 15% 50%;
-  --popover: 220 33% 98%;
-  --popover-foreground: 225 25% 20%;
+  --background: 40 20% 98%; /* Warm off-white */
+  --foreground: 20 15% 18%; /* Deep brown text */
+  --muted: 40 15% 95%; /* Light warm gray */
+  --muted-foreground: 30 10% 50%; /* Medium warm gray */
+  --popover: 40 20% 98%;
+  --popover-foreground: 20 15% 18%;
   --card: 0 0% 100%;
-  --card-foreground: 225 25% 20%;
-  --border: 220 13% 91%;
-  --input: 220 13% 91%;
-  --primary: 250 95% 65%; /* Vibrant purple - young and fresh */
+  --card-foreground: 20 15% 18%;
+  --border: 35 15% 88%; /* Warm light border */
+  --input: 35 15% 88%;
+  --primary: 35 100% 48%; /* Tiger orange #F4A300 */
   --primary-foreground: 0 0% 100%;
-  --secondary: 252 100% 94%; /* Light purple */
-  --secondary-foreground: 250 95% 40%;
-  --accent: 190 95% 50%; /* Bright teal accent */
+  --secondary: 45 80% 75%; /* Honey yellow #FFC65C */
+  --secondary-foreground: 20 15% 18%;
+  --accent: 150 25% 62%; /* Soft green #5B9F8E */
   --accent-foreground: 0 0% 100%;
-  --destructive: 0 84% 60%;
+  --destructive: 0 65% 60%; /* Warm red #D96C60 */
   --destructive-foreground: 0 0% 100%;
-  --ring: 250 95% 65%;
+  --success: 140 35% 70%; /* Mint green #A8D5BA */
+  --success-foreground: 20 15% 18%;
+  --warning: 45 100% 65%; /* Light orange #FFE1A8 */
+  --warning-foreground: 20 15% 18%;
+  --ring: 35 100% 48%; /* Tiger orange ring */
   --radius: 0.75rem; /* Slightly more rounded corners */
 }
 
-/* Dark Theme Variables */
+/* Dark Theme Variables - Tiger Night Mode */
 .dark {
-  --background: 225 25% 8%; /* Darker blue-gray */
-  --foreground: 225 15% 95%; /* Softer white */
-  --muted: 225 25% 15%;
-  --muted-foreground: 225 15% 65%;
-  --popover: 225 25% 10%;
-  --popover-foreground: 225 15% 95%;
-  --card: 225 25% 10%;
-  --card-foreground: 225 15% 95%;
-  --border: 225 15% 18%;
-  --input: 225 15% 18%;
-  --primary: 250 95% 65%; /* Keep the vibrant purple */
+  --background: 20 15% 8%; /* Dark warm brown */
+  --foreground: 40 20% 95%; /* Warm white */
+  --muted: 20 15% 15%; /* Dark warm muted */
+  --muted-foreground: 30 10% 65%; /* Medium warm gray */
+  --popover: 20 15% 10%;
+  --popover-foreground: 40 20% 95%;
+  --card: 20 15% 10%;
+  --card-foreground: 40 20% 95%;
+  --border: 30 10% 18%; /* Warm dark border */
+  --input: 30 10% 18%;
+  --primary: 35 100% 55%; /* Brighter tiger orange for dark mode */
   --primary-foreground: 0 0% 100%;
-  --secondary: 225 25% 15%;
-  --secondary-foreground: 250 95% 75%;
-  --accent: 190 95% 50%; /* Keep the teal accent */
+  --secondary: 45 60% 25%; /* Dark honey */
+  --secondary-foreground: 45 80% 85%;
+  --accent: 150 25% 45%; /* Darker soft green */
   --accent-foreground: 0 0% 100%;
-  --destructive: 0 84% 60%;
+  --destructive: 0 65% 65%; /* Brighter warm red for dark */
   --destructive-foreground: 0 0% 100%;
-  --ring: 250 95% 65%;
+  --success: 140 35% 55%; /* Darker mint */
+  --success-foreground: 0 0% 100%;
+  --warning: 45 90% 50%; /* Darker orange warning */
+  --warning-foreground: 0 0% 100%;
+  --ring: 35 100% 55%;
   --radius: 0.75rem; /* Matching light mode radius */
 }
 
