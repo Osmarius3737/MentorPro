@@ -159,6 +159,7 @@ export async function registerSimpleRoutes(app: Express) {
         title: `${originalCourse.title} (Copy)`,
         description: originalCourse.description,
         authorId: originalCourse.authorId,
+        categoryId: originalCourse.categoryId || 1,
         hashtags: originalCourse.hashtags || [],
         published: false, // Always create as draft
         lessonTheme: originalCourse.lessonTheme
@@ -210,12 +211,16 @@ export async function registerSimpleRoutes(app: Express) {
       
       const { lessons, ...courseData } = req.body;
       
+      // Get the authenticated user ID
+      const currentUserId = req.user?.id || courseData.authorId || '123456';
+      
       // Validate the request body
       const validatedData = insertCourseSchema.parse({
         title: courseData.title,
         description: courseData.description,
+        categoryId: courseData.categoryId || 1, // Default category
         hashtags: courseData.hashtags || [],
-        authorId: courseData.authorId || 'demo-user-1', // Default author for testing
+        authorId: currentUserId,
         published: Boolean(courseData.published),
         lessonTheme: courseData.lessonTheme || 'standard'
       });
