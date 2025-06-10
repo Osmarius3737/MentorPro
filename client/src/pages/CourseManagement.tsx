@@ -92,9 +92,11 @@ const CourseManagement = () => {
   const { 
     categories, 
     featuredCourses, 
+    authoredCourses,
     coursesByCategory,
     fetchCategories, 
     fetchFeaturedCourses,
+    fetchAuthoredCourses,
     fetchCoursesByCategory: fetchCoursesByCategoryFn,
     isLoading,
     error
@@ -110,6 +112,25 @@ const CourseManagement = () => {
     fetchCategories();
     fetchFeaturedCourses();
   }, [fetchCategories, fetchFeaturedCourses]);
+
+  // Fetch authored courses when user is available
+  useEffect(() => {
+    // Import useAuth hook
+    const getUser = async () => {
+      try {
+        const response = await fetch('/api/user');
+        if (response.ok) {
+          const user = await response.json();
+          if (user?.id) {
+            fetchAuthoredCourses(user.id);
+          }
+        }
+      } catch (error) {
+        console.log('User not authenticated');
+      }
+    };
+    getUser();
+  }, [fetchAuthoredCourses]);
 
   const fetchCourseStatistics = async () => {
     try {
@@ -267,7 +288,7 @@ const CourseManagement = () => {
     }
   };
 
-  const filteredCourses = featuredCourses.filter(course => {
+  const filteredCourses = authoredCourses.filter(course => {
     const matchesSearch = course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          course.description.toLowerCase().includes(searchQuery.toLowerCase());
     

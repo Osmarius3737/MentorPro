@@ -5,6 +5,7 @@ import { apiRequest } from '@/lib/queryClient';
 interface CourseState {
   categories: Category[];
   featuredCourses: Course[];
+  authoredCourses: Course[];
   coursesByCategory: Record<number, Course[]>;
   currentCourse: CourseWithDetails | null;
   currentLessons: Lesson[];
@@ -13,6 +14,7 @@ interface CourseState {
   
   fetchCategories: () => Promise<void>;
   fetchFeaturedCourses: () => Promise<void>;
+  fetchAuthoredCourses: (userId: string) => Promise<void>;
   fetchCoursesByCategory: (categoryId: number) => Promise<void>;
   fetchCourseWithDetails: (courseId: number) => Promise<void>;
   fetchLessonsForCourse: (courseId: number) => Promise<void>;
@@ -23,6 +25,7 @@ interface CourseState {
 const useCourseStore = create<CourseState>((set, get) => ({
   categories: [],
   featuredCourses: [],
+  authoredCourses: [],
   coursesByCategory: {},
   currentCourse: null,
   currentLessons: [],
@@ -58,6 +61,23 @@ const useCourseStore = create<CourseState>((set, get) => ({
     } catch (error) {
       set({ 
         error: error instanceof Error ? error.message : 'Failed to fetch featured courses', 
+        isLoading: false
+      });
+    }
+  },
+
+  fetchAuthoredCourses: async (userId: string) => {
+    set({ isLoading: true, error: null });
+    try {
+      const response = await fetch(`/api/courses/author/${userId}`);
+      if (!response.ok) throw new Error('Failed to fetch authored courses');
+      
+      const authoredCourses = await response.json();
+      console.log(`Fetched ${authoredCourses.length} authored courses for user ${userId}`);
+      set({ authoredCourses, isLoading: false });
+    } catch (error) {
+      set({ 
+        error: error instanceof Error ? error.message : 'Failed to fetch authored courses', 
         isLoading: false
       });
     }
