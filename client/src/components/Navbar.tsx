@@ -69,7 +69,6 @@ const Navbar = () => {
     { label: 'Dashboard', path: '/dashboard', icon: <Book className="w-4 h-4 mr-2" /> },
     { label: 'Manage Courses', path: '/courses/manage', icon: <Settings className="w-4 h-4 mr-2" /> },
     { label: 'Create Course', path: '/create-course', icon: <PlusCircle className="w-4 h-4 mr-2" /> },
-    { label: 'Achievements', path: '/achievements', icon: <Trophy className="w-4 h-4 mr-2" /> },
     { label: 'Games', path: '/games', icon: <Gamepad className="w-4 h-4 mr-2" /> },
   ];
 
@@ -274,16 +273,6 @@ const Navbar = () => {
               </div>
               <div className="mt-3 space-y-1 px-2">
                 <Link
-                  href="/profile"
-                  className="block px-4 py-2.5 rounded-md text-base font-medium text-foreground/70 hover:bg-background hover:text-foreground transition-all duration-200"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  <div className="flex items-center">
-                    <User className="w-4 h-4 mr-2 text-primary" />
-                    Profile
-                  </div>
-                </Link>
-                <Link
                   href="/store"
                   className="block px-4 py-2.5 rounded-md text-base font-medium text-foreground/70 hover:bg-background hover:text-foreground transition-all duration-200"
                   onClick={() => setIsMenuOpen(false)}
@@ -291,6 +280,26 @@ const Navbar = () => {
                   <div className="flex items-center">
                     <ShoppingCart className="w-4 h-4 mr-2 text-primary" />
                     Store
+                  </div>
+                </Link>
+                <Link
+                  href="/achievements"
+                  className="block px-4 py-2.5 rounded-md text-base font-medium text-foreground/70 hover:bg-background hover:text-foreground transition-all duration-200"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <div className="flex items-center">
+                    <Trophy className="w-4 h-4 mr-2 text-primary" />
+                    Achievements
+                  </div>
+                </Link>
+                <Link
+                  href="/profile"
+                  className="block px-4 py-2.5 rounded-md text-base font-medium text-foreground/70 hover:bg-background hover:text-foreground transition-all duration-200"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <div className="flex items-center">
+                    <User className="w-4 h-4 mr-2 text-primary" />
+                    Profile
                   </div>
                 </Link>
                 <button
