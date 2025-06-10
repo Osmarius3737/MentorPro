@@ -204,16 +204,14 @@ export default function HashtagExplore() {
                         key={hashtag}
                         variant={selectedHashtags.includes(hashtag) ? "default" : "secondary"}
                         className={cn(
-                          "cursor-pointer transition-all duration-200 hover:scale-110 hover:shadow-lg",
+                          "cursor-pointer transition-all duration-200 hover:scale-105 hover:shadow-md",
                           selectedHashtags.includes(hashtag) 
                             ? "bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-md" 
-                            : "bg-gray-100 hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 border-gray-200",
-                          index < 3 && "animate-pulse"
+                            : "bg-gray-100 hover:bg-blue-50 border-gray-200"
                         )}
                         onClick={() => toggleHashtag(hashtag)}
                       >
                         #{hashtag}
-                        {index < 3 && <Sparkles className="ml-1 h-3 w-3" />}
                       </Badge>
                     ))}
                   </div>
@@ -417,109 +415,71 @@ export default function HashtagExplore() {
                 </CardContent>
               </Card>
             ) : (
-              <div className={`grid gap-8 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1'}`}>
+              <div className={`grid gap-6 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1'}`}>
                 {filteredCourses.map((course: Course) => (
-                  <Card key={course.id} className="group relative bg-white/80 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all duration-500 cursor-pointer overflow-hidden hover:-translate-y-2">
-                    {/* Course Theme Indicator */}
-                    <div className={cn(
-                      "absolute top-0 left-0 w-full h-2 bg-gradient-to-r",
-                      course.lessonTheme === 'pixel-rpg' && "from-green-400 to-emerald-600",
-                      course.lessonTheme === 'galaxy' && "from-purple-400 to-indigo-600", 
-                      course.lessonTheme === 'dna' && "from-blue-400 to-cyan-600",
-                      course.lessonTheme === 'standard' && "from-gray-400 to-slate-600"
-                    )}></div>
-
-                    <CardHeader className="pb-4">
-                      <div className="flex justify-between items-start gap-4">
-                        <div className="flex-1 space-y-3">
-                          <div className="flex items-center gap-2">
-                            <BookOpen className="h-5 w-5 text-blue-600" />
-                            <CardTitle className="group-hover:bg-gradient-to-r group-hover:from-blue-600 group-hover:to-purple-600 group-hover:bg-clip-text group-hover:text-transparent transition-all duration-300 line-clamp-2 text-lg font-bold">
-                              {course.title}
-                            </CardTitle>
-                          </div>
-                          <CardDescription className="text-gray-600 line-clamp-3 leading-relaxed">
+                  <Card key={course.id} className="hover:shadow-md transition-shadow duration-200 cursor-pointer">
+                    <CardHeader className="pb-3">
+                      <div className="flex justify-between items-start gap-3">
+                        <div className="flex-1">
+                          <CardTitle className="text-lg font-semibold text-gray-900 line-clamp-2 mb-2">
+                            {course.title}
+                          </CardTitle>
+                          <CardDescription className="text-gray-600 line-clamp-2 text-sm">
                             {course.description}
                           </CardDescription>
                         </div>
                         {course.price > 0 ? (
-                          <Badge className="bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg">
+                          <Badge variant="outline" className="text-green-600 border-green-200">
                             ${course.price}
                           </Badge>
                         ) : (
-                          <Badge className="bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg">
+                          <Badge className="bg-blue-100 text-blue-800">
                             FREE
                           </Badge>
                         )}
                       </div>
                     </CardHeader>
 
-                    <CardContent className="space-y-6">
-                      {/* Enhanced Hashtags */}
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <Tag className="h-4 w-4 text-gray-500" />
-                          <span className="text-sm font-medium text-gray-700">Topics</span>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          {course.hashtags.slice(0, 3).map((hashtag: string) => (
-                            <Badge 
-                              key={hashtag} 
-                              variant="outline" 
-                              className="text-xs cursor-pointer hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 hover:border-blue-300 transition-all duration-200 hover:scale-105"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                toggleHashtag(hashtag);
-                              }}
-                            >
-                              #{hashtag}
-                            </Badge>
-                          ))}
-                          {course.hashtags.length > 3 && (
-                            <Badge variant="outline" className="text-xs bg-gray-50">
-                              +{course.hashtags.length - 3} more
-                            </Badge>
-                          )}
-                        </div>
+                    <CardContent className="space-y-4">
+                      {/* Hashtags */}
+                      <div className="flex flex-wrap gap-1">
+                        {course.hashtags.slice(0, 3).map((hashtag: string) => (
+                          <Badge 
+                            key={hashtag} 
+                            variant="secondary" 
+                            className="text-xs bg-gray-100 text-gray-700 hover:bg-gray-200 cursor-pointer"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleHashtag(hashtag);
+                            }}
+                          >
+                            #{hashtag}
+                          </Badge>
+                        ))}
+                        {course.hashtags.length > 3 && (
+                          <Badge variant="outline" className="text-xs text-gray-500">
+                            +{course.hashtags.length - 3} more
+                          </Badge>
+                        )}
                       </div>
 
-                      {/* Enhanced Course Stats */}
-                      <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-                        <div className="flex items-center gap-6">
-                          <div className="flex items-center gap-2">
-                            <div className="p-1 bg-blue-100 rounded-full">
-                              <Clock className="h-3 w-3 text-blue-600" />
-                            </div>
-                            <span className="text-sm text-gray-600 font-medium">{course.estimatedTime}</span>
+                      {/* Course Stats */}
+                      <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+                        <div className="flex items-center gap-4 text-sm text-gray-500">
+                          <div className="flex items-center gap-1">
+                            <Clock className="h-4 w-4" />
+                            <span>{course.estimatedTime}</span>
                           </div>
-                          <div className="flex items-center gap-2">
-                            <div className="p-1 bg-green-100 rounded-full">
-                              <Users className="h-3 w-3 text-green-600" />
-                            </div>
-                            <span className="text-sm text-gray-600 font-medium">{course.enrollmentCount}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <div className="p-1 bg-yellow-100 rounded-full">
-                              <Star className="h-3 w-3 text-yellow-600 fill-current" />
-                            </div>
-                            <span className="text-sm text-gray-600 font-medium">{course.rating}</span>
+                          <div className="flex items-center gap-1">
+                            <Users className="h-4 w-4" />
+                            <span>0 enrolled</span>
                           </div>
                         </div>
-                        
-                        {/* Action Button */}
-                        <Button 
-                          size="sm" 
-                          className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-200 group-hover:scale-105"
-                        >
-                          <Play className="h-4 w-4 mr-1" />
-                          Start
-                          <ArrowRight className="h-4 w-4 ml-1 transition-transform group-hover:translate-x-1" />
+                        <Button size="sm" variant="outline">
+                          View Course
                         </Button>
                       </div>
                     </CardContent>
-
-                    {/* Hover Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
                   </Card>
                 ))}
               </div>
