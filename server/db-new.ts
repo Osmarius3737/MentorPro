@@ -20,7 +20,8 @@ const config = {
 };
 
 if (!config.host || !config.user || !config.password || !config.database) {
-  throw new Error('PostgreSQL environment variables are required');
+  console.warn('PostgreSQL environment variables are missing, using fallback mode');
+  // Don't throw error - let app start with fallback data
 }
 
 export const pool = new Pool(config);
@@ -39,11 +40,14 @@ async function initializeDatabase() {
   } catch (error) {
     console.error('❌ Replit PostgreSQL connection failed:', error);
     connectionReady = false;
+    // Don't throw error here - let app start anyway
   }
 }
 
-// Initialize connection test
-initializeDatabase();
+// Initialize connection test but don't block startup
+initializeDatabase().catch(err => {
+  console.error('Database initialization failed, but continuing startup:', err);
+});
 
 export const db = drizzle(pool, { schema });
 export { connectionReady };

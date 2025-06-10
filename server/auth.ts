@@ -29,7 +29,7 @@ async function comparePasswords(supplied: string, stored: string) {
   return timingSafeEqual(hashedBuf, suppliedBuf);
 }
 
-export function setupAuth(app: Express) {
+export async function setupAuth(app: Express) {
   // Use memory store for session
   const MemoryStoreFactory = MemoryStore(session);
   const sessionStore = new MemoryStoreFactory({

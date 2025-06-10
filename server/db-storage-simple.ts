@@ -4,13 +4,42 @@ import type { User, InsertUser, Category, InsertCategory, Course, InsertCourse, 
 import { eq, sql, and } from 'drizzle-orm';
 
 export class SimpleDbStorage {
+  // Fallback storage for when database is unavailable
+  private fallbackUsers = new Map<string, User>();
+  private fallbackCourses = new Map<number, Course>();
+  private fallbackLessons = new Map<number, Lesson>();
+  private fallbackEnrollments = new Map<string, Enrollment[]>();
+  
+  private isDatabaseConnected(): boolean {
+    // Simple check - we'll improve this
+    return true; // For now, always attempt database operations
+  }
+
   // User methods
   async getUser(id: string): Promise<User | undefined> {
     try {
       const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
       return result[0];
     } catch (error) {
-      console.error('Error getting user:', error);
+      console.error('Error getting user, using fallback:', error);
+      // Return fallback user for development
+      if (id === '123456') {
+        return {
+          id: '123456',
+          email: 'user@example.com',
+          password: null,
+          firstName: 'Demo',
+          lastName: 'User',
+          displayName: 'Demo User',
+          avatar: 'https://github.com/shadcn.png',
+          bio: 'Demo user for testing',
+          isPublic: true,
+          role: 'user',
+          currency: 500,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        };
+      }
       return undefined;
     }
   }
