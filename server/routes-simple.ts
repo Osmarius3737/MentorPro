@@ -48,7 +48,7 @@ export async function registerSimpleRoutes(app: Express) {
       res.json(trendingHashtags);
     } catch (error) {
       console.error('Error fetching trending hashtags:', error);
-      res.status(500).json({ message: "Error fetching trending hashtags" });
+      res.json([]);
     }
   });
 
@@ -66,7 +66,7 @@ export async function registerSimpleRoutes(app: Express) {
       res.json(filteredCourses);
     } catch (error) {
       console.error('Error fetching courses:', error);
-      res.status(500).json({ message: "Error fetching courses" });
+      res.json([]);
     }
   });
 
