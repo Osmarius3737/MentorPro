@@ -447,65 +447,6 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
 
-  // User profile endpoints
-  apiRouter.get("/user/stats", async (req: Request, res: Response) => {
-    try {
-      // For now, return mock stats since we don't have a stats tracking system yet
-      const stats = {
-        coursesEnrolled: 3,
-        coursesCompleted: 1,
-        totalStudyTime: 120, // minutes
-        achievements: 2,
-        currentStreak: 5
-      };
-      res.json(stats);
-    } catch (error) {
-      console.error('Error fetching user stats:', error);
-      res.status(500).json({ message: "Error fetching user stats" });
-    }
-  });
-
-  apiRouter.patch("/user/profile", async (req: Request, res: Response) => {
-    try {
-      const { firstName, lastName, bio } = req.body;
-      // For now, just return success since we don't have user profile updates implemented
-      res.json({ message: "Profile updated successfully" });
-    } catch (error) {
-      console.error('Error updating profile:', error);
-      res.status(500).json({ message: "Error updating profile" });
-    }
-  });
-
-  apiRouter.get("/user/enrollments", async (req: Request, res: Response) => {
-    try {
-      // Return user enrollments with course details
-      const enrollments = [
-        {
-          id: 1,
-          progress: 25,
-          course: {
-            id: 1,
-            title: "Web Development Fundamentals",
-            description: "Learn the basics of HTML, CSS, and JavaScript"
-          }
-        },
-        {
-          id: 2,
-          progress: 75,
-          course: {
-            id: 2,
-            title: "React Development",
-            description: "Build modern web applications with React"
-          }
-        }
-      ];
-      res.json(enrollments);
-    } catch (error) {
-      console.error('Error fetching user enrollments:', error);
-      res.status(500).json({ message: "Error fetching user enrollments" });
-    }
-  });
-
   // Search endpoints
   apiRouter.get("/search/courses", async (req: Request, res: Response) => {
     try {
