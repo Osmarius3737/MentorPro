@@ -94,6 +94,13 @@ function App() {
                   </ProtectedRoute>
                 )}
               </Route>
+              <Route path="/create-lesson-course">
+                {() => (
+                  <ProtectedRoute>
+                    <CreateLessonCourse />
+                  </ProtectedRoute>
+                )}
+              </Route>
               <Route path="/courses/:id/edit">
                 {({ id }) => (
                   <ProtectedRoute>
