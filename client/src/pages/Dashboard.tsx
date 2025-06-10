@@ -69,6 +69,9 @@ const Dashboard = () => {
   const { data: createdCourses = [], isLoading: createdCoursesLoading } = useQuery({
     queryKey: ['/api/courses/author', user?.id],
     enabled: !!user?.id,
+    onSuccess: (data) => {
+      console.log(`Debug: Dashboard received ${data?.length || 0} courses:`, data?.map(c => ({id: c.id, title: c.title})));
+    }
   });
 
   const { data: allCourses = [], isLoading: allCoursesLoading } = useQuery({

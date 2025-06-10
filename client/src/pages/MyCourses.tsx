@@ -89,6 +89,7 @@ const MyCourses = () => {
         updatedAt: course.updatedAt || new Date().toISOString()
       }));
       
+      console.log(`Debug: Setting ${processedCourses.length} courses in MyCourses page:`, processedCourses.map(c => ({id: c.id, title: c.title})));
       setCourses(processedCourses);
     } catch (error) {
       toast({
