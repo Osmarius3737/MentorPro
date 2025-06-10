@@ -473,7 +473,7 @@ export default function HashtagExplore() {
                             <span>0 enrolled</span>
                           </div>
                         </div>
-                        <Button size="sm" variant="outline">
+                        <Button size="sm" variant="outline" className="px-3 whitespace-nowrap">
                           View Course
                         </Button>
                       </div>
