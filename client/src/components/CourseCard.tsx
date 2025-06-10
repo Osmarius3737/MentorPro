@@ -58,7 +58,11 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
   
   return (
     <Link href={courseUrl}>
-      <Card className="card-hover flex flex-col overflow-hidden border border-border/40 shadow-sm transition-all duration-300 h-full cursor-pointer bg-background/80 backdrop-blur-sm group">
+      <Card className={`card-hover flex flex-col overflow-hidden shadow-sm transition-all duration-300 h-full cursor-pointer backdrop-blur-sm group ${
+        isLanguageCourse 
+          ? `border-2 ${languageBorder} bg-gradient-to-br from-emerald-50 to-cyan-50 hover:shadow-emerald-200/50` 
+          : 'border border-border/40 bg-background/80'
+      }`}>
         <div className="flex-shrink-0 h-48 w-full relative group">
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"></div>
           <img 
@@ -74,9 +78,17 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
             </div>
           </div>
           
+          {/* Language Learning Badge */}
+          {isLanguageCourse && (
+            <div className="absolute top-3 left-3 bg-gradient-to-r from-emerald-500 to-cyan-500 text-white px-3 py-1.5 rounded-full text-xs font-semibold flex items-center z-20 shadow-lg">
+              <Globe className="h-3.5 w-3.5 mr-1.5" />
+              Language Learning
+            </div>
+          )}
+
           {/* Rating badge */}
           {course.rating > 0 && (
-            <div className="absolute top-3 right-3 bg-background/80 backdrop-blur-sm px-2 py-1 rounded-md text-xs font-medium flex items-center z-20">
+            <div className={`absolute top-3 ${isLanguageCourse ? 'right-3' : 'right-3'} bg-background/80 backdrop-blur-sm px-2 py-1 rounded-md text-xs font-medium flex items-center z-20`}>
               <Star className="h-3 w-3 text-yellow-500 fill-yellow-500 mr-1" />
               {course.rating.toFixed(1)}
             </div>
@@ -104,12 +116,30 @@ const CourseCard = ({ course, authorName, lessonCount = 0 }: CourseCardProps) =>
               <p>{authorName}</p>
             </div>
             <div className="mt-2">
-              <h3 className="text-lg font-semibold line-clamp-1 group-hover:text-primary transition-colors">
+              <h3 className={`text-lg font-semibold line-clamp-1 transition-colors ${
+                isLanguageCourse 
+                  ? `${languageText} group-hover:text-emerald-800` 
+                  : 'group-hover:text-primary'
+              }`}>
                 {course.title}
               </h3>
               <p className="mt-2 text-sm text-muted-foreground line-clamp-2">
                 {course.description}
               </p>
+              
+              {/* Language learning features indicator */}
+              {isLanguageCourse && (
+                <div className="flex items-center gap-2 mt-3">
+                  <div className="flex items-center gap-1 text-xs text-emerald-600 bg-emerald-100 px-2 py-1 rounded-full">
+                    <Languages className="h-3 w-3" />
+                    Interactive Reading
+                  </div>
+                  <div className="flex items-center gap-1 text-xs text-cyan-600 bg-cyan-100 px-2 py-1 rounded-full">
+                    <Brain className="h-3 w-3" />
+                    Vocab Tracking
+                  </div>
+                </div>
+              )}
             </div>
           </div>
           
