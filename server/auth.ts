@@ -106,12 +106,12 @@ export async function setupAuth(app: Express) {
           const fallbackUser = {
             id: '123456',
             email: email,
-            password: null,
+            password: undefined,
             firstName: 'Demo',
             lastName: 'User',
-            displayName: null,
-            avatar: null,
-            bio: null,
+            displayName: 'Demo User',
+            avatar: 'https://github.com/shadcn.png',
+            bio: 'Demo user for testing',
             isPublic: true,
             currency: 500,
             createdAt: new Date(),
@@ -201,7 +201,7 @@ export async function setupAuth(app: Express) {
   app.post("/api/login", (req, res, next) => {
     console.log("Login request received:", req.body);
     
-    passport.authenticate("local", (err, user, info) => {
+    passport.authenticate("local", (err: any, user: any, info: any) => {
       console.log("Passport authenticate result:", { err, user: user?.id, info });
       
       if (err) {
