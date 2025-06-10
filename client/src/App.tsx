@@ -34,7 +34,7 @@ import CreateCourse from "@/pages/CreateCourse";
 import CreateLesson from "@/pages/CreateLesson";
 import Dashboard from "@/pages/ImprovedDashboard";
 import MyCourses from "@/pages/MyCourses";
-import CurrencyStore from "@/pages/CurrencyStore";
+import MentorStore from "@/pages/MentorStore";
 import SocialProfile from "@/pages/SocialProfile";
 import AuthPage from "@/pages/AuthPage";
 import AIContentAdjuster from "@/pages/AIContentAdjuster";
@@ -113,10 +113,10 @@ function App() {
                   </ProtectedRoute>
                 )}
               </Route>
-              <Route path="/currency">
+              <Route path="/store">
                 {() => (
                   <ProtectedRoute>
-                    <CurrencyStore />
+                    <MentorStore />
                   </ProtectedRoute>
                 )}
               </Route>

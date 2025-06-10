@@ -35,7 +35,8 @@ import {
   Star,
   Command,
   Palette,
-  Loader2
+  Loader2,
+  ShoppingCart
 } from 'lucide-react';
 
 const Navbar = () => {
@@ -282,13 +283,13 @@ const Navbar = () => {
                   </div>
                 </Link>
                 <Link
-                  href="/currency"
+                  href="/store"
                   className="block px-4 py-2.5 rounded-md text-base font-medium text-foreground/70 hover:bg-background hover:text-foreground transition-all duration-200"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   <div className="flex items-center">
-                    <Star className="w-4 h-4 mr-2 text-primary" />
-                    Currency Store
+                    <ShoppingCart className="w-4 h-4 mr-2 text-primary" />
+                    Store
                   </div>
                 </Link>
                 <button
