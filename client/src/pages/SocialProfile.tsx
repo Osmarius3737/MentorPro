@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 
@@ -74,6 +74,13 @@ export default function SocialProfile() {
   }
   const [isEditing, setIsEditing] = useState(false);
   const [selectedTheme, setSelectedTheme] = useState('ocean');
+  const [editFormData, setEditFormData] = useState({
+    displayName: '',
+    bio: '',
+    location: '',
+    website: '',
+    selectedInterests: []
+  });
   const [profileData, setProfileData] = useState({
     displayName: user?.displayName || `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'User',
     username: user?.email ? `@${user.email.split('@')[0]}` : '@user',
@@ -103,32 +110,55 @@ export default function SocialProfile() {
 
   const [socialStats, setSocialStats] = useState({
     followers: 0,
-    following: 3,
-    likes: 12,
-    posts: 2
+    following: 0,
+    likes: 0,
+    posts: 0
   });
 
-  const [posts, setPosts] = useState([
-    {
-      id: 1,
-      content: 'Just started my learning journey on this platform! Excited to explore all the courses available.',
-      timestamp: '1 day ago',
-      likes: 5,
-      comments: 2,
-      liked: false,
-      course: 'Getting Started'
-    },
-    {
-      id: 2,
-      content: 'Setting up my profile and exploring the hashtag-based course discovery system. The interface looks great!',
-      timestamp: '2 days ago',
-      likes: 3,
-      comments: 1,
-      liked: true
-    }
-  ]);
+  const [posts, setPosts] = useState([]);
 
   const { toast } = useToast();
+
+  // Initialize edit form when editing starts
+  const handleEditProfile = () => {
+    setEditFormData({
+      displayName: profileData.displayName,
+      bio: profileData.bio,
+      location: profileData.location,
+      website: profileData.website,
+      selectedInterests: profileData.selectedInterests
+    });
+    setIsEditing(true);
+  };
+
+  // Save profile changes
+  const handleSaveProfile = () => {
+    setProfileData(prev => ({
+      ...prev,
+      displayName: editFormData.displayName,
+      bio: editFormData.bio,
+      location: editFormData.location,
+      website: editFormData.website,
+      selectedInterests: editFormData.selectedInterests
+    }));
+    setIsEditing(false);
+    toast({
+      title: "Profile updated",
+      description: "Your profile has been successfully updated.",
+    });
+  };
+
+  // Cancel editing
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    setEditFormData({
+      displayName: '',
+      bio: '',
+      location: '',
+      website: '',
+      selectedInterests: []
+    });
+  };
 
   const handleThemeChange = (themeId: string) => {
     setSelectedTheme(themeId);
@@ -240,13 +270,13 @@ export default function SocialProfile() {
 
                 {/* Action Buttons */}
                 <div className="flex gap-2">
-                  <Button variant="outline" size="sm" className="flex-1">
-                    <MessageCircle className="h-4 w-4 mr-2" />
-                    Message
+                  <Button onClick={() => setIsEditing(true)} size="sm" className="flex-1">
+                    <Edit3 className="h-4 w-4 mr-2" />
+                    Edit Profile
                   </Button>
                   <Button variant="outline" size="sm" className="flex-1">
-                    <Users className="h-4 w-4 mr-2" />
-                    Follow
+                    <Settings className="h-4 w-4 mr-2" />
+                    Settings
                   </Button>
                 </div>
               </CardContent>
