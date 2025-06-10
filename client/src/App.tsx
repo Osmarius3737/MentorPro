@@ -36,6 +36,7 @@ import Dashboard from "@/pages/ImprovedDashboard";
 import MyCourses from "@/pages/MyCourses";
 import MentorStore from "@/pages/MentorStore";
 import SocialProfile from "@/pages/SocialProfile";
+import Achievements from "@/pages/Achievements";
 import AuthPage from "@/pages/AuthPage";
 import AIContentAdjuster from "@/pages/AIContentAdjuster";
 import GameGenerator from "@/pages/GameGenerator";
@@ -131,6 +132,13 @@ function App() {
                 {() => (
                   <ProtectedRoute>
                     <SocialProfile />
+                  </ProtectedRoute>
+                )}
+              </Route>
+              <Route path="/achievements">
+                {() => (
+                  <ProtectedRoute>
+                    <Achievements />
                   </ProtectedRoute>
                 )}
               </Route>
