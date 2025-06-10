@@ -7,6 +7,9 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
+// Serve static files from root directory for icons
+app.use(express.static('.'));
+
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
