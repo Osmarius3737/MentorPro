@@ -42,6 +42,12 @@ export const courses = pgTable('courses', {
   authorId: varchar('author_id', { length: 255 }).notNull(),
   published: boolean('published').notNull().default(false),
   lessonTheme: varchar('lesson_theme', { length: 50 }).default('standard'),
+  price: integer('price').notNull().default(0),
+  estimatedTime: varchar('estimated_time', { length: 100 }).default('30 minutes'),
+  thumbnail: text('thumbnail').default(''),
+  enrollmentCount: integer('enrollment_count').notNull().default(0),
+  rating: integer('rating').notNull().default(5),
+  categoryId: integer('category_id').notNull().default(1),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });

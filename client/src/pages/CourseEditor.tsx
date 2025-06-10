@@ -397,7 +397,7 @@ const CourseEditor = () => {
       console.error('Error creating lesson:', error);
       toast({
         title: "Error",
-        description: error.message || "Failed to create lesson. Please try again.",
+        description: error instanceof Error ? error.message : "Failed to create lesson. Please try again.",
         variant: "destructive",
       });
     }
@@ -986,14 +986,15 @@ const CourseEditor = () => {
                       course={{
                         ...formData,
                         id: courseId || 0,
-                        categoryId: 1, // Default category for preview
-                        authorId: user?.id || '',
+                        categoryId: parseInt('1'), // Default category for preview
+                        authorId: parseInt(user?.id || '1'),
                         published: formData.published,
                         enrollmentCount: 0,
                         rating: 5,
                         createdAt: new Date().toISOString(),
                         updatedAt: new Date().toISOString(),
                         estimatedTime: formData.estimatedTime || '30 minutes',
+                        price: parseInt(formData.price) || 0,
                       }}
                       lessons={lessons || []}
                       isEnrolled={false}
