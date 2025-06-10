@@ -341,7 +341,7 @@ const Home = () => {
               </span>
               <span className="text-lg">Failed to load courses</span>
             </div>
-          ) : courses.length === 0 ? (
+          ) : !Array.isArray(courses) || courses.length === 0 ? (
             <div className="col-span-full flex flex-col items-center justify-center py-16 px-4 rounded-2xl bg-gradient-to-br from-fuchsia-50 to-pink-50 border border-pink-100">
               <Sparkles className="h-12 w-12 text-pink-300 mb-4" />
               <h3 className="text-xl font-semibold text-center mb-2">Courses coming soon!</h3>
@@ -353,7 +353,7 @@ const Home = () => {
               </Button>
             </div>
           ) : (
-            (courses as any[]).slice(0, 8).map((course: any) => {
+            courses.slice(0, 8).map((course: any) => {
               return (
               <div key={course.id} className="group relative overflow-hidden rounded-2xl transition-all duration-300 hover:shadow-xl">
                 {/* Course card with modern styling */}
@@ -366,7 +366,7 @@ const Home = () => {
                     <div className="flex justify-between">
                       {/* Category badge */}
                       <Badge className="bg-white/20 backdrop-blur-sm border-none text-white">
-                        {(categories as any[]).find((c: any) => c.id === course.categoryId)?.name || 'Course'}
+                        {Array.isArray(categories) ? categories.find((c: any) => c.id === course.categoryId)?.name || 'Course' : 'Course'}
                       </Badge>
 
                       {/* Rating */}
