@@ -158,9 +158,9 @@ const Navbar = () => {
                     </DropdownMenuItem>
 
                     <DropdownMenuItem asChild>
-                      <Link href="/currency" className="cursor-pointer flex w-full">
-                        <Star className="mr-2 h-4 w-4 text-primary" />
-                        <span>Currency Store</span>
+                      <Link href="/store" className="cursor-pointer flex w-full">
+                        <ShoppingCart className="mr-2 h-4 w-4 text-primary" />
+                        <span>Store</span>
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
