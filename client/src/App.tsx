@@ -35,7 +35,7 @@ import CreateLesson from "@/pages/CreateLesson";
 import Dashboard from "@/pages/ImprovedDashboard";
 import MyCourses from "@/pages/MyCourses";
 import CurrencyStore from "@/pages/CurrencyStore";
-import Profile from "@/pages/Profile";
+import SocialProfile from "@/pages/SocialProfile";
 import AuthPage from "@/pages/AuthPage";
 import AIContentAdjuster from "@/pages/AIContentAdjuster";
 import GameGenerator from "@/pages/GameGenerator";
@@ -130,7 +130,7 @@ function App() {
               <Route path="/profile">
                 {() => (
                   <ProtectedRoute>
-                    <Profile />
+                    <SocialProfile />
                   </ProtectedRoute>
                 )}
               </Route>
