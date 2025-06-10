@@ -2092,6 +2092,75 @@ Styl odpowiedzi:
     }
   });
 
+  // Achievement API Routes
+  apiRouter.get("/achievements", async (req: Request, res: Response) => {
+    try {
+      const achievements = await simpleDbStorage.getAllAchievements();
+      res.json(achievements);
+    } catch (error) {
+      console.error('Error fetching achievements:', error);
+      res.status(500).json({ message: "Failed to fetch achievements" });
+    }
+  });
+
+  apiRouter.get("/users/:userId/achievements", async (req: Request, res: Response) => {
+    try {
+      const { userId } = req.params;
+      const userAchievements = await simpleDbStorage.getUserAchievements(userId);
+      res.json(userAchievements);
+    } catch (error) {
+      console.error('Error fetching user achievements:', error);
+      res.status(500).json({ message: "Failed to fetch user achievements" });
+    }
+  });
+
+  apiRouter.get("/users/:userId/stats", async (req: Request, res: Response) => {
+    try {
+      const { userId } = req.params;
+      const userStats = await simpleDbStorage.getUserStats(userId);
+      res.json(userStats);
+    } catch (error) {
+      console.error('Error fetching user stats:', error);
+      res.status(500).json({ message: "Failed to fetch user stats" });
+    }
+  });
+
+  apiRouter.post("/users/:userId/achievements/check", async (req: Request, res: Response) => {
+    try {
+      const { userId } = req.params;
+      const { action, data } = req.body;
+      
+      const newAchievements = await simpleDbStorage.checkAndUnlockAchievements(userId, action, data);
+      res.json({ newAchievements, count: newAchievements.length });
+    } catch (error) {
+      console.error('Error checking achievements:', error);
+      res.status(500).json({ message: "Failed to check achievements" });
+    }
+  });
+
+  apiRouter.post("/users/:userId/stats/update", async (req: Request, res: Response) => {
+    try {
+      const { userId } = req.params;
+      const updates = req.body;
+      
+      const updatedStats = await simpleDbStorage.updateUserStats(userId, updates);
+      res.json(updatedStats);
+    } catch (error) {
+      console.error('Error updating user stats:', error);
+      res.status(500).json({ message: "Failed to update user stats" });
+    }
+  });
+
+  apiRouter.post("/achievements/init", async (req: Request, res: Response) => {
+    try {
+      await simpleDbStorage.initializeAchievementSystem();
+      res.json({ message: "Achievement system initialized successfully" });
+    } catch (error) {
+      console.error('Error initializing achievement system:', error);
+      res.status(500).json({ message: "Failed to initialize achievement system" });
+    }
+  });
+
   // Health check
   apiRouter.get("/health", (req: Request, res: Response) => {
     res.json({ status: "OK", timestamp: new Date().toISOString() });
@@ -2193,74 +2262,4 @@ function createEducationalFlashcards(topic: string, numCards: number) {
     easeFactor: 2.5,
     interval: 1
   }));
-}
-
-  // Achievement API Routes
-  apiRouter.get("/achievements", async (req: Request, res: Response) => {
-    try {
-      const achievements = await simpleDbStorage.getAllAchievements();
-      res.json(achievements);
-    } catch (error) {
-      console.error('Error fetching achievements:', error);
-      res.status(500).json({ message: "Failed to fetch achievements" });
-    }
-  });
-
-  apiRouter.get("/users/:userId/achievements", async (req: Request, res: Response) => {
-    try {
-      const { userId } = req.params;
-      const userAchievements = await simpleDbStorage.getUserAchievements(userId);
-      res.json(userAchievements);
-    } catch (error) {
-      console.error('Error fetching user achievements:', error);
-      res.status(500).json({ message: "Failed to fetch user achievements" });
-    }
-  });
-
-  apiRouter.get("/users/:userId/stats", async (req: Request, res: Response) => {
-    try {
-      const { userId } = req.params;
-      const userStats = await simpleDbStorage.getUserStats(userId);
-      res.json(userStats);
-    } catch (error) {
-      console.error('Error fetching user stats:', error);
-      res.status(500).json({ message: "Failed to fetch user stats" });
-    }
-  });
-
-  apiRouter.post("/users/:userId/achievements/check", async (req: Request, res: Response) => {
-    try {
-      const { userId } = req.params;
-      const { action, data } = req.body;
-      
-      const newAchievements = await simpleDbStorage.checkAndUnlockAchievements(userId, action, data);
-      res.json({ newAchievements, count: newAchievements.length });
-    } catch (error) {
-      console.error('Error checking achievements:', error);
-      res.status(500).json({ message: "Failed to check achievements" });
-    }
-  });
-
-  apiRouter.post("/users/:userId/stats/update", async (req: Request, res: Response) => {
-    try {
-      const { userId } = req.params;
-      const updates = req.body;
-      
-      const updatedStats = await simpleDbStorage.updateUserStats(userId, updates);
-      res.json(updatedStats);
-    } catch (error) {
-      console.error('Error updating user stats:', error);
-      res.status(500).json({ message: "Failed to update user stats" });
-    }
-  });
-
-  apiRouter.post("/achievements/init", async (req: Request, res: Response) => {
-    try {
-      await simpleDbStorage.initializeAchievementSystem();
-      res.json({ message: "Achievement system initialized successfully" });
-    } catch (error) {
-      console.error('Error initializing achievement system:', error);
-      res.status(500).json({ message: "Failed to initialize achievement system" });
-    }
-  });
 }
