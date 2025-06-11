@@ -22,6 +22,7 @@ import LessonThemeSelector, { LessonThemeType } from '@/components/LessonThemeSe
 import PixelRPGCourseEditor from '@/components/PixelRPGCourseEditor';
 import SimpleGalaxyCourseEditor from '@/components/SimpleGalaxyCourseEditor';
 import SimpleDNACourseEditor from '@/components/SimpleDNACourseEditor';
+import LanguageCourseEditor from '@/components/LanguageCourseEditor';
 import { 
   AlertCircle, 
   Plus, 
