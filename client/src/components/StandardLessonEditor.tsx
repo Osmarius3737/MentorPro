@@ -970,15 +970,15 @@ const StandardLessonEditor = ({
             <div className="flex items-center justify-between mb-4">
               <h4 className="font-medium text-indigo-900">{block.content.title}</h4>
               <Badge variant="outline" className="text-indigo-600 border-indigo-600">
-                {block.content.totalCards} cards
+                {block.content.totalCards || block.content.cards?.length || 0} cards
               </Badge>
             </div>
             <div className="mb-4">
               <p className="text-sm text-indigo-700 mb-3">Interactive flashcard pack with spaced repetition learning</p>
               <div className="flex items-center space-x-4 text-xs text-indigo-600">
-                <span>📚 Study Mode: {block.content.studyMode}</span>
-                <span>🧠 Spaced Repetition</span>
-                <span>📊 Progress Tracking</span>
+                <span>Study Mode: {block.content.studyMode || 'standard'}</span>
+                <span>Spaced Repetition</span>
+                <span>Progress Tracking</span>
               </div>
             </div>
             {block.content.cards && block.content.cards.length > 0 && (
