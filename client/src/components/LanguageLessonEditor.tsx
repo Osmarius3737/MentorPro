@@ -26,7 +26,11 @@ import {
   FileText,
   Mic,
   Globe,
-  Users
+  Users,
+  Sparkles,
+  Wand2,
+  RefreshCw,
+  Download
 } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 
@@ -75,6 +79,8 @@ const LanguageLessonEditor = ({ courseId, lesson, lessonOrder, onSave, onCancel 
   const [vocabularyTheme, setVocabularyTheme] = useState<string>('');
   const [includeAudio, setIncludeAudio] = useState(true);
   const [culturalContext, setCulturalContext] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [showAIPanel, setShowAIPanel] = useState(false);
 
   const lessonTypes = [
     { value: 'comprehensible-input', label: 'Comprehensible Input', description: 'Focus on understanding meaningful content' },
@@ -228,6 +234,96 @@ const LanguageLessonEditor = ({ courseId, lesson, lessonOrder, onSave, onCancel 
         ? prev.filter(s => s !== skill)
         : [...prev, skill]
     );
+  };
+
+  // AI Content Generation Functions
+  const generateAIContent = async (contentType: string, prompt: string) => {
+    setIsGenerating(true);
+    try {
+      const response = await apiRequest('POST', '/api/ai/generate-language-content', {
+        contentType,
+        prompt,
+        lessonType,
+        difficulty,
+        skillFocus,
+        vocabularyTheme,
+        targetLanguage: 'spanish', // This should come from course settings
+        nativeLanguage: 'english'
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to generate content');
+      }
+
+      const data = await response.json();
+      return data.content;
+    } catch (error) {
+      toast({
+        title: "Generation Failed",
+        description: error instanceof Error ? error.message : "Failed to generate content",
+        variant: "destructive",
+      });
+      return null;
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const generateVocabulary = async (theme: string, count: number = 10) => {
+    const prompt = `Generate ${count} vocabulary words for the theme "${theme}" at ${difficulty} level`;
+    const content = await generateAIContent('vocabulary', prompt);
+    
+    if (content) {
+      const vocabularyBlock: LanguageBlock = {
+        id: `block-${Date.now()}`,
+        type: 'vocabulary',
+        content: { items: content },
+        order: blocks.length
+      };
+      setBlocks([...blocks, vocabularyBlock]);
+    }
+  };
+
+  const generateDialogue = async (situation: string) => {
+    const prompt = `Create a dialogue for the situation: "${situation}" at ${difficulty} level`;
+    const content = await generateAIContent('dialogue', prompt);
+    
+    if (content) {
+      const dialogueBlock: LanguageBlock = {
+        id: `block-${Date.now()}`,
+        type: 'dialogue',
+        content,
+        order: blocks.length
+      };
+      setBlocks([...blocks, dialogueBlock]);
+    }
+  };
+
+  const generateComprehensionText = async (topic: string) => {
+    const prompt = `Create a comprehensible input text about "${topic}" for ${difficulty} level learners`;
+    const content = await generateAIContent('comprehension', prompt);
+    
+    if (content) {
+      const comprehensionBlock: LanguageBlock = {
+        id: `block-${Date.now()}`,
+        type: 'comprehension',
+        content,
+        order: blocks.length
+      };
+      setBlocks([...blocks, comprehensionBlock]);
+    }
+  };
+
+  const enhanceExistingBlock = async (blockId: string) => {
+    const block = blocks.find(b => b.id === blockId);
+    if (!block) return;
+
+    const prompt = `Enhance this ${block.type} content: ${JSON.stringify(block.content)}`;
+    const enhancedContent = await generateAIContent('enhance', prompt);
+    
+    if (enhancedContent) {
+      updateBlock(blockId, enhancedContent);
+    }
   };
 
   const renderBlockEditor = (block: LanguageBlock) => {
@@ -599,7 +695,7 @@ const LanguageLessonEditor = ({ courseId, lesson, lessonOrder, onSave, onCancel 
                     <div>
                       <div className="flex justify-between items-center mb-4">
                         <Label>Content Blocks</Label>
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 flex-wrap">
                           <Button size="sm" onClick={() => addBlock('text')} variant="outline">
                             <FileText className="h-4 w-4 mr-1" />
                             Text
@@ -620,8 +716,96 @@ const LanguageLessonEditor = ({ courseId, lesson, lessonOrder, onSave, onCancel 
                             <Target className="h-4 w-4 mr-1" />
                             Comprehension
                           </Button>
+                          <Button 
+                            size="sm" 
+                            onClick={() => setShowAIPanel(!showAIPanel)} 
+                            variant={showAIPanel ? "default" : "outline"}
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                          >
+                            <Sparkles className="h-4 w-4 mr-1" />
+                            AI Generate
+                          </Button>
                         </div>
                       </div>
+
+                      {/* AI Generation Panel */}
+                      {showAIPanel && (
+                        <Card className="border-emerald-200 bg-emerald-50 mb-4">
+                          <CardHeader className="pb-3">
+                            <CardTitle className="text-emerald-900 flex items-center gap-2">
+                              <Sparkles className="h-5 w-5" />
+                              AI Content Generator
+                            </CardTitle>
+                            <CardDescription className="text-emerald-700">
+                              Generate language learning content automatically
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                              <Button
+                                onClick={() => {
+                                  const theme = vocabularyTheme || 'daily life';
+                                  generateVocabulary(theme, 8);
+                                }}
+                                disabled={isGenerating}
+                                variant="outline"
+                                className="h-auto p-4 flex flex-col items-start"
+                              >
+                                <div className="flex items-center gap-2 mb-2">
+                                  <Book className="h-5 w-5" />
+                                  <span className="font-medium">Vocabulary List</span>
+                                </div>
+                                <span className="text-sm text-muted-foreground text-left">
+                                  Generate vocabulary for current theme
+                                </span>
+                              </Button>
+
+                              <Button
+                                onClick={() => {
+                                  const situation = 'at a restaurant';
+                                  generateDialogue(situation);
+                                }}
+                                disabled={isGenerating}
+                                variant="outline"
+                                className="h-auto p-4 flex flex-col items-start"
+                              >
+                                <div className="flex items-center gap-2 mb-2">
+                                  <MessageSquare className="h-5 w-5" />
+                                  <span className="font-medium">Dialogue</span>
+                                </div>
+                                <span className="text-sm text-muted-foreground text-left">
+                                  Create conversational practice
+                                </span>
+                              </Button>
+
+                              <Button
+                                onClick={() => {
+                                  const topic = vocabularyTheme || 'everyday activities';
+                                  generateComprehensionText(topic);
+                                }}
+                                disabled={isGenerating}
+                                variant="outline"
+                                className="h-auto p-4 flex flex-col items-start"
+                              >
+                                <div className="flex items-center gap-2 mb-2">
+                                  <Target className="h-5 w-5" />
+                                  <span className="font-medium">Reading Text</span>
+                                </div>
+                                <span className="text-sm text-muted-foreground text-left">
+                                  Generate comprehensible input
+                                </span>
+                              </Button>
+                            </div>
+
+                            {isGenerating && (
+                              <div className="flex items-center justify-center py-4 mt-4 border-t border-emerald-200">
+                                <RefreshCw className="h-4 w-4 animate-spin mr-2" />
+                                <span className="text-emerald-700">Generating content...</span>
+                              </div>
+                            )}
+                          </CardContent>
+                        </Card>
+                      )}
 
                       {/* Render Blocks */}
                       <div className="space-y-4">
