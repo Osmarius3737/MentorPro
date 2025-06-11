@@ -47,8 +47,12 @@ const Home = () => {
     queryKey: ['/api/courses'],
   });
 
+  // Type-safe data arrays
+  const hashtagsArray = Array.isArray(trendingHashtags) ? trendingHashtags : [];
+  const coursesArray = Array.isArray(allCourses) ? allCourses : [];
+
   // Filter courses based on selected hashtag, theme, or search query
-  const filteredCourses = allCourses.filter((course: any) => {
+  const filteredCourses = coursesArray.filter((course: any) => {
     const matchesSearch = !searchQuery || 
       course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       course.description?.toLowerCase().includes(searchQuery.toLowerCase());
@@ -62,7 +66,7 @@ const Home = () => {
   });
 
   // Get featured courses (published and highly rated)
-  const featuredCourses = allCourses
+  const featuredCourses = coursesArray
     .filter((course: any) => course.published)
     .slice(0, 6);
 
@@ -141,7 +145,7 @@ const Home = () => {
                     <div key={i} className="h-8 w-20 bg-white/10 rounded-full animate-pulse"></div>
                   ))
                 ) : (
-                  trendingHashtags.slice(0, 5).map((item: any) => (
+                  hashtagsArray.slice(0, 5).map((item: any) => (
                     <Badge 
                       key={item.tag}
                       variant="outline" 
@@ -224,11 +228,11 @@ const Home = () => {
               {/* Stats */}
               <div className="grid grid-cols-3 gap-4 pt-4">
                 <div className="flex flex-col items-center p-3 rounded-xl bg-white/10 backdrop-blur-sm">
-                  <div className="text-2xl font-bold">{trendingHashtags.length}+</div>
+                  <div className="text-2xl font-bold">{hashtagsArray.length}+</div>
                   <div className="text-white/70 text-sm">Topics</div>
                 </div>
                 <div className="flex flex-col items-center p-3 rounded-xl bg-white/10 backdrop-blur-sm">
-                  <div className="text-2xl font-bold">{allCourses.length}+</div>
+                  <div className="text-2xl font-bold">{coursesArray.length}+</div>
                   <div className="text-white/70 text-sm">Courses</div>
                 </div>
                 <div className="flex flex-col items-center p-3 rounded-xl bg-white/10 backdrop-blur-sm">
@@ -310,7 +314,7 @@ const Home = () => {
               <div key={i} className="h-20 bg-secondary/40 animate-pulse rounded-xl"></div>
             ))
           ) : (
-            trendingHashtags.slice(0, 12).map((item: any) => (
+            hashtagsArray.slice(0, 12).map((item: any) => (
               <Card 
                 key={item.tag}
                 className={`cursor-pointer transition-all hover:scale-105 hover:shadow-lg ${
@@ -380,7 +384,7 @@ const Home = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredCourses.slice(0, 6).map((course: any) => (
-              <CourseCard key={course.id} course={course} />
+              <CourseCard key={course.id} course={course} authorName={course.authorName || 'Unknown Author'} />
             ))}
           </div>
         )}
@@ -399,7 +403,7 @@ const Home = () => {
               <div className="bg-white rounded-xl p-4 shadow-sm mb-3">
                 <BookOpen className="h-8 w-8 text-indigo-500 mx-auto" />
               </div>
-              <div className="text-2xl font-bold text-gray-900">{allCourses.length}+</div>
+              <div className="text-2xl font-bold text-gray-900">{coursesArray.length}+</div>
               <div className="text-sm text-gray-600">Courses Available</div>
             </div>
             
@@ -407,7 +411,7 @@ const Home = () => {
               <div className="bg-white rounded-xl p-4 shadow-sm mb-3">
                 <Hash className="h-8 w-8 text-purple-500 mx-auto" />
               </div>
-              <div className="text-2xl font-bold text-gray-900">{trendingHashtags.length}+</div>
+              <div className="text-2xl font-bold text-gray-900">{hashtagsArray.length}+</div>
               <div className="text-sm text-gray-600">Trending Topics</div>
             </div>
             
