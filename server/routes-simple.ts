@@ -2473,3 +2473,172 @@ function createEducationalFlashcards(topic: string, numCards: number) {
     interval: 1
   }));
 }
+
+// AI Language Content Generation Functions
+async function generateVocabularyContent(prompt: string, difficulty: string, theme: string, targetLang: string, nativeLang: string) {
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+      messages: [
+        {
+          role: "system",
+          content: `You are a language learning expert creating vocabulary lists. Generate vocabulary items for ${targetLang} language learners at ${difficulty} level.
+
+Create vocabulary words related to "${theme}" with the following structure:
+- word: the target language word
+- translation: translation to ${nativeLang}
+- pronunciation: phonetic pronunciation (if applicable)
+- example: example sentence in target language
+- difficulty: beginner, intermediate, or advanced
+
+Return only a JSON array of vocabulary items.`
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      response_format: { type: "json_object" }
+    });
+
+    const content = JSON.parse(response.choices[0].message.content || '{}');
+    return content.items || [];
+  } catch (error) {
+    console.error('Error generating vocabulary:', error);
+    return [];
+  }
+}
+
+async function generateDialogueContent(prompt: string, difficulty: string, targetLang: string, nativeLang: string) {
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+      messages: [
+        {
+          role: "system",
+          content: `You are a language learning expert creating dialogues. Create a realistic dialogue in ${targetLang} for ${difficulty} level learners.
+
+Include:
+- title: dialogue title
+- context: brief description of the situation
+- speakers: array of dialogue lines with speaker, text, and optional translation
+
+Make the dialogue natural and appropriate for the proficiency level.
+
+Return only JSON format.`
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      response_format: { type: "json_object" }
+    });
+
+    return JSON.parse(response.choices[0].message.content || '{}');
+  } catch (error) {
+    console.error('Error generating dialogue:', error);
+    return {};
+  }
+}
+
+async function generateComprehensionContent(prompt: string, difficulty: string, targetLang: string, nativeLang: string) {
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+      messages: [
+        {
+          role: "system",
+          content: `You are a language learning expert creating comprehensible input texts. Create a reading text in ${targetLang} for ${difficulty} level learners.
+
+Include:
+- text: the main reading text
+- questions: array of comprehension questions
+- instructions: clear instructions for the activity
+
+The text should be appropriate for the proficiency level and engaging for learners.
+
+Return only JSON format.`
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      response_format: { type: "json_object" }
+    });
+
+    return JSON.parse(response.choices[0].message.content || '{}');
+  } catch (error) {
+    console.error('Error generating comprehension content:', error);
+    return {};
+  }
+}
+
+async function enhanceExistingContent(prompt: string, difficulty: string, targetLang: string, nativeLang: string) {
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+      messages: [
+        {
+          role: "system",
+          content: `You are a language learning expert enhancing existing content. Improve the provided content for ${targetLang} learners at ${difficulty} level.
+
+Enhance the content by:
+- Adding more detail and context
+- Including pronunciation guides
+- Adding example sentences
+- Improving educational value
+
+Return the enhanced content in the same format as the input.`
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      response_format: { type: "json_object" }
+    });
+
+    return JSON.parse(response.choices[0].message.content || '{}');
+  } catch (error) {
+    console.error('Error enhancing content:', error);
+    return {};
+  }
+}
+
+// Add AI Language Content Generation Endpoint
+apiRouter.post("/ai/generate-language-content", async (req: Request, res: Response) => {
+  try {
+    const { contentType, prompt, lessonType, difficulty, skillFocus, vocabularyTheme, targetLanguage, nativeLanguage } = req.body;
+    
+    console.log('Language content generation request:', { contentType, lessonType, difficulty });
+
+    let generatedContent;
+    
+    switch (contentType) {
+      case 'vocabulary':
+        generatedContent = await generateVocabularyContent(prompt, difficulty, vocabularyTheme, targetLanguage, nativeLanguage);
+        break;
+      case 'dialogue':
+        generatedContent = await generateDialogueContent(prompt, difficulty, targetLanguage, nativeLanguage);
+        break;
+      case 'comprehension':
+        generatedContent = await generateComprehensionContent(prompt, difficulty, targetLanguage, nativeLanguage);
+        break;
+      case 'enhance':
+        generatedContent = await enhanceExistingContent(prompt, difficulty, targetLanguage, nativeLanguage);
+        break;
+      default:
+        return res.status(400).json({ message: "Invalid content type" });
+    }
+
+    res.json({ content: generatedContent });
+  } catch (error) {
+    console.error('Error generating language content:', error);
+    res.status(500).json({ message: "Failed to generate content" });
+  }
+});
+
+  return apiRouter;
+}
