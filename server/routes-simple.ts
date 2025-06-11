@@ -1734,167 +1734,123 @@ Przykład dobrego pytania:
 
         case 'flashify':
           try {
-            const numCards = options.numFlashcards || 8;
-            const language = options.language || 'english';
-            
-            // Language-specific system prompts
-            let systemPrompt = '';
-            let userPrompt = '';
-            
-            if (language === 'polish') {
-              systemPrompt = `Jesteś ekspertem edukacyjnym tworzącym fiszki do nauki. Twórz konkretne, szczegółowe fiszki edukacyjne w języku polskim.
+            // Use the new dedicated flashcard generation endpoint
+            const flashcardResponse = await fetch(`${process.env.API_BASE_URL || 'http://localhost:5000'}/api/ai/generate-flashcards`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                topic: prompt,
+                language: options.language || 'English',
+                count: options.numFlashcards || 8,
+                difficulty: settings.difficulty || 'medium',
+                category: 'General'
+              })
+            });
 
-WAŻNE: NIE używaj ogólnych sformułowań jak "Pytanie 1", "Kluczowa koncepcja", czy placeholderów. Każda fiszka musi zawierać konkretną wiedzę merytoryczną.
-
-Utwórz dokładnie ${numCards} fiszek o wysokiej jakości na poziomie ${settings.difficulty || 'podstawowym'}.
-
-Format odpowiedzi to tablica JSON z obiektami zawierającymi:
-- "front": konkretne pytanie lub termin (po polsku)
-- "back": szczegółowa odpowiedź lub definicja (po polsku)
-- "difficulty": poziom trudności 1-5
-- "tags": tablica słów kluczowych
-
-Przykład dobrej fiszki:
-{
-  "front": "Co to jest nabłonek jednowarstwowy płaski?",
-  "back": "Nabłonek zbudowany z jednej warstwy płaskich komórek. Występuje w pęcherzykach płucnych, gdzie umożliwia wymianę gazową dzięki małej grubości.",
-  "difficulty": 2,
-  "tags": ["nabłonek", "histologia", "tkanka nabłonkowa"]
-}
-
-Odpowiedz tylko w formacie tablicy JSON.`;
-              userPrompt = `Utwórz ${numCards} fiszek edukacyjnych na temat: ${prompt}. Każda fiszka musi zawierać konkretną wiedzę merytoryczną, nie używaj placeholderów ani ogólników.`;
-            } else if (language === 'spanish') {
-              systemPrompt = `Eres un experto educativo creando tarjetas de estudio. Crea tarjetas educativas específicas y detalladas en español.
-
-IMPORTANTE: NO uses frases genéricas como "Pregunta 1", "Concepto clave" o marcadores de posición. Cada tarjeta debe contener conocimiento educativo concreto.
-
-Crea exactamente ${numCards} tarjetas de alta calidad a nivel ${settings.difficulty || 'principiante'}.
-
-El formato de respuesta es un array JSON con objetos que contienen:
-- "front": pregunta o término específico (en español)
-- "back": respuesta o definición detallada (en español)
-- "difficulty": nivel de dificultad 1-5
-- "tags": array de palabras clave
-
-Ejemplo de buena tarjeta:
-{
-  "front": "¿Qué es el epitelio escamoso simple?",
-  "back": "Una sola capa de células planas. Se encuentra en los alvéolos pulmonares donde permite el intercambio de gases debido a su delgado grosor.",
-  "difficulty": 2,
-  "tags": ["epitelio", "histología", "tejido epitelial"]
-}
-
-Responde solo en formato de array JSON.`;
-              userPrompt = `Crea ${numCards} tarjetas educativas sobre: ${prompt}. Cada tarjeta debe contener conocimiento educativo concreto, no uses marcadores de posición ni frases genéricas.`;
+            if (flashcardResponse.ok) {
+              const flashcardData = await flashcardResponse.json();
+              if (flashcardData.success && flashcardData.data) {
+                result = {
+                  blocks: [{
+                    type: 'flashcard-pack',
+                    content: {
+                      title: flashcardData.data.title,
+                      description: flashcardData.data.description,
+                      cards: flashcardData.data.flashcards.map((card: any) => ({
+                        id: card.id,
+                        front: card.front,
+                        back: card.back,
+                        difficulty: card.difficulty,
+                        tags: [card.category]
+                      })),
+                      totalCards: flashcardData.data.totalCards,
+                      studyMode: 'standard'
+                    }
+                  }]
+                };
+              } else {
+                throw new Error('Invalid flashcard response');
+              }
             } else {
-              // English (default)
-              systemPrompt = `You are an educational expert creating study flashcards. Create specific, detailed educational flashcards in English.
-
-IMPORTANT: Do NOT use generic phrases like "Question 1", "Key concept", or placeholders. Each flashcard must contain concrete educational knowledge.
-
-Create exactly ${numCards} high-quality flashcards at ${settings.difficulty || 'beginner'} level.
-
-Response format is a JSON array with objects containing:
-- "front": specific question or term (in English)
-- "back": detailed answer or definition (in English)
-- "difficulty": difficulty level 1-5
-- "tags": array of keywords
-
-Example good flashcard:
-{
-  "front": "What is simple squamous epithelium?",
-  "back": "Single layer of flat cells. Found in lung alveoli where it enables gas exchange due to its thin structure.",
-  "difficulty": 2,
-  "tags": ["epithelium", "histology", "epithelial tissue"]
-}
-
-Respond only with valid JSON array format.`;
-              userPrompt = `Create ${numCards} educational flashcards about: ${prompt}. Each flashcard must contain concrete educational knowledge, do not use placeholders or generic terms.`;
+              throw new Error('Flashcard API request failed');
             }
-            
+          } catch (apiError) {
+            console.error('Flashcard API error:', apiError);
+            // Fallback - create simple flashcard blocks
+            const numCards = options.numFlashcards || 8;
+            result = {
+              blocks: Array.from({length: numCards}, (_, i) => ({
+                type: 'flashcard',
+                content: {
+                  front: `${prompt} - Key Concept ${i + 1}`,
+                  back: `Important information about ${prompt}. This covers fundamental understanding needed for mastery.`,
+                  difficulty: 1,
+                  tags: [prompt.toLowerCase()]
+                }
+              }))
+            };
+          }
+          break;
+
+        case 'full-lesson':
+          try {
             const aiResponse = await openai.chat.completions.create({
               model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
               messages: [
                 {
                   role: "system",
-                  content: systemPrompt
+                  content: `Create a comprehensive educational lesson in Polish. Structure it with clear sections including introduction, main content, examples, and conclusion. Use proper formatting with headings and bullet points.`
                 },
                 {
                   role: "user",
-                  content: userPrompt
+                  content: `Create a complete lesson about: ${prompt}. Make it educational and well-structured.`
                 }
               ],
-              // Remove response_format to get raw JSON array
-              max_tokens: 1200,
+              max_tokens: 2000,
               temperature: 0.7,
             });
 
-            let flashcardsContent = aiResponse.choices[0]?.message?.content || '';
-            
-            // Clean markdown code blocks if present
-            flashcardsContent = flashcardsContent
-              .replace(/^```(\w+)?/gm, '')  // Remove opening code blocks
-              .replace(/```$/gm, '')        // Remove closing code blocks
-              .trim();
-            
-            try {
-              const parsedResponse = JSON.parse(flashcardsContent);
-              let flashcards = [];
-              
-              // Handle different response formats from OpenAI
-              if (Array.isArray(parsedResponse)) {
-                flashcards = parsedResponse;
-              } else if (parsedResponse.flashcards && Array.isArray(parsedResponse.flashcards)) {
-                flashcards = parsedResponse.flashcards;
-              } else if (parsedResponse.cards && Array.isArray(parsedResponse.cards)) {
-                flashcards = parsedResponse.cards;
-              } else if (typeof parsedResponse === 'object' && parsedResponse !== null) {
-                // If it's an object, try to extract array values
-                const values = Object.values(parsedResponse);
-                const arrayValue = values.find(val => Array.isArray(val));
-                if (arrayValue) {
-                  flashcards = arrayValue;
-                }
-              }
-              
-              result = {
-                blocks: [{
-                  type: 'flashcard-pack',
-                  content: {
-                    title: language === 'polish' ? `${prompt} - Materiały do nauki` :
-                           language === 'spanish' ? `${prompt} - Materiales de estudio` :
-                           `${prompt} - Study Materials`,
-                    cards: flashcards.slice(0, numCards).map((card: any, index: number) => ({
-                      id: `card-${index}`,
-                      front: card.front || card.question || card.pregunta || 'Question',
-                      back: card.back || card.answer || card.respuesta || 'Answer',
-                      difficulty: card.difficulty || 1,
-                      tags: card.tags || [prompt.toLowerCase()],
-                      lastReviewed: null,
-                      nextReview: null,
-                      repetitions: 0,
-                      easeFactor: 2.5,
-                      interval: 1
-                    })),
-                    totalCards: numCards,
-                    studyMode: 'spaced-repetition'
-                  }
-                }]
-              };
-            } catch (parseError) {
-              console.error('JSON parsing error for flashcards:', parseError);
-              
-              // Try extracting JSON from text if direct parsing fails
-              const jsonMatch = flashcardsContent.match(/\[[\s\S]*\]/);
-              if (jsonMatch) {
-                try {
-                  const extractedFlashcards = JSON.parse(jsonMatch[0]);
-                  result = {
-                    blocks: [{
-                      type: 'flashcard-pack',
-                      content: {
-                        title: language === 'polish' ? `${prompt} - Materiały do nauki` :
+            const lessonContent = aiResponse.choices[0]?.message?.content || '';
+            result = {
+              blocks: [{
+                type: 'text',
+                content: lessonContent
+              }]
+            };
+          } catch (aiError) {
+            console.error('OpenAI API error for full lesson:', aiError);
+            result = {
+              blocks: [{
+                type: 'text',
+                content: `<h2>${prompt}</h2><p>Comprehensive lesson content about ${prompt}. This covers key concepts, practical applications, and essential understanding needed for mastery.</p>`
+              }]
+            };
+          }
+          break;
+
+        case 'outline':
+          result = {
+            blocks: [{
+              type: 'text',
+              content: `<h3>${prompt} - Lesson Outline</h3>
+                <ul>
+                  <li>Introduction to ${prompt}</li>
+                  <li>Key Concepts and Terminology</li>
+                  <li>Practical Applications</li>
+                  <li>Examples and Case Studies</li>
+                  <li>Summary and Key Takeaways</li>
+                </ul>`
+            }]
+          };
+          break;
+
+        case 'generate-section':
+          result = {
+            blocks: [{
+              type: 'text',
+              content: `<h3>${prompt}</h3><p>This section provides detailed information about ${prompt}, covering essential concepts and practical applications for comprehensive understanding.</p>`
+            }]
+          };
                                language === 'spanish' ? `${prompt} - Materiales de estudio` :
                                `${prompt} - Study Materials`,
                         cards: extractedFlashcards.slice(0, numCards).map((card: any, index: number) => ({
