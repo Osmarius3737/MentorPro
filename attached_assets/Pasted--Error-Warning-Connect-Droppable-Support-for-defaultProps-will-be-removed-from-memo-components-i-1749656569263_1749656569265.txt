@@ -1,0 +1,67 @@
+[Error] Warning: Connect(Droppable): Support for defaultProps will be removed from memo components in a future major release. Use JavaScript default parameters instead.
+Provider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-beautiful-dnd.js?v=4a5f40bd:945:19
+App@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-beautiful-dnd.js?v=4a5f40bd:7462:24
+ErrorBoundary2@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-beautiful-dnd.js?v=4a5f40bd:1959:40
+DragDropContext@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-beautiful-dnd.js?v=4a5f40bd:7582:35
+div
+div
+_c9@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/ui/card.tsx:114:65
+div
+_c@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/ui/card.tsx:20:64
+div
+Primitive.div@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PALV7G7K.js?v=4a5f40bd:43:32
+Presence@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-KHCZ25XA.js?v=4a5f40bd:25:31
+TabsContent@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tabs.js?v=4a5f40bd:176:80
+_c5@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/ui/tabs.tsx:72:65
+div
+Primitive.div@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PALV7G7K.js?v=4a5f40bd:43:32
+TabsProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=4a5f40bd:38:42
+Tabs@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tabs.js?v=4a5f40bd:63:35
+div
+CourseEditor@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/pages/CourseEditor.tsx:236:53
+ProtectedRoute@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/ProtectedRoute.tsx:24:5
+Route@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=4a5f40bd:324:27
+Switch@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=4a5f40bd:380:27
+main
+div
+Layout@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/Layout.tsx:20:32
+TooltipProviderProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=4a5f40bd:38:42
+TooltipProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=4a5f40bd:65:43
+ThemeProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/themes/ThemeContext.tsx:40:6
+AuthProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/AuthProvider.tsx:142:6
+QueryClientProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=4a5f40bd:2805:9
+ErrorBoundary@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/ErrorBoundary.tsx:10:10
+App
+	printWarning (chunk-WERSD76P.js:521)
+	error (chunk-WERSD76P.js:505)
+	updateMemoComponent (chunk-WERSD76P.js:14382)
+	beginWork$1 (chunk-WERSD76P.js:19753)
+	performUnitOfWork (chunk-WERSD76P.js:19198)
+	workLoopSync (chunk-WERSD76P.js:19137)
+	renderRootSync (chunk-WERSD76P.js:19116)
+	performSyncWorkOnRoot (chunk-WERSD76P.js:18874)
+	performSyncWorkOnRoot
+	flushSyncCallbacks (chunk-WERSD76P.js:9119)
+	(anonimowa funkcja) (chunk-WERSD76P.js:18627)
+[Log] Creating lesson with data: – Object (CourseEditor.tsx, line 452)
+Object
+[Error] Failed to load resource: the server responded with a status of 500 (Internal Server Error) (lessons, line 0)
+[Log] Lesson creation response status: – 500 (CourseEditor.tsx, line 460)
+[Error] Lesson creation error response: – "{\"message\":\"Failed to create lesson\",\"error\":\"Failed to create lesson\"}"
+	(anonimowa funkcja) (CourseEditor.tsx:463)
+	asyncFunctionResume
+	(anonimowa funkcja)
+	promiseReactionJobWithoutPromise
+	promiseReactionJob
+[Error] Error creating lesson:
+Error: Failed to create lesson: 500 {"message":"Failed to create lesson","error":"Failed to create lesson"}
+(anonimowa funkcja) — CourseEditor.tsx:379
+asyncFunctionResume
+(anonimowa funkcja)
+promiseReactionJobWithoutPromise
+promiseReactionJob
+	(anonimowa funkcja) (CourseEditor.tsx:478)
+	asyncFunctionResume
+	(anonimowa funkcja)
+	promiseReactionJobWithoutPromise
+	promiseReactionJob

@@ -80,11 +80,8 @@ export const lessons = pgTable("lessons", {
   title: text("title").notNull(),
   content: json("content").notNull(),
   order: integer("order").notNull(),
-  biome: varchar("biome", { length: 50 }).default("forest"), // Added biome field for RPG theming
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
-  hashtags: text("hashtags").array().default([]),
-  currentVersion: integer("current_version").notNull().default(1),
 });
 
 // Course versions table for tracking changes
