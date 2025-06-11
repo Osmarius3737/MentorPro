@@ -264,6 +264,8 @@ export async function registerSimpleRoutes(app: Express) {
   apiRouter.put("/courses/:id", async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
+      console.log('Course update request - ID:', id, 'Data:', req.body);
+      
       const updatedCourse = await simpleDbStorage.updateCourse(id, req.body);
       if (!updatedCourse) {
         return res.status(404).json({ message: "Course not found" });

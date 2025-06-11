@@ -372,10 +372,19 @@ export class SimpleDbStorage {
 
   async updateCourse(id: number, courseData: Partial<Course>): Promise<Course | undefined> {
     try {
+      console.log('updateCourse called with ID:', id, 'Data:', courseData);
+      
+      // Remove fields that don't exist in the database schema
+      const { currentVersion, id: courseId, createdAt, updatedAt, rating, enrollmentCount, ...validCourseData } = courseData as any;
+      
+      console.log('Filtered data for update:', validCourseData);
+      
       const result = await db.update(courses)
-        .set({ ...courseData, updatedAt: new Date() })
+        .set({ ...validCourseData, updatedAt: new Date() })
         .where(eq(courses.id, id))
         .returning();
+      
+      console.log('Update result:', result);
       return result[0];
     } catch (error) {
       console.error('Error updating course:', error);
