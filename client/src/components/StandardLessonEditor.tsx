@@ -547,77 +547,194 @@ const StandardLessonEditor = ({
 
     setIsGenerating(true);
     try {
-      const requestData = {
-        operation,
-        prompt,
-        sectionId: targetSectionId,
-        content: operation !== 'generate' ? lessonContent : undefined,
-        selectedBlockId: selectedBlockForAI,
-        generationMode: aiGenerationMode,
-        settings: aiSettings,
-        options: {
-          tone: aiSettings.tone,
-          complexity: aiSettings.difficulty,
-          language: aiSettings.language,
-          length: aiSettings.length,
-          includeDiagrams: aiSettings.includeDiagrams,
-          includeDefinitions: aiSettings.includeDefinitions,
-          kidFriendly: aiSettings.kidFriendly,
-          numFlashcards: aiSettings.numFlashcards,
-          numQuestions: aiSettings.numQuestions
+      let result: any;
+
+      // Handle flashcard and quiz generation with new dedicated endpoints
+      if (operation === 'flashify') {
+        const response = await apiRequest('POST', '/api/ai/generate-flashcards', {
+          topic: prompt,
+          language: aiSettings.language || 'English',
+          count: aiSettings.numFlashcards || 8,
+          difficulty: aiSettings.difficulty || 'medium',
+          category: lessonContent.title || 'General'
+        });
+
+        if (response.success && response.data) {
+          const flashcardPack = response.data;
+          
+          // Create flashcard pack block
+          const flashcardBlock = {
+            id: generateId(),
+            type: 'flashcard-pack' as const,
+            content: {
+              title: flashcardPack.title,
+              description: flashcardPack.description,
+              cards: flashcardPack.flashcards.map((card: any) => ({
+                id: card.id,
+                front: card.front,
+                back: card.back,
+                difficulty: card.difficulty,
+                tags: [card.category]
+              }))
+            },
+            metadata: { aiGenerated: true }
+          };
+
+          // Add to target section or create new section
+          if (targetSectionId) {
+            setLessonContent(prev => ({
+              ...prev,
+              sections: prev.sections.map(section =>
+                section.id === targetSectionId
+                  ? { ...section, blocks: [...section.blocks, flashcardBlock] }
+                  : section
+              )
+            }));
+          } else {
+            const newSection = {
+              id: generateId(),
+              title: "Study Materials",
+              blocks: [flashcardBlock]
+            };
+            setLessonContent(prev => ({
+              ...prev,
+              sections: [...prev.sections, newSection]
+            }));
+          }
+
+          toast({
+            title: "Flashcards Generated",
+            description: `Created ${flashcardPack.flashcards.length} flashcards`,
+          });
         }
-      };
+      } else if (operation === 'quizify') {
+        const response = await apiRequest('POST', '/api/ai/generate-quiz', {
+          topic: prompt,
+          language: aiSettings.language || 'English',
+          questionCount: aiSettings.numQuestions || 5,
+          difficulty: aiSettings.difficulty || 'medium',
+          category: lessonContent.title || 'General'
+        });
 
-      const response = await apiRequest('POST', '/api/ai/lesson-tools', requestData);
-      const result = await response.json();
+        if (response.success && response.data) {
+          const quizPack = response.data;
+          
+          // Create quiz blocks for each question
+          const quizBlocks = quizPack.questions.map((question: any) => ({
+            id: generateId(),
+            type: 'quiz' as const,
+            content: {
+              question: question.question,
+              type: 'multiple-choice',
+              options: question.options,
+              correctAnswer: question.correctAnswer,
+              explanation: question.explanation
+            },
+            metadata: { aiGenerated: true }
+          }));
 
-      if (result.sections) {
-        // Add new AI-generated sections
-        const aiSections = result.sections.map((section: any) => ({
-          id: generateId(),
-          title: section.title,
-          blocks: section.blocks.map((block: any) => ({
+          // Add to target section or create new section
+          if (targetSectionId) {
+            setLessonContent(prev => ({
+              ...prev,
+              sections: prev.sections.map(section =>
+                section.id === targetSectionId
+                  ? { ...section, blocks: [...section.blocks, ...quizBlocks] }
+                  : section
+              )
+            }));
+          } else {
+            const newSection = {
+              id: generateId(),
+              title: "Assessment",
+              blocks: quizBlocks
+            };
+            setLessonContent(prev => ({
+              ...prev,
+              sections: [...prev.sections, newSection]
+            }));
+          }
+
+          toast({
+            title: "Quiz Generated",
+            description: `Created ${quizPack.questions.length} quiz questions`,
+          });
+        }
+      } else {
+        // Use existing AI lesson tools endpoint for other operations
+        const requestData = {
+          operation,
+          prompt,
+          sectionId: targetSectionId,
+          content: operation !== 'generate' ? lessonContent : undefined,
+          selectedBlockId: selectedBlockForAI,
+          generationMode: aiGenerationMode,
+          settings: aiSettings,
+          options: {
+            tone: aiSettings.tone,
+            complexity: aiSettings.difficulty,
+            language: aiSettings.language,
+            length: aiSettings.length,
+            includeDiagrams: aiSettings.includeDiagrams,
+            includeDefinitions: aiSettings.includeDefinitions,
+            kidFriendly: aiSettings.kidFriendly,
+            numFlashcards: aiSettings.numFlashcards,
+            numQuestions: aiSettings.numQuestions
+          }
+        };
+
+        const response = await apiRequest('POST', '/api/ai/lesson-tools', requestData);
+        result = response;
+
+        if (result.sections) {
+          // Add new AI-generated sections
+          const aiSections = result.sections.map((section: any) => ({
+            id: generateId(),
+            title: section.title,
+            blocks: section.blocks.map((block: any) => ({
+              id: generateId(),
+              type: block.type,
+              content: block.content,
+              metadata: { aiGenerated: true }
+            }))
+          }));
+
+          setLessonContent(prev => ({
+            ...prev,
+            sections: [...prev.sections, ...aiSections]
+          }));
+        } else if (result.blocks && targetSectionId) {
+          // Add blocks to existing section
+          const newBlocks = result.blocks.map((block: any) => ({
             id: generateId(),
             type: block.type,
             content: block.content,
             metadata: { aiGenerated: true }
-          }))
-        }));
+          }));
 
-        setLessonContent(prev => ({
-          ...prev,
-          sections: [...prev.sections, ...aiSections]
-        }));
-      } else if (result.blocks && targetSectionId) {
-        // Add blocks to existing section
-        const newBlocks = result.blocks.map((block: any) => ({
-          id: generateId(),
-          type: block.type,
-          content: block.content,
-          metadata: { aiGenerated: true }
-        }));
+          setLessonContent(prev => ({
+            ...prev,
+            sections: prev.sections.map(section =>
+              section.id === targetSectionId
+                ? { ...section, blocks: [...section.blocks, ...newBlocks] }
+                : section
+            )
+          }));
+        }
 
-        setLessonContent(prev => ({
-          ...prev,
-          sections: prev.sections.map(section =>
-            section.id === targetSectionId
-              ? { ...section, blocks: [...section.blocks, ...newBlocks] }
-              : section
-          )
-        }));
+        toast({
+          title: "AI Operation Complete",
+          description: `${operation} completed successfully`,
+        });
       }
-
-      toast({
-        title: "AI Operation Complete",
-        description: `${operation} completed successfully`,
-      });
 
       setAiPrompt('');
       setUnsavedChanges(true);
-    } catch (error) {
+    } catch (error: any) {
+      console.error('AI Operation Error:', error);
       toast({
         title: "AI Operation Failed",
-        description: "Failed to complete AI operation. Please try again.",
+        description: error.message || "Failed to complete AI operation. Please try again.",
         variant: "destructive",
       });
     } finally {

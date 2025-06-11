@@ -3,6 +3,7 @@ import multer from 'multer';
 import yauzl from 'yauzl';
 import OpenAI from 'openai';
 import { simpleDbStorage } from './db-storage-simple';
+import { flashcardQuizGenerator } from './ai-services/flashcard-quiz-generator';
 import { insertCourseSchema, insertLessonSchema } from '@shared/schema-simple';
 import { generateContent } from './ai-content';
 import { handleChatMessage, getChatPersonalities, getChatHistory } from './chat-companion';
@@ -1405,6 +1406,88 @@ Focus on practical vocabulary and real-world scenarios. Make the text engaging a
           suggestion: "Try creating a lesson manually using the lesson editor"
         });
       }
+    }
+  });
+
+  // AI-powered flashcard generation
+  apiRouter.post("/ai/generate-flashcards", async (req: Request, res: Response) => {
+    try {
+      const { 
+        topic, 
+        language = 'English', 
+        count = 10, 
+        difficulty = 'medium', 
+        category 
+      } = req.body;
+
+      if (!topic) {
+        return res.status(400).json({ 
+          error: "Topic is required for flashcard generation" 
+        });
+      }
+
+      const flashcardPack = await flashcardQuizGenerator.generateFlashcards(
+        topic, 
+        language, 
+        count, 
+        difficulty, 
+        category
+      );
+
+      res.json({
+        success: true,
+        data: flashcardPack,
+        message: `Generated ${flashcardPack.totalCards} flashcards for ${topic}`
+      });
+    } catch (error: any) {
+      console.error('Error generating flashcards:', error);
+      res.status(500).json({ 
+        error: "Failed to generate flashcards",
+        message: error.message || "Unknown error occurred",
+        success: false 
+      });
+    }
+  });
+
+  // AI-powered quiz generation
+  apiRouter.post("/ai/generate-quiz", async (req: Request, res: Response) => {
+    try {
+      const { 
+        topic, 
+        language = 'English', 
+        questionCount = 5, 
+        difficulty = 'medium', 
+        category,
+        timeLimit 
+      } = req.body;
+
+      if (!topic) {
+        return res.status(400).json({ 
+          error: "Topic is required for quiz generation" 
+        });
+      }
+
+      const quizPack = await flashcardQuizGenerator.generateQuiz(
+        topic, 
+        language, 
+        questionCount, 
+        difficulty, 
+        category, 
+        timeLimit
+      );
+
+      res.json({
+        success: true,
+        data: quizPack,
+        message: `Generated ${quizPack.totalQuestions} questions for ${topic}`
+      });
+    } catch (error: any) {
+      console.error('Error generating quiz:', error);
+      res.status(500).json({ 
+        error: "Failed to generate quiz",
+        message: error.message || "Unknown error occurred",
+        success: false 
+      });
     }
   });
 
