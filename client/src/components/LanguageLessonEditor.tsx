@@ -28,8 +28,8 @@ import {
   Globe,
   Users,
   Sparkles,
-  Wand2,
   RefreshCw,
+  Wand2,
   Download
 } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
