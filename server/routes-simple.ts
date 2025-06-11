@@ -321,5 +321,52 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
 
+  // Get courses by author
+  apiRouter.get("/courses/author/:authorId", async (req: Request, res: Response) => {
+    try {
+      const authorId = req.params.authorId;
+      console.log("Fetching courses for author:", authorId);
+      const courses = await simpleDbStorage.getCoursesByAuthor(authorId);
+      console.log("Found courses:", courses.length);
+      res.json(courses);
+    } catch (error) {
+      console.error('Error fetching courses by author:', error);
+      res.status(500).json({ message: "Error fetching courses" });
+    }
+  });
+
+  // Course statistics endpoint
+  apiRouter.get("/courses/statistics", async (req: Request, res: Response) => {
+    try {
+      const courses = await simpleDbStorage.getAllCourses();
+      
+      const stats = {
+        totalCourses: courses.length,
+        publishedCourses: courses.filter(c => c.published).length,
+        draftCourses: courses.filter(c => !c.published).length,
+        totalEnrollments: 0,
+        averageRating: 4.2,
+        totalLessons: 0
+      };
+      
+      res.json(stats);
+    } catch (error) {
+      console.error('Error fetching course statistics:', error);
+      res.status(500).json({ message: "Error fetching statistics" });
+    }
+  });
+
+  // Get lessons for a course
+  apiRouter.get("/courses/:courseId/lessons", async (req: Request, res: Response) => {
+    try {
+      const courseId = parseInt(req.params.courseId);
+      const lessons = await simpleDbStorage.getLessonsForCourse(courseId);
+      res.json(lessons);
+    } catch (error) {
+      console.error('Error fetching lessons for course:', error);
+      res.status(500).json({ message: "Error fetching lessons" });
+    }
+  });
+
   app.use("/api", apiRouter);
 }

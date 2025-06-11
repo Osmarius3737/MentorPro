@@ -67,8 +67,8 @@ export default function HashtagExplore() {
   });
 
   // Type-safe course filtering
-  const typedCourses = courses as Course[];
-  const typedHashtags = popularHashtags as string[];
+  const typedCourses = Array.isArray(courses) ? courses as Course[] : [];
+  const typedHashtags = Array.isArray(popularHashtags) ? popularHashtags as string[] : [];
 
   // Filter and sort courses
   const filteredCourses = typedCourses
