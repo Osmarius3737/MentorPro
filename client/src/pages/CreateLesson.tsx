@@ -7,6 +7,7 @@ import GalaxyLessonEditor from '@/components/GalaxyLessonEditor';
 import DNALessonEditor from '@/components/DNALessonEditor';
 import StandardLessonEditor from '@/components/StandardLessonEditor';
 import LanguageLessonEditor from '@/components/LanguageLessonEditor';
+import EnhancedLanguageLessonEditor from '@/components/EnhancedLanguageLessonEditor';
 import { useAuth } from '@/components/AuthProvider';
 
 interface Course {
@@ -139,7 +140,7 @@ export default function CreateLesson() {
     
     case 'language':
       return (
-        <LanguageLessonEditor
+        <EnhancedLanguageLessonEditor
           courseId={courseId}
           lesson={lesson}
           lessonOrder={courseLessons.length + 1}

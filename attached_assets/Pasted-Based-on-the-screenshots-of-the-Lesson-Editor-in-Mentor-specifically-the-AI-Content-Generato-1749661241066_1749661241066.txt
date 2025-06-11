@@ -1,0 +1,113 @@
+Based on the screenshots of the **Lesson Editor in Mentor** — specifically the **AI Content Generator**, **Lesson Settings**, and **Content Block structure** — here’s a detailed proposal for how to expand and improve this editor into a more powerful and user-friendly tool for building language courses:
+
+---
+
+### 🔧 **1. Multi-Block Generation with AI**
+
+Let users generate **entire lessons in one click** based on:
+
+* Title & topic
+* Difficulty level
+* Skill focus (e.g. reading, speaking, grammar)
+* Optional tags like grammar point (e.g. past tense) or cultural theme (e.g. “at the market”)
+
+🧠 **How**: Add a “Generate Full Lesson” button that produces:
+
+* Vocabulary list
+* Comprehension text + quiz
+* Dialogue
+* Optional audio script or exercise
+
+---
+
+### ✍️ **2. Editable AI Suggestions Panel**
+
+Let users:
+
+* Regenerate single blocks (like “Give me another version of this dialogue”)
+* Accept/edit/replace AI output inline
+* Rate outputs with 👍👎 to improve future suggestions (if fine-tuning ever added)
+
+---
+
+### 💬 **3. Smart Highlight-to-Explain Tool**
+
+Let creators **highlight a word or sentence** in a text block and:
+
+* Generate definitions, synonyms, translations, or grammar notes
+* Turn it into a flashcard
+* Add a note for learners (e.g. “This phrase uses reflexive verbs”)
+
+---
+
+### 🎧 **4. Audio & Pronunciation Toolkit**
+
+For each vocabulary item, dialogue, or reading:
+
+* One-click **TTS audio generation** (optionally choose voice/accent)
+* Include **IPA transcription**
+* Add a “repeat after me” microphone button for learners
+
+---
+
+### 🧩 **5. Modular Content Templates**
+
+Let users insert **pre-built templates** like:
+
+* “Mini dialogue + comprehension Qs”
+* “Grammar explanation + fill-in-the-blanks”
+* “Vocabulary list + matching exercise”
+
+Let AI **fill them in contextually** or keep them as editable scaffolds.
+
+---
+
+### 🧠 **6. Adaptive Difficulty Assistant**
+
+While setting difficulty (A1–C2), show:
+
+* Real-time vocabulary CEFR tagging (e.g. underlines B1+ words)
+* Option to **simplify or enrich** language with AI
+* Toggle to enforce max vocabulary level (e.g. only A2 words)
+
+---
+
+### 🌐 **7. Cultural Notes Generator**
+
+For dialogues or reading texts, offer:
+
+* “Add cultural comparison” button (e.g. “Shopping habits in Spain vs USA”)
+* “Add real-life photo” suggestions
+* AI-generated trivia or tips (e.g. body language, politeness norms)
+
+---
+
+### 🔗 **8. Linked Block Navigation & Course Flow**
+
+Let blocks:
+
+* Reference each other (e.g. “Use vocabulary from block 1 in block 3”)
+* Have pre/post-lesson review options
+* Be saved as reusable templates across courses
+
+---
+
+### 💰 **9. Token or Credit System (Future-Proofing)**
+
+Optional: show **cost per generation** (in credits or tokens)
+
+* Use this to **meter AI use**, reward good edits, or incentivize brevity
+* Let users “earn” credits by creating or rating content
+
+---
+
+### 🎯 **10. Preview Mode for Learners**
+
+Add real-time preview:
+
+* See how lesson will look from learner’s view
+* Switch between mobile/tablet/desktop layout
+
+---
+
+Would you like a Figma-style layout or a React component hierarchy suggestion next for any of these features?
