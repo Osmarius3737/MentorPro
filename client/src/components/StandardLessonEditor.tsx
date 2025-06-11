@@ -559,8 +559,9 @@ const StandardLessonEditor = ({
           category: lessonContent.title || 'General'
         });
 
-        if (response.success && response.data) {
-          const flashcardPack = response.data;
+        const responseData = await response.json();
+        if (responseData.success && responseData.data) {
+          const flashcardPack = responseData.data;
           
           // Create flashcard pack block
           const flashcardBlock = {
@@ -616,8 +617,9 @@ const StandardLessonEditor = ({
           category: lessonContent.title || 'General'
         });
 
-        if (response.success && response.data) {
-          const quizPack = response.data;
+        const responseData = await response.json();
+        if (responseData.success && responseData.data) {
+          const quizPack = responseData.data;
           
           // Create quiz blocks for each question
           const quizBlocks = quizPack.questions.map((question: any) => ({
@@ -989,6 +991,61 @@ const StandardLessonEditor = ({
           </div>
         );
 
+      case 'flashcard-pack':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label>Pack Title</Label>
+              <Input
+                value={block.content.title || ''}
+                onChange={(e) => updateBlockContent(sectionId, block.id, { 
+                  ...block.content, 
+                  title: e.target.value 
+                })}
+                placeholder="Flashcard pack title"
+              />
+            </div>
+            <div>
+              <Label>Description</Label>
+              <Textarea
+                value={block.content.description || ''}
+                onChange={(e) => updateBlockContent(sectionId, block.id, { 
+                  ...block.content, 
+                  description: e.target.value 
+                })}
+                placeholder="Pack description"
+                rows={2}
+              />
+            </div>
+            <div>
+              <Label>Cards ({(block.content.cards || []).length} total)</Label>
+              <div className="space-y-2 max-h-40 overflow-y-auto">
+                {(block.content.cards || []).map((card: any, index: number) => (
+                  <div key={card.id || index} className="flex items-center space-x-2 p-2 bg-gray-50 rounded">
+                    <div className="flex-1 text-sm">
+                      <span className="font-medium">{card.front}</span> → <span>{card.back}</span>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 w-6 text-red-500"
+                      onClick={() => {
+                        const newCards = (block.content.cards || []).filter((_: any, i: number) => i !== index);
+                        updateBlockContent(sectionId, block.id, { 
+                          ...block.content, 
+                          cards: newCards 
+                        });
+                      }}
+                    >
+                      <X className="h-3 w-3" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+
       default:
         return (
           <div className="text-gray-500 text-center py-4">
@@ -1315,6 +1372,7 @@ const StandardLessonEditor = ({
                                 {block.type === 'video' && <Video className="h-4 w-4" />}
                                 {block.type === 'quiz' && <HelpCircle className="h-4 w-4" />}
                                 {block.type === 'flashcard' && <Brain className="h-4 w-4" />}
+                                {block.type === 'flashcard-pack' && <Brain className="h-4 w-4" />}
                                 <span className="text-sm capitalize">{block.type}</span>
                                 {block.metadata?.aiGenerated && (
                                   <Sparkles className="h-3 w-3 text-purple-500" />
