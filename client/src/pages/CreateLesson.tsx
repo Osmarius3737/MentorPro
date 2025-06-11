@@ -6,6 +6,7 @@ import PixelRPGLessonEditor from '@/components/PixelRPGLessonEditor';
 import GalaxyLessonEditor from '@/components/GalaxyLessonEditor';
 import DNALessonEditor from '@/components/DNALessonEditor';
 import StandardLessonEditor from '@/components/StandardLessonEditor';
+import LanguageLessonEditor from '@/components/LanguageLessonEditor';
 import { useAuth } from '@/components/AuthProvider';
 
 interface Course {
@@ -128,6 +129,17 @@ export default function CreateLesson() {
     case 'dna':
       return (
         <DNALessonEditor
+          courseId={courseId}
+          lesson={lesson}
+          lessonOrder={courseLessons.length + 1}
+          onSave={handleSave}
+          onCancel={handleCancel}
+        />
+      );
+    
+    case 'language':
+      return (
+        <LanguageLessonEditor
           courseId={courseId}
           lesson={lesson}
           lessonOrder={courseLessons.length + 1}
