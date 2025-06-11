@@ -68,7 +68,6 @@ export const courses = pgTable('courses', {
   enrollmentCount: integer('enrollment_count').notNull().default(0),
   hashtags: text('hashtags').array().default([]),
   lessonTheme: varchar('lesson_theme', { length: 50 }).default('standard'),
-  currentVersion: integer('current_version').notNull().default(1),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
@@ -309,14 +308,12 @@ export const insertCourseSchema = createInsertSchema(courses).omit({
   updatedAt: true,
   enrollmentCount: true,
   rating: true,
-  currentVersion: true,
 });
 
 export const insertLessonSchema = createInsertSchema(lessons).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
-  currentVersion: true,
 });
 
 export const insertCourseVersionSchema = createInsertSchema(courseVersions).omit({
