@@ -325,6 +325,16 @@ const CourseEditor = () => {
             onDelete={handleDelete}
           />
         );
+      
+      case 'language':
+        return (
+          <LanguageCourseEditor
+            formData={formData}
+            setFormData={setFormData}
+            onSave={handleSaveCourse}
+            isLoading={isSaving}
+          />
+        );
     }
   }
 
