@@ -1917,50 +1917,310 @@ Przykład dobrego pytania:
       });
     }
   });
-                  };
-                }
-              } else {
-                // Final fallback: use educational content
-                result = {
-                  blocks: [{
-                    type: 'flashcard-pack',
-                    content: {
-                      title: language === 'polish' ? `${prompt} - Materiały do nauki` :
-                             language === 'spanish' ? `${prompt} - Materiales de estudio` :
-                             `${prompt} - Study Materials`,
-                      cards: createEducationalFlashcards(prompt, numCards),
-                      totalCards: numCards,
-                      studyMode: 'spaced-repetition'
-                    }
-                  }]
-                };
-              }
-            }
-          } catch (aiError) {
-            console.error('OpenAI API error for flashcards:', aiError);
-            const numCards = options.numFlashcards || 8;
-            result = {
-              blocks: [{
-                type: 'flashcard-pack',
-                content: {
-                  title: `${prompt} Flashcard Pack`,
-                  cards: Array.from({length: numCards}, (_, i) => ({
-                    id: `card-${i}`,
-                    front: `What is important about ${prompt}? (${i + 1})`,
-                    back: `${prompt} involves key concepts that are essential for understanding the subject matter.`,
-                    difficulty: 1,
-                    tags: [prompt.toLowerCase()],
-                    lastReviewed: null,
-                    nextReview: null,
-                    repetitions: 0,
-                    easeFactor: 2.5,
-                    interval: 1
-                  })),
-                  totalCards: numCards,
-                  studyMode: 'spaced-repetition'
-                }
-              }]
-            };
+
+  // Get chat personalities endpoint
+  apiRouter.get("/chat/personalities", async (req: Request, res: Response) => {
+    const personalities = [
+      {
+        id: 'default',
+        name: 'Assistant',
+        description: 'A helpful and knowledgeable educational assistant'
+      },
+      {
+        id: 'tutor',
+        name: 'Tutor',
+        description: 'A patient and encouraging learning tutor'
+      }
+    ];
+    
+    res.json({ success: true, personalities });
+  });
+
+  // Get chat history endpoint
+  apiRouter.get("/chat/history", async (req: Request, res: Response) => {
+    // For now, return empty history - can be enhanced later with database storage
+    res.json({ success: true, history: [] });
+  });
+
+  // Smart text explanation endpoint
+  apiRouter.post("/smart-text-explanation", async (req: Request, res: Response) => {
+    try {
+      const { text, context } = req.body;
+      
+      if (!text) {
+        return res.status(400).json({ success: false, error: 'Text is required' });
+      }
+
+      const explanation = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: "You are an educational assistant. Provide clear, concise explanations of text content. Focus on key concepts and their significance."
+          },
+          {
+            role: "user",
+            content: `Please explain this text: "${text}"`
+          }
+        ],
+        max_tokens: 300,
+        temperature: 0.7
+      });
+
+      const result = explanation.choices[0]?.message?.content || 'Unable to provide explanation.';
+
+      res.json({
+        success: true,
+        explanation: result,
+        originalText: text
+      });
+    } catch (error) {
+      console.error('Smart text explanation error:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to generate explanation'
+      });
+    }
+  });
+
+  // Course notes endpoints
+  apiRouter.get("/course-notes", async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ success: false, error: 'Authentication required' });
+      }
+
+      const notes = await storage.getCourseNotes(userId);
+      res.json({ success: true, notes });
+    } catch (error) {
+      console.error('Get course notes error:', error);
+      res.status(500).json({ success: false, error: 'Failed to get course notes' });
+    }
+  });
+
+  apiRouter.post("/course-notes", async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ success: false, error: 'Authentication required' });
+      }
+
+      const { courseId, content, title } = req.body;
+      const note = await storage.createCourseNote({ userId, courseId, content, title });
+      res.json({ success: true, note });
+    } catch (error) {
+      console.error('Create course note error:', error);
+      res.status(500).json({ success: false, error: 'Failed to create course note' });
+    }
+  });
+
+  // Course flashcards endpoints
+  apiRouter.get("/course-flashcards", async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ success: false, error: 'Authentication required' });
+      }
+
+      const flashcards = await storage.getCourseFlashcards(userId);
+      res.json({ success: true, flashcards });
+    } catch (error) {
+      console.error('Get course flashcards error:', error);
+      res.status(500).json({ success: false, error: 'Failed to get course flashcards' });
+    }
+  });
+
+  apiRouter.post("/course-flashcards", async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ success: false, error: 'Authentication required' });
+      }
+
+      const { courseId, front, back, difficulty, tags } = req.body;
+      const flashcard = await storage.createCourseFlashcard({ 
+        userId, 
+        courseId, 
+        front, 
+        back, 
+        difficulty: difficulty || 1,
+        tags: tags || []
+      });
+      res.json({ success: true, flashcard });
+    } catch (error) {
+      console.error('Create course flashcard error:', error);
+      res.status(500).json({ success: false, error: 'Failed to create course flashcard' });
+    }
+  });
+
+  // Additional course flashcard endpoints
+  apiRouter.patch("/course-flashcards/:id", async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ success: false, error: 'Authentication required' });
+      }
+
+      const flashcardId = parseInt(req.params.id);
+      const updates = req.body;
+      const flashcard = await storage.updateCourseFlashcard(flashcardId, userId, updates);
+      res.json({ success: true, flashcard });
+    } catch (error) {
+      console.error('Update course flashcard error:', error);
+      res.status(500).json({ success: false, error: 'Failed to update course flashcard' });
+    }
+  });
+
+  apiRouter.delete("/course-flashcards/:id", async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ success: false, error: 'Authentication required' });
+      }
+
+      const flashcardId = parseInt(req.params.id);
+      await storage.deleteCourseFlashcard(flashcardId, userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Delete course flashcard error:', error);
+      res.status(500).json({ success: false, error: 'Failed to delete course flashcard' });
+    }
+  });
+
+  // Additional course note endpoints
+  apiRouter.patch("/course-notes/:id", async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ success: false, error: 'Authentication required' });
+      }
+
+      const noteId = parseInt(req.params.id);
+      const updates = req.body;
+      const note = await storage.updateCourseNote(noteId, userId, updates);
+      res.json({ success: true, note });
+    } catch (error) {
+      console.error('Update course note error:', error);
+      res.status(500).json({ success: false, error: 'Failed to update course note' });
+    }
+  });
+
+  apiRouter.delete("/course-notes/:id", async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ success: false, error: 'Authentication required' });
+      }
+
+      const noteId = parseInt(req.params.id);
+      await storage.deleteCourseNote(noteId, userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Delete course note error:', error);
+      res.status(500).json({ success: false, error: 'Failed to delete course note' });
+    }
+  });
+
+  // Enrollment endpoints
+  apiRouter.post("/enrollments", async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ success: false, error: 'Authentication required' });
+      }
+
+      const { courseId } = req.body;
+      const enrollment = await storage.enrollInCourse(userId, courseId);
+      res.json({ success: true, enrollment });
+    } catch (error) {
+      console.error('Create enrollment error:', error);
+      res.status(500).json({ success: false, error: 'Failed to create enrollment' });
+    }
+  });
+
+  apiRouter.delete("/enrollments/:courseId", async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ success: false, error: 'Authentication required' });
+      }
+
+      const courseId = parseInt(req.params.courseId);
+      await storage.unenrollFromCourse(userId, courseId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Delete enrollment error:', error);
+      res.status(500).json({ success: false, error: 'Failed to delete enrollment' });
+    }
+  });
+
+  // AI Generation endpoints 
+  apiRouter.post("/ai/generate-flashcards", async (req: Request, res: Response) => {
+    try {
+      const { prompt, numCards = 8, difficulty = 1 } = req.body;
+      
+      if (!prompt) {
+        return res.status(400).json({ success: false, error: 'Prompt is required' });
+      }
+
+      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+      
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: "Generate educational flashcards based on the given topic. Return a JSON object with an array of flashcard objects, each containing 'front' and 'back' properties."
+          },
+          {
+            role: "user", 
+            content: `Create ${numCards} flashcards about: ${prompt}`
+          }
+        ],
+        response_format: { type: "json_object" }
+      });
+
+      const result = JSON.parse(completion.choices[0].message.content || '{}');
+      res.json({ success: true, flashcards: result.flashcards || [] });
+    } catch (error) {
+      console.error('Generate flashcards error:', error);
+      res.status(500).json({ success: false, error: 'Failed to generate flashcards' });
+    }
+  });
+
+  apiRouter.post("/ai/generate-quiz", async (req: Request, res: Response) => {
+    try {
+      const { prompt, numQuestions = 5, difficulty = 1 } = req.body;
+      
+      if (!prompt) {
+        return res.status(400).json({ success: false, error: 'Prompt is required' });
+      }
+
+      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+      
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: "Generate educational quiz questions based on the given topic. Return a JSON object with an array of question objects, each containing 'question', 'options' (array of 4 choices), and 'correctAnswer' (index 0-3)."
+          },
+          {
+            role: "user", 
+            content: `Create ${numQuestions} multiple choice quiz questions about: ${prompt}`
+          }
+        ],
+        response_format: { type: "json_object" }
+      });
+
+      const result = JSON.parse(completion.choices[0].message.content || '{}');
+      res.json({ success: true, questions: result.questions || [] });
+    } catch (error) {
+      console.error('Generate quiz error:', error);
+      res.status(500).json({ success: false, error: 'Failed to generate quiz' });
+    }
+  });
           }
           break;
 
