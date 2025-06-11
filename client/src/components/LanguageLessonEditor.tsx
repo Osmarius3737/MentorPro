@@ -102,6 +102,8 @@ const LanguageLessonEditor = ({ courseId, lesson, lessonOrder, onSave, onCancel 
     setBlocks([...blocks, newBlock]);
   };
 
+
+
   const getDefaultContentForType = (type: LanguageBlock['type']) => {
     switch (type) {
       case 'text':
@@ -236,19 +238,25 @@ const LanguageLessonEditor = ({ courseId, lesson, lessonOrder, onSave, onCancel 
     );
   };
 
-  // AI Content Generation Functions
+  // Generate AI content for specific content types
   const generateAIContent = async (contentType: string, prompt: string) => {
     setIsGenerating(true);
     try {
-      const response = await apiRequest('POST', '/api/ai/generate-language-content', {
-        contentType,
-        prompt,
-        lessonType,
-        difficulty,
-        skillFocus,
-        vocabularyTheme,
-        targetLanguage: 'spanish', // This should come from course settings
-        nativeLanguage: 'english'
+      const response = await fetch('/api/ai/generate-language-content', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          contentType,
+          prompt,
+          lessonType,
+          difficulty,
+          skillFocus,
+          vocabularyTheme,
+          targetLanguage: 'spanish', // This should come from course settings
+          nativeLanguage: 'english'
+        })
       });
 
       if (!response.ok) {
@@ -333,6 +341,17 @@ const LanguageLessonEditor = ({ courseId, lesson, lessonOrder, onSave, onCancel 
           <div className="space-y-4">
             <div>
               <Label>Text Content</Label>
+              <div className="flex gap-2 mb-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => generateAIContent('text', `Generate a reading text for ${difficulty} level language learners`)}
+                  disabled={isGenerating}
+                >
+                  <Wand2 className="w-4 h-4 mr-1" />
+                  Generate Reading Text
+                </Button>
+              </div>
               <Textarea
                 value={block.content.text || ''}
                 onChange={(e) => updateBlock(block.id, { ...block.content, text: e.target.value })}
