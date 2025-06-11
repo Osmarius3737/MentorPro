@@ -2486,7 +2486,6 @@ function createEducationalFlashcards(topic: string, numCards: number) {
 
       let generatedContent;
       
-      // Generate content based on type
       if (contentType === 'vocabulary') {
         const response = await openai.chat.completions.create({
           model: "gpt-4o",
