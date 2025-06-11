@@ -2376,6 +2376,86 @@ Styl odpowiedzi:
     res.json({ status: "OK", timestamp: new Date().toISOString() });
   });
 
+  // Initialize OpenAI client
+  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+  // AI Language Content Generation Endpoint
+  apiRouter.post("/ai/generate-language-content", async (req: Request, res: Response) => {
+    try {
+      const { contentType, prompt, lessonType, difficulty, skillFocus, vocabularyTheme, targetLanguage, nativeLanguage } = req.body;
+      
+      console.log('Language content generation request:', { contentType, lessonType, difficulty });
+
+      let generatedContent;
+      
+      if (contentType === 'vocabulary') {
+        const response = await openai.chat.completions.create({
+          model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+          messages: [{
+            role: "system",
+            content: `You are a language learning expert creating vocabulary lists. Generate vocabulary items for ${targetLanguage} language learners at ${difficulty} level. Create vocabulary words related to "${vocabularyTheme}" with the following structure:
+- word: the target language word
+- translation: translation to ${nativeLanguage}
+- pronunciation: phonetic pronunciation (if applicable)
+- example: example sentence in target language
+- difficulty: beginner, intermediate, or advanced
+
+Return only a JSON object with an "items" array.`
+          }, {
+            role: "user",
+            content: prompt
+          }],
+          response_format: { type: "json_object" }
+        });
+        const content = JSON.parse(response.choices[0].message.content || '{}');
+        generatedContent = content.items || [];
+      } else if (contentType === 'dialogue') {
+        const response = await openai.chat.completions.create({
+          model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+          messages: [{
+            role: "system",
+            content: `You are a language learning expert creating dialogues. Create a realistic dialogue in ${targetLanguage} for ${difficulty} level learners. Include:
+- title: dialogue title
+- context: brief description of the situation
+- speakers: array of dialogue lines with speaker, text, and optional translation
+
+Make the dialogue natural and appropriate for the proficiency level. Return only JSON format.`
+          }, {
+            role: "user",
+            content: prompt
+          }],
+          response_format: { type: "json_object" }
+        });
+        generatedContent = JSON.parse(response.choices[0].message.content || '{}');
+      } else if (contentType === 'comprehension') {
+        const response = await openai.chat.completions.create({
+          model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+          messages: [{
+            role: "system",
+            content: `You are a language learning expert creating comprehensible input texts. Create a reading text in ${targetLanguage} for ${difficulty} level learners. Include:
+- text: the main reading text
+- questions: array of comprehension questions
+- instructions: clear instructions for the activity
+
+The text should be appropriate for the proficiency level and engaging for learners. Return only JSON format.`
+          }, {
+            role: "user",
+            content: prompt
+          }],
+          response_format: { type: "json_object" }
+        });
+        generatedContent = JSON.parse(response.choices[0].message.content || '{}');
+      } else {
+        return res.status(400).json({ message: "Invalid content type" });
+      }
+
+      res.json({ content: generatedContent });
+    } catch (error) {
+      console.error('Error generating language content:', error);
+      res.status(500).json({ message: "Failed to generate content" });
+    }
+  });
+
   console.log('Simple API routes registered');
 }
 
@@ -2472,87 +2552,4 @@ function createEducationalFlashcards(topic: string, numCards: number) {
     easeFactor: 2.5,
     interval: 1
   }));
-}
-
-  // Initialize OpenAI client
-  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-
-  // AI Language Content Generation Endpoint
-  apiRouter.post("/ai/generate-language-content", async (req: Request, res: Response) => {
-    try {
-      const { contentType, prompt, lessonType, difficulty, skillFocus, vocabularyTheme, targetLanguage, nativeLanguage } = req.body;
-      
-      console.log('Language content generation request:', { contentType, lessonType, difficulty });
-
-      let generatedContent;
-      
-      if (contentType === 'vocabulary') {
-        const response = await openai.chat.completions.create({
-          model: "gpt-4o",
-          messages: [{
-            role: "system",
-            content: `You are a language learning expert creating vocabulary lists. Generate vocabulary items for ${targetLanguage} language learners at ${difficulty} level. Create vocabulary words related to "${vocabularyTheme}" with the following structure:
-- word: the target language word
-- translation: translation to ${nativeLanguage}
-- pronunciation: phonetic pronunciation (if applicable)
-- example: example sentence in target language
-- difficulty: beginner, intermediate, or advanced
-
-Return only a JSON object with an "items" array.`
-          }, {
-            role: "user",
-            content: prompt
-          }],
-          response_format: { type: "json_object" }
-        });
-        const content = JSON.parse(response.choices[0].message.content || '{}');
-        generatedContent = content.items || [];
-      } else if (contentType === 'dialogue') {
-        const response = await openai.chat.completions.create({
-          model: "gpt-4o",
-          messages: [{
-            role: "system",
-            content: `You are a language learning expert creating dialogues. Create a realistic dialogue in ${targetLanguage} for ${difficulty} level learners. Include:
-- title: dialogue title
-- context: brief description of the situation
-- speakers: array of dialogue lines with speaker, text, and optional translation
-
-Make the dialogue natural and appropriate for the proficiency level. Return only JSON format.`
-          }, {
-            role: "user",
-            content: prompt
-          }],
-          response_format: { type: "json_object" }
-        });
-        generatedContent = JSON.parse(response.choices[0].message.content || '{}');
-      } else if (contentType === 'comprehension') {
-        const response = await openai.chat.completions.create({
-          model: "gpt-4o",
-          messages: [{
-            role: "system",
-            content: `You are a language learning expert creating comprehensible input texts. Create a reading text in ${targetLanguage} for ${difficulty} level learners. Include:
-- text: the main reading text
-- questions: array of comprehension questions
-- instructions: clear instructions for the activity
-
-The text should be appropriate for the proficiency level and engaging for learners. Return only JSON format.`
-          }, {
-            role: "user",
-            content: prompt
-          }],
-          response_format: { type: "json_object" }
-        });
-        generatedContent = JSON.parse(response.choices[0].message.content || '{}');
-      } else {
-        return res.status(400).json({ message: "Invalid content type" });
-      }
-
-      res.json({ content: generatedContent });
-    } catch (error) {
-      console.error('Error generating language content:', error);
-      res.status(500).json({ message: "Failed to generate content" });
-    }
-  });
-
-  return apiRouter;
 }
