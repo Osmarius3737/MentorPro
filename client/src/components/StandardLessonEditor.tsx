@@ -549,35 +549,27 @@ const StandardLessonEditor = ({
     try {
       let result: any;
 
-      // Handle flashcard and quiz generation with new dedicated endpoints
+      // Handle flashcard and quiz generation with comprehensive AI endpoint
       if (operation === 'flashify') {
-        const response = await apiRequest('POST', '/api/ai/generate-flashcards', {
-          topic: prompt,
-          language: aiSettings.language || 'English',
-          count: aiSettings.numFlashcards || 8,
-          difficulty: aiSettings.difficulty || 'medium',
-          category: lessonContent.title || 'General'
+        const response = await apiRequest('POST', '/api/ai/generate-content', {
+          prompt: prompt,
+          contentType: 'flashcards',
+          options: {
+            numFlashcards: aiSettings.numFlashcards || 8,
+            difficulty: aiSettings.difficulty || 'medium',
+            language: aiSettings.language || 'English'
+          }
         });
 
         const responseData = await response.json();
-        if (responseData.success && responseData.data) {
-          const flashcardPack = responseData.data;
+        if (responseData.success && responseData.content && responseData.content.blocks) {
+          const generatedFlashcardBlock = responseData.content.blocks[0];
           
-          // Create flashcard pack block
+          // Create flashcard pack block from the generated content
           const flashcardBlock = {
             id: generateId(),
             type: 'flashcard-pack' as const,
-            content: {
-              title: flashcardPack.title,
-              description: flashcardPack.description,
-              cards: flashcardPack.flashcards.map((card: any) => ({
-                id: card.id,
-                front: card.front,
-                back: card.back,
-                difficulty: card.difficulty,
-                tags: [card.category]
-              }))
-            },
+            content: generatedFlashcardBlock.content,
             metadata: { aiGenerated: true }
           };
 
@@ -605,24 +597,26 @@ const StandardLessonEditor = ({
 
           toast({
             title: "Flashcards Generated",
-            description: `Created ${flashcardPack.flashcards.length} flashcards`,
+            description: `Created ${generatedFlashcardBlock.content.cards.length} flashcards`,
           });
         }
       } else if (operation === 'quizify') {
-        const response = await apiRequest('POST', '/api/ai/generate-quiz', {
-          topic: prompt,
-          language: aiSettings.language || 'English',
-          questionCount: aiSettings.numQuestions || 5,
-          difficulty: aiSettings.difficulty || 'medium',
-          category: lessonContent.title || 'General'
+        const response = await apiRequest('POST', '/api/ai/generate-content', {
+          prompt: prompt,
+          contentType: 'quiz',
+          options: {
+            numQuestions: aiSettings.numQuestions || 5,
+            difficulty: aiSettings.difficulty || 'medium',
+            language: aiSettings.language || 'English'
+          }
         });
 
         const responseData = await response.json();
-        if (responseData.success && responseData.data) {
-          const quizPack = responseData.data;
+        if (responseData.success && responseData.content && responseData.content.blocks) {
+          const generatedQuizBlock = responseData.content.blocks[0];
           
           // Create quiz blocks for each question
-          const quizBlocks = quizPack.questions.map((question: any) => ({
+          const quizBlocks = generatedQuizBlock.content.questions.map((question: any) => ({
             id: generateId(),
             type: 'quiz' as const,
             content: {
@@ -659,7 +653,7 @@ const StandardLessonEditor = ({
 
           toast({
             title: "Quiz Generated",
-            description: `Created ${quizPack.questions.length} quiz questions`,
+            description: `Created ${generatedQuizBlock.content.questions.length} quiz questions`,
           });
         }
       } else {
