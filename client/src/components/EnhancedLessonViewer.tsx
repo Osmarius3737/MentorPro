@@ -65,7 +65,7 @@ const EnhancedLessonViewer = ({ lesson, onComplete, onExit }: EnhancedLessonView
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
 
   const blocks = lesson.content.blocks || [];
-  const progress = blocks.length > 0 ? (completedBlocks.size / blocks.length) * 100 : 0;
+  const progress = blocks.length > 0 ? (Array.from(completedBlocks).length / blocks.length) * 100 : 0;
 
   useEffect(() => {
     if (isAutoPlay && currentBlockIndex < blocks.length - 1) {
@@ -77,7 +77,7 @@ const EnhancedLessonViewer = ({ lesson, onComplete, onExit }: EnhancedLessonView
   }, [currentBlockIndex, isAutoPlay, blocks.length]);
 
   const markBlockComplete = (blockId: string) => {
-    setCompletedBlocks(prev => new Set([...prev, blockId]));
+    setCompletedBlocks(prev => new Set([...Array.from(prev), blockId]));
   };
 
   const handleFlashcardOpen = (flashcardPack: any) => {
@@ -511,11 +511,11 @@ const EnhancedLessonViewer = ({ lesson, onComplete, onExit }: EnhancedLessonView
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span>Completed:</span>
-                    <span className="font-medium">{completedBlocks.size}</span>
+                    <span className="font-medium">{Array.from(completedBlocks).length}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Remaining:</span>
-                    <span className="font-medium">{blocks.length - completedBlocks.size}</span>
+                    <span className="font-medium">{blocks.length - Array.from(completedBlocks).length}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Time spent:</span>
