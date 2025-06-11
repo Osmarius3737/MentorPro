@@ -385,23 +385,34 @@ const LanguageLessonEditor = ({ courseId, lesson, lessonOrder, onSave, onCancel 
           <div className="space-y-4">
             <div className="flex justify-between items-center">
               <Label>Vocabulary Items</Label>
-              <Button 
-                size="sm" 
-                onClick={() => {
-                  const newItem: VocabularyItem = {
-                    word: '',
-                    translation: '',
-                    difficulty: 'beginner'
-                  };
-                  updateBlock(block.id, {
-                    ...block.content,
-                    items: [...(block.content.items || []), newItem]
-                  });
-                }}
-              >
-                <Plus className="h-4 w-4 mr-1" />
-                Add Word
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => generateAIContent('vocabulary', `Generate vocabulary words for ${vocabularyTheme} theme at ${difficulty} level`)}
+                  disabled={isGenerating}
+                >
+                  <Wand2 className="w-4 h-4 mr-1" />
+                  Generate Vocabulary
+                </Button>
+                <Button 
+                  size="sm" 
+                  onClick={() => {
+                    const newItem: VocabularyItem = {
+                      word: '',
+                      translation: '',
+                      difficulty: 'beginner'
+                    };
+                    updateBlock(block.id, {
+                      ...block.content,
+                      items: [...(block.content.items || []), newItem]
+                    });
+                  }}
+                >
+                  <Plus className="h-4 w-4 mr-1" />
+                  Add Word
+                </Button>
+              </div>
             </div>
             
             <div className="space-y-3">
@@ -507,19 +518,30 @@ const LanguageLessonEditor = ({ courseId, lesson, lessonOrder, onSave, onCancel 
 
             <div className="flex justify-between items-center">
               <Label>Dialogue Lines</Label>
-              <Button 
-                size="sm" 
-                onClick={() => {
-                  const newLine: DialogueItem = { speaker: '', text: '' };
-                  updateBlock(block.id, {
-                    ...block.content,
-                    speakers: [...(block.content.speakers || []), newLine]
-                  });
-                }}
-              >
-                <Plus className="h-4 w-4 mr-1" />
-                Add Line
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => generateAIContent('dialogue', `Create a realistic dialogue for ${difficulty} level learners in a ${block.content.context || 'everyday situation'}`)}
+                  disabled={isGenerating}
+                >
+                  <Wand2 className="w-4 h-4 mr-1" />
+                  Generate Dialogue
+                </Button>
+                <Button 
+                  size="sm" 
+                  onClick={() => {
+                    const newLine: DialogueItem = { speaker: '', text: '' };
+                    updateBlock(block.id, {
+                      ...block.content,
+                      speakers: [...(block.content.speakers || []), newLine]
+                    });
+                  }}
+                >
+                  <Plus className="h-4 w-4 mr-1" />
+                  Add Line
+                </Button>
+              </div>
             </div>
             
             <div className="space-y-3">
@@ -605,19 +627,30 @@ const LanguageLessonEditor = ({ courseId, lesson, lessonOrder, onSave, onCancel 
 
             <div className="flex justify-between items-center">
               <Label>Comprehension Questions</Label>
-              <Button 
-                size="sm" 
-                onClick={() => {
-                  const newQuestion = { question: '', options: [], answer: '' };
-                  updateBlock(block.id, {
-                    ...block.content,
-                    questions: [...(block.content.questions || []), newQuestion]
-                  });
-                }}
-              >
-                <Plus className="h-4 w-4 mr-1" />
-                Add Question
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => generateAIContent('comprehension', `Generate comprehension questions for the reading text at ${difficulty} level`)}
+                  disabled={isGenerating}
+                >
+                  <Wand2 className="w-4 h-4 mr-1" />
+                  Generate Questions
+                </Button>
+                <Button 
+                  size="sm" 
+                  onClick={() => {
+                    const newQuestion = { question: '', options: [], answer: '' };
+                    updateBlock(block.id, {
+                      ...block.content,
+                      questions: [...(block.content.questions || []), newQuestion]
+                    });
+                  }}
+                >
+                  <Plus className="h-4 w-4 mr-1" />
+                  Add Question
+                </Button>
+              </div>
             </div>
             
             {/* Question editing interface would go here */}
