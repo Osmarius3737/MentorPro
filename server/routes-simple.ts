@@ -1851,39 +1851,72 @@ Przykład dobrego pytania:
               content: `<h3>${prompt}</h3><p>This section provides detailed information about ${prompt}, covering essential concepts and practical applications for comprehensive understanding.</p>`
             }]
           };
-                               language === 'spanish' ? `${prompt} - Materiales de estudio` :
-                               `${prompt} - Study Materials`,
-                        cards: extractedFlashcards.slice(0, numCards).map((card: any, index: number) => ({
-                          id: `card-${index}`,
-                          front: card.front || card.question || card.pregunta || 'Question',
-                          back: card.back || card.answer || card.respuesta || 'Answer',
-                          difficulty: card.difficulty || 1,
-                          tags: card.tags || [prompt.toLowerCase()],
-                          lastReviewed: null,
-                          nextReview: null,
-                          repetitions: 0,
-                          easeFactor: 2.5,
-                          interval: 1
-                        })),
-                        totalCards: numCards,
-                        studyMode: 'spaced-repetition'
-                      }
-                    }]
-                  };
-                } catch {
-                  // Final fallback: use educational content
-                  result = {
-                    blocks: [{
-                      type: 'flashcard-pack',
-                      content: {
-                        title: language === 'polish' ? `${prompt} - Materiały do nauki` :
-                               language === 'spanish' ? `${prompt} - Materiales de estudio` :
-                               `${prompt} - Study Materials`,
-                        cards: createEducationalFlashcards(prompt, numCards),
-                        totalCards: numCards,
-                        studyMode: 'spaced-repetition'
-                      }
-                    }]
+          break;
+
+        default:
+          result = {
+            blocks: [{
+              type: 'text',
+              content: `<p>Content generated for: ${prompt}</p>`
+            }]
+          };
+          break;
+      }
+
+      res.json({
+        success: true,
+        operation,
+        result
+      });
+    } catch (error) {
+      console.error('AI lesson tools error:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to generate content'
+      });
+    }
+  });
+
+  // Chat message endpoint  
+  apiRouter.post("/chat/message", async (req: Request, res: Response) => {
+    try {
+      const { message, personality } = req.body;
+      
+      if (!message) {
+        return res.status(400).json({ success: false, error: 'Message is required' });
+      }
+
+      const aiResponse = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: `You are a helpful educational assistant. Be friendly, informative, and supportive in your responses.`
+          },
+          {
+            role: "user", 
+            content: message
+          }
+        ],
+        max_tokens: 500,
+        temperature: 0.7
+      });
+
+      const reply = aiResponse.choices[0]?.message?.content || 'I apologize, but I could not generate a response.';
+
+      res.json({
+        success: true,
+        reply,
+        personality: personality || 'default'
+      });
+    } catch (error) {
+      console.error('Chat message error:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to process chat message'
+      });
+    }
+  });
                   };
                 }
               } else {
