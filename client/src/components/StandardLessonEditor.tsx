@@ -214,19 +214,21 @@ const StandardLessonEditor = ({
         };
         break;
       case 'flashcard':
+        // Handle both direct flashcards array and nested content structure
+        const flashcards = content.flashcards || content.cards || [];
         newBlock = {
           id: generateId(),
           type: 'flashcard-pack',
           content: {
             title: 'AI Generated Flashcards',
-            cards: content.flashcards?.map((card: any, index: number) => ({
+            cards: flashcards.map((card: any, index: number) => ({
               id: `card-${index}`,
               front: card.front,
               back: card.back,
               difficulty: card.difficulty || 'medium',
               category: card.category || 'general'
-            })) || [],
-            totalCards: content.flashcards?.length || 0,
+            })),
+            totalCards: flashcards.length,
             reviewMode: 'standard'
           },
           metadata: { aiGenerated: true }
