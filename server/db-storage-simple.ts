@@ -1,7 +1,7 @@
 import { pool, db } from './db-new';
-import { users, categories, courses, lessons, enrollments } from '@shared/schema';
-import type { User, InsertUser, Category, InsertCategory, Course, InsertCourse, Lesson, InsertLesson, Enrollment, InsertEnrollment } from '@shared/schema';
-import { eq, sql, and } from 'drizzle-orm';
+import { users, categories, courses, lessons, enrollments, notebooks, notebookSections, notePages, learningReflections } from '@shared/schema';
+import type { User, InsertUser, Category, InsertCategory, Course, InsertCourse, Lesson, InsertLesson, Enrollment, InsertEnrollment, SelectNotebook, InsertNotebook, SelectNotebookSection, InsertNotebookSection, SelectNotePage, InsertNotePage, SelectLearningReflection, InsertLearningReflection } from '@shared/schema';
+import { eq, sql, and, desc } from 'drizzle-orm';
 
 export class SimpleDbStorage {
   // Fallback storage for when database is unavailable
@@ -774,6 +774,226 @@ export class SimpleDbStorage {
       console.log('✅ Achievement system initialized successfully');
     } catch (error) {
       console.error('Error initializing achievement system:', error);
+    }
+  }
+
+  // ===== MENTOR NOTE SYSTEM STORAGE METHODS =====
+
+  async getNotebooksByUser(userId: string): Promise<SelectNotebook[]> {
+    try {
+      const client = await pool.connect();
+      const result = await client.query(`
+        SELECT 
+          n.*,
+          COUNT(np.id) as total_pages,
+          COUNT(CASE WHEN np.is_completed = true THEN 1 END) as completed_pages
+        FROM notebooks n
+        LEFT JOIN notebook_sections ns ON n.id = ns.notebook_id
+        LEFT JOIN note_pages np ON ns.id = np.section_id
+        WHERE n.user_id = $1 AND n.is_archived = false
+        GROUP BY n.id
+        ORDER BY n.updated_at DESC
+      `, [userId]);
+      client.release();
+      return result.rows;
+    } catch (error) {
+      console.error('Error fetching notebooks:', error);
+      return [];
+    }
+  }
+
+  async getNotebookById(notebookId: number): Promise<any> {
+    try {
+      const client = await pool.connect();
+      
+      // Get notebook details
+      const notebookResult = await client.query('SELECT * FROM notebooks WHERE id = $1', [notebookId]);
+      if (notebookResult.rows.length === 0) {
+        client.release();
+        return null;
+      }
+      
+      const notebook = notebookResult.rows[0];
+      
+      // Get sections with pages
+      const sectionsResult = await client.query(`
+        SELECT 
+          ns.*,
+          json_agg(
+            json_build_object(
+              'id', np.id,
+              'title', np.title,
+              'word_count', np.word_count,
+              'is_completed', np.is_completed,
+              'order_index', np.order_index,
+              'last_opened', np.last_opened
+            ) ORDER BY np.order_index
+          ) as pages
+        FROM notebook_sections ns
+        LEFT JOIN note_pages np ON ns.id = np.section_id
+        WHERE ns.notebook_id = $1
+        GROUP BY ns.id
+        ORDER BY ns.order_index
+      `, [notebookId]);
+      
+      client.release();
+      
+      return {
+        ...notebook,
+        sections: sectionsResult.rows
+      };
+    } catch (error) {
+      console.error('Error fetching notebook:', error);
+      return null;
+    }
+  }
+
+  async createNotebook(notebookData: InsertNotebook): Promise<SelectNotebook> {
+    try {
+      const client = await pool.connect();
+      const result = await client.query(`
+        INSERT INTO notebooks (user_id, course_id, title, description, color_theme, tags)
+        VALUES ($1, $2, $3, $4, $5, $6)
+        RETURNING *
+      `, [
+        notebookData.userId,
+        notebookData.courseId || null,
+        notebookData.title,
+        notebookData.description || null,
+        notebookData.colorTheme || 'blue',
+        notebookData.tags || []
+      ]);
+      client.release();
+      return result.rows[0];
+    } catch (error) {
+      console.error('Error creating notebook:', error);
+      throw error;
+    }
+  }
+
+  async createNotebookSection(sectionData: InsertNotebookSection): Promise<SelectNotebookSection> {
+    try {
+      const client = await pool.connect();
+      const result = await client.query(`
+        INSERT INTO notebook_sections (notebook_id, title, description, order_index, color)
+        VALUES ($1, $2, $3, $4, $5)
+        RETURNING *
+      `, [
+        sectionData.notebookId,
+        sectionData.title,
+        sectionData.description || null,
+        sectionData.orderIndex || 0,
+        sectionData.color || 'gray'
+      ]);
+      client.release();
+      return result.rows[0];
+    } catch (error) {
+      console.error('Error creating section:', error);
+      throw error;
+    }
+  }
+
+  async createNotePage(pageData: InsertNotePage): Promise<SelectNotePage> {
+    try {
+      const client = await pool.connect();
+      const result = await client.query(`
+        INSERT INTO note_pages (section_id, title, content, order_index)
+        VALUES ($1, $2, $3, $4)
+        RETURNING *
+      `, [
+        pageData.sectionId,
+        pageData.title,
+        pageData.content || {},
+        pageData.orderIndex || 0
+      ]);
+      client.release();
+      return result.rows[0];
+    } catch (error) {
+      console.error('Error creating page:', error);
+      throw error;
+    }
+  }
+
+  async getNotePageById(pageId: number): Promise<SelectNotePage | null> {
+    try {
+      const client = await pool.connect();
+      const result = await client.query('SELECT * FROM note_pages WHERE id = $1', [pageId]);
+      client.release();
+      return result.rows[0] || null;
+    } catch (error) {
+      console.error('Error fetching page:', error);
+      return null;
+    }
+  }
+
+  async updateNotePage(pageId: number, updateData: Partial<SelectNotePage>): Promise<SelectNotePage> {
+    try {
+      const client = await pool.connect();
+      const result = await client.query(`
+        UPDATE note_pages 
+        SET title = COALESCE($2, title),
+            content = COALESCE($3, content),
+            is_completed = COALESCE($4, is_completed),
+            word_count = COALESCE($5, word_count),
+            last_opened = NOW(),
+            updated_at = NOW()
+        WHERE id = $1
+        RETURNING *
+      `, [
+        pageId,
+        updateData.title,
+        updateData.content,
+        updateData.isCompleted,
+        updateData.wordCount
+      ]);
+      client.release();
+      return result.rows[0];
+    } catch (error) {
+      console.error('Error updating page:', error);
+      throw error;
+    }
+  }
+
+  async getLearningReflections(notebookId: number): Promise<SelectLearningReflection[]> {
+    try {
+      const client = await pool.connect();
+      const result = await client.query(`
+        SELECT lr.*, np.title as page_title
+        FROM learning_reflections lr
+        LEFT JOIN note_pages np ON lr.page_id = np.id
+        WHERE lr.notebook_id = $1
+        ORDER BY lr.created_at DESC
+      `, [notebookId]);
+      client.release();
+      return result.rows;
+    } catch (error) {
+      console.error('Error fetching reflections:', error);
+      return [];
+    }
+  }
+
+  async createLearningReflection(reflectionData: InsertLearningReflection): Promise<SelectLearningReflection> {
+    try {
+      const client = await pool.connect();
+      const result = await client.query(`
+        INSERT INTO learning_reflections (notebook_id, page_id, reflection_type, title, content, mood, time_spent, tags)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+        RETURNING *
+      `, [
+        reflectionData.notebookId,
+        reflectionData.pageId || null,
+        reflectionData.reflectionType || 'general',
+        reflectionData.title,
+        reflectionData.content,
+        reflectionData.mood || null,
+        reflectionData.timeSpent || null,
+        reflectionData.tags || []
+      ]);
+      client.release();
+      return result.rows[0];
+    } catch (error) {
+      console.error('Error creating reflection:', error);
+      throw error;
     }
   }
 }
