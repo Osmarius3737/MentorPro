@@ -519,14 +519,32 @@ export default function ModernLessonView() {
               </CardHeader>
 
               <CardContent className="p-8">
-                <UnifiedLessonReader
-                  content={extractSectionTextContent(currentSectionIndex)}
-                  lessonId={lesson.id}
-                  language="english"
-                  sectionTitle={currentSection?.title}
-                  currentSectionIndex={currentSectionIndex}
-                  totalSections={processedContent.sections.length}
-                />
+                {/* Render content based on block type */}
+                {currentBlock?.type === 'flashcard-pack' ? (
+                  <FlashcardPackComponent 
+                    pack={currentBlock.content} 
+                    onComplete={() => markBlockComplete(currentBlock.id)}
+                  />
+                ) : currentBlock?.type === 'interactive-quiz' ? (
+                  <InteractiveQuizComponent 
+                    quiz={currentBlock.content} 
+                    onComplete={() => markBlockComplete(currentBlock.id)}
+                  />
+                ) : currentBlock?.type === 'multiple-choice' ? (
+                  <MultipleChoiceComponent 
+                    question={currentBlock.content} 
+                    onComplete={() => markBlockComplete(currentBlock.id)}
+                  />
+                ) : (
+                  <UnifiedLessonReader
+                    content={extractSectionTextContent(currentSectionIndex)}
+                    lessonId={lesson.id}
+                    language="english"
+                    sectionTitle={currentSection?.title}
+                    currentSectionIndex={currentSectionIndex}
+                    totalSections={processedContent.sections.length}
+                  />
+                )}
 
                 {/* Navigation Controls */}
                 <div className="flex items-center justify-between mt-8 pt-6 border-t">
