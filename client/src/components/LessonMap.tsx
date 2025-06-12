@@ -17,14 +17,11 @@ interface LessonMapProps {
   courseName: string;
 }
 
-type LessonStatus = 'locked' | 'inProgress' | 'completed';
+type LessonStatus = 'locked' | 'inProgress' | 'completed' | 'available';
 
 function getLessonStatus(index: number, totalLessons: number): LessonStatus {
-  // For demo purposes - first lesson is in progress, rest are locked
-  // In real app, this would be based on user progress data
-  if (index === 0) return 'inProgress';
-  if (index < Math.floor(totalLessons * 0.3)) return 'completed';
-  return 'locked';
+  // All lessons are available - no locking system
+  return 'inProgress';
 }
 
 export function LessonMap({ courseId, courseName }: LessonMapProps) {
@@ -36,9 +33,8 @@ export function LessonMap({ courseId, courseName }: LessonMapProps) {
   });
 
   const handleLessonClick = (lessonId: number, status: LessonStatus) => {
-    if (status !== 'locked') {
-      setLocation(`/lesson/${lessonId}`);
-    }
+    // All lessons are accessible now
+    setLocation(`/lesson/${lessonId}`);
   };
 
   if (isLoading) {
