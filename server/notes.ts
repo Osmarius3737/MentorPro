@@ -14,20 +14,11 @@ export async function getNotes(req: Request, res: Response) {
 
     const { search, tags, linkedLessonId, linkedCourseId, folderId, archived = 'false' } = req.query;
 
-    // Build where conditions
+    // Build conditions array
     const conditions = [
       eq(mentorNotes.userId, userId),
       eq(mentorNotes.archived, archived === 'true')
     ];
-
-    if (search) {
-      conditions.push(
-        or(
-          ilike(mentorNotes.title, `%${search}%`),
-          ilike(mentorNotes.content, `%${search}%`)
-        )
-      );
-    }
 
     if (linkedLessonId) {
       conditions.push(eq(mentorNotes.linkedLessonId, Number(linkedLessonId)));
@@ -41,17 +32,13 @@ export async function getNotes(req: Request, res: Response) {
       conditions.push(eq(mentorNotes.folderId, Number(folderId)));
     }
 
+    if (search) {
+      conditions.push(ilike(mentorNotes.title, `%${search}%`));
+    }
+
     const notes = await db
-      .select({
-        note: mentorNotes,
-        linkedLesson: lessons,
-        linkedCourse: courses,
-        folder: noteFolders,
-      })
+      .select()
       .from(mentorNotes)
-      .leftJoin(lessons, eq(mentorNotes.linkedLessonId, lessons.id))
-      .leftJoin(courses, eq(mentorNotes.linkedCourseId, courses.id))
-      .leftJoin(noteFolders, eq(mentorNotes.folderId, noteFolders.id))
       .where(and(...conditions))
       .orderBy(desc(mentorNotes.updatedAt));
 
@@ -59,8 +46,8 @@ export async function getNotes(req: Request, res: Response) {
     let filteredNotes = notes;
     if (tags) {
       const tagArray = Array.isArray(tags) ? tags : [tags];
-      filteredNotes = notes.filter(({ note }) => 
-        tagArray.some(tag => note.tags.includes(tag as string))
+      filteredNotes = notes.filter((note) => 
+        note.tags && note.tags.some(tag => tagArray.includes(tag))
       );
     }
 
@@ -373,10 +360,7 @@ export async function searchNotes(req: Request, res: Response) {
         and(
           eq(mentorNotes.userId, userId),
           eq(mentorNotes.archived, false),
-          or(
-            ilike(mentorNotes.title, `%${searchQuery}%`),
-            ilike(mentorNotes.content, `%${searchQuery}%`)
-          )
+          ilike(mentorNotes.title, `%${searchQuery}%`)
         )
       )
       .orderBy(desc(mentorNotes.updatedAt));
@@ -440,9 +424,11 @@ export async function getPopularTags(req: Request, res: Response) {
     // Count tag frequency
     const tagCounts: Record<string, number> = {};
     notes.forEach(({ tags }) => {
-      tags.forEach(tag => {
-        tagCounts[tag] = (tagCounts[tag] || 0) + 1;
-      });
+      if (tags) {
+        tags.forEach(tag => {
+          tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+        });
+      }
     });
 
     // Sort by frequency and return top tags
