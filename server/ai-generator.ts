@@ -336,10 +336,12 @@ const aiGenerator = new AIGenerator();
 
 export async function handleAdvancedGeneration(req: Request, res: Response) {
   try {
+    console.log('Advanced AI generation request received:', JSON.stringify(req.body, null, 2));
     const request: AIGenerationRequest = req.body;
     
     // Validate required fields
     if (!request.operation) {
+      console.log('Validation failed: Missing operation');
       return res.status(400).json({ 
         success: false, 
         error: 'Operation is required' 
@@ -347,19 +349,22 @@ export async function handleAdvancedGeneration(req: Request, res: Response) {
     }
 
     if (request.inputMode === 'prompt' && !request.customPrompt && !request.textOrContext) {
+      console.log('Validation failed: Missing prompt for prompt mode');
       return res.status(400).json({ 
         success: false, 
         error: 'Prompt or context is required for prompt mode' 
       });
     }
 
+    console.log('Calling AI generator with validated request...');
     const result = await aiGenerator.generate(request);
+    console.log('AI generation result:', JSON.stringify(result, null, 2));
     res.json(result);
   } catch (error) {
     console.error('Advanced generation error:', error);
     res.status(500).json({ 
       success: false, 
-      error: 'Failed to generate content' 
+      error: error instanceof Error ? error.message : 'Failed to generate content'
     });
   }
 }
