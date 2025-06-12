@@ -247,6 +247,92 @@ export const courseFlashcards = pgTable("course_flashcards", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+// Mentor Note System - Notebooks (like OneNote notebooks)
+export const notebooks = pgTable("notebooks", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  courseId: integer("course_id").references(() => courses.id), // Optional link to course
+  title: text("title").notNull(),
+  description: text("description"),
+  coverImage: text("cover_image"),
+  colorTheme: text("color_theme").notNull().default("blue"),
+  tags: text("tags").array().default([]),
+  totalPages: integer("total_pages").notNull().default(0),
+  completedPages: integer("completed_pages").notNull().default(0),
+  timeSpent: integer("time_spent").notNull().default(0), // in minutes
+  isArchived: boolean("is_archived").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Notebook sections (like OneNote sections)
+export const notebookSections = pgTable("notebook_sections", {
+  id: serial("id").primaryKey(),
+  notebookId: integer("notebook_id").notNull().references(() => notebooks.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  description: text("description"),
+  orderIndex: integer("order_index").notNull().default(0),
+  color: text("color").notNull().default("gray"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Note pages (actual content)
+export const notePages = pgTable("note_pages", {
+  id: serial("id").primaryKey(),
+  sectionId: integer("section_id").notNull().references(() => notebookSections.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  content: jsonb("content").notNull().default({}), // Rich text content as JSON blocks
+  summary: text("summary"), // AI-generated summary
+  wordCount: integer("word_count").notNull().default(0),
+  isCompleted: boolean("is_completed").notNull().default(false),
+  hasFlashcards: boolean("has_flashcards").notNull().default(false),
+  hasQuiz: boolean("has_quiz").notNull().default(false),
+  orderIndex: integer("order_index").notNull().default(0),
+  lastOpened: timestamp("last_opened"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Learning reflections/journal entries (Goodreads style)
+export const learningReflections = pgTable("learning_reflections", {
+  id: serial("id").primaryKey(),
+  notebookId: integer("notebook_id").notNull().references(() => notebooks.id, { onDelete: "cascade" }),
+  pageId: integer("page_id").references(() => notePages.id, { onDelete: "cascade" }), // Optional link to specific page
+  reflectionType: text("reflection_type").notNull().default("general"), // general, struggle, success, question
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  mood: text("mood"), // happy, frustrated, confident, confused, etc.
+  timeSpent: integer("time_spent"), // minutes spent on this reflection
+  tags: text("tags").array().default([]),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Note page embeds (images, videos, files)
+export const notePageEmbeds = pgTable("note_page_embeds", {
+  id: serial("id").primaryKey(),
+  pageId: integer("page_id").notNull().references(() => notePages.id, { onDelete: "cascade" }),
+  type: text("type").notNull(), // image, video, pdf, link, audio
+  url: text("url").notNull(),
+  title: text("title"),
+  description: text("description"),
+  metadata: jsonb("metadata").default({}), // size, duration, etc.
+  orderIndex: integer("order_index").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Concept links (backlinks and connections between notes)
+export const noteConcepts = pgTable("note_concepts", {
+  id: serial("id").primaryKey(),
+  fromPageId: integer("from_page_id").notNull().references(() => notePages.id, { onDelete: "cascade" }),
+  toPageId: integer("to_page_id").notNull().references(() => notePages.id, { onDelete: "cascade" }),
+  conceptName: text("concept_name").notNull(),
+  linkType: text("link_type").notNull().default("related"), // related, prerequisite, follows
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (t) => ({
+  pk: primaryKey(t.fromPageId, t.toPageId, t.conceptName),
+}));
+
 // Zod schemas for insertions
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -330,6 +416,49 @@ export const insertMediaFileSchema = createInsertSchema(mediaFiles).omit({
   id: true,
   createdAt: true,
 });
+
+// Mentor Note Zod schemas
+export const insertNotebookSchema = createInsertSchema(notebooks).omit({
+  id: true,
+  totalPages: true,
+  completedPages: true,
+  timeSpent: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertNotebookSectionSchema = createInsertSchema(notebookSections).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertNotePageSchema = createInsertSchema(notePages).omit({
+  id: true,
+  wordCount: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertLearningReflectionSchema = createInsertSchema(learningReflections).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertNotePageEmbedSchema = createInsertSchema(notePageEmbeds).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Type exports
+export type SelectNotebook = typeof notebooks.$inferSelect;
+export type InsertNotebook = z.infer<typeof insertNotebookSchema>;
+export type SelectNotebookSection = typeof notebookSections.$inferSelect;
+export type InsertNotebookSection = z.infer<typeof insertNotebookSectionSchema>;
+export type SelectNotePage = typeof notePages.$inferSelect;
+export type InsertNotePage = z.infer<typeof insertNotePageSchema>;
+export type SelectLearningReflection = typeof learningReflections.$inferSelect;
+export type InsertLearningReflection = z.infer<typeof insertLearningReflectionSchema>;
 
 export const insertEnrollmentSchema = createInsertSchema(enrollments).omit({
   id: true,
