@@ -757,6 +757,7 @@ function FlashcardPackComponent({ pack, onComplete }: { pack: any; onComplete: (
 
 function InteractiveQuizComponent({ quiz, onComplete }: { quiz: any; onComplete: () => void }) {
   const [selectedAnswers, setSelectedAnswers] = useState<string[]>([]);
+  const [fillInAnswers, setFillInAnswers] = useState<string[]>([]);
   const [showResults, setShowResults] = useState(false);
 
   const handleSubmit = () => {
@@ -764,38 +765,177 @@ function InteractiveQuizComponent({ quiz, onComplete }: { quiz: any; onComplete:
     onComplete();
   };
 
-  return (
-    <div className="space-y-4">
-      <h3 className="text-xl font-semibold">{quiz.title}</h3>
-      {quiz.questions?.map((question: any, idx: number) => (
-        <Card key={idx} className="p-4">
-          <h4 className="font-medium mb-3">{question.question}</h4>
-          <div className="space-y-2">
-            {question.options?.map((option: string, optIdx: number) => (
+  const detectQuestionType = (question: any): 'true-false' | 'fill-in-blank' | 'multiple-choice' => {
+    const questionText = question.question?.toLowerCase() || '';
+    
+    // Check for true/false patterns
+    if (questionText.includes('true or false') || 
+        (question.options && question.options.length === 2 && 
+         question.options.some((opt: string) => opt.toLowerCase().includes('true')) &&
+         question.options.some((opt: string) => opt.toLowerCase().includes('false')))) {
+      return 'true-false';
+    }
+    
+    // Check for fill-in-the-blank patterns
+    if (questionText.includes('fill in the blank') || 
+        questionText.includes('complete the sentence') ||
+        questionText.includes('____') ||
+        questionText.includes('___')) {
+      return 'fill-in-blank';
+    }
+    
+    return 'multiple-choice';
+  };
+
+  const renderQuestion = (question: any, idx: number) => {
+    const questionType = detectQuestionType(question);
+    
+    switch (questionType) {
+      case 'true-false':
+        return (
+          <Card key={idx} className="p-4">
+            <h4 className="font-medium mb-4">{question.question}</h4>
+            <div className="flex space-x-4">
               <button
-                key={optIdx}
-                className={`w-full text-left p-3 rounded border transition-colors ${
-                  selectedAnswers[idx] === option
-                    ? 'bg-blue-50 border-blue-200'
-                    : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
+                className={`flex-1 p-4 rounded-lg border-2 transition-all ${
+                  selectedAnswers[idx] === 'True'
+                    ? 'border-green-500 bg-green-50 text-green-700'
+                    : 'border-gray-200 bg-gray-50 hover:bg-gray-100'
                 }`}
                 onClick={() => {
                   const newAnswers = [...selectedAnswers];
-                  newAnswers[idx] = option;
+                  newAnswers[idx] = 'True';
                   setSelectedAnswers(newAnswers);
                 }}
               >
-                {option}
+                <div className="text-center">
+                  <div className="text-2xl mb-2">✓</div>
+                  <div className="font-medium">True</div>
+                </div>
               </button>
-            ))}
-          </div>
-          {showResults && question.explanation && (
-            <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded">
-              <p className="text-sm text-green-800">{question.explanation}</p>
+              <button
+                className={`flex-1 p-4 rounded-lg border-2 transition-all ${
+                  selectedAnswers[idx] === 'False'
+                    ? 'border-red-500 bg-red-50 text-red-700'
+                    : 'border-gray-200 bg-gray-50 hover:bg-gray-100'
+                }`}
+                onClick={() => {
+                  const newAnswers = [...selectedAnswers];
+                  newAnswers[idx] = 'False';
+                  setSelectedAnswers(newAnswers);
+                }}
+              >
+                <div className="text-center">
+                  <div className="text-2xl mb-2">✗</div>
+                  <div className="font-medium">False</div>
+                </div>
+              </button>
             </div>
-          )}
-        </Card>
-      ))}
+            {showResults && question.explanation && (
+              <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded">
+                <p className="text-sm text-blue-800">{question.explanation}</p>
+              </div>
+            )}
+          </Card>
+        );
+        
+      case 'fill-in-blank':
+        return (
+          <Card key={idx} className="p-4">
+            <h4 className="font-medium mb-4">{question.question}</h4>
+            <div className="space-y-3">
+              <input
+                type="text"
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Type your answer here..."
+                value={fillInAnswers[idx] || ''}
+                onChange={(e) => {
+                  const newAnswers = [...fillInAnswers];
+                  newAnswers[idx] = e.target.value;
+                  setFillInAnswers(newAnswers);
+                  // Also update selectedAnswers for consistency
+                  const newSelected = [...selectedAnswers];
+                  newSelected[idx] = e.target.value;
+                  setSelectedAnswers(newSelected);
+                }}
+              />
+              {question.options && question.options.length > 0 && (
+                <div className="mt-3">
+                  <p className="text-sm text-gray-600 mb-2">Or choose from options:</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {question.options.map((option: string, optIdx: number) => (
+                      <button
+                        key={optIdx}
+                        className={`p-2 text-sm rounded border transition-colors ${
+                          selectedAnswers[idx] === option
+                            ? 'bg-blue-50 border-blue-200'
+                            : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
+                        }`}
+                        onClick={() => {
+                          const newAnswers = [...selectedAnswers];
+                          newAnswers[idx] = option;
+                          setSelectedAnswers(newAnswers);
+                          // Also update fillInAnswers
+                          const newFillIn = [...fillInAnswers];
+                          newFillIn[idx] = option;
+                          setFillInAnswers(newFillIn);
+                        }}
+                      >
+                        {option}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+            {showResults && question.explanation && (
+              <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded">
+                <p className="text-sm text-blue-800">{question.explanation}</p>
+              </div>
+            )}
+          </Card>
+        );
+        
+      default: // multiple-choice
+        return (
+          <Card key={idx} className="p-4">
+            <h4 className="font-medium mb-3">{question.question}</h4>
+            <div className="space-y-2">
+              {question.options?.map((option: string, optIdx: number) => (
+                <button
+                  key={optIdx}
+                  className={`w-full text-left p-3 rounded border transition-colors ${
+                    selectedAnswers[idx] === option
+                      ? 'bg-blue-50 border-blue-200'
+                      : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
+                  }`}
+                  onClick={() => {
+                    const newAnswers = [...selectedAnswers];
+                    newAnswers[idx] = option;
+                    setSelectedAnswers(newAnswers);
+                  }}
+                >
+                  <span className="inline-block w-8 h-8 rounded-full bg-gray-200 text-gray-700 text-sm flex items-center justify-center mr-3">
+                    {String.fromCharCode(65 + optIdx)}
+                  </span>
+                  {option}
+                </button>
+              ))}
+            </div>
+            {showResults && question.explanation && (
+              <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded">
+                <p className="text-sm text-green-800">{question.explanation}</p>
+              </div>
+            )}
+          </Card>
+        );
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <h3 className="text-xl font-semibold">{quiz.title}</h3>
+      {quiz.questions?.map((question: any, idx: number) => renderQuestion(question, idx))}
       {!showResults && (
         <Button onClick={handleSubmit} className="w-full">
           Submit Quiz
