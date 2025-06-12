@@ -4,8 +4,8 @@ import * as schema from "@shared/schema";
 
 const { Pool } = pg;
 
-// Use individual PostgreSQL environment variables
-console.log('Connecting to Replit PostgreSQL database...');
+// Use Neon PostgreSQL environment variables
+console.log('Connecting to Neon PostgreSQL database...');
 
 const config = {
   host: process.env.PGHOST,
@@ -20,8 +20,8 @@ const config = {
 };
 
 if (!config.host || !config.user || !config.password || !config.database) {
-  console.warn('PostgreSQL environment variables are missing, using fallback mode');
-  // Don't throw error - let app start with fallback data
+  console.error('PostgreSQL environment variables are missing');
+  throw new Error('PostgreSQL environment variables are required');
 }
 
 export const pool = new Pool(config);
