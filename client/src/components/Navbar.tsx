@@ -36,8 +36,7 @@ import {
   Command,
   Palette,
   Loader2,
-  ShoppingCart,
-  NotebookPen
+  ShoppingCart
 } from 'lucide-react';
 
 const Navbar = () => {
@@ -68,7 +67,6 @@ const Navbar = () => {
     { label: 'Home', path: '/', icon: <School className="w-4 h-4 mr-2" /> },
     { label: 'Explore', path: '/explore', icon: <Compass className="w-4 h-4 mr-2" /> },
     { label: 'Dashboard', path: '/dashboard', icon: <Book className="w-4 h-4 mr-2" /> },
-    { label: 'Notes', path: '/notes', icon: <NotebookPen className="w-4 h-4 mr-2" /> },
     { label: 'Manage Courses', path: '/courses/manage', icon: <Settings className="w-4 h-4 mr-2" /> },
     { label: 'Create Course', path: '/create-course', icon: <PlusCircle className="w-4 h-4 mr-2" /> },
     { label: 'Games', path: '/games', icon: <Gamepad className="w-4 h-4 mr-2" /> },

@@ -247,37 +247,6 @@ export const courseFlashcards = pgTable("course_flashcards", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
-// Mentor Notes table - powerful Notion-style note system
-export const mentorNotes = pgTable("mentor_notes", {
-  id: serial("id").primaryKey(),
-  userId: varchar("user_id").notNull().references(() => users.id),
-  title: text("title").notNull(),
-  content: jsonb("content").notNull(), // Rich text content with blocks
-  tags: text("tags").array().default([]), // Tag system for categorization
-  linkedLessonId: integer("linked_lesson_id").references(() => lessons.id), // Link to specific lesson
-  linkedCourseId: integer("linked_course_id").references(() => courses.id), // Link to specific course
-  linkedNoteIds: text("linked_note_ids").array().default([]), // Bi-directional linking to other notes
-  folderId: integer("folder_id"), // Optional folder organization
-  theme: text("theme").default("standard"), // Theme-aware styling (pixel-rpg, galaxy, dna, standard)
-  isPublic: boolean("is_public").notNull().default(false), // Can be shared with others
-  favorited: boolean("favorited").notNull().default(false), // User can favorite important notes
-  archived: boolean("archived").notNull().default(false), // Soft delete / archive functionality
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
-
-// Note folders for organization
-export const noteFolders = pgTable("note_folders", {
-  id: serial("id").primaryKey(),
-  userId: varchar("user_id").notNull().references(() => users.id),
-  name: text("name").notNull(),
-  description: text("description"),
-  parentId: integer("parent_id"), // For nested folder structure
-  color: text("color").default("gray"), // Visual organization
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
-
 // Zod schemas for insertions
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -421,18 +390,6 @@ export const insertCourseFlashcardSchema = createInsertSchema(courseFlashcards).
   updatedAt: true,
 });
 
-export const insertMentorNoteSchema = createInsertSchema(mentorNotes).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export const insertNoteFolderSchema = createInsertSchema(noteFolders).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
 // Types for exports
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -487,9 +444,3 @@ export type InsertCourseNote = z.infer<typeof insertCourseNoteSchema>;
 
 export type CourseFlashcard = typeof courseFlashcards.$inferSelect;
 export type InsertCourseFlashcard = z.infer<typeof insertCourseFlashcardSchema>;
-
-export type MentorNote = typeof mentorNotes.$inferSelect;
-export type InsertMentorNote = z.infer<typeof insertMentorNoteSchema>;
-
-export type NoteFolder = typeof noteFolders.$inferSelect;
-export type InsertNoteFolder = z.infer<typeof insertNoteFolderSchema>;
