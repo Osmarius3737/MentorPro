@@ -43,6 +43,10 @@ app.use((req, res, next) => {
     const { createTables } = await import('./db-init');
     await createTables();
 
+    // Create sample lessons if none exist
+    const { createSampleLessons } = await import('./create-sample-lessons');
+    await createSampleLessons();
+
     // Set up authentication
     await setupAuth(app);
 
