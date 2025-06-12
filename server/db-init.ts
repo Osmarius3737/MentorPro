@@ -118,6 +118,56 @@ async function createTables() {
       VALUES ('123456', 'demo@example.com', 'Demo', 'User', 'Demo User')
       ON CONFLICT (id) DO NOTHING;
     `);
+
+    // Create mentor_notes table
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS mentor_notes (
+        id SERIAL PRIMARY KEY,
+        user_id VARCHAR NOT NULL REFERENCES users(id),
+        title TEXT NOT NULL,
+        content JSONB NOT NULL,
+        tags TEXT[] DEFAULT '{}',
+        linked_lesson_id INTEGER REFERENCES lessons(id),
+        linked_course_id INTEGER REFERENCES courses(id),
+        linked_note_ids TEXT[] DEFAULT '{}',
+        folder_id INTEGER,
+        theme TEXT DEFAULT 'standard',
+        is_public BOOLEAN NOT NULL DEFAULT false,
+        favorited BOOLEAN NOT NULL DEFAULT false,
+        archived BOOLEAN NOT NULL DEFAULT false,
+        created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+      );
+    `);
+
+    // Create note_folders table
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS note_folders (
+        id SERIAL PRIMARY KEY,
+        user_id VARCHAR NOT NULL REFERENCES users(id),
+        name TEXT NOT NULL,
+        description TEXT,
+        parent_id INTEGER,
+        color TEXT DEFAULT 'gray',
+        created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+      );
+    `);
+
+    // Add foreign key constraint for mentor_notes folder_id if it doesn't exist
+    await client.query(`
+      DO $$ 
+      BEGIN
+        IF NOT EXISTS (
+          SELECT 1 FROM information_schema.table_constraints 
+          WHERE constraint_name = 'fk_mentor_notes_folder_id'
+        ) THEN
+          ALTER TABLE mentor_notes 
+          ADD CONSTRAINT fk_mentor_notes_folder_id 
+          FOREIGN KEY (folder_id) REFERENCES note_folders(id);
+        END IF;
+      END $$;
+    `);
     
     console.log('✅ Database tables created successfully!');
     
