@@ -765,6 +765,37 @@ function InteractiveQuizComponent({ quiz, onComplete }: { quiz: any; onComplete:
     onComplete();
   };
 
+  const isAnswerCorrect = (question: any, answerIndex: number): boolean => {
+    if (!showResults) return false;
+    
+    const userAnswer = selectedAnswers[answerIndex];
+    if (!userAnswer) return false;
+    
+    // Check if the question has a correctAnswer field
+    if (question.correctAnswer !== undefined) {
+      if (typeof question.correctAnswer === 'number') {
+        return question.options && question.options[question.correctAnswer] === userAnswer;
+      }
+      return question.correctAnswer === userAnswer;
+    }
+    
+    // For true/false questions, check against common patterns
+    const questionText = question.question?.toLowerCase() || '';
+    if (questionText.includes('true or false')) {
+      // Simple heuristic: if question contains positive words, likely true
+      const positiveWords = ['is', 'are', 'correct', 'true', 'valid'];
+      const hasPositive = positiveWords.some(word => questionText.includes(word));
+      const expectedAnswer = hasPositive ? 'True' : 'False';
+      return userAnswer === expectedAnswer;
+    }
+    
+    return false;
+  };
+
+  const hasAnswer = (answerIndex: number): boolean => {
+    return !!(selectedAnswers[answerIndex] && selectedAnswers[answerIndex].trim() !== '');
+  };
+
   const detectQuestionType = (question: any): 'true-false' | 'fill-in-blank' | 'multiple-choice' => {
     const questionText = question.question?.toLowerCase() || '';
     
@@ -793,8 +824,30 @@ function InteractiveQuizComponent({ quiz, onComplete }: { quiz: any; onComplete:
     switch (questionType) {
       case 'true-false':
         return (
-          <Card key={idx} className="p-4">
-            <h4 className="font-medium mb-4">{question.question}</h4>
+          <Card key={idx} className={`p-4 ${showResults && (!hasAnswer(idx) || !isAnswerCorrect(question, idx)) ? 'border-red-300 bg-red-50' : ''}`}>
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="font-medium">{question.question}</h4>
+              {showResults && (
+                <div className="flex items-center space-x-2">
+                  {!hasAnswer(idx) ? (
+                    <div className="flex items-center text-red-600">
+                      <span className="text-xl">⚠️</span>
+                      <span className="text-sm ml-1">No answer</span>
+                    </div>
+                  ) : isAnswerCorrect(question, idx) ? (
+                    <div className="flex items-center text-green-600">
+                      <span className="text-xl">✅</span>
+                      <span className="text-sm ml-1">Correct</span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center text-red-600">
+                      <span className="text-xl">❌</span>
+                      <span className="text-sm ml-1">Wrong</span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
             <div className="flex space-x-4">
               <button
                 className={`flex-1 p-4 rounded-lg border-2 transition-all ${
@@ -807,6 +860,7 @@ function InteractiveQuizComponent({ quiz, onComplete }: { quiz: any; onComplete:
                   newAnswers[idx] = 'True';
                   setSelectedAnswers(newAnswers);
                 }}
+                disabled={showResults}
               >
                 <div className="text-center">
                   <div className="text-2xl mb-2">✓</div>
@@ -824,6 +878,7 @@ function InteractiveQuizComponent({ quiz, onComplete }: { quiz: any; onComplete:
                   newAnswers[idx] = 'False';
                   setSelectedAnswers(newAnswers);
                 }}
+                disabled={showResults}
               >
                 <div className="text-center">
                   <div className="text-2xl mb-2">✗</div>
@@ -841,12 +896,36 @@ function InteractiveQuizComponent({ quiz, onComplete }: { quiz: any; onComplete:
         
       case 'fill-in-blank':
         return (
-          <Card key={idx} className="p-4">
-            <h4 className="font-medium mb-4">{question.question}</h4>
+          <Card key={idx} className={`p-4 ${showResults && (!hasAnswer(idx) || !isAnswerCorrect(question, idx)) ? 'border-red-300 bg-red-50' : ''}`}>
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="font-medium">{question.question}</h4>
+              {showResults && (
+                <div className="flex items-center space-x-2">
+                  {!hasAnswer(idx) ? (
+                    <div className="flex items-center text-red-600">
+                      <span className="text-xl">⚠️</span>
+                      <span className="text-sm ml-1">No answer</span>
+                    </div>
+                  ) : isAnswerCorrect(question, idx) ? (
+                    <div className="flex items-center text-green-600">
+                      <span className="text-xl">✅</span>
+                      <span className="text-sm ml-1">Correct</span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center text-red-600">
+                      <span className="text-xl">❌</span>
+                      <span className="text-sm ml-1">Wrong</span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
             <div className="space-y-3">
               <input
                 type="text"
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  showResults && !hasAnswer(idx) ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                }`}
                 placeholder="Type your answer here..."
                 value={fillInAnswers[idx] || ''}
                 onChange={(e) => {
@@ -858,6 +937,7 @@ function InteractiveQuizComponent({ quiz, onComplete }: { quiz: any; onComplete:
                   newSelected[idx] = e.target.value;
                   setSelectedAnswers(newSelected);
                 }}
+                disabled={showResults}
               />
               {question.options && question.options.length > 0 && (
                 <div className="mt-3">
@@ -880,6 +960,7 @@ function InteractiveQuizComponent({ quiz, onComplete }: { quiz: any; onComplete:
                           newFillIn[idx] = option;
                           setFillInAnswers(newFillIn);
                         }}
+                        disabled={showResults}
                       >
                         {option}
                       </button>
@@ -898,13 +979,35 @@ function InteractiveQuizComponent({ quiz, onComplete }: { quiz: any; onComplete:
         
       default: // multiple-choice
         return (
-          <Card key={idx} className="p-4">
-            <h4 className="font-medium mb-3">{question.question}</h4>
+          <Card key={idx} className={`p-4 ${showResults && (!hasAnswer(idx) || !isAnswerCorrect(question, idx)) ? 'border-red-300 bg-red-50' : ''}`}>
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="font-medium">{question.question}</h4>
+              {showResults && (
+                <div className="flex items-center space-x-2">
+                  {!hasAnswer(idx) ? (
+                    <div className="flex items-center text-red-600">
+                      <span className="text-xl">⚠️</span>
+                      <span className="text-sm ml-1">No answer</span>
+                    </div>
+                  ) : isAnswerCorrect(question, idx) ? (
+                    <div className="flex items-center text-green-600">
+                      <span className="text-xl">✅</span>
+                      <span className="text-sm ml-1">Correct</span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center text-red-600">
+                      <span className="text-xl">❌</span>
+                      <span className="text-sm ml-1">Wrong</span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
             <div className="space-y-2">
               {question.options?.map((option: string, optIdx: number) => (
                 <button
                   key={optIdx}
-                  className={`w-full text-left p-3 rounded border transition-colors ${
+                  className={`w-full text-left p-3 rounded border transition-colors flex items-center ${
                     selectedAnswers[idx] === option
                       ? 'bg-blue-50 border-blue-200'
                       : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
@@ -914,17 +1017,18 @@ function InteractiveQuizComponent({ quiz, onComplete }: { quiz: any; onComplete:
                     newAnswers[idx] = option;
                     setSelectedAnswers(newAnswers);
                   }}
+                  disabled={showResults}
                 >
-                  <span className="inline-block w-8 h-8 rounded-full bg-gray-200 text-gray-700 text-sm flex items-center justify-center mr-3">
+                  <span className="inline-block w-8 h-8 rounded-full bg-gray-200 text-gray-700 text-sm flex items-center justify-center mr-3 flex-shrink-0">
                     {String.fromCharCode(65 + optIdx)}
                   </span>
-                  {option}
+                  <span className="flex-1">{option}</span>
                 </button>
               ))}
             </div>
             {showResults && question.explanation && (
-              <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded">
-                <p className="text-sm text-green-800">{question.explanation}</p>
+              <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded">
+                <p className="text-sm text-blue-800">{question.explanation}</p>
               </div>
             )}
           </Card>
