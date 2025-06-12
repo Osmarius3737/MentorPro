@@ -64,10 +64,18 @@ class AIGenerator {
       const content = await handler(request);
       const processingTime = Date.now() - startTime;
 
+      // Determine correct block type based on operation and content
+      let blockType = request.targetBlockType;
+      if (request.operation === 'generate_flashcards' || content.flashcards) {
+        blockType = 'flashcard';
+      } else if (request.operation === 'turn_into_quiz' || content.questions) {
+        blockType = 'quiz';
+      }
+
       return {
         success: true,
         content,
-        blockType: request.targetBlockType,
+        blockType,
         metadata: {
           operation: request.operation,
           processingTime,
