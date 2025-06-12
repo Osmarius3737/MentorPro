@@ -61,6 +61,21 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
 
+  // Get single lesson by ID
+  apiRouter.get("/lessons/:id", async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const lesson = await storage.getLessonById(id);
+      if (!lesson) {
+        return res.status(404).json({ message: "Lesson not found" });
+      }
+      res.json(lesson);
+    } catch (error) {
+      console.error('Error fetching lesson:', error);
+      res.status(500).json({ message: "Error fetching lesson" });
+    }
+  });
+
   apiRouter.post("/lessons", async (req: Request, res: Response) => {
     try {
       const lessonData = req.body;
@@ -69,6 +84,36 @@ export async function registerSimpleRoutes(app: Express) {
     } catch (error) {
       console.error('Create lesson error:', error);
       res.status(500).json({ success: false, error: 'Failed to create lesson' });
+    }
+  });
+
+  // Update lesson
+  apiRouter.put("/lessons/:id", async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updatedLesson = await storage.updateLesson(id, req.body);
+      if (!updatedLesson) {
+        return res.status(404).json({ message: "Lesson not found" });
+      }
+      res.json(updatedLesson);
+    } catch (error) {
+      console.error('Error updating lesson:', error);
+      res.status(500).json({ message: "Error updating lesson" });
+    }
+  });
+
+  // Delete lesson
+  apiRouter.delete("/lessons/:id", async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteLesson(id);
+      if (!success) {
+        return res.status(404).json({ message: "Lesson not found" });
+      }
+      res.json({ message: "Lesson deleted successfully" });
+    } catch (error) {
+      console.error('Error deleting lesson:', error);
+      res.status(500).json({ message: "Error deleting lesson" });
     }
   });
 
