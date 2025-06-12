@@ -53,6 +53,22 @@ app.use((req, res, next) => {
     // Register routes
     await registerSimpleRoutes(app);
 
+    // Register notes routes
+    const notesRoutes = await import('./notes');
+    app.get('/api/notes', requireAuth, notesRoutes.getNotes);
+    app.get('/api/notes/search', requireAuth, notesRoutes.searchNotes);
+    app.get('/api/notes/tags/popular', requireAuth, notesRoutes.getPopularTags);
+    app.get('/api/notes/lesson/:lessonId', requireAuth, notesRoutes.getNotesForLesson);
+    app.get('/api/notes/:id', requireAuth, notesRoutes.getNote);
+    app.post('/api/notes', requireAuth, notesRoutes.createNote);
+    app.put('/api/notes/:id', requireAuth, notesRoutes.updateNote);
+    app.delete('/api/notes/:id', requireAuth, notesRoutes.deleteNote);
+    
+    app.get('/api/note-folders', requireAuth, notesRoutes.getFolders);
+    app.post('/api/note-folders', requireAuth, notesRoutes.createFolder);
+    app.put('/api/note-folders/:id', requireAuth, notesRoutes.updateFolder);
+    app.delete('/api/note-folders/:id', requireAuth, notesRoutes.deleteFolder);
+
     // User endpoint - use the one from auth.ts
     app.get("/api/auth/user", requireAuth, async (req, res) => {
       try {
