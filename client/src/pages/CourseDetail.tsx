@@ -399,26 +399,17 @@ const CourseDetail = () => {
                               
                               {/* Main lesson circle */}
                               <button
-                                className={`relative w-16 h-16 top-0.5 left-0.5 rounded-full flex items-center justify-center font-bold text-xl transform transition-all duration-200 border-b-4 ${
-                                  status === 'locked' 
-                                    ? 'bg-gray-300 text-gray-500 border-gray-400 cursor-not-allowed shadow-sm'
-                                    : status === 'inProgress'
-                                    ? 'bg-blue-500 text-white border-blue-700 shadow-lg hover:bg-blue-600 hover:scale-105 active:scale-95 cursor-pointer'
-                                    : 'bg-green-500 text-white border-green-700 shadow-lg hover:bg-green-600 hover:scale-105 active:scale-95 cursor-pointer'
-                                }`}
+                                className="relative w-16 h-16 top-0.5 left-0.5 rounded-full flex items-center justify-center font-bold text-xl transform transition-all duration-200 border-b-4 bg-blue-500 text-white border-blue-700 shadow-lg hover:bg-blue-600 hover:scale-105 active:scale-95 cursor-pointer"
                                 onClick={() => {
-                                  if (status !== 'locked' && (isEnrolled || index === 0)) {
-                                    // Check if this is a lesson course with comprehensible input
-                                    const isLessonCourse = lesson.content?.type === 'lesson' && lesson.content?.lessonText;
-                                    if (isLessonCourse) {
-                                      window.location.href = `/lessons/${lesson.id}`;
-                                    } else {
-                                      window.location.href = `/courses/${courseId}/lessons/${lesson.id}`;
-                                    }
+                                  // All lessons are accessible
+                                  const isLessonCourse = lesson.content?.type === 'lesson' && lesson.content?.lessonText;
+                                  if (isLessonCourse) {
+                                    window.location.href = `/lessons/${lesson.id}`;
+                                  } else {
+                                    window.location.href = `/courses/${courseId}/lessons/${lesson.id}`;
                                   }
                                 }}
-                                disabled={status === 'locked' && !isEnrolled && index !== 0}
-                                aria-label={`Lesson ${index + 1} - ${status}`}
+                                aria-label={`Lesson ${index + 1}`}
                               >
                                 {status === 'completed' ? (
                                   <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
@@ -441,11 +432,8 @@ const CourseDetail = () => {
                               <span className="text-sm font-medium text-gray-800 block max-w-20 truncate">
                                 {lesson.title}
                               </span>
-                              <span className={`text-xs font-medium ${
-                                status === 'locked' ? 'text-gray-400' : 
-                                status === 'inProgress' ? 'text-blue-600' : 'text-green-600'
-                              }`}>
-                                {status === 'locked' ? 'Locked' : status === 'inProgress' ? 'Current' : 'Complete'}
+                              <span className="text-xs font-medium text-blue-600">
+                                Available
                               </span>
                             </div>
                           </div>

@@ -591,6 +591,126 @@ const StandardLessonEditor = ({
             ))}
           </div>
         );
+      case 'flashcard-pack':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label>Flashcard Pack Title</Label>
+              <Input
+                value={block.content.title || 'AI Generated Flashcards'}
+                onChange={(e) => updateBlock(sectionId, block.id, { 
+                  ...block.content, 
+                  title: e.target.value 
+                })}
+                placeholder="Enter flashcard pack title"
+              />
+            </div>
+            
+            <div className="space-y-3">
+              <Label>Cards ({block.content.cards?.length || 0} total)</Label>
+              {block.content.cards?.map((card: any, index: number) => (
+                <Card key={index} className="p-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-xs">Front</Label>
+                      <Textarea
+                        value={card.front}
+                        onChange={(e) => {
+                          const newCards = [...block.content.cards];
+                          newCards[index] = { ...card, front: e.target.value };
+                          updateBlock(sectionId, block.id, { 
+                            ...block.content, 
+                            cards: newCards 
+                          });
+                        }}
+                        placeholder="Front of card"
+                        className="min-h-[80px]"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Back</Label>
+                      <Textarea
+                        value={card.back}
+                        onChange={(e) => {
+                          const newCards = [...block.content.cards];
+                          newCards[index] = { ...card, back: e.target.value };
+                          updateBlock(sectionId, block.id, { 
+                            ...block.content, 
+                            cards: newCards 
+                          });
+                        }}
+                        placeholder="Back of card"
+                        className="min-h-[80px]"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between mt-3">
+                    <div className="flex items-center space-x-2">
+                      <Label className="text-xs">Difficulty:</Label>
+                      <Select 
+                        value={card.difficulty || 'medium'}
+                        onValueChange={(value) => {
+                          const newCards = [...block.content.cards];
+                          newCards[index] = { ...card, difficulty: value };
+                          updateBlock(sectionId, block.id, { 
+                            ...block.content, 
+                            cards: newCards 
+                          });
+                        }}
+                      >
+                        <SelectTrigger className="w-24 h-8">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="easy">Easy</SelectItem>
+                          <SelectItem value="medium">Medium</SelectItem>
+                          <SelectItem value="hard">Hard</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        const newCards = block.content.cards.filter((_: any, i: number) => i !== index);
+                        updateBlock(sectionId, block.id, { 
+                          ...block.content, 
+                          cards: newCards,
+                          totalCards: newCards.length 
+                        });
+                      }}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </Card>
+              )) || []}
+              
+              <Button
+                variant="outline"
+                onClick={() => {
+                  const newCard = {
+                    id: `card-${Date.now()}`,
+                    front: 'New card front',
+                    back: 'New card back',
+                    difficulty: 'medium',
+                    category: 'general'
+                  };
+                  const newCards = [...(block.content.cards || []), newCard];
+                  updateBlock(sectionId, block.id, { 
+                    ...block.content, 
+                    cards: newCards,
+                    totalCards: newCards.length 
+                  });
+                }}
+                className="w-full"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Add New Card
+              </Button>
+            </div>
+          </div>
+        );
       default:
         return (
           <Textarea
