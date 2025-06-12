@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createInsertSchema } from "drizzle-zod";
 import * as schema from "../shared/schema";
 import { simpleDbStorage } from "./db-storage-simple";
+import { handleAdvancedGeneration } from "./ai-generator";
 
 const upload = multer({ dest: 'uploads/' });
 
@@ -142,6 +143,9 @@ export async function registerSimpleRoutes(app: Express) {
       res.status(500).json({ success: false, error: 'Failed to generate quiz' });
     }
   });
+
+  // Advanced AI generator with multiple operations and settings
+  apiRouter.post("/ai/generate-advanced", handleAdvancedGeneration);
 
   // AI content generation for lesson editor
   apiRouter.post("/ai/generate-content", async (req: Request, res: Response) => {
@@ -360,7 +364,7 @@ export async function registerSimpleRoutes(app: Express) {
   apiRouter.get("/courses/:courseId/lessons", async (req: Request, res: Response) => {
     try {
       const courseId = parseInt(req.params.courseId);
-      const lessons = await simpleDbStorage.getLessonsForCourse(courseId);
+      const lessons = await simpleDbStorage.getLessonsByCourse(courseId);
       res.json(lessons);
     } catch (error) {
       console.error('Error fetching lessons for course:', error);

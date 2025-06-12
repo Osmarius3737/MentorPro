@@ -1,0 +1,127 @@
+Perfect — let’s focus **specifically on how to rebuild your AI Generator from scratch** to give it **maximum power and flexibility**, while keeping the UX clean for course creators.
+
+---
+
+## 🔧 PART 1: **Core Architecture Design**
+
+Design your AI Generator as a **modular, multi-input tool** with these three pillars:
+
+### 1. **Three Input Modes** (already shown in your UI)
+
+* **Prompt Mode**: User types natural language.
+* **File Mode**: PDF, DOCX, TXT, PPT import (add auto-extraction + summarization).
+* **Context Mode**: Pull from existing lesson blocks (contextual editing / continuation).
+
+---
+
+## 🧠 PART 2: **Key AI Operations**
+
+Design your backend to handle **distinct AI operations**, selectable from a dropdown (currently shown as “Custom Generate”):
+
+| Operation Name         | Purpose                                                              |
+| ---------------------- | -------------------------------------------------------------------- |
+| **Custom Generate**    | Free-form generation from prompt                                     |
+| **Summarize**          | Compress long text, simplify for learners                            |
+| **Explain Like I'm 5** | Rewrite content for children or beginners                            |
+| **Turn into Quiz**     | Generate MCQs, true/false, or fill-in-the-blank from a block or file |
+| **Flashcards**         | Extract Q\&A pairs or term-definition cards                          |
+| **Translate**          | Translate entire lessons or blocks                                   |
+| **Rewrite**            | Rephrase for tone, clarity, difficulty level                         |
+| **Extend**             | Add next paragraph or lesson based on selected block                 |
+
+> 🔄 Bonus: Allow **chaining operations**. E.g., import file → summarize → generate quiz from summary.
+
+---
+
+## ⚙️ PART 3: **Advanced Generation Settings**
+
+Offer these as customizable toggles/dropdowns:
+
+### A. **Content Settings**
+
+* **Language**: Multilingual support (e.g., Polish, Spanish, Arabic).
+* **Difficulty**: Beginner / Intermediate / Advanced
+* **Tone**: Formal / Conversational / Humorous / Academic
+* **Length**: Short / Medium / Long
+* **Block Type**: Output as Text / Quiz / Image description / Flashcard
+
+### B. **Enrichment Options**
+
+* ✅ **Include Definitions** toggle (great for science lessons)
+* 🧠 **Citations Mode**: Adds reference-style links (for factual lessons)
+* 🪄 **Creative Twist**: Enables metaphor/storytelling-based output (useful in literature/history)
+
+### C. **Target Section Picker**
+
+* "Create New Section" (default)
+* Dropdown of existing sections (auto-inject result)
+
+---
+
+## 🧰 PART 4: **Custom Prompt Templates (Optional Power Feature)**
+
+Let power users build reusable prompt templates like:
+
+* `"Generate 5 flashcards for anatomy terms with concise definitions"`
+* `"Create a quiz with 3 MCQs and one open-ended question from this content"`
+
+Store them for future reuse or sharing.
+
+---
+
+## 🧩 PART 5: **Backend Setup Tips**
+
+To support this, your backend needs:
+
+| Component                 | Technology Suggestion                              |
+| ------------------------- | -------------------------------------------------- |
+| **Prompt Parser**         | Extracts intent from structured UI and user prompt |
+| **Content Processor**     | Chunking, metadata tagging, text extraction        |
+| **AI Orchestrator**       | Routes to OpenAI or local model based on operation |
+| **Post-Processing Layer** | Formatting (cards, MCQ JSON, etc.)                 |
+
+Use a unified interface (`/generate`) that takes:
+
+```json
+{
+  "operation": "generate_quiz",
+  "input_mode": "file",
+  "difficulty": "intermediate",
+  "tone": "conversational",
+  "content_language": "en",
+  "target_block_type": "quiz",
+  "text_or_context": "...",
+  "file_id": "...",
+  "custom_prompt": "...",
+  "settings": {
+    "include_definitions": true
+  }
+}
+```
+
+---
+
+## 🧪 PART 6: Smart Enhancements (Future Ideas)
+
+* **AI Copilot Mode**: Suggests what to generate next, based on your lesson.
+* **Live AI Preview**: Shows 1–2 sentence teaser before generating full block.
+* **Error Feedback**: If generation fails or seems off, offer 1-click “Regenerate” with different tone/difficulty.
+
+---
+
+## 🧭 Interface Layout Idea
+
+| Left                | Center            | Right               |
+| ------------------- | ----------------- | ------------------- |
+| Lesson Structure    | AI Output Preview | Generator Panel     |
+| (Blocks, drag/drop) | Editable Result   | Generation Settings |
+
+Add a tabbed bottom panel for:
+
+* Prompt history
+* File uploads
+* Lesson context (scrollable)
+
+---
+
+Would you like me to mock up this AI Generator in **Figma-style UI** or generate a **React component structure** for the new Generator panel?
