@@ -39,6 +39,10 @@ app.use((req, res, next) => {
 
 (async () => {
   try {
+    // Initialize database tables
+    const { createTables } = await import('./db-init');
+    await createTables();
+
     // Set up authentication
     await setupAuth(app);
 
