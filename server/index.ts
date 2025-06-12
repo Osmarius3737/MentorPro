@@ -69,6 +69,11 @@ app.use((req, res, next) => {
     app.put('/api/note-folders/:id', requireAuth, notesRoutes.updateFolder);
     app.delete('/api/note-folders/:id', requireAuth, notesRoutes.deleteFolder);
 
+    // AI Notes Assistant routes
+    const aiNotesRoutes = await import('./ai-notes-assistant');
+    app.post('/api/notes/ai/generate', requireAuth, aiNotesRoutes.generateNoteContent);
+    app.post('/api/notes/ai/lesson-to-note', requireAuth, aiNotesRoutes.convertLessonToNote);
+
     // User endpoint - use the one from auth.ts
     app.get("/api/auth/user", requireAuth, async (req, res) => {
       try {
