@@ -42,6 +42,7 @@ import Achievements from "@/pages/Achievements";
 import AuthPage from "@/pages/AuthPage";
 import AIContentAdjuster from "@/pages/AIContentAdjuster";
 import GameGenerator from "@/pages/GameGenerator";
+import MentorNote from "@/pages/MentorNote";
 
 import NotFound from "@/pages/not-found";
 
@@ -162,6 +163,14 @@ function App() {
                 )}
               </Route>
 
+              <Route path="/notes">
+                {() => (
+                  <ProtectedRoute>
+                    <MentorNote />
+                  </ProtectedRoute>
+                )}
+              </Route>
+              
               <Route path="/games">
                 {() => (
                   <ProtectedRoute>
