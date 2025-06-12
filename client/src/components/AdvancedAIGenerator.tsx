@@ -136,12 +136,12 @@ export default function AdvancedAIGenerator({
     try {
       const requestBody = {
         operation,
-        inputMode: activeTab,
-        difficulty,
-        tone,
+        inputMode: activeTab as 'prompt' | 'file' | 'context',
+        difficulty: difficulty as 'beginner' | 'intermediate' | 'advanced',
+        tone: tone as 'formal' | 'conversational' | 'humorous' | 'academic',
         contentLanguage: language,
-        targetBlockType,
-        length,
+        targetBlockType: targetBlockType as 'text' | 'quiz' | 'flashcard' | 'image' | 'code',
+        length: length as 'short' | 'medium' | 'long',
         textOrContext: activeTab === 'context' ? lessonContext : prompt,
         customPrompt: activeTab === 'prompt' ? prompt : undefined,
         settings: {
@@ -152,6 +152,8 @@ export default function AdvancedAIGenerator({
         }
       };
 
+      console.log('Sending AI generation request:', requestBody);
+
       const response = await fetch('/api/ai/generate-advanced', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -159,11 +161,12 @@ export default function AdvancedAIGenerator({
       });
 
       const result = await response.json();
+      console.log('AI generation response:', result);
       
       clearInterval(progressInterval);
       setProgress(100);
 
-      if (result.success) {
+      if (result.success && result.content) {
         setGeneratedContent(result.content);
         
         // Add to history
@@ -176,7 +179,8 @@ export default function AdvancedAIGenerator({
         };
         setHistory(prev => [historyItem, ...prev].slice(0, 10));
       } else {
-        console.error('Generation failed:', result.error);
+        console.error('Generation failed:', result.error || 'Unknown error');
+        alert(`Generation failed: ${result.error || 'Unknown error'}`);
       }
     } catch (error) {
       console.error('Generation error:', error);
