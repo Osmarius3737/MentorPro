@@ -88,26 +88,39 @@ export default function NoteReader({
 
   const currentTheme = paperThemes[selectedTheme];
 
-  // Parse markdown-like content to HTML
+  // Parse content from database (JSONB format) to HTML
   const parseContent = (content: any): string => {
+    let textContent = '';
+    
+    // Handle different content formats
     if (typeof content === 'string') {
-      return content
-        .replace(/^# (.*$)/gm, '<h1 class="text-3xl font-bold mb-4 pb-2 border-b-2 border-dashed border-gray-400">$1</h1>')
-        .replace(/^## (.*$)/gm, '<h2 class="text-2xl font-semibold mb-3 text-gray-800">$1</h2>')
-        .replace(/^### (.*$)/gm, '<h3 class="text-xl font-medium mb-2 text-gray-700">$1</h3>')
-        .replace(/^\* (.*$)/gm, '<li class="mb-1 ml-4">$1</li>')
-        .replace(/^\- (.*$)/gm, '<li class="mb-1 ml-4">$1</li>')
-        .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold">$1</strong>')
-        .replace(/\*(.*?)\*/g, '<em class="italic">$1</em>')
-        .replace(/`(.*?)`/g, '<code class="bg-gray-100 px-1 rounded text-sm font-mono">$1</code>')
-        .replace(/\n/g, '<br>');
+      textContent = content;
+    } else if (content && typeof content === 'object') {
+      if (content.text) {
+        textContent = content.text;
+      } else if (content.blocks) {
+        // TipTap-style content blocks
+        textContent = content.blocks.map((block: any) => block.content || block.text || '').join('\n');
+      } else {
+        textContent = JSON.stringify(content, null, 2);
+      }
+    } else {
+      return '<p class="text-gray-500 italic">No content available</p>';
     }
     
-    if (content && typeof content === 'object') {
-      return JSON.stringify(content, null, 2);
-    }
-    
-    return 'No content available';
+    // Convert markdown-like syntax to HTML with handwriting-friendly styling
+    return textContent
+      .replace(/^# (.*$)/gm, '<h1 class="text-4xl font-bold mb-6 pb-3 border-b-2 border-dashed border-gray-400 font-handwriting">$1</h1>')
+      .replace(/^## (.*$)/gm, '<h2 class="text-3xl font-semibold mb-4 text-gray-800 font-handwriting">$1</h2>')
+      .replace(/^### (.*$)/gm, '<h3 class="text-2xl font-medium mb-3 text-gray-700 font-handwriting">$1</h3>')
+      .replace(/^\* (.*$)/gm, '<li class="mb-2 ml-6 relative"><span class="absolute -ml-4 text-blue-600">✦</span>$1</li>')
+      .replace(/^\- (.*$)/gm, '<li class="mb-2 ml-6 relative"><span class="absolute -ml-4 text-green-600">→</span>$1</li>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold bg-yellow-100 px-1 rounded">$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em class="italic text-purple-700">$1</em>')
+      .replace(/`(.*?)`/g, '<code class="bg-gray-100 px-2 py-1 rounded text-sm font-mono border">$1</code>')
+      .replace(/\n\n/g, '</p><p class="mb-4">')
+      .replace(/\n/g, '<br>')
+      .replace(/^(.*)$/, '<p class="mb-4">$1</p>');
   };
 
   const addHighlight = (text: string) => {
@@ -299,7 +312,7 @@ export default function NoteReader({
             />
 
             {/* Bottom Page Info */}
-            {showMetadata && (
+            {showMetadataState && (
               <div className="absolute bottom-4 left-24 right-12 flex justify-between items-center text-xs text-gray-400">
                 <div className="flex items-center space-x-2">
                   <div className="w-2 h-2 rounded-full bg-current opacity-30" />
@@ -344,15 +357,17 @@ export default function NoteReader({
   );
 }
 
-// Standalone Note Reader Page Component
+// Standalone Note Reader Page Component for testing
 export function NoteReaderPage({ pageId }: { pageId: number }) {
-  // This would fetch the page data and render the NoteReader
-  // For now, using mock data structure
-  const mockPage: SelectNotePage = {
+  // This component would typically fetch real page data from the API
+  // For demonstration, using a sample structure that matches the schema
+  const samplePage: SelectNotePage = {
     id: pageId,
     sectionId: 1,
     title: "Photosynthesis Overview",
-    content: `# Photosynthesis 🌿
+    content: {
+      type: "markdown",
+      text: `# Photosynthesis 🌿
 
 Photosynthesis is the process by which green plants and some other organisms use sunlight to synthesize foods with the help of carbon dioxide and water.
 
@@ -384,17 +399,18 @@ Photosynthesis is **crucial** for life on Earth as it:
 - Forms the base of most food chains
 - Removes carbon dioxide from the atmosphere
 
-*Note: Remember to review the different types of photosynthesis (C3, C4, CAM) for the next lesson.*`,
+*Note: Remember to review the different types of photosynthesis (C3, C4, CAM) for the next lesson.*`
+    },
     summary: "Overview of photosynthesis process including light-dependent and independent reactions",
     wordCount: 185,
     isCompleted: true,
     hasFlashcards: false,
     hasQuiz: false,
     orderIndex: 0,
-    lastOpened: new Date().toISOString(),
-    createdAt: new Date(Date.now() - 86400000).toISOString(), // 1 day ago
-    updatedAt: new Date().toISOString()
+    lastOpened: null,
+    createdAt: new Date(Date.now() - 86400000),
+    updatedAt: new Date()
   };
 
-  return <NoteReader page={mockPage} />;
+  return <NoteReader page={samplePage} />;
 }
