@@ -43,6 +43,8 @@ import AuthPage from "@/pages/AuthPage";
 import AIContentAdjuster from "@/pages/AIContentAdjuster";
 import GameGenerator from "@/pages/GameGenerator";
 import MentorNote from "@/pages/MentorNote";
+import MentorNotesRebuilt from "@/pages/MentorNotesRebuilt";
+import NotebookView from "@/pages/NotebookView";
 
 import NotFound from "@/pages/not-found";
 
@@ -166,7 +168,23 @@ function App() {
               <Route path="/notes">
                 {() => (
                   <ProtectedRoute>
-                    <MentorNote />
+                    <MentorNotesRebuilt />
+                  </ProtectedRoute>
+                )}
+              </Route>
+
+              <Route path="/mentor-notes">
+                {() => (
+                  <ProtectedRoute>
+                    <MentorNotesRebuilt />
+                  </ProtectedRoute>
+                )}
+              </Route>
+
+              <Route path="/mentor-notes/:id">
+                {({ id }) => (
+                  <ProtectedRoute>
+                    <NotebookView />
                   </ProtectedRoute>
                 )}
               </Route>
