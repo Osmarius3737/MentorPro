@@ -320,150 +320,143 @@ function NotebookCard({ notebook, isSelected, onClick }: {
 
   return (
     <div 
-      className={`relative cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-xl ${
-        isSelected ? 'scale-[1.01] shadow-lg' : ''
+      className={`relative cursor-pointer transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl ${
+        isSelected ? 'shadow-xl' : 'shadow-lg'
       }`}
       onClick={onClick}
+      style={{
+        filter: isSelected ? 'brightness(1.02)' : 'none'
+      }}
     >
-      {/* Notebook Card with Paper Texture */}
+      {/* GoodNotes-style Notebook Cover */}
       <div 
-        className="rounded-xl p-5 bg-white border border-slate-200/50 relative overflow-hidden"
-        style={getNotebookStyle(notebook.colorTheme)}
+        className="relative w-full h-48 rounded-2xl overflow-hidden bg-gradient-to-br from-white to-gray-50"
+        style={{
+          background: `linear-gradient(145deg, 
+            ${getColorValue(notebook.colorTheme)}12 0%, 
+            ${getColorValue(notebook.colorTheme)}08 25%, 
+            #ffffff 50%, 
+            ${getColorValue(notebook.colorTheme)}05 100%)`,
+          boxShadow: `
+            0 8px 32px -4px ${getColorValue(notebook.colorTheme)}20,
+            0 0 0 1px ${getColorValue(notebook.colorTheme)}15,
+            inset 0 1px 0 rgba(255,255,255,0.5),
+            inset 0 -1px 0 rgba(0,0,0,0.1)
+          `
+        }}
       >
-        {/* Paper Lines Effect */}
-        <div className="absolute inset-0 opacity-5">
-          <div className="h-full w-full" style={{
-            backgroundImage: 'repeating-linear-gradient(transparent, transparent 19px, #e5e7eb 19px, #e5e7eb 20px)',
-            backgroundSize: '100% 20px'
-          }} />
-        </div>
+        {/* Paper Texture Overlay */}
+        <div className="absolute inset-0 opacity-[0.03]" style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cg fill='%23000000' fill-opacity='0.1'%3E%3Cpath d='M0 0h20v20H0z'/%3E%3C/g%3E%3C/svg%3E")`,
+          backgroundSize: '8px 8px'
+        }} />
+        
+        {/* Notebook Binding Edge */}
+        <div 
+          className="absolute left-0 top-0 w-2 h-full opacity-40"
+          style={{
+            background: `linear-gradient(to right, ${getColorValue(notebook.colorTheme)}60, transparent)`,
+            boxShadow: `inset -2px 0 4px ${getColorValue(notebook.colorTheme)}30`
+          }}
+        />
 
-        {/* Spiral Binding Holes */}
-        <div className="absolute left-1 top-4 flex flex-col space-y-3 opacity-30">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+        {/* Ring Binding Holes */}
+        <div className="absolute left-4 top-6 flex flex-col space-y-4">
+          {[...Array(4)].map((_, i) => (
+            <div 
+              key={i} 
+              className="w-2 h-2 rounded-full border border-gray-300"
+              style={{
+                background: 'radial-gradient(circle at 30% 30%, #ffffff, #f0f0f0)',
+                boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.2), 0 1px 0 rgba(255,255,255,0.8)'
+              }}
+            />
           ))}
         </div>
 
-        {/* Notebook Content */}
-        <div className="relative z-10 ml-4">
-          {/* Header with Cover Icon and Title */}
-          <div className="flex items-start justify-between mb-3">
-            <div className="flex items-center space-x-3">
-              <span className="text-2xl drop-shadow-sm">{getCoverIcon(notebook.colorTheme)}</span>
-              <div>
-                <h3 className="font-bold text-slate-800 leading-tight text-base">
-                  {notebook.title}
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5 italic">
-                  Personal Learning Journal
-                </p>
+        {/* GoodNotes-style Notebook Label */}
+        <div className="absolute top-4 left-12 right-4">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center space-x-2">
+              <span className="text-3xl">{getCoverIcon(notebook.colorTheme)}</span>
+              <div className="text-xs text-gray-600 uppercase tracking-wide font-medium">
+                Learning Journal
               </div>
             </div>
             {isSelected && (
-              <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+              <div className="w-1.5 h-1.5 rounded-full bg-green-500" />
             )}
           </div>
-
-          {/* Description with Quote Style */}
+          
+          <h3 className="text-lg font-bold text-gray-800 mb-1 leading-tight">
+            {notebook.title}
+          </h3>
+          
           {notebook.description && (
-            <div className="mb-4 pl-3 border-l-2 border-slate-300/50">
-              <p className="text-sm text-slate-600 italic font-medium leading-relaxed">
-                "{notebook.description}"
-              </p>
-            </div>
+            <p className="text-sm text-gray-600 mb-3 line-clamp-2 leading-relaxed">
+              {notebook.description}
+            </p>
           )}
+        </div>
 
-          {/* Stats Row with Icons */}
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-1">
-                <div className="w-5 h-5 rounded bg-blue-100 flex items-center justify-center">
-                  <FileText className="w-3 h-3 text-blue-600" />
-                </div>
-                <span className="text-xs font-semibold text-slate-700">{totalPages}</span>
-              </div>
-              <div className="flex items-center space-x-1">
-                <div className="w-5 h-5 rounded bg-green-100 flex items-center justify-center">
-                  <Target className="w-3 h-3 text-green-600" />
-                </div>
-                <span className="text-xs font-semibold text-slate-700">{completedPages}</span>
-              </div>
-              <div className="flex items-center space-x-1">
-                <div className="w-5 h-5 rounded bg-purple-100 flex items-center justify-center">
-                  <Clock className="w-3 h-3 text-purple-600" />
-                </div>
-                <span className="text-xs font-semibold text-slate-700">
-                  {Math.floor(notebook.timeSpent / 60)}h{notebook.timeSpent % 60 > 0 ? ` ${notebook.timeSpent % 60}m` : ''}
-                </span>
-              </div>
-            </div>
-            
-            {/* Completion Badge */}
-            {progressPercentage > 0 && (
-              <div className="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-full font-medium">
-                {Math.round(progressPercentage)}% complete
-              </div>
-            )}
-          </div>
-
-          {/* Progress Bar with Notebook Style */}
+        {/* GoodNotes-style Bottom Section */}
+        <div className="absolute bottom-4 left-12 right-4">
+          {/* Progress and Stats */}
           <div className="mb-3">
-            <div className="w-full h-2 bg-slate-200/60 rounded-full overflow-hidden">
+            <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
+              <span>{completedPages} of {totalPages} pages</span>
+              <span>{Math.floor(notebook.timeSpent / 60)}h {notebook.timeSpent % 60}m</span>
+            </div>
+            <div className="w-full h-1 bg-gray-200 rounded-full overflow-hidden">
               <div 
-                className="h-full transition-all duration-500 ease-out rounded-full"
+                className="h-full rounded-full transition-all duration-300"
                 style={{ 
                   width: `${progressPercentage}%`,
-                  background: `linear-gradient(90deg, ${getColorValue(notebook.colorTheme)}, ${getColorValue(notebook.colorTheme)}dd)`
+                  backgroundColor: getColorValue(notebook.colorTheme)
                 }}
               />
             </div>
           </div>
 
-          {/* Tags as Sticky Notes */}
+          {/* Tags */}
           {notebook.tags.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {notebook.tags.slice(0, 4).map((tag, index) => (
-                <div 
-                  key={index} 
-                  className="relative"
+            <div className="flex flex-wrap gap-1.5">
+              {notebook.tags.slice(0, 3).map((tag, index) => (
+                <span 
+                  key={index}
+                  className="text-xs px-2 py-0.5 rounded-full text-gray-600 font-medium"
+                  style={{
+                    backgroundColor: `${getColorValue(notebook.colorTheme)}15`,
+                    color: getColorValue(notebook.colorTheme)
+                  }}
                 >
-                  {/* Sticky Note Effect */}
-                  <div 
-                    className="px-2 py-1 text-xs font-medium rounded-sm shadow-sm border-l-2 transform rotate-[-0.5deg] hover:rotate-0 transition-transform"
-                    style={{
-                      backgroundColor: `${getColorValue(notebook.colorTheme)}15`,
-                      borderLeftColor: getColorValue(notebook.colorTheme),
-                      color: getColorValue(notebook.colorTheme)
-                    }}
-                  >
-                    {tag}
-                  </div>
-                </div>
+                  {tag}
+                </span>
               ))}
-              {notebook.tags.length > 4 && (
-                <div className="text-xs text-slate-500 flex items-center px-2">
-                  +{notebook.tags.length - 4} more
-                </div>
+              {notebook.tags.length > 3 && (
+                <span className="text-xs text-gray-400">
+                  +{notebook.tags.length - 3}
+                </span>
               )}
             </div>
           )}
-
-          {/* Last Updated */}
-          <div className="mt-3 pt-2 border-t border-slate-200/50">
-            <p className="text-xs text-slate-400 flex items-center">
-              <span className="w-1 h-1 rounded-full bg-slate-400 mr-2" />
-              Last opened {new Date(notebook.updatedAt).toLocaleDateString()}
-            </p>
-          </div>
         </div>
 
-        {/* Corner Fold Effect */}
+        {/* Subtle Page Lines Effect */}
+        <div className="absolute inset-x-12 top-20 bottom-20 opacity-5">
+          <div className="h-full w-full" style={{
+            backgroundImage: 'repeating-linear-gradient(transparent, transparent 15px, #e5e7eb 15px, #e5e7eb 16px)',
+            backgroundSize: '100% 16px'
+          }} />
+        </div>
+
+        {/* Corner Bookmark */}
         <div 
-          className="absolute top-0 right-0 w-6 h-6 opacity-20"
+          className="absolute top-0 right-6 w-3 h-8 opacity-60"
           style={{
-            background: `linear-gradient(-45deg, transparent 30%, ${getColorValue(notebook.colorTheme)}40 100%)`,
-            clipPath: 'polygon(100% 0, 0 100%, 100% 100%)'
+            backgroundColor: getColorValue(notebook.colorTheme),
+            clipPath: 'polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%)',
+            boxShadow: `0 2px 4px ${getColorValue(notebook.colorTheme)}40`
           }}
         />
       </div>
@@ -563,18 +556,67 @@ function NotebookView({ notebook }: { notebook: Notebook }) {
       </TabsList>
 
       <TabsContent value="overview" className="mt-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <span className="text-2xl">
+        {/* GoodNotes-style Notebook Header */}
+        <div 
+          className="relative rounded-2xl p-8 mb-6 overflow-hidden"
+          style={{
+            background: `linear-gradient(145deg, 
+              ${getColorValue(notebook.colorTheme)}08 0%, 
+              #ffffff 40%, 
+              ${getColorValue(notebook.colorTheme)}05 100%)`,
+            boxShadow: `
+              0 8px 32px -8px ${getColorValue(notebook.colorTheme)}20,
+              0 0 0 1px ${getColorValue(notebook.colorTheme)}10,
+              inset 0 1px 0 rgba(255,255,255,0.8)
+            `
+          }}
+        >
+          {/* Paper texture */}
+          <div className="absolute inset-0 opacity-[0.02]" style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cg fill='%23000000' fill-opacity='0.1'%3E%3Cpath d='M0 0h20v20H0z'/%3E%3C/g%3E%3C/svg%3E")`,
+            backgroundSize: '12px 12px'
+          }} />
+
+          {/* Ring binding edge */}
+          <div className="absolute left-0 top-0 w-3 h-full opacity-30" style={{
+            background: `linear-gradient(to right, ${getColorValue(notebook.colorTheme)}40, transparent)`
+          }} />
+
+          {/* Ring holes */}
+          <div className="absolute left-6 top-8 flex flex-col space-y-6">
+            {[...Array(3)].map((_, i) => (
+              <div 
+                key={i} 
+                className="w-3 h-3 rounded-full border-2 border-gray-300"
+                style={{
+                  background: 'radial-gradient(circle at 30% 30%, #ffffff, #f5f5f5)',
+                  boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.2)'
+                }}
+              />
+            ))}
+          </div>
+
+          <div className="relative ml-16">
+            <div className="flex items-start space-x-4 mb-4">
+              <span className="text-5xl">
                 {notebook.colorTheme === 'blue' ? '📘' : notebook.colorTheme === 'green' ? '📗' : 
                  notebook.colorTheme === 'red' ? '📕' : notebook.colorTheme === 'orange' ? '📙' : '📜'}
               </span>
-              {notebook.title}
-            </CardTitle>
-            <p className="text-gray-600">"{notebook.description}"</p>
-          </CardHeader>
-          <CardContent>
+              <div>
+                <h1 className="text-3xl font-bold text-gray-800 mb-2">{notebook.title}</h1>
+                <p className="text-lg text-gray-600 italic leading-relaxed">"{notebook.description}"</p>
+                <p className="text-sm text-gray-500 mt-3">
+                  Personal Learning Journal • Last opened {new Date(notebook.updatedAt).toLocaleDateString()}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <Card className="shadow-lg border-0" style={{
+          boxShadow: '0 4px 20px -4px rgba(0,0,0,0.1), 0 0 0 1px rgba(0,0,0,0.05)'
+        }}>
+          <CardContent className="p-8">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               <div className="bg-blue-50 p-4 rounded-lg">
                 <div className="flex items-center gap-2 mb-2">
