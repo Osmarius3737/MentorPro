@@ -625,7 +625,6 @@ function NotebookView({ notebook }: { notebook: Notebook }) {
             )}
           </CardContent>
         </Card>
-        </div>
       </TabsContent>
 
       <TabsContent value="notes" className="mt-6">
