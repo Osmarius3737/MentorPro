@@ -10,6 +10,12 @@ export default {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      fontFamily: {
+        'handwriting': ['Caveat', 'Patrick Hand', 'Gloria Hallelujah', 'cursive'],
+        'caveat': ['Caveat', 'cursive'],
+        'patrick': ['Patrick Hand', 'cursive'],
+        'gloria': ['Gloria Hallelujah', 'cursive'],
+      },
       colors: {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
