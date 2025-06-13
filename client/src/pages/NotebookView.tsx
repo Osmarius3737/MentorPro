@@ -13,8 +13,10 @@ import {
   Star,
   MessageCircle,
   Save,
-  X
+  X,
+  BookOpen
 } from 'lucide-react';
+import NoteReader from '@/components/NoteReader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
