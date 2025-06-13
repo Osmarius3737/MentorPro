@@ -253,6 +253,7 @@ export default function NotebookView() {
                 setSelectedSectionId(sectionId);
                 setIsCreatePageOpen(true);
               }}
+              onSelectPageForReading={setSelectedPageForReading}
             />
 
             {/* Create Section Dialog */}
@@ -365,10 +366,54 @@ export default function NotebookView() {
                 />
               </div>
             ) : (
-              <PageSelectionView 
-                notebook={notebook}
-                onSelectPage={setSelectedPageForReading}
-              />
+              <div className="space-y-6">
+                <div className="text-center py-8">
+                  <BookOpen className="h-16 w-16 text-gray-300 mx-auto mb-4" />
+                  <h3 className="text-xl font-semibold text-gray-700 mb-2">Immersive Note Reader</h3>
+                  <p className="text-gray-500 mb-6">Select any page from your sections to experience authentic paper-like reading</p>
+                </div>
+
+                {notebook.sections.map(section => (
+                  <Card key={section.id}>
+                    <CardHeader>
+                      <CardTitle className="flex items-center space-x-2">
+                        <div className="w-3 h-3 rounded-full bg-blue-500" />
+                        <span>{section.title}</span>
+                        <Badge variant="secondary">{section.pages.length} pages</Badge>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      {section.pages.length > 0 ? (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                          {section.pages.map(page => (
+                            <PaperPageCard 
+                              key={page.id} 
+                              page={page} 
+                              onSelectForReading={setSelectedPageForReading}
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="text-center py-6 text-gray-500">
+                          <FileText className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                          <p>No pages to read yet</p>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+
+                {notebook.sections.length === 0 && (
+                  <div className="text-center py-12">
+                    <FileText className="h-12 w-12 text-gray-300 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-gray-700 mb-2">No sections yet</h3>
+                    <p className="text-gray-500 mb-4">Create sections and pages to start using the immersive reader</p>
+                    <Button onClick={() => setActiveTab('sections')}>
+                      Go to Sections
+                    </Button>
+                  </div>
+                )}
+              </div>
             )}
           </TabsContent>
 
@@ -544,9 +589,10 @@ function NotebookOverview({ notebook }: { notebook: EnhancedNotebook }) {
 }
 
 // Sections view component
-function SectionsView({ sections, onCreatePage }: { 
+function SectionsView({ sections, onCreatePage, onSelectPageForReading }: { 
   sections: EnhancedSection[]; 
   onCreatePage: (sectionId: number) => void;
+  onSelectPageForReading?: (page: SelectNotePage) => void;
 }) {
   if (sections.length === 0) {
     return (
@@ -581,7 +627,11 @@ function SectionsView({ sections, onCreatePage }: {
             {section.pages.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {section.pages.map(page => (
-                  <PaperPageCard key={page.id} page={page} />
+                  <PaperPageCard 
+                    key={page.id} 
+                    page={page} 
+                    onSelectForReading={onSelectPageForReading}
+                  />
                 ))}
               </div>
             ) : (
