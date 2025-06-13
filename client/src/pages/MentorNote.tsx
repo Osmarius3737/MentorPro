@@ -1,82 +1,83 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { 
   BookOpen, 
   Plus, 
   FileText, 
   Clock, 
   Target, 
-  Heart, 
-  Brain,
-  Lightbulb,
-  TrendingUp,
-  Calendar,
-  Users,
-  Bookmark,
-  Edit3,
   ChevronRight,
-  Sparkles
+  Heart,
+  Smile,
+  Meh,
+  Frown,
+  Calendar,
+  TrendingUp,
+  Award,
+  BookMarked,
+  Sparkles,
+  Loader2
 } from 'lucide-react';
 
 interface Notebook {
   id: number;
+  userId: string;
+  courseId?: number;
   title: string;
-  description: string;
+  description?: string;
+  coverImage?: string;
   colorTheme: string;
   tags: string[];
-  totalPages: number;
-  completedPages: number;
+  totalPages: string;
+  completedPages: string;
   timeSpent: number;
+  isArchived: boolean;
   createdAt: string;
-  sections?: NotebookSection[];
-}
-
-interface NotebookSection {
-  id: number;
-  title: string;
-  description: string;
-  color: string;
-  orderIndex: number;
-  pages: NotePage[];
-}
-
-interface NotePage {
-  id: number;
-  title: string;
-  content: any;
-  wordCount: number;
-  isCompleted: boolean;
-  orderIndex: number;
-  lastOpened: string;
+  updatedAt: string;
 }
 
 interface LearningReflection {
   id: number;
-  reflectionType: string;
-  title: string;
+  notebookId: number;
+  userId: string;
   content: string;
-  mood: string;
-  timeSpent: number;
+  mood: 'excited' | 'confident' | 'neutral' | 'confused' | 'frustrated';
   tags: string[];
   createdAt: string;
-  pageTitle?: string;
+  updatedAt: string;
+}
+
+// Helper function to get color values for styling
+function getColorValue(color: string): string {
+  const colorMap: Record<string, string> = {
+    blue: '#3b82f6',
+    green: '#10b981',
+    purple: '#8b5cf6',
+    red: '#ef4444',
+    orange: '#f59e0b'
+  };
+  return colorMap[color] || colorMap.blue;
+}
+
+// Helper function to get mood emoji
+function getMoodEmoji(mood: string): string {
+  const moodMap: Record<string, string> = {
+    excited: '🤩',
+    confident: '😊',
+    neutral: '😐',
+    confused: '🤔',
+    frustrated: '😤'
+  };
+  return moodMap[mood] || '😐';
 }
 
 export default function MentorNote() {
   const [selectedNotebook, setSelectedNotebook] = useState<Notebook | null>(null);
-  const [selectedPage, setSelectedPage] = useState<NotePage | null>(null);
-  const [isCreating, setIsCreating] = useState(false);
-  const [createType, setCreateType] = useState<'notebook' | 'section' | 'page' | 'reflection'>('notebook');
+  const [isCreatingNotebook, setIsCreatingNotebook] = useState(false);
   const queryClient = useQueryClient();
 
   // Fetch notebooks
@@ -87,30 +88,6 @@ export default function MentorNote() {
       if (!response.ok) throw new Error('Failed to fetch notebooks');
       return response.json();
     }
-  });
-
-  // Fetch specific notebook with sections and pages
-  const { data: notebookDetails } = useQuery({
-    queryKey: ['/api/notebooks', selectedNotebook?.id],
-    queryFn: async () => {
-      if (!selectedNotebook) return null;
-      const response = await fetch(`/api/notebooks/${selectedNotebook.id}`);
-      if (!response.ok) throw new Error('Failed to fetch notebook details');
-      return response.json();
-    },
-    enabled: !!selectedNotebook
-  });
-
-  // Fetch reflections for selected notebook
-  const { data: reflections = [] } = useQuery({
-    queryKey: ['/api/notebooks', selectedNotebook?.id, 'reflections'],
-    queryFn: async () => {
-      if (!selectedNotebook) return [];
-      const response = await fetch(`/api/notebooks/${selectedNotebook.id}/reflections`);
-      if (!response.ok) throw new Error('Failed to fetch reflections');
-      return response.json();
-    },
-    enabled: !!selectedNotebook
   });
 
   // Create notebook mutation
@@ -126,15 +103,340 @@ export default function MentorNote() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/notebooks'] });
-      setIsCreating(false);
+      setIsCreatingNotebook(false);
+    }
+  });
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto p-6">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto p-6 max-w-7xl">
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-800 flex items-center">
+            <BookMarked className="w-8 h-8 mr-3 text-primary" />
+            Mentor Notes
+          </h1>
+          <p className="text-slate-600 mt-2">Organize your learning journey with intelligent note-taking</p>
+        </div>
+        <Button 
+          onClick={() => setIsCreatingNotebook(true)}
+          className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          New Notebook
+        </Button>
+      </div>
+
+      {/* Create Notebook Form */}
+      {isCreatingNotebook && (
+        <Card className="mb-8 border-2 border-dashed border-primary/30 bg-primary/5">
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Sparkles className="w-5 h-5 mr-2 text-primary" />
+              Create New Notebook
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              const formData = new FormData(e.target as HTMLFormElement);
+              const tags = (formData.get('tags') as string)?.split(',').map(t => t.trim()).filter(Boolean) || [];
+              createNotebookMutation.mutate({
+                title: formData.get('title') as string,
+                description: formData.get('description') as string,
+                colorTheme: formData.get('colorTheme') as string || 'blue',
+                tags
+              });
+            }} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">Notebook Title</label>
+                  <input 
+                    name="title" 
+                    required
+                    placeholder="e.g. Biology Study Notes"
+                    className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-primary/20"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">Color Theme</label>
+                  <select name="colorTheme" className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-primary/20">
+                    <option value="blue">🔵 Blue</option>
+                    <option value="green">🟢 Green</option>
+                    <option value="purple">🟣 Purple</option>
+                    <option value="red">🔴 Red</option>
+                    <option value="orange">🟠 Orange</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Description</label>
+                <input 
+                  name="description" 
+                  placeholder="Brief description of your notebook"
+                  className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Tags (comma-separated)</label>
+                <input 
+                  name="tags" 
+                  placeholder="e.g. biology, science, study"
+                  className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+              <div className="flex space-x-2">
+                <Button type="submit" disabled={createNotebookMutation.isPending}>
+                  {createNotebookMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Creating...
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="w-4 h-4 mr-2" />
+                      Create Notebook
+                    </>
+                  )}
+                </Button>
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => setIsCreatingNotebook(false)}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Notebooks Sidebar */}
+        <div className="lg:col-span-1">
+          <h2 className="text-xl font-semibold mb-4 flex items-center">
+            <BookOpen className="w-5 h-5 mr-2" />
+            My Notebooks
+          </h2>
+          
+          {notebooks.length === 0 ? (
+            <Card className="p-6 text-center bg-gradient-to-br from-slate-50 to-blue-50 border-2 border-dashed border-blue-200">
+              <BookOpen className="w-12 h-12 mx-auto mb-3 text-blue-500" />
+              <h3 className="font-medium mb-2">No notebooks yet</h3>
+              <p className="text-sm text-slate-600 mb-4">Create your first notebook to start organizing your learning</p>
+              <Button 
+                size="sm"
+                onClick={() => setIsCreatingNotebook(true)}
+                className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Create Notebook
+              </Button>
+            </Card>
+          ) : (
+            <div className="space-y-3">
+              {notebooks.map((notebook: Notebook) => (
+                <NotebookCard 
+                  key={notebook.id} 
+                  notebook={notebook} 
+                  isSelected={selectedNotebook?.id === notebook.id}
+                  onClick={() => setSelectedNotebook(notebook)}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Main Content */}
+        <div className="lg:col-span-2">
+          {selectedNotebook ? (
+            <NotebookView notebook={selectedNotebook} />
+          ) : (
+            <Card className="p-12 text-center">
+              <div className="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-blue-100 to-purple-100 rounded-full flex items-center justify-center">
+                <BookOpen className="w-10 h-10 text-blue-600" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">Welcome to Mentor Notes</h3>
+              <p className="text-slate-600 mb-6">
+                Select a notebook from the sidebar to start taking notes, or create a new one to begin your learning journey.
+              </p>
+              <div className="flex justify-center space-x-4">
+                <Button 
+                  onClick={() => setIsCreatingNotebook(true)}
+                  className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Create Notebook
+                </Button>
+              </div>
+            </Card>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function NotebookCard({ notebook, isSelected, onClick }: { 
+  notebook: Notebook; 
+  isSelected: boolean; 
+  onClick: () => void;
+}) {
+  const totalPages = parseInt(notebook.totalPages) || 0;
+  const completedPages = parseInt(notebook.completedPages) || 0;
+  const progressPercentage = totalPages > 0 ? (completedPages / totalPages) * 100 : 0;
+
+  return (
+    <Card 
+      className={`p-4 cursor-pointer transition-all hover:shadow-md border-l-4 ${
+        isSelected ? 'ring-2 ring-primary/20 bg-primary/5' : 'hover:bg-slate-50'
+      }`}
+      style={{ borderLeftColor: getColorValue(notebook.colorTheme) }}
+      onClick={onClick}
+    >
+      <div className="flex items-start justify-between mb-2">
+        <h3 className="font-semibold text-sm leading-tight">{notebook.title}</h3>
+        <div 
+          className="w-3 h-3 rounded-full flex-shrink-0 mt-1" 
+          style={{ backgroundColor: getColorValue(notebook.colorTheme) }}
+        />
+      </div>
+      
+      {notebook.description && (
+        <p className="text-xs text-slate-600 mb-3 line-clamp-2">{notebook.description}</p>
+      )}
+      
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-xs">
+          <div className="flex items-center space-x-3">
+            <span className="flex items-center">
+              <FileText className="w-3 h-3 mr-1 text-slate-500" />
+              {totalPages}
+            </span>
+            <span className="flex items-center">
+              <Target className="w-3 h-3 mr-1 text-green-500" />
+              {completedPages}
+            </span>
+            <span className="flex items-center">
+              <Clock className="w-3 h-3 mr-1 text-purple-500" />
+              {Math.floor(notebook.timeSpent / 60)}h {notebook.timeSpent % 60}m
+            </span>
+          </div>
+        </div>
+        
+        {/* Progress bar */}
+        <div className="w-full bg-slate-200 rounded-full h-1.5">
+          <div 
+            className="h-1.5 rounded-full transition-all duration-300" 
+            style={{ 
+              width: `${progressPercentage}%`,
+              backgroundColor: getColorValue(notebook.colorTheme)
+            }}
+          />
+        </div>
+        
+        {notebook.tags.length > 0 && (
+          <div className="flex flex-wrap gap-1 mt-2">
+            {notebook.tags.slice(0, 3).map((tag, index) => (
+              <Badge 
+                key={index} 
+                variant="secondary" 
+                className="text-xs px-1.5 py-0.5"
+              >
+                {tag}
+              </Badge>
+            ))}
+            {notebook.tags.length > 3 && (
+              <Badge variant="outline" className="text-xs px-1.5 py-0.5">
+                +{notebook.tags.length - 3}
+              </Badge>
+            )}
+          </div>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function NotebookView({ notebook }: { notebook: Notebook }) {
+  const [isCreatingSection, setIsCreatingSection] = useState(false);
+  const [isCreatingPage, setIsCreatingPage] = useState(false);
+  const [selectedSectionForPage, setSelectedSectionForPage] = useState<number | null>(null);
+  const [isCreatingReflection, setIsCreatingReflection] = useState(false);
+  const queryClient = useQueryClient();
+
+  // Fetch notebook details
+  const { data: notebookDetails } = useQuery({
+    queryKey: ['/api/notebooks', notebook.id],
+    queryFn: async () => {
+      const response = await fetch(`/api/notebooks/${notebook.id}`);
+      if (!response.ok) throw new Error('Failed to fetch notebook details');
+      return response.json();
+    }
+  });
+
+  // Fetch reflections
+  const { data: reflections = [] } = useQuery({
+    queryKey: ['/api/notebooks', notebook.id, 'reflections'],
+    queryFn: async () => {
+      const response = await fetch(`/api/notebooks/${notebook.id}/reflections`);
+      if (!response.ok) throw new Error('Failed to fetch reflections');
+      return response.json();
+    }
+  });
+
+  // Create section mutation
+  const createSectionMutation = useMutation({
+    mutationFn: async (data: { title: string; description: string; color: string }) => {
+      const response = await fetch(`/api/notebooks/${notebook.id}/sections`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!response.ok) throw new Error('Failed to create section');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/notebooks', notebook.id] });
+      setIsCreatingSection(false);
+    }
+  });
+
+  // Create page mutation
+  const createPageMutation = useMutation({
+    mutationFn: async (data: { title: string; content: any; sectionId: number }) => {
+      const response = await fetch(`/api/sections/${data.sectionId}/pages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: data.title,
+          content: data.content || { blocks: [{ type: 'text', content: 'Start writing your notes here...' }] }
+        })
+      });
+      if (!response.ok) throw new Error('Failed to create page');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/notebooks', notebook.id] });
+      setIsCreatingPage(false);
+      setSelectedSectionForPage(null);
     }
   });
 
   // Create reflection mutation
   const createReflectionMutation = useMutation({
-    mutationFn: async (data: { title: string; content: string; reflectionType: string; mood: string; tags: string[] }) => {
-      if (!selectedNotebook) throw new Error('No notebook selected');
-      const response = await fetch(`/api/notebooks/${selectedNotebook.id}/reflections`, {
+    mutationFn: async (data: { content: string; mood: string; tags: string[] }) => {
+      const response = await fetch(`/api/notebooks/${notebook.id}/reflections`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
@@ -143,216 +445,11 @@ export default function MentorNote() {
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/notebooks', selectedNotebook?.id, 'reflections'] });
-      setIsCreating(false);
+      queryClient.invalidateQueries({ queryKey: ['/api/notebooks', notebook.id, 'reflections'] });
+      setIsCreatingReflection(false);
     }
   });
 
-  const getColorClass = (color: string) => {
-    const colorMap: Record<string, string> = {
-      blue: 'bg-blue-100 border-blue-300',
-      green: 'bg-green-100 border-green-300',
-      purple: 'bg-purple-100 border-purple-300',
-      red: 'bg-red-100 border-red-300',
-      orange: 'bg-orange-100 border-orange-300',
-      yellow: 'bg-yellow-100 border-yellow-300'
-    };
-    return colorMap[color] || 'bg-gray-100 border-gray-300';
-  };
-
-  const getMoodEmoji = (mood: string) => {
-    const moodMap: Record<string, string> = {
-      happy: '😊',
-      confident: '😤',
-      frustrated: '😤',
-      confused: '😕',
-      excited: '🤩',
-      calm: '😌'
-    };
-    return moodMap[mood] || '📝';
-  };
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading your notebooks...</p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="max-w-7xl mx-auto p-6">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-            <BookOpen className="h-8 w-8 text-blue-600" />
-            Mentor Note
-          </h1>
-          <p className="text-gray-600 mt-2">Your personal knowledge base and learning journal</p>
-        </div>
-        
-        <Dialog open={isCreating} onOpenChange={setIsCreating}>
-          <DialogTrigger asChild>
-            <Button className="bg-blue-600 hover:bg-blue-700">
-              <Plus className="h-4 w-4 mr-2" />
-              Create New
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[500px]">
-            <DialogHeader>
-              <DialogTitle>Create New {createType}</DialogTitle>
-            </DialogHeader>
-            <CreateItemForm 
-              type={createType} 
-              onSubmit={(data) => {
-                if (createType === 'notebook') {
-                  createNotebookMutation.mutate(data);
-                } else if (createType === 'reflection') {
-                  createReflectionMutation.mutate(data);
-                }
-              }}
-              onTypeChange={setCreateType}
-            />
-          </DialogContent>
-        </Dialog>
-      </div>
-
-      {notebooks.length === 0 ? (
-        <EmptyState onCreateNotebook={() => setIsCreating(true)} />
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Notebooks Sidebar */}
-          <div className="lg:col-span-1">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Bookmark className="h-5 w-5" />
-                  My Notebooks
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {notebooks.map((notebook: Notebook) => (
-                  <div
-                    key={notebook.id}
-                    className={`p-3 rounded-lg border cursor-pointer transition-all ${
-                      selectedNotebook?.id === notebook.id
-                        ? getColorClass(notebook.colorTheme)
-                        : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
-                    }`}
-                    onClick={() => setSelectedNotebook(notebook)}
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <h3 className="font-medium text-gray-900">{notebook.title}</h3>
-                        <p className="text-sm text-gray-600 mt-1">{notebook.description}</p>
-                        
-                        <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
-                          <span className="flex items-center gap-1">
-                            <FileText className="h-3 w-3" />
-                            {notebook.totalPages} pages
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Clock className="h-3 w-3" />
-                            {Math.floor(notebook.timeSpent / 60)}h {notebook.timeSpent % 60}m
-                          </span>
-                        </div>
-                        
-                        {notebook.totalPages > 0 && (
-                          <div className="mt-2">
-                            <Progress 
-                              value={(notebook.completedPages / notebook.totalPages) * 100} 
-                              className="h-2"
-                            />
-                            <p className="text-xs text-gray-500 mt-1">
-                              {notebook.completedPages}/{notebook.totalPages} completed
-                            </p>
-                          </div>
-                        )}
-                        
-                        <div className="flex flex-wrap gap-1 mt-2">
-                          {notebook.tags.slice(0, 2).map((tag) => (
-                            <Badge key={tag} variant="secondary" className="text-xs">
-                              {tag}
-                            </Badge>
-                          ))}
-                          {notebook.tags.length > 2 && (
-                            <Badge variant="secondary" className="text-xs">
-                              +{notebook.tags.length - 2}
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
-                      <ChevronRight className="h-4 w-4 text-gray-400" />
-                    </div>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Main Content */}
-          <div className="lg:col-span-2">
-            {selectedNotebook ? (
-              <NotebookView 
-                notebook={selectedNotebook}
-                notebookDetails={notebookDetails}
-                reflections={reflections}
-                onCreateReflection={() => {
-                  setCreateType('reflection');
-                  setIsCreating(true);
-                }}
-              />
-            ) : (
-              <Card className="h-64 flex items-center justify-center">
-                <div className="text-center text-gray-500">
-                  <BookOpen className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                  <p>Select a notebook to view its contents</p>
-                </div>
-              </Card>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function EmptyState({ onCreateNotebook }: { onCreateNotebook: () => void }) {
-  return (
-    <Card className="text-center py-16">
-      <CardContent>
-        <div className="max-w-md mx-auto">
-          <BookOpen className="h-16 w-16 text-gray-300 mx-auto mb-6" />
-          <h2 className="text-2xl font-semibold text-gray-900 mb-4">Welcome to Mentor Note!</h2>
-          <p className="text-gray-600 mb-8">
-            Create your first notebook to start organizing your learning journey. 
-            Take notes, track progress, and reflect on your studies.
-          </p>
-          <Button onClick={onCreateNotebook} className="bg-blue-600 hover:bg-blue-700">
-            <Plus className="h-4 w-4 mr-2" />
-            Create Your First Notebook
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function NotebookView({ 
-  notebook, 
-  notebookDetails, 
-  reflections, 
-  onCreateReflection 
-}: { 
-  notebook: Notebook;
-  notebookDetails: any;
-  reflections: LearningReflection[];
-  onCreateReflection: () => void;
-}) {
   return (
     <Tabs defaultValue="overview" className="w-full">
       <TabsList className="grid w-full grid-cols-4">
@@ -366,7 +463,10 @@ function NotebookView({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <div className={`w-4 h-4 rounded ${notebook.colorTheme === 'green' ? 'bg-green-500' : 'bg-blue-500'}`}></div>
+              <div 
+                className="w-4 h-4 rounded" 
+                style={{ backgroundColor: getColorValue(notebook.colorTheme) }}
+              />
               {notebook.title}
             </CardTitle>
             <p className="text-gray-600">{notebook.description}</p>
@@ -378,7 +478,7 @@ function NotebookView({
                   <FileText className="h-5 w-5 text-blue-600" />
                   <span className="font-medium">Total Pages</span>
                 </div>
-                <p className="text-2xl font-bold text-blue-600">{notebook.totalPages}</p>
+                <p className="text-2xl font-bold text-blue-600">{notebook.totalPages || 0}</p>
               </div>
               
               <div className="bg-green-50 p-4 rounded-lg">
@@ -386,7 +486,7 @@ function NotebookView({
                   <Target className="h-5 w-5 text-green-600" />
                   <span className="font-medium">Completed</span>
                 </div>
-                <p className="text-2xl font-bold text-green-600">{notebook.completedPages}</p>
+                <p className="text-2xl font-bold text-green-600">{notebook.completedPages || 0}</p>
               </div>
               
               <div className="bg-purple-50 p-4 rounded-lg">
@@ -412,7 +512,7 @@ function NotebookView({
                           <p className="text-sm text-gray-600">{section.description}</p>
                         </div>
                         <Badge variant="outline">
-                          {section.pages?.filter((p: any) => p.id).length || 0} pages
+                          {section.pages?.length || 0} pages
                         </Badge>
                       </div>
                     </div>
@@ -425,105 +525,373 @@ function NotebookView({
       </TabsContent>
 
       <TabsContent value="notes" className="mt-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Notes & Pages</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {notebookDetails?.sections ? (
-              <div className="space-y-6">
-                {notebookDetails.sections.map((section: any) => (
-                  <div key={section.id}>
-                    <h3 className="font-semibold text-lg mb-3 flex items-center gap-2">
-                      <div className={`w-3 h-3 rounded bg-${section.color}-500`}></div>
-                      {section.title}
-                    </h3>
-                    <div className="grid gap-3 ml-5">
-                      {section.pages?.filter((p: any) => p.id).map((page: any) => (
-                        <div key={page.id} className="border rounded-lg p-4 hover:bg-gray-50 cursor-pointer">
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <h4 className="font-medium">{page.title}</h4>
-                              <div className="flex items-center gap-4 mt-1 text-sm text-gray-500">
-                                <span>{page.word_count} words</span>
-                                {page.is_completed && (
-                                  <Badge variant="secondary" className="text-xs">Completed</Badge>
-                                )}
-                              </div>
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-semibold flex items-center">
+              <BookOpen className="w-5 h-5 mr-2 text-primary" />
+              Notes & Sections
+            </h3>
+            <Button 
+              size="sm" 
+              onClick={() => setIsCreatingSection(true)}
+              className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Section
+            </Button>
+          </div>
+          
+          {/* Create Section Dialog */}
+          {isCreatingSection && (
+            <Card className="p-6 border-2 border-dashed border-primary/30 bg-primary/5">
+              <h4 className="font-semibold mb-4 flex items-center">
+                <Sparkles className="w-4 h-4 mr-2 text-primary" />
+                Create New Section
+              </h4>
+              <form onSubmit={(e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target as HTMLFormElement);
+                createSectionMutation.mutate({
+                  title: formData.get('title') as string,
+                  description: formData.get('description') as string,
+                  color: formData.get('color') as string || 'blue'
+                });
+              }} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">Section Title</label>
+                  <input 
+                    name="title" 
+                    required
+                    placeholder="e.g. Circulatory System"
+                    className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-primary/20"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">Description (optional)</label>
+                  <input 
+                    name="description" 
+                    placeholder="Brief overview of this section"
+                    className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-primary/20"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">Color Theme</label>
+                  <select name="color" className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-primary/20">
+                    <option value="blue">🔵 Blue</option>
+                    <option value="green">🟢 Green</option>
+                    <option value="purple">🟣 Purple</option>
+                    <option value="red">🔴 Red</option>
+                    <option value="orange">🟠 Orange</option>
+                  </select>
+                </div>
+                <div className="flex space-x-2">
+                  <Button type="submit" disabled={createSectionMutation.isPending}>
+                    {createSectionMutation.isPending ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Creating...
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4 mr-2" />
+                        Create Section
+                      </>
+                    )}
+                  </Button>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={() => setIsCreatingSection(false)}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            </Card>
+          )}
+          
+          {notebookDetails?.sections?.length === 0 && !isCreatingSection ? (
+            <Card className="p-8 text-center bg-gradient-to-br from-slate-50 to-blue-50 border-2 border-dashed border-blue-200">
+              <div className="w-16 h-16 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
+                <BookOpen className="w-8 h-8 text-blue-500" />
+              </div>
+              <h4 className="text-lg font-semibold mb-2 text-slate-800">Ready to organize your knowledge?</h4>
+              <p className="text-slate-600 mb-6 max-w-md mx-auto">
+                Break your learning into focused sections. Start with key topics like:
+              </p>
+              <div className="flex flex-wrap justify-center gap-2 mb-6">
+                <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm">📌 Key Concepts</span>
+                <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm">🧪 Examples</span>
+                <span className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm">💡 Insights</span>
+              </div>
+              <Button 
+                onClick={() => setIsCreatingSection(true)}
+                className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Create Your First Section
+              </Button>
+            </Card>
+          ) : (
+            <div className="space-y-4">
+              {notebookDetails?.sections?.map((section: any) => (
+                <Card key={section.id} className="p-6 hover:shadow-md transition-shadow border-l-4" 
+                      style={{ borderLeftColor: getColorValue(section.color || 'blue') }}>
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center space-x-3">
+                      <div 
+                        className="w-4 h-4 rounded-full shadow-sm" 
+                        style={{ backgroundColor: getColorValue(section.color || 'blue') }}
+                      />
+                      <h4 className="font-semibold text-lg">{section.title}</h4>
+                      <span className="px-2 py-1 bg-slate-100 text-slate-600 rounded-full text-xs">
+                        {section.pages?.length || 0} pages
+                      </span>
+                    </div>
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      onClick={() => {
+                        setSelectedSectionForPage(section.id);
+                        setIsCreatingPage(true);
+                      }}
+                      className="hover:bg-primary/5"
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Add Page
+                    </Button>
+                  </div>
+                  
+                  {section.description && (
+                    <p className="text-slate-600 mb-4 italic">{section.description}</p>
+                  )}
+                  
+                  {/* Create Page Form */}
+                  {isCreatingPage && selectedSectionForPage === section.id && (
+                    <Card className="p-4 mb-4 border-2 border-dashed border-primary/30 bg-primary/5">
+                      <h5 className="font-medium mb-3 flex items-center">
+                        <FileText className="w-4 h-4 mr-2 text-primary" />
+                        Add New Page
+                      </h5>
+                      <form onSubmit={(e) => {
+                        e.preventDefault();
+                        const formData = new FormData(e.target as HTMLFormElement);
+                        createPageMutation.mutate({
+                          title: formData.get('title') as string,
+                          content: { blocks: [{ type: 'text', content: 'Start writing your notes here...' }] },
+                          sectionId: section.id
+                        });
+                      }} className="space-y-3">
+                        <div>
+                          <input 
+                            name="title" 
+                            required
+                            placeholder="Page title (e.g. Heart Structure, Key Formulas)"
+                            className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-primary/20"
+                          />
+                        </div>
+                        <div className="flex space-x-2">
+                          <Button type="submit" size="sm" disabled={createPageMutation.isPending}>
+                            {createPageMutation.isPending ? (
+                              <>
+                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                Creating...
+                              </>
+                            ) : (
+                              <>
+                                <Plus className="w-3 h-3 mr-2" />
+                                Create Page
+                              </>
+                            )}
+                          </Button>
+                          <Button 
+                            type="button" 
+                            size="sm" 
+                            variant="outline" 
+                            onClick={() => {
+                              setIsCreatingPage(false);
+                              setSelectedSectionForPage(null);
+                            }}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      </form>
+                    </Card>
+                  )}
+                  
+                  {section.pages?.length === 0 ? (
+                    <div className="text-center py-6 text-slate-500 bg-slate-50 rounded-lg">
+                      <FileText className="w-10 h-10 mx-auto mb-2 text-slate-400" />
+                      <p className="text-sm">No pages yet - click "Add Page" to get started!</p>
+                    </div>
+                  ) : (
+                    <div className="grid gap-3">
+                      {section.pages?.map((page: any) => (
+                        <div key={page.id} className="flex items-center justify-between p-3 rounded-lg bg-white border hover:shadow-sm transition-shadow cursor-pointer">
+                          <div className="flex items-center space-x-3">
+                            <div className="w-8 h-8 bg-gradient-to-br from-blue-100 to-purple-100 rounded flex items-center justify-center">
+                              <FileText className="w-4 h-4 text-blue-600" />
                             </div>
-                            <ChevronRight className="h-4 w-4 text-gray-400" />
+                            <div>
+                              <span className="font-medium text-slate-800">{page.title}</span>
+                              <p className="text-xs text-slate-500">
+                                Created {new Date(page.created_at).toLocaleDateString()}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-center space-x-2 text-xs text-slate-400">
+                            <Clock className="w-3 h-3" />
+                            <span>Recently updated</span>
                           </div>
                         </div>
-                      )) || (
-                        <p className="text-gray-500 italic">No pages in this section yet</p>
-                      )}
+                      ))}
                     </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-gray-500">No sections found in this notebook</p>
-            )}
-          </CardContent>
-        </Card>
+                  )}
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
       </TabsContent>
 
       <TabsContent value="reflections" className="mt-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Learning Reflections</CardTitle>
-            <Button onClick={onCreateReflection} variant="outline" size="sm">
-              <Plus className="h-4 w-4 mr-2" />
+            <div>
+              <CardTitle className="flex items-center">
+                <Heart className="w-5 h-5 mr-2 text-pink-500" />
+                Learning Reflections
+              </CardTitle>
+              <p className="text-sm text-gray-600 mt-1">
+                Capture your learning journey and insights
+              </p>
+            </div>
+            <Button 
+              size="sm" 
+              onClick={() => setIsCreatingReflection(true)}
+              className="bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700"
+            >
+              <Plus className="w-4 h-4 mr-2" />
               Add Reflection
             </Button>
           </CardHeader>
           <CardContent>
-            {reflections.length > 0 ? (
+            {/* Create Reflection Form */}
+            {isCreatingReflection && (
+              <Card className="p-4 mb-6 border-2 border-dashed border-pink-300 bg-pink-50">
+                <h4 className="font-medium mb-3 flex items-center">
+                  <Heart className="w-4 h-4 mr-2 text-pink-500" />
+                  New Learning Reflection
+                </h4>
+                <form onSubmit={(e) => {
+                  e.preventDefault();
+                  const formData = new FormData(e.target as HTMLFormElement);
+                  const tags = (formData.get('tags') as string)?.split(',').map(t => t.trim()).filter(Boolean) || [];
+                  createReflectionMutation.mutate({
+                    content: formData.get('content') as string,
+                    mood: formData.get('mood') as string,
+                    tags
+                  });
+                }} className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-1">How are you feeling about your learning?</label>
+                    <select name="mood" required className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-pink-200">
+                      <option value="">Select your mood...</option>
+                      <option value="excited">🤩 Excited - This is amazing!</option>
+                      <option value="confident">😊 Confident - I understand this well</option>
+                      <option value="neutral">😐 Neutral - Making steady progress</option>
+                      <option value="confused">🤔 Confused - Need to review more</option>
+                      <option value="frustrated">😤 Frustrated - This is challenging</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-1">What did you learn or discover?</label>
+                    <textarea 
+                      name="content" 
+                      required
+                      rows={4}
+                      placeholder="Share your insights, breakthroughs, or questions..."
+                      className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-pink-200"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-1">Tags (optional)</label>
+                    <input 
+                      name="tags" 
+                      placeholder="e.g. breakthrough, difficult, review-needed"
+                      className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-pink-200"
+                    />
+                  </div>
+                  <div className="flex space-x-2">
+                    <Button type="submit" disabled={createReflectionMutation.isPending}>
+                      {createReflectionMutation.isPending ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Saving...
+                        </>
+                      ) : (
+                        <>
+                          <Heart className="w-4 h-4 mr-2" />
+                          Save Reflection
+                        </>
+                      )}
+                    </Button>
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      onClick={() => setIsCreatingReflection(false)}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </form>
+              </Card>
+            )}
+
+            {reflections.length === 0 ? (
+              <div className="text-center py-8">
+                <Heart className="w-12 h-12 mx-auto mb-3 text-pink-400" />
+                <h3 className="font-medium mb-2">No reflections yet</h3>
+                <p className="text-sm text-gray-600 mb-4">
+                  Start documenting your learning journey and insights
+                </p>
+                <Button 
+                  size="sm"
+                  onClick={() => setIsCreatingReflection(true)}
+                  className="bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Your First Reflection
+                </Button>
+              </div>
+            ) : (
               <div className="space-y-4">
-                {reflections.map((reflection) => (
-                  <div key={reflection.id} className="border rounded-lg p-4">
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-2">
-                          <span className="text-lg">{getMoodEmoji(reflection.mood)}</span>
-                          <h4 className="font-medium">{reflection.title}</h4>
-                          <Badge variant="outline" className="text-xs">
-                            {reflection.reflectionType}
-                          </Badge>
-                        </div>
-                        <p className="text-gray-700 mb-3">{reflection.content}</p>
-                        <div className="flex items-center gap-4 text-sm text-gray-500">
-                          <span className="flex items-center gap-1">
-                            <Calendar className="h-3 w-3" />
+                {reflections.map((reflection: LearningReflection) => (
+                  <div key={reflection.id} className="border rounded-lg p-4 hover:bg-gray-50">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex items-center space-x-2">
+                        <span className="text-2xl">{getMoodEmoji(reflection.mood)}</span>
+                        <div>
+                          <span className="font-medium capitalize">{reflection.mood}</span>
+                          <p className="text-xs text-gray-500">
                             {new Date(reflection.createdAt).toLocaleDateString()}
-                          </span>
-                          {reflection.timeSpent && (
-                            <span className="flex items-center gap-1">
-                              <Clock className="h-3 w-3" />
-                              {reflection.timeSpent} min
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex flex-wrap gap-1 mt-2">
-                          {reflection.tags.map((tag) => (
-                            <Badge key={tag} variant="secondary" className="text-xs">
-                              {tag}
-                            </Badge>
-                          ))}
+                          </p>
                         </div>
                       </div>
                     </div>
+                    <p className="text-gray-700 mb-3">{reflection.content}</p>
+                    {reflection.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {reflection.tags.map((tag: string, index: number) => (
+                          <Badge key={index} variant="outline" className="text-xs">
+                            {tag}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ))}
-              </div>
-            ) : (
-              <div className="text-center py-8">
-                <Heart className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-                <p className="text-gray-500 mb-4">No reflections yet</p>
-                <Button onClick={onCreateReflection} variant="outline">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Create Your First Reflection
-                </Button>
               </div>
             )}
           </CardContent>
@@ -534,197 +902,67 @@ function NotebookView({
         <div className="grid gap-6">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="h-5 w-5" />
+              <CardTitle className="flex items-center">
+                <TrendingUp className="w-5 h-5 mr-2 text-green-500" />
                 Learning Progress
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <span>Overall Completion</span>
-                    <span className="font-medium">
-                      {notebook.totalPages > 0 ? Math.round((notebook.completedPages / notebook.totalPages) * 100) : 0}%
-                    </span>
-                  </div>
-                  <Progress value={notebook.totalPages > 0 ? (notebook.completedPages / notebook.totalPages) * 100 : 0} />
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="text-center p-4 bg-blue-50 rounded-lg">
+                  <FileText className="w-8 h-8 mx-auto mb-2 text-blue-600" />
+                  <p className="text-2xl font-bold text-blue-600">{notebook.totalPages || 0}</p>
+                  <p className="text-sm text-blue-600">Total Pages</p>
                 </div>
-                
-                <div className="grid grid-cols-2 gap-4 mt-6">
-                  <div className="text-center p-4 bg-blue-50 rounded-lg">
-                    <Brain className="h-8 w-8 text-blue-600 mx-auto mb-2" />
-                    <p className="text-2xl font-bold text-blue-600">{reflections.length}</p>
-                    <p className="text-sm text-gray-600">Reflections</p>
-                  </div>
-                  
-                  <div className="text-center p-4 bg-green-50 rounded-lg">
-                    <Sparkles className="h-8 w-8 text-green-600 mx-auto mb-2" />
-                    <p className="text-2xl font-bold text-green-600">
-                      {reflections.filter(r => r.mood === 'confident' || r.mood === 'happy').length}
-                    </p>
-                    <p className="text-sm text-gray-600">Positive Sessions</p>
-                  </div>
+                <div className="text-center p-4 bg-green-50 rounded-lg">
+                  <Target className="w-8 h-8 mx-auto mb-2 text-green-600" />
+                  <p className="text-2xl font-bold text-green-600">{notebook.completedPages || 0}</p>
+                  <p className="text-sm text-green-600">Completed</p>
                 </div>
+                <div className="text-center p-4 bg-purple-50 rounded-lg">
+                  <Clock className="w-8 h-8 mx-auto mb-2 text-purple-600" />
+                  <p className="text-2xl font-bold text-purple-600">
+                    {Math.floor(notebook.timeSpent / 60)}h {notebook.timeSpent % 60}m
+                  </p>
+                  <p className="text-sm text-purple-600">Time Spent</p>
+                </div>
+                <div className="text-center p-4 bg-pink-50 rounded-lg">
+                  <Heart className="w-8 h-8 mx-auto mb-2 text-pink-600" />
+                  <p className="text-2xl font-bold text-pink-600">{reflections.length}</p>
+                  <p className="text-sm text-pink-600">Reflections</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Award className="w-5 h-5 mr-2 text-yellow-500" />
+                Recent Activity
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {reflections.slice(0, 3).map((r: LearningReflection) => (
+                  <div key={r.id} className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                    <span className="text-xl">{getMoodEmoji(r.mood)}</span>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium">Learning reflection</p>
+                      <p className="text-xs text-gray-500">
+                        {new Date(r.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+                {reflections.length === 0 && (
+                  <p className="text-gray-500 text-center py-4">No recent activity</p>
+                )}
               </div>
             </CardContent>
           </Card>
         </div>
       </TabsContent>
     </Tabs>
-  );
-}
-
-function CreateItemForm({ 
-  type, 
-  onSubmit, 
-  onTypeChange 
-}: { 
-  type: string;
-  onSubmit: (data: any) => void;
-  onTypeChange: (type: 'notebook' | 'section' | 'page' | 'reflection') => void;
-}) {
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    colorTheme: 'blue',
-    tags: '',
-    content: '',
-    reflectionType: 'general',
-    mood: 'calm'
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    const submitData = {
-      ...formData,
-      tags: formData.tags.split(',').map(tag => tag.trim()).filter(Boolean)
-    };
-    
-    onSubmit(submitData);
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div>
-        <Label>Type</Label>
-        <Select value={type} onValueChange={(value: any) => onTypeChange(value)}>
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="notebook">Notebook</SelectItem>
-            <SelectItem value="reflection">Learning Reflection</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div>
-        <Label>Title</Label>
-        <Input
-          value={formData.title}
-          onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-          placeholder={type === 'notebook' ? 'My Study Notebook' : 'Today\'s Learning Session'}
-          required
-        />
-      </div>
-
-      {type === 'notebook' ? (
-        <>
-          <div>
-            <Label>Description</Label>
-            <Textarea
-              value={formData.description}
-              onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-              placeholder="What will you learn in this notebook?"
-            />
-          </div>
-          
-          <div>
-            <Label>Color Theme</Label>
-            <Select value={formData.colorTheme} onValueChange={(value) => setFormData(prev => ({ ...prev, colorTheme: value }))}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="blue">Blue</SelectItem>
-                <SelectItem value="green">Green</SelectItem>
-                <SelectItem value="purple">Purple</SelectItem>
-                <SelectItem value="red">Red</SelectItem>
-                <SelectItem value="orange">Orange</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          
-          <div>
-            <Label>Tags (comma separated)</Label>
-            <Input
-              value={formData.tags}
-              onChange={(e) => setFormData(prev => ({ ...prev, tags: e.target.value }))}
-              placeholder="biology, study, science"
-            />
-          </div>
-        </>
-      ) : (
-        <>
-          <div>
-            <Label>Reflection Type</Label>
-            <Select value={formData.reflectionType} onValueChange={(value) => setFormData(prev => ({ ...prev, reflectionType: value }))}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="general">General</SelectItem>
-                <SelectItem value="struggle">Struggle</SelectItem>
-                <SelectItem value="success">Success</SelectItem>
-                <SelectItem value="question">Question</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          
-          <div>
-            <Label>Mood</Label>
-            <Select value={formData.mood} onValueChange={(value) => setFormData(prev => ({ ...prev, mood: value }))}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="happy">😊 Happy</SelectItem>
-                <SelectItem value="confident">😤 Confident</SelectItem>
-                <SelectItem value="frustrated">😤 Frustrated</SelectItem>
-                <SelectItem value="confused">😕 Confused</SelectItem>
-                <SelectItem value="excited">🤩 Excited</SelectItem>
-                <SelectItem value="calm">😌 Calm</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          
-          <div>
-            <Label>Content</Label>
-            <Textarea
-              value={formData.content}
-              onChange={(e) => setFormData(prev => ({ ...prev, content: e.target.value }))}
-              placeholder="What did you learn today? What challenges did you face? What insights did you gain?"
-              className="min-h-[100px]"
-              required
-            />
-          </div>
-          
-          <div>
-            <Label>Tags (comma separated)</Label>
-            <Input
-              value={formData.tags}
-              onChange={(e) => setFormData(prev => ({ ...prev, tags: e.target.value }))}
-              placeholder="cell-biology, membrane, study-session"
-            />
-          </div>
-        </>
-      )}
-
-      <Button type="submit" className="w-full">
-        Create {type.charAt(0).toUpperCase() + type.slice(1)}
-      </Button>
-    </form>
   );
 }
