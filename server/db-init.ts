@@ -119,167 +119,54 @@ async function createTables() {
       ON CONFLICT (id) DO NOTHING;
     `);
 
-    // Create Mentor Note System tables
+    // Create mentor_notes table
     await client.query(`
-      CREATE TABLE IF NOT EXISTS notebooks (
+      CREATE TABLE IF NOT EXISTS mentor_notes (
         id SERIAL PRIMARY KEY,
         user_id VARCHAR NOT NULL REFERENCES users(id),
-        course_id INTEGER REFERENCES courses(id),
         title TEXT NOT NULL,
-        description TEXT,
-        cover_image TEXT,
-        color_theme TEXT NOT NULL DEFAULT 'blue',
+        content JSONB NOT NULL,
         tags TEXT[] DEFAULT '{}',
-        total_pages INTEGER NOT NULL DEFAULT 0,
-        completed_pages INTEGER NOT NULL DEFAULT 0,
-        time_spent INTEGER NOT NULL DEFAULT 0,
-        is_archived BOOLEAN NOT NULL DEFAULT false,
+        linked_lesson_id INTEGER REFERENCES lessons(id),
+        linked_course_id INTEGER REFERENCES courses(id),
+        linked_note_ids TEXT[] DEFAULT '{}',
+        folder_id INTEGER,
+        theme TEXT DEFAULT 'standard',
+        is_public BOOLEAN NOT NULL DEFAULT false,
+        favorited BOOLEAN NOT NULL DEFAULT false,
+        archived BOOLEAN NOT NULL DEFAULT false,
         created_at TIMESTAMP NOT NULL DEFAULT NOW(),
         updated_at TIMESTAMP NOT NULL DEFAULT NOW()
       );
     `);
 
+    // Create note_folders table
     await client.query(`
-      CREATE TABLE IF NOT EXISTS notebook_sections (
+      CREATE TABLE IF NOT EXISTS note_folders (
         id SERIAL PRIMARY KEY,
-        notebook_id INTEGER NOT NULL REFERENCES notebooks(id) ON DELETE CASCADE,
-        title TEXT NOT NULL,
+        user_id VARCHAR NOT NULL REFERENCES users(id),
+        name TEXT NOT NULL,
         description TEXT,
-        order_index INTEGER NOT NULL DEFAULT 0,
-        color TEXT NOT NULL DEFAULT 'gray',
+        parent_id INTEGER,
+        color TEXT DEFAULT 'gray',
         created_at TIMESTAMP NOT NULL DEFAULT NOW(),
         updated_at TIMESTAMP NOT NULL DEFAULT NOW()
       );
     `);
 
+    // Add foreign key constraint for mentor_notes folder_id if it doesn't exist
     await client.query(`
-      CREATE TABLE IF NOT EXISTS note_pages (
-        id SERIAL PRIMARY KEY,
-        section_id INTEGER NOT NULL REFERENCES notebook_sections(id) ON DELETE CASCADE,
-        title TEXT NOT NULL,
-        content JSONB NOT NULL DEFAULT '{}',
-        summary TEXT,
-        word_count INTEGER NOT NULL DEFAULT 0,
-        is_completed BOOLEAN NOT NULL DEFAULT false,
-        has_flashcards BOOLEAN NOT NULL DEFAULT false,
-        has_quiz BOOLEAN NOT NULL DEFAULT false,
-        order_index INTEGER NOT NULL DEFAULT 0,
-        last_opened TIMESTAMP,
-        created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-        updated_at TIMESTAMP NOT NULL DEFAULT NOW()
-      );
-    `);
-
-    await client.query(`
-      CREATE TABLE IF NOT EXISTS learning_reflections (
-        id SERIAL PRIMARY KEY,
-        notebook_id INTEGER NOT NULL REFERENCES notebooks(id) ON DELETE CASCADE,
-        page_id INTEGER REFERENCES note_pages(id) ON DELETE CASCADE,
-        reflection_type TEXT NOT NULL DEFAULT 'general',
-        title TEXT NOT NULL,
-        content TEXT NOT NULL,
-        mood TEXT,
-        time_spent INTEGER,
-        tags TEXT[] DEFAULT '{}',
-        created_at TIMESTAMP NOT NULL DEFAULT NOW()
-      );
-    `);
-
-    await client.query(`
-      CREATE TABLE IF NOT EXISTS note_page_embeds (
-        id SERIAL PRIMARY KEY,
-        page_id INTEGER NOT NULL REFERENCES note_pages(id) ON DELETE CASCADE,
-        type TEXT NOT NULL,
-        url TEXT NOT NULL,
-        title TEXT,
-        description TEXT,
-        metadata JSONB DEFAULT '{}',
-        order_index INTEGER NOT NULL DEFAULT 0,
-        created_at TIMESTAMP NOT NULL DEFAULT NOW()
-      );
-    `);
-
-    await client.query(`
-      CREATE TABLE IF NOT EXISTS note_concepts (
-        id SERIAL PRIMARY KEY,
-        from_page_id INTEGER NOT NULL REFERENCES note_pages(id) ON DELETE CASCADE,
-        to_page_id INTEGER NOT NULL REFERENCES note_pages(id) ON DELETE CASCADE,
-        concept_name TEXT NOT NULL,
-        link_type TEXT NOT NULL DEFAULT 'related',
-        created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-        UNIQUE(from_page_id, to_page_id, concept_name)
-      );
-    `);
-    
-    // Create sample notebook for testing
-    await client.query(`
-      INSERT INTO notebooks (user_id, title, description, color_theme, tags)
-      VALUES ('123456', 'Biology Study Notebook', 'My comprehensive biology notes and reflections', 'green', ARRAY['biology', 'science', 'study'])
-      ON CONFLICT DO NOTHING
-    `);
-
-    // Create sample sections
-    await client.query(`
-      INSERT INTO notebook_sections (notebook_id, title, description, order_index, color)
-      VALUES (
-        (SELECT id FROM notebooks WHERE title = 'Biology Study Notebook' LIMIT 1),
-        'Cell Biology', 
-        'Understanding cellular structures and functions', 
-        0, 
-        'blue'
-      )
-      ON CONFLICT DO NOTHING
-    `);
-
-    await client.query(`
-      INSERT INTO notebook_sections (notebook_id, title, description, order_index, color)
-      VALUES (
-        (SELECT id FROM notebooks WHERE title = 'Biology Study Notebook' LIMIT 1),
-        'Genetics', 
-        'DNA, RNA, and heredity principles', 
-        1, 
-        'purple'
-      )
-      ON CONFLICT DO NOTHING
-    `);
-
-    // Create sample pages
-    await client.query(`
-      INSERT INTO note_pages (section_id, title, content, word_count, order_index)
-      VALUES (
-        (SELECT id FROM notebook_sections WHERE title = 'Cell Biology' LIMIT 1),
-        'Introduction to Cells',
-        '{"blocks": [{"type": "heading", "content": "What are Cells?"}, {"type": "text", "content": "Cells are the basic units of life. They are the smallest structural and functional units of living organisms. All living things are made up of one or more cells."}, {"type": "heading", "content": "Types of Cells"}, {"type": "text", "content": "There are two main types of cells: prokaryotic and eukaryotic cells."}]}',
-        45,
-        0
-      )
-      ON CONFLICT DO NOTHING
-    `);
-
-    await client.query(`
-      INSERT INTO note_pages (section_id, title, content, word_count, order_index)
-      VALUES (
-        (SELECT id FROM notebook_sections WHERE title = 'Cell Biology' LIMIT 1),
-        'Cell Structure',
-        '{"blocks": [{"type": "heading", "content": "Cell Membrane"}, {"type": "text", "content": "The cell membrane is a thin barrier that surrounds the cell and controls what enters and exits."}, {"type": "heading", "content": "Nucleus"}, {"type": "text", "content": "The nucleus contains the cell''s DNA and controls cell activities."}]}',
-        32,
-        1
-      )
-      ON CONFLICT DO NOTHING
-    `);
-
-    // Create sample reflection
-    await client.query(`
-      INSERT INTO learning_reflections (notebook_id, reflection_type, title, content, mood, tags)
-      VALUES (
-        (SELECT id FROM notebooks WHERE title = 'Biology Study Notebook' LIMIT 1),
-        'general',
-        'Today''s Cell Biology Study Session',
-        'Spent 45 minutes reviewing cell structure. The concept of selective permeability in cell membranes is becoming clearer. Need to review mitochondria function tomorrow.',
-        'confident',
-        ARRAY['cell-biology', 'membrane', 'study-session']
-      )
-      ON CONFLICT DO NOTHING
+      DO $$ 
+      BEGIN
+        IF NOT EXISTS (
+          SELECT 1 FROM information_schema.table_constraints 
+          WHERE constraint_name = 'fk_mentor_notes_folder_id'
+        ) THEN
+          ALTER TABLE mentor_notes 
+          ADD CONSTRAINT fk_mentor_notes_folder_id 
+          FOREIGN KEY (folder_id) REFERENCES note_folders(id);
+        END IF;
+      END $$;
     `);
     
     console.log('✅ Database tables created successfully!');
