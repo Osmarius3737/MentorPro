@@ -105,7 +105,7 @@ export default function MentorNotesRebuilt() {
     .filter(notebook => {
       const matchesSearch = notebook.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                            notebook.description?.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesTag = !selectedTag || notebook.tags?.includes(selectedTag);
+      const matchesTag = !selectedTag || selectedTag === 'all-tags' || notebook.tags?.includes(selectedTag);
       return matchesSearch && matchesTag;
     })
     .sort((a, b) => {
@@ -276,7 +276,7 @@ export default function MentorNotesRebuilt() {
                     <SelectValue placeholder="All tags" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All tags</SelectItem>
+                    <SelectItem value="all-tags">All tags</SelectItem>
                     {uniqueTags.map(tag => (
                       <SelectItem key={tag} value={tag}>{tag}</SelectItem>
                     ))}
