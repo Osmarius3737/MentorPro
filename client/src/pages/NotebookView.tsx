@@ -72,6 +72,7 @@ export default function NotebookView() {
   const [isCreatePageOpen, setIsCreatePageOpen] = useState(false);
   const [isCreateReflectionOpen, setIsCreateReflectionOpen] = useState(false);
   const [selectedSectionId, setSelectedSectionId] = useState<number | null>(null);
+  const [selectedPageForReading, setSelectedPageForReading] = useState<SelectNotePage | null>(null);
   const queryClient = useQueryClient();
 
   // Fetch notebook with sections and pages
@@ -225,9 +226,10 @@ export default function NotebookView() {
       {/* Main Content */}
       <div className="max-w-6xl mx-auto px-6 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="sections">Sections & Pages</TabsTrigger>
+            <TabsTrigger value="reader">Note Reader</TabsTrigger>
             <TabsTrigger value="reflections">Reflections</TabsTrigger>
             <TabsTrigger value="progress">Progress</TabsTrigger>
           </TabsList>
@@ -343,6 +345,31 @@ export default function NotebookView() {
                 </Form>
               </DialogContent>
             </Dialog>
+          </TabsContent>
+
+          <TabsContent value="reader" className="space-y-6">
+            {selectedPageForReading ? (
+              <div className="relative">
+                <Button
+                  variant="outline"
+                  onClick={() => setSelectedPageForReading(null)}
+                  className="mb-4"
+                >
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Back to Page Selection
+                </Button>
+                <NoteReader 
+                  page={selectedPageForReading}
+                  paperTheme="ruled"
+                  showMetadata={true}
+                />
+              </div>
+            ) : (
+              <PageSelectionView 
+                notebook={notebook}
+                onSelectPage={setSelectedPageForReading}
+              />
+            )}
           </TabsContent>
 
           <TabsContent value="reflections" className="space-y-6">
@@ -571,10 +598,14 @@ function SectionsView({ sections, onCreatePage }: {
 }
 
 // Paper-like page card component
-function PaperPageCard({ page }: { page: SelectNotePage }) {
+function PaperPageCard({ page, onSelectForReading }: { 
+  page: SelectNotePage; 
+  onSelectForReading?: (page: SelectNotePage) => void; 
+}) {
   return (
     <div 
       className="relative cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-xl group"
+      onClick={() => onSelectForReading && onSelectForReading(page)}
     >
       {/* Realistic paper page */}
       <div 
@@ -607,9 +638,17 @@ function PaperPageCard({ page }: { page: SelectNotePage }) {
         {/* Left margin */}
         <div className="absolute left-6 top-0 w-px h-full bg-red-300 opacity-30" />
 
+        {/* Read button overlay */}
+        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 transition-all duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
+          <Button variant="secondary" size="sm" className="shadow-lg">
+            <BookOpen className="h-4 w-4 mr-2" />
+            Read
+          </Button>
+        </div>
+
         {/* Content */}
         <div className="relative p-6 h-full flex flex-col">
-          <h3 className="font-bold text-gray-800 mb-2 line-clamp-2 font-['Caveat'] text-lg">
+          <h3 className="font-bold text-gray-800 mb-2 line-clamp-2 font-handwriting text-lg">
             {page.title}
           </h3>
           
