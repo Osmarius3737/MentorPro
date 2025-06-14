@@ -53,6 +53,11 @@ interface LessonItemProps {
 }
 
 const LessonItem = ({ lesson, index, onDelete, onEdit }: LessonItemProps) => {
+  // Ensure lesson and lesson.id exist before rendering
+  if (!lesson || !lesson.id) {
+    return null;
+  }
+
   return (
     <Draggable draggableId={lesson.id.toString()} index={index}>
       {(provided) => (
@@ -65,7 +70,7 @@ const LessonItem = ({ lesson, index, onDelete, onEdit }: LessonItemProps) => {
             <GripVertical className="h-5 w-5" />
           </div>
           <div className="flex-1">
-            <span className="font-medium">{lesson.title}</span>
+            <span className="font-medium">{lesson.title || 'Untitled Lesson'}</span>
           </div>
           <div className="flex space-x-2">
             <Button 
@@ -1072,7 +1077,7 @@ const CourseEditor = () => {
                           ref={provided.innerRef}
                           className="space-y-2"
                         >
-                          {lessons.map((lesson, index) => (
+                          {lessons.filter(lesson => lesson && lesson.id).map((lesson, index) => (
                             <LessonItem
                               key={lesson.id}
                               lesson={lesson}
