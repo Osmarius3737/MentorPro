@@ -398,15 +398,18 @@ export default function ModernLessonView() {
                   <FileText className="h-3 w-3 mr-1" />
                   Lesson
                 </Button>
-                <Button
-                  variant={viewMode === 'reader' ? 'default' : 'ghost'}
-                  size="sm"
-                  onClick={() => setViewMode('reader')}
-                  className="text-xs"
-                >
-                  <Languages className="h-3 w-3 mr-1" />
-                  Reader
-                </Button>
+                {/* Only show Reader button for language-themed courses */}
+                {(course?.lessonTheme === 'language-learning' || course?.lessonTheme === 'language') && (
+                  <Button
+                    variant={viewMode === 'reader' ? 'default' : 'ghost'}
+                    size="sm"
+                    onClick={() => setViewMode('reader')}
+                    className="text-xs bg-purple-600 hover:bg-purple-700 text-white"
+                  >
+                    <Languages className="h-3 w-3 mr-1" />
+                    Reader
+                  </Button>
+                )}
               </div>
               
               <div className="text-sm text-gray-600">
@@ -435,66 +438,86 @@ export default function ModernLessonView() {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Lesson Navigation Sidebar */}
           <div className="lg:col-span-1">
-            <Card className="sticky top-24">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg flex items-center">
-                  <BookOpen className="h-5 w-5 mr-2" />
+            <Card className="sticky top-24 shadow-sm">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-base font-semibold text-gray-800 flex items-center">
+                  <BookOpen className="h-4 w-4 mr-2" />
                   Lesson Progress
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
+                {/* Current Lesson Title */}
+                <div className="p-3 bg-blue-50 rounded-lg border border-blue-100">
+                  <h3 className="font-medium text-sm text-gray-900 mb-1">
+                    {lesson?.title && lesson.title.length > 60 
+                      ? lesson.title.substring(0, 60) + '...' 
+                      : lesson?.title || 'Current Lesson'
+                    }
+                  </h3>
+                  <p className="text-xs text-gray-600">{course?.title || 'Course'}</p>
+                </div>
+
+                {/* Core Learning Material Section */}
                 <div className="space-y-2">
-                  {processedContent.sections.map((section, sectionIdx) => (
-                    <div key={section.id} className="space-y-1">
-                      <h4 className="font-medium text-sm text-gray-800">{section.title}</h4>
-                      {section.blocks.map((block, blockIdx) => (
-                        <button
-                          key={block.id}
-                          className={`w-full text-left p-2 rounded text-xs transition-colors ${
-                            sectionIdx === currentSectionIndex && blockIdx === currentBlockIndex
-                              ? 'bg-blue-100 text-blue-700 border border-blue-200'
-                              : completedBlocks.has(block.id)
-                              ? 'bg-green-50 text-green-700'
-                              : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
-                          }`}
-                          onClick={() => {
-                            setCurrentSectionIndex(sectionIdx);
-                            setCurrentBlockIndex(blockIdx);
-                          }}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="truncate">
-                              {block.type.charAt(0).toUpperCase() + block.type.slice(1).replace('-', ' ')}
-                            </span>
-                            {completedBlocks.has(block.id) && (
-                              <CheckCircle className="h-3 w-3 text-green-600" />
-                            )}
-                          </div>
-                        </button>
-                      ))}
+                  <h4 className="font-medium text-xs text-gray-700 uppercase tracking-wide">
+                    Core Learning Material
+                  </h4>
+                  <div className="space-y-1">
+                    {processedContent.sections.map((section, sectionIdx) => (
+                      <div key={section.id}>
+                        {section.blocks.map((block, blockIdx) => (
+                          <button
+                            key={block.id}
+                            className={`w-full text-left p-2.5 rounded-md text-sm transition-all ${
+                              sectionIdx === currentSectionIndex && blockIdx === currentBlockIndex
+                                ? 'bg-blue-100 text-blue-800 border border-blue-200 shadow-sm'
+                                : completedBlocks.has(block.id)
+                                ? 'bg-green-50 text-green-700 border border-green-100'
+                                : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-100'
+                            }`}
+                            onClick={() => {
+                              setCurrentSectionIndex(sectionIdx);
+                              setCurrentBlockIndex(blockIdx);
+                            }}
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-medium">
+                                {section.title}
+                              </span>
+                              {completedBlocks.has(block.id) && (
+                                <CheckCircle className="h-4 w-4 text-green-600" />
+                              )}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    ))}
+                    
+                    {/* Text indicator as shown in screenshot */}
+                    <div className="px-2.5 py-1.5 bg-gray-50 rounded-md">
+                      <span className="text-xs text-gray-500">Text</span>
                     </div>
-                  ))}
-                </div>
-
-                <Separator />
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-sm">
-                    <span>Progress</span>
-                    <span>{Math.round(progress)}%</span>
                   </div>
-                  <Progress value={progress} className="h-2" />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-xs text-gray-600">
-                  <div className="flex items-center">
+                {/* Progress Section */}
+                <div className="space-y-3 pt-2">
+                  <h4 className="font-medium text-xs text-gray-700 uppercase tracking-wide">
+                    Progress
+                  </h4>
+                  
+                  <div className="flex items-center text-xs text-gray-600">
                     <Clock className="h-3 w-3 mr-1" />
-                    ~{Math.ceil(totalBlocks * 2)} min
+                    <span>~12 min</span>
+                    <Circle className="h-1 w-1 mx-2 fill-current" />
+                    <span>+30 XP</span>
                   </div>
-                  <div className="flex items-center">
-                    <Trophy className="h-3 w-3 mr-1" />
-                    +{totalBlocks * 5} XP
+                  
+                  <div className="text-xs text-gray-500">
+                    {completedCount} / {totalBlocks} completed
                   </div>
+                  
+                  <Progress value={progress} className="h-1.5" />
                 </div>
               </CardContent>
             </Card>
@@ -506,14 +529,21 @@ export default function ModernLessonView() {
               <CardHeader className="border-b">
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle className="text-xl">{currentSection?.title}</CardTitle>
+                    <CardTitle className="text-xl">
+                      {currentSection?.title && currentSection.title !== lesson?.title 
+                        ? currentSection.title 
+                        : lesson?.title || 'Lesson Content'
+                      }
+                    </CardTitle>
                     <p className="text-sm text-gray-500 mt-1">
-                      Section {currentSectionIndex + 1} of {processedContent.sections.length} • 
-                      Block {currentBlockIndex + 1} of {currentSection?.blocks.length}
+                      Section {currentSectionIndex + 1} of {processedContent.sections.length}
+                      {currentSection?.blocks.length > 1 && (
+                        <> • Block {currentBlockIndex + 1} of {currentSection?.blocks.length}</>
+                      )}
                     </p>
                   </div>
-                  <Badge variant="outline">
-                    {currentBlock?.type.replace('-', ' ')}
+                  <Badge variant="outline" className="text-xs">
+                    {currentBlock?.type.replace('-', ' ') || 'content'}
                   </Badge>
                 </div>
               </CardHeader>
