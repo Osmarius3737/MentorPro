@@ -543,6 +543,7 @@ export default function ModernLessonView() {
                     sectionTitle={currentSection?.title}
                     currentSectionIndex={currentSectionIndex}
                     totalSections={processedContent.sections.length}
+                    courseTheme={course?.lessonTheme}
                   />
                 )}
 

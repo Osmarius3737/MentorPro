@@ -1,0 +1,82 @@
+To update the **lesson preview** in the **standard theme** of your Mentor platform (as seen in the screenshot), here's a step-by-step guide you can follow based on typical React/Next.js-based architecture and design:
+
+---
+
+### 🔧 **1. Locate Lesson Preview Component**
+
+In your codebase, find the component that renders the **Lesson Progress** box on the left. It may be named something like:
+
+```bash
+LessonSidebar.tsx
+LessonProgress.tsx
+LessonPreviewCard.tsx
+```
+
+---
+
+### ✏️ **2. Modify Title and Description Source**
+
+In the screenshot, the **title** appears to be:
+**"Introduction to Ciśnieniem tętno i tempo przepływu krwi – podstawowe pojęcia"**
+and is repeated multiple times.
+
+Update this in the content source (Markdown/JSON/DB):
+
+```tsx
+const lesson = {
+  title: "Ciśnienie tętnicze i tempo przepływu krwi",
+  subtitle: "Podstawowe pojęcia",
+  duration: "12 min",
+  xp: 30,
+  status: "not_started", // or progress: 0
+};
+```
+
+Make sure it renders cleanly:
+
+```tsx
+<h2>{lesson.title}</h2>
+<p>{lesson.subtitle}</p>
+```
+
+Avoid repeating the same string multiple times — that looks like a rendering or content issue.
+
+---
+
+### 🎨 **3. Apply Standard Theme Styling**
+
+If you’re using **Tailwind CSS**, ensure consistent styling like:
+
+```tsx
+<div className="bg-white p-4 rounded-xl shadow-md">
+  <h3 className="text-lg font-semibold text-gray-800">{lesson.title}</h3>
+  <p className="text-sm text-gray-600">{lesson.subtitle}</p>
+  <div className="text-xs text-gray-500 mt-2">⏱ {lesson.duration} • ✨ {lesson.xp} XP</div>
+</div>
+```
+
+---
+
+### 🧠 **4. Smart Reading Mode Consistency**
+
+Make sure the `Smart Reading Mode` feature uses a shared `LessonContent` state, so any updates (e.g., edited title or section) reflect there too.
+
+---
+
+### ✅ **5. Clean Up Duplicate Entries**
+
+If you see **duplicate lines** like:
+
+```text
+Ciśnienie tętnicze i tempo przepływu krwi – podstawowe pojęcia
+Ciśnienie tętnicze i tempo przepływu krwi – podstawowe pojęcia
+```
+
+This likely comes from hardcoded or misloaded lesson content. Fix this by:
+
+* Checking your lesson seed file or lesson content loader (e.g., `.md`, CMS or Firestore document)
+* Ensuring the lesson introduction only appears once
+
+---
+
+Would you like a ready-to-use React component example for this section with the standard theme?
