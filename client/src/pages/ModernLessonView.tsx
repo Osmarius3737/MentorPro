@@ -398,16 +398,18 @@ export default function ModernLessonView() {
                   <FileText className="h-3 w-3 mr-1" />
                   Lesson
                 </Button>
-                {/* Reader button available for all lesson types */}
-                <Button
-                  variant={viewMode === 'reader' ? 'default' : 'ghost'}
-                  size="sm"
-                  onClick={() => setViewMode('reader')}
-                  className="text-xs bg-purple-600 hover:bg-purple-700 text-white"
-                >
-                  <Languages className="h-3 w-3 mr-1" />
-                  Reader
-                </Button>
+                {/* Only show Reader button for language-themed courses */}
+                {(course?.lessonTheme === 'language-learning' || course?.lessonTheme === 'language') && (
+                  <Button
+                    variant={viewMode === 'reader' ? 'default' : 'ghost'}
+                    size="sm"
+                    onClick={() => setViewMode('reader')}
+                    className="text-xs bg-purple-600 hover:bg-purple-700 text-white"
+                  >
+                    <Languages className="h-3 w-3 mr-1" />
+                    Reader
+                  </Button>
+                )}
               </div>
               
               <div className="text-sm text-gray-600">
