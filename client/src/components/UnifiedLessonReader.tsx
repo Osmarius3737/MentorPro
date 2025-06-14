@@ -254,62 +254,44 @@ const UnifiedLessonReader: React.FC<UnifiedLessonReaderProps> = ({
     }
   };
 
-  // Check if the course theme is language-learning to enable reader functionality
-  const isLanguageCourse = courseTheme === 'language-learning' || courseTheme === 'language';
-  
-  // If not a language course, show message and basic content
-  if (!isLanguageCourse) {
-    return (
-      <div className="space-y-6">
-        <div className="bg-gray-50 border border-gray-200 rounded-xl p-6">
-          <div className="flex items-center space-x-3 mb-4">
-            <Languages className="h-6 w-6 text-gray-500" />
-            <div>
-              <h3 className="text-lg font-semibold text-gray-800">Smart Reading Mode</h3>
-              <p className="text-gray-600 text-sm">Available only for language learning courses</p>
-            </div>
-          </div>
-          <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: content }} />
-        </div>
-      </div>
-    );
-  }
+  // Enable smart reading for all courses now
+  const enableSmartReading = true;
 
   return (
     <div className="space-y-6">
-      {/* Youthful Header */}
-      <div className="bg-gradient-to-r from-purple-500 via-pink-500 to-indigo-500 rounded-2xl p-6 text-white shadow-xl">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center space-x-3">
-            <div className="p-2 bg-white/20 rounded-xl backdrop-blur-sm">
-              <Sparkles className="h-6 w-6" />
+      {/* Smart Reading Header - Subtle Design */}
+      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-lg p-4 mb-6">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center space-x-2">
+            <div className="p-1.5 bg-blue-100 rounded-lg">
+              <Brain className="h-4 w-4 text-blue-600" />
             </div>
             <div>
-              <h2 className="text-xl font-bold">Smart Reading Mode</h2>
-              <p className="text-white/80 text-sm">Select text + Ctrl+E for AI explanations ✨</p>
+              <h3 className="text-sm font-medium text-gray-800">Interactive Content</h3>
+              <p className="text-xs text-gray-600">Select text + Ctrl+E for explanations</p>
             </div>
           </div>
           
           {/* Section Navigation */}
           {totalSections > 1 && (
-            <div className="flex items-center space-x-2 bg-white/10 rounded-xl px-4 py-2 backdrop-blur-sm">
-              <span className="text-sm font-medium">Section {currentSectionIndex + 1} of {totalSections}</span>
+            <div className="flex items-center space-x-2 bg-white border border-gray-200 rounded-md px-3 py-1">
+              <span className="text-xs text-gray-600">Section {currentSectionIndex + 1} of {totalSections}</span>
             </div>
           )}
         </div>
 
         {showHelp && (
-          <div className="bg-white/15 border border-white/20 rounded-xl px-4 py-3 text-sm backdrop-blur-sm">
+          <div className="bg-blue-25 border border-blue-200 rounded-md px-3 py-2 text-xs">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
-                <Brain className="h-4 w-4" />
-                <span>Select any text and press <kbd className="px-2 py-1 bg-white/20 rounded text-xs font-mono">Ctrl+E</kbd> for instant explanations!</span>
+                <Sparkles className="h-3 w-3 text-blue-500" />
+                <span className="text-gray-700">Select text and press <kbd className="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono">Ctrl+E</kbd> for AI help</span>
               </div>
               <Button 
                 variant="ghost" 
                 size="sm" 
                 onClick={() => setShowHelp(false)}
-                className="text-white hover:bg-white/20 h-6 w-6 p-0"
+                className="text-gray-400 hover:text-gray-600 h-4 w-4 p-0"
               >
                 ×
               </Button>
@@ -319,22 +301,21 @@ const UnifiedLessonReader: React.FC<UnifiedLessonReaderProps> = ({
       </div>
 
       {/* Interactive Content */}
-      <Card className="border-0 shadow-xl bg-white rounded-2xl overflow-hidden">
-        <CardContent className="p-8">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="p-8">
           <div
             ref={contentRef}
-            className="prose prose-xl max-w-none text-gray-800 unified-lesson-content"
+            className="prose prose-lg max-w-none text-gray-800 unified-lesson-content"
             style={{ 
-              lineHeight: '2.4',
-              fontSize: '1.125rem',
-              letterSpacing: '0.02em',
-              wordSpacing: '0.1em',
+              lineHeight: '1.8',
+              fontSize: '1rem',
+              letterSpacing: '0.01em',
               fontFamily: 'Inter, system-ui, -apple-system, sans-serif'
             }}
             dangerouslySetInnerHTML={{ __html: processedContent }}
           />
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Modern Selection Tooltip */}
       {showSelectionTooltip && currentSelection && (

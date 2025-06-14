@@ -388,28 +388,11 @@ export default function ModernLessonView() {
 
             <div className="flex items-center space-x-4">
               {/* View Mode Toggle */}
-              <div className="flex bg-gray-100 rounded-lg p-1">
-                <Button
-                  variant={viewMode === 'lesson' ? 'default' : 'ghost'}
-                  size="sm"
-                  onClick={() => setViewMode('lesson')}
-                  className="text-xs"
-                >
-                  <FileText className="h-3 w-3 mr-1" />
-                  Lesson
-                </Button>
-                {/* Only show Reader button for language-themed courses */}
-                {(course?.lessonTheme === 'language-learning' || course?.lessonTheme === 'language') && (
-                  <Button
-                    variant={viewMode === 'reader' ? 'default' : 'ghost'}
-                    size="sm"
-                    onClick={() => setViewMode('reader')}
-                    className="text-xs bg-purple-600 hover:bg-purple-700 text-white"
-                  >
-                    <Languages className="h-3 w-3 mr-1" />
-                    Reader
-                  </Button>
-                )}
+              <div className="flex items-center space-x-2">
+                <div className="flex items-center text-sm text-gray-600">
+                  <BookOpen className="h-4 w-4 mr-1" />
+                  Interactive Lesson
+                </div>
               </div>
               
               <div className="text-sm text-gray-600">
