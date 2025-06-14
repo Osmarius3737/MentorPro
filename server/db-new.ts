@@ -4,25 +4,27 @@ import * as schema from "@shared/schema";
 
 const { Pool } = pg;
 
-// Use Neon PostgreSQL environment variables
-console.log('Connecting to Neon PostgreSQL database...');
+// Use Replit PostgreSQL environment variables
+console.log('Connecting to Replit PostgreSQL database...');
 
 const config = {
-  host: process.env.PGHOST,
+  host: process.env.PGHOST || 'localhost',
   port: parseInt(process.env.PGPORT || '5432'),
-  database: process.env.PGDATABASE,
-  user: process.env.PGUSER,
-  password: process.env.PGPASSWORD,
-  ssl: { rejectUnauthorized: false },
+  database: process.env.PGDATABASE || 'replit',
+  user: process.env.PGUSER || 'replit',
+  password: process.env.PGPASSWORD || '',
   max: 10,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 10000,
 };
 
-if (!config.host || !config.user || !config.password || !config.database) {
-  console.error('PostgreSQL environment variables are missing');
-  throw new Error('PostgreSQL environment variables are required');
-}
+console.log('Database config:', {
+  host: config.host,
+  port: config.port,
+  database: config.database,
+  user: config.user,
+  password: config.password ? '[SET]' : '[NOT SET]'
+});
 
 export const pool = new Pool(config);
 

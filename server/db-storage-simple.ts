@@ -97,11 +97,11 @@ export class SimpleDbStorage {
           password: null,
           firstName: 'Demo',
           lastName: 'User',
+          profileImageUrl: 'https://github.com/shadcn.png',
           displayName: 'Demo User',
           avatar: 'https://github.com/shadcn.png',
           bio: 'Demo user for testing',
           isPublic: true,
-          role: 'user',
           currency: 500,
           createdAt: new Date(),
           updatedAt: new Date()
@@ -123,7 +123,7 @@ export class SimpleDbStorage {
 
   async createUser(userData: InsertUser): Promise<User> {
     try {
-      const result = await db.insert(users).values(userData).returning();
+      const result = await db.insert(users).values([userData]).returning();
       return result[0];
     } catch (error) {
       console.error('Error creating user:', error);
@@ -358,7 +358,6 @@ export class SimpleDbStorage {
         enrollmentCount: 0,
         hashtags: courseData.hashtags || [],
         lessonTheme: courseData.lessonTheme || 'standard',
-        currentVersion: 1,
         createdAt: new Date(),
         updatedAt: new Date()
       };
@@ -429,6 +428,14 @@ export class SimpleDbStorage {
   async createLesson(lessonData: InsertLesson): Promise<Lesson> {
     try {
       console.log('Creating lesson with data:', lessonData);
+      
+      // Ensure order is set - if not provided, get the next order number for this course
+      if (lessonData.order === null || lessonData.order === undefined) {
+        const existingLessons = await db.select().from(lessons).where(eq(lessons.courseId, lessonData.courseId));
+        const maxOrder = existingLessons.length > 0 ? Math.max(...existingLessons.map(l => l.order)) : -1;
+        lessonData.order = maxOrder + 1;
+      }
+      
       const result = await db.insert(lessons).values(lessonData).returning();
       console.log('Lesson created successfully:', result[0]);
       return result[0];
@@ -485,9 +492,7 @@ export class SimpleDbStorage {
     try {
       const enrollmentData: InsertEnrollment = {
         userId,
-        courseId,
-        progress: 0,
-        completed: false
+        courseId
       };
       
       const result = await db.insert(enrollments).values(enrollmentData).returning();
