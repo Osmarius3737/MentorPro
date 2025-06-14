@@ -258,63 +258,39 @@ const UnifiedLessonReader: React.FC<UnifiedLessonReaderProps> = ({
   const enableSmartReading = true;
 
   return (
-    <div className="space-y-6">
-      {/* Smart Reading Header - Subtle Design */}
-      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-lg p-4 mb-6">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center space-x-2">
-            <div className="p-1.5 bg-blue-100 rounded-lg">
+    <div className="space-y-4">
+      {/* Subtle Smart Reading Hint - Only show once */}
+      {showHelp && (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg px-4 py-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2">
               <Brain className="h-4 w-4 text-blue-600" />
+              <span className="text-sm text-gray-700">Select any text and press <kbd className="px-2 py-1 bg-gray-200 rounded text-xs font-mono">Ctrl+E</kbd> for AI explanations</span>
             </div>
-            <div>
-              <h3 className="text-sm font-medium text-gray-800">Interactive Content</h3>
-              <p className="text-xs text-gray-600">Select text + Ctrl+E for explanations</p>
-            </div>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={() => setShowHelp(false)}
+              className="text-gray-400 hover:text-gray-600 h-6 w-6 p-0"
+            >
+              ×
+            </Button>
           </div>
-          
-          {/* Section Navigation */}
-          {totalSections > 1 && (
-            <div className="flex items-center space-x-2 bg-white border border-gray-200 rounded-md px-3 py-1">
-              <span className="text-xs text-gray-600">Section {currentSectionIndex + 1} of {totalSections}</span>
-            </div>
-          )}
         </div>
+      )}
 
-        {showHelp && (
-          <div className="bg-blue-25 border border-blue-200 rounded-md px-3 py-2 text-xs">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <Sparkles className="h-3 w-3 text-blue-500" />
-                <span className="text-gray-700">Select text and press <kbd className="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono">Ctrl+E</kbd> for AI help</span>
-              </div>
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                onClick={() => setShowHelp(false)}
-                className="text-gray-400 hover:text-gray-600 h-4 w-4 p-0"
-              >
-                ×
-              </Button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Interactive Content */}
-      <div className="bg-white rounded-lg border border-gray-200">
-        <div className="p-8">
-          <div
-            ref={contentRef}
-            className="prose prose-lg max-w-none text-gray-800 unified-lesson-content"
-            style={{ 
-              lineHeight: '1.8',
-              fontSize: '1rem',
-              letterSpacing: '0.01em',
-              fontFamily: 'Inter, system-ui, -apple-system, sans-serif'
-            }}
-            dangerouslySetInnerHTML={{ __html: processedContent }}
-          />
-        </div>
+      {/* Standard Content with Smart Reading */}
+      <div className="prose prose-lg max-w-none">
+        <div
+          ref={contentRef}
+          className="text-gray-800 leading-relaxed"
+          style={{ 
+            lineHeight: '1.7',
+            fontSize: '1.1rem',
+            fontFamily: 'Inter, system-ui, -apple-system, sans-serif'
+          }}
+          dangerouslySetInnerHTML={{ __html: processedContent }}
+        />
       </div>
 
       {/* Modern Selection Tooltip */}
