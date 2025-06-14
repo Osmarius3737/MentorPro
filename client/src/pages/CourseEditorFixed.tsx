@@ -40,6 +40,11 @@ interface LessonItemProps {
 }
 
 const LessonItem = ({ lesson, index, onDelete, onEdit }: LessonItemProps) => {
+  // Ensure lesson and lesson.id exist before rendering
+  if (!lesson || !lesson.id) {
+    return null;
+  }
+
   return (
     <Draggable draggableId={lesson.id.toString()} index={index}>
       {(provided) => (
