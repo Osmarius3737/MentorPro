@@ -53,27 +53,6 @@ app.use((req, res, next) => {
     // Register routes
     await registerSimpleRoutes(app);
 
-    // Register notes routes
-    const notesRoutes = await import('./notes');
-    app.get('/api/notes', requireAuth, notesRoutes.getNotes);
-    app.get('/api/notes/search', requireAuth, notesRoutes.searchNotes);
-    app.get('/api/notes/tags/popular', requireAuth, notesRoutes.getPopularTags);
-    app.get('/api/notes/lesson/:lessonId', requireAuth, notesRoutes.getNotesForLesson);
-    app.get('/api/notes/:id', requireAuth, notesRoutes.getNote);
-    app.post('/api/notes', requireAuth, notesRoutes.createNote);
-    app.put('/api/notes/:id', requireAuth, notesRoutes.updateNote);
-    app.delete('/api/notes/:id', requireAuth, notesRoutes.deleteNote);
-    
-    app.get('/api/note-folders', requireAuth, notesRoutes.getFolders);
-    app.post('/api/note-folders', requireAuth, notesRoutes.createFolder);
-    app.put('/api/note-folders/:id', requireAuth, notesRoutes.updateFolder);
-    app.delete('/api/note-folders/:id', requireAuth, notesRoutes.deleteFolder);
-
-    // AI Notes Assistant routes
-    const aiNotesRoutes = await import('./ai-notes-assistant');
-    app.post('/api/notes/ai/generate', requireAuth, aiNotesRoutes.generateNoteContent);
-    app.post('/api/notes/ai/lesson-to-note', requireAuth, aiNotesRoutes.convertLessonToNote);
-
     // User endpoint - use the one from auth.ts
     app.get("/api/auth/user", requireAuth, async (req, res) => {
       try {
@@ -112,34 +91,13 @@ app.use((req, res, next) => {
       serveStatic(app);
     }
 
-    // Use environment port or default to 5000, with fallback to 0 for auto-assignment
-    const preferredPort = process.env.PORT ? parseInt(process.env.PORT) : 5000;
-    
-    const startServer = (port: number) => {
-      return new Promise<void>((resolve, reject) => {
-        const onError = (err: any) => {
-          if (err.code === 'EADDRINUSE' && port !== 0) {
-            // If preferred port is in use, let the system assign an available port
-            log(`Port ${port} is in use, trying system-assigned port...`);
-            server.removeListener('error', onError);
-            startServer(0).then(resolve).catch(reject);
-          } else {
-            reject(err);
-          }
-        };
-
-        server.on('error', onError);
-        
-        server.listen(port, "0.0.0.0", () => {
-          const actualPort = (server.address() as any)?.port;
-          log(`serving on port ${actualPort}`);
-          server.removeListener('error', onError);
-          resolve();
-        });
-      });
-    };
-
-    await startServer(preferredPort);
+    // ALWAYS serve the app on port 5000
+    // this serves both the API and the client.
+    // It is the only port that is not firewalled.
+    const port = 5000;
+    server.listen(port, "0.0.0.0", () => {
+      log(`serving on port ${port}`);
+    });
   } catch (error) {
     console.error("Failed to start server:", error);
   }
