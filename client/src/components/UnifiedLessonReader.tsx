@@ -23,6 +23,7 @@ interface UnifiedLessonReaderProps {
   sectionTitle?: string;
   currentSectionIndex?: number;
   totalSections?: number;
+  courseTheme?: string; // Added to check if course is language-themed
 }
 
 interface TextSelection {
@@ -49,7 +50,8 @@ const UnifiedLessonReader: React.FC<UnifiedLessonReaderProps> = ({
   language = 'english',
   sectionTitle,
   currentSectionIndex = 0,
-  totalSections = 1
+  totalSections = 1,
+  courseTheme
 }) => {
   const { toast } = useToast();
   const [processedContent, setProcessedContent] = useState<string>('');
@@ -251,6 +253,27 @@ const UnifiedLessonReader: React.FC<UnifiedLessonReaderProps> = ({
       });
     }
   };
+
+  // Check if the course theme is language-learning to enable reader functionality
+  const isLanguageCourse = courseTheme === 'language-learning' || courseTheme === 'language';
+  
+  // If not a language course, show message and basic content
+  if (!isLanguageCourse) {
+    return (
+      <div className="space-y-6">
+        <div className="bg-gray-50 border border-gray-200 rounded-xl p-6">
+          <div className="flex items-center space-x-3 mb-4">
+            <Languages className="h-6 w-6 text-gray-500" />
+            <div>
+              <h3 className="text-lg font-semibold text-gray-800">Smart Reading Mode</h3>
+              <p className="text-gray-600 text-sm">Available only for language learning courses</p>
+            </div>
+          </div>
+          <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: content }} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

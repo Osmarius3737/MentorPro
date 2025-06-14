@@ -26,6 +26,12 @@ if (!config.host || !config.user || !config.password || !config.database) {
 
 export const pool = new Pool(config);
 
+// Add error handling for pool connections
+pool.on('error', (err) => {
+  console.error('PostgreSQL pool error:', err);
+  // Don't crash the application on connection errors
+});
+
 // Test the connection
 let connectionReady = false;
 
