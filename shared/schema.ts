@@ -249,7 +249,6 @@ export const courseFlashcards = pgTable("course_flashcards", {
 
 // Zod schemas for insertions
 export const insertUserSchema = createInsertSchema(users).omit({
-  id: true,
   createdAt: true,
   updatedAt: true,
 });
