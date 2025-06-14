@@ -13,6 +13,7 @@ const config = {
   database: process.env.PGDATABASE || 'replit',
   user: process.env.PGUSER || 'replit',
   password: process.env.PGPASSWORD || '',
+  ssl: process.env.PGHOST && process.env.PGHOST !== 'localhost' ? { rejectUnauthorized: false, require: true } : false,
   max: 10,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 10000,
@@ -39,14 +40,14 @@ let connectionReady = false;
 
 async function initializeDatabase() {
   try {
-    console.log('Testing Replit PostgreSQL connection...');
+    console.log('Testing PostgreSQL connection...');
     const testClient = await pool.connect();
     await testClient.query('SELECT 1');
     testClient.release();
     connectionReady = true;
-    console.log('✅ Replit PostgreSQL connection successful!');
+    console.log('✅ PostgreSQL connection successful!');
   } catch (error) {
-    console.error('❌ Replit PostgreSQL connection failed:', error);
+    console.error('❌ PostgreSQL connection failed:', error);
     connectionReady = false;
     // Don't throw error here - let app start anyway
   }
