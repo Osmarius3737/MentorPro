@@ -27,6 +27,9 @@ export async function registerSimpleRoutes(app: Express) {
   apiRouter.get("/courses/:id", async (req: Request, res: Response) => {
     try {
       const courseId = parseInt(req.params.id);
+      if (isNaN(courseId)) {
+        return res.status(400).json({ success: false, error: 'Invalid course ID' });
+      }
       const course = await storage.getCourseById(courseId);
       if (!course) {
         return res.status(404).json({ success: false, error: 'Course not found' });
@@ -47,6 +50,42 @@ export async function registerSimpleRoutes(app: Express) {
     } catch (error) {
       console.error('Create course error:', error);
       res.status(500).json({ success: false, error: 'Failed to create course' });
+    }
+  });
+
+  // Update course
+  apiRouter.put("/courses/:id", async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ success: false, error: 'Invalid course ID' });
+      }
+      const updatedCourse = await storage.updateCourse(id, req.body);
+      if (!updatedCourse) {
+        return res.status(404).json({ success: false, error: 'Course not found' });
+      }
+      res.json({ success: true, course: updatedCourse });
+    } catch (error) {
+      console.error('Update course error:', error);
+      res.status(500).json({ success: false, error: 'Failed to update course' });
+    }
+  });
+
+  // Delete course
+  apiRouter.delete("/courses/:id", async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ success: false, error: 'Invalid course ID' });
+      }
+      const success = await storage.deleteCourse(id);
+      if (!success) {
+        return res.status(404).json({ success: false, error: 'Course not found' });
+      }
+      res.json({ success: true, message: 'Course deleted successfully' });
+    } catch (error) {
+      console.error('Delete course error:', error);
+      res.status(500).json({ success: false, error: 'Failed to delete course' });
     }
   });
 
