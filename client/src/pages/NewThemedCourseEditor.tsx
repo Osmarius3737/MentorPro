@@ -651,13 +651,28 @@ export const NewThemedCourseEditor: React.FC = () => {
 
   const handleAddLesson = async (title: string) => {
     try {
-      // Create lesson logic here
-      setShowAddLesson(false);
-      toast({
-        title: "Lesson added",
-        description: `"${title}" has been added to your course.`,
-      });
+      const newLesson = {
+        title,
+        courseId: parseInt(courseId!),
+        orderIndex: lessons.length,
+        content: '',
+        type: 'text'
+      };
+
+      const response = await apiRequest('POST', '/api/lessons', newLesson);
+      if (response.ok) {
+        const createdLesson = await response.json();
+        setLessons(prev => [...prev, createdLesson]);
+        setShowAddLesson(false);
+        toast({
+          title: "Lesson added",
+          description: `"${title}" has been added to your course.`,
+        });
+      } else {
+        throw new Error('Failed to create lesson');
+      }
     } catch (error) {
+      console.error('Error creating lesson:', error);
       toast({
         title: "Error",
         description: "Failed to add lesson. Please try again.",
@@ -668,12 +683,18 @@ export const NewThemedCourseEditor: React.FC = () => {
 
   const handleDeleteLesson = async (lessonId: number) => {
     try {
-      // Delete lesson logic here
-      toast({
-        title: "Lesson deleted",
-        description: "The lesson has been removed from your course.",
-      });
+      const response = await apiRequest('DELETE', `/api/lessons/${lessonId}`);
+      if (response.ok) {
+        setLessons(prev => prev.filter(lesson => lesson.id !== lessonId));
+        toast({
+          title: "Lesson deleted",
+          description: "The lesson has been removed from your course.",
+        });
+      } else {
+        throw new Error('Failed to delete lesson');
+      }
     } catch (error) {
+      console.error('Error deleting lesson:', error);
       toast({
         title: "Error",
         description: "Failed to delete lesson. Please try again.",
