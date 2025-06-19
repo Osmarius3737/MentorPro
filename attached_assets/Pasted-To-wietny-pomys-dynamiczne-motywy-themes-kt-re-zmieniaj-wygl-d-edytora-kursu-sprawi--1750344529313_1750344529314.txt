@@ -1,0 +1,91 @@
+To świetny pomysł — dynamiczne motywy (themes), które **zmieniają wygląd edytora kursu**, sprawią, że tworzenie kursu będzie bardziej immersyjne i spersonalizowane, a jednocześnie uproszczą UX (brak walut na tym etapie = skupienie się na kreatywności). Oto jak możesz to zaimplementować:
+
+---
+
+## 🧩 Koncepcja: Dynamiczne **Course Themes** zmieniające edytor
+
+### 🔁 Przepływ użytkownika:
+
+1. **Krok 1: Wybór Theme** (np. na górze edytora lub jako osobny krok na początku)
+
+   * Przykładowe motywy:
+
+     * 🧬 DNA (dla kursów biologiczno-naukowych)
+     * ⚔️ RPG (dla kursów gamifikowanych)
+     * ✍️ Classic (dla zwykłych lekcji tekstowych)
+     * 📜 Scroll (dla historycznych/filozoficznych treści)
+
+2. **Po kliknięciu theme**:
+
+   * UI edytora kursu dynamicznie zmienia wygląd:
+
+     * Kolory, fonty, ramki, tła
+     * Styl przycisków i modali
+     * Styl listy lekcji, ikon
+     * Styl edytora lekcji (np. RPG może mieć "karty" zamiast bloków)
+
+---
+
+### 🛠️ Jak zaimplementować dynamiczne themes?
+
+#### 1. **Struktura danych kursu:**
+
+```ts
+interface Course {
+  id: string;
+  title: string;
+  description: string;
+  theme: 'dna' | 'rpg' | 'classic' | 'scroll';
+  lessons: Lesson[];
+}
+```
+
+#### 2. **System klas CSS / Tailwind / Theme provider**
+
+Możliwości:
+
+* **Tailwind** + `className={theme === 'rpg' ? 'bg-stone-900 text-amber-200' : ...}`
+* **CSS Modules** z klasami per-theme
+* **Theme provider** (jeśli masz większy setup, np. z React Context)
+
+Przykład Tailwind:
+
+```tsx
+<div className={`editor-container ${theme === 'rpg' ? 'bg-rpg text-rpg' : theme === 'dna' ? 'bg-dna text-dna' : ''}`}>
+  ...
+</div>
+```
+
+#### 3. **Preview Theme (mini podgląd obok przycisku)**
+
+Każdy `ThemeOption` może mieć:
+
+* Ikonę
+* Mini preview np. jako mały komponent pokazujący przykładowy "edytor lekcji" w stylu danego motywu
+
+---
+
+### 🧪 UX detale
+
+* **Animacja przejścia** między themes (`framer-motion`?).
+* Pamiętaj, by theme wpływał tylko na **wygląd**, a nie logikę działania edytora.
+* Pokaż „Preview” lub „Live Preview” jak będzie wyglądać kurs na danym theme.
+
+---
+
+### 🎨 Przykład motywów:
+
+| Motyw      | Kolory          | Styl UI                               | Font             |
+| ---------- | --------------- | ------------------------------------- | ---------------- |
+| 🧬 DNA     | Niebiesko-biały | Płaski, minimalistyczny               | Sans-serif       |
+| ⚔️ RPG     | Kamień, złoto   | Stylizowany na karciankę              | Fantasy serif    |
+| 📜 Scroll  | Pergamin        | Teksturowane tło, styl pisma ręcznego | Cinzel, Garamond |
+| ✍️ Classic | Szary, biały    | Edytor w stylu Notion                 | Roboto, Inter    |
+
+---
+
+### ✅ Co dalej?
+
+Mogę zaproponować Ci gotowy komponent Reacta z obsługą motywów (np. przez context lub props), z widokiem edytora i lekcji zmieniającym się w czasie rzeczywistym.
+
+Chcesz taką wersję techniczną do wklejenia?
