@@ -1030,8 +1030,6 @@ const CourseEditor = () => {
                 />
               </div>
 
-
-
               <Separator className="my-6" />
 
               <div className="space-y-6">

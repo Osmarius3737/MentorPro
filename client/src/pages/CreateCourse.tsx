@@ -48,13 +48,14 @@ export default function CreateCourse() {
       const response = await apiRequest('POST', '/api/courses', coursePayload);
       const newCourse = await response.json();
 
+      setCourseData(data);
+      setCreatedCourse(newCourse);
+      setShowWizard(false);
+
       toast({
         title: "Course Created",
         description: `Your ${data.lessonTheme === 'pixel-rpg' ? 'adventure' : 'course'} has been created successfully.`,
       });
-
-      // Redirect directly to the themed editor
-      navigate(`/courses/${newCourse.course.id}/themed-edit`);
     } catch (error) {
       toast({
         title: "Error",
@@ -69,7 +70,7 @@ export default function CreateCourse() {
   };
 
   const handleCourseEditorSave = (updatedCourse: any) => {
-    navigate(`/courses/${updatedCourse.id}/themed-edit`);
+    navigate(`/courses/${updatedCourse.id}`);
   };
 
   const handleCourseEditorCancel = () => {
