@@ -223,7 +223,7 @@ const LessonVisualThemeSelector: React.FC<{ selectedTheme: LessonThemeType; onCh
       >
         {themeOptions.map((theme) => {
           const isRPGTheme = theme.id === 'pixelrpg';
-          const isDisabled = isEditing && isRPGTheme && !isRPGLocked;
+          const isDisabled = isEditing && isRPGTheme;
           
           return (
             <div key={theme.id} className="relative">
@@ -858,6 +858,8 @@ export const NewThemedCourseEditor: React.FC = () => {
               <LessonVisualThemeSelector
                 selectedTheme={formData.lessonTheme}
                 onChange={handleThemeChange}
+                isEditing={!isCreating}
+                isRPGLocked={isRPGLocked}
               />
             </CardContent>
           </Card>
