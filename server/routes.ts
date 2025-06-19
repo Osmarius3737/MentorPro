@@ -1322,6 +1322,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
 
         console.log('Payment intent created successfully:', paymentIntent.id);
+        console.log('Client secret format:', paymentIntent.client_secret);
+        console.log('Client secret length:', paymentIntent.client_secret?.length);
         return res.json({ clientSecret: paymentIntent.client_secret });
       }
       
