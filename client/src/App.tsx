@@ -43,6 +43,7 @@ import AuthPage from "@/pages/AuthPage";
 import AIContentAdjuster from "@/pages/AIContentAdjuster";
 import GameGenerator from "@/pages/GameGenerator";
 import Checkout from "@/pages/Checkout";
+import CheckoutCredits from "@/pages/CheckoutCredits";
 
 import NotFound from "@/pages/not-found";
 
@@ -175,6 +176,14 @@ function App() {
                 {(params) => (
                   <ProtectedRoute>
                     <Checkout courseId={parseInt(params.courseId)} />
+                  </ProtectedRoute>
+                )}
+              </Route>
+
+              <Route path="/checkout/credits">
+                {() => (
+                  <ProtectedRoute>
+                    <CheckoutCredits />
                   </ProtectedRoute>
                 )}
               </Route>

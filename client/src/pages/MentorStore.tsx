@@ -61,20 +61,40 @@ export default function MentorStore() {
 
   // Handle credit purchase
   const handleCreditPurchase = async (creditPackage: any) => {
+    if (!user) {
+      toast({
+        title: "Error",
+        description: "Please log in to purchase credits",
+        variant: "destructive",
+      });
+      return;
+    }
+
     try {
-      const response = await apiRequest("POST", "/api/create-payment-intent", {
-        amount: creditPackage.price,
-        metadata: {
-          type: 'credits',
-          credits: creditPackage.credits,
-          packageId: creditPackage.id
-        }
+      const response = await fetch("/api/create-payment-intent", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          amount: creditPackage.price,
+          metadata: {
+            type: 'credits',
+            credits: creditPackage.credits,
+            packageId: creditPackage.id
+          }
+        }),
       });
       
-      const { clientSecret } = await response.json();
+      if (!response.ok) {
+        throw new Error("Failed to create payment intent");
+      }
+      
+      const data = await response.json();
       
       // Redirect to checkout with client secret
-      const checkoutUrl = `/checkout/credits?clientSecret=${clientSecret}&package=${creditPackage.id}`;
+      const checkoutUrl = `/checkout/credits?clientSecret=${data.clientSecret}&package=${creditPackage.id}`;
       window.location.href = checkoutUrl;
     } catch (error: any) {
       toast({
