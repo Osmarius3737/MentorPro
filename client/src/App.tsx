@@ -26,7 +26,10 @@ import GalaxyStellarDashboard from "@/pages/GalaxyStellarDashboard";
 import GalaxySpaceExperiments from "@/pages/GalaxySpaceExperiments";
 import PixelRPGCoursePreview from "@/pages/PixelRPGCoursePreview";
 import PixelRPGLessonView from "@/pages/PixelRPGLessonView";
-import SimplifiedCourseEditor from "@/pages/SimplifiedCourseEditor";
+import CourseEditor from "@/pages/CourseEditor";
+import ThemedCourseEditor from "@/components/ThemedCourseEditor";
+import ThemedCourseDemo from "@/pages/ThemedCourseDemo";
+import NewThemedCourseEditor from "@/pages/NewThemedCourseEditor";
 import LessonViewPage from "@/pages/LessonViewPage";
 import ModernLessonView from "@/pages/ModernLessonView";
 import LessonEditor from "@/pages/NewLessonEditor";
@@ -91,7 +94,7 @@ function App() {
               <Route path="/create-course">
                 {() => (
                   <ProtectedRoute>
-                    <SimplifiedCourseEditor />
+                    <CreateCourse />
                   </ProtectedRoute>
                 )}
               </Route>
@@ -108,7 +111,35 @@ function App() {
               <Route path="/courses/:id/edit">
                 {({ id }) => (
                   <ProtectedRoute>
-                    <SimplifiedCourseEditor />
+                    <CourseEditor />
+                  </ProtectedRoute>
+                )}
+              </Route>
+              <Route path="/courses/:id/themed-edit">
+                {({ id }) => (
+                  <ProtectedRoute>
+                    <NewThemedCourseEditor />
+                  </ProtectedRoute>
+                )}
+              </Route>
+              <Route path="/courses/new/themed">
+                {() => (
+                  <ProtectedRoute>
+                    <NewThemedCourseEditor />
+                  </ProtectedRoute>
+                )}
+              </Route>
+              <Route path="/courses/create-themed">
+                {() => (
+                  <ProtectedRoute>
+                    <NewThemedCourseEditor />
+                  </ProtectedRoute>
+                )}
+              </Route>
+              <Route path="/themed-courses">
+                {() => (
+                  <ProtectedRoute>
+                    <ThemedCourseDemo />
                   </ProtectedRoute>
                 )}
               </Route>
