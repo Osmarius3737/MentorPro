@@ -131,6 +131,7 @@ export class MemStorage implements IStorage {
   private communityPostCount: number;
   private communityCommentCount: number;
   private communityTagCount: number;
+  private purchaseCount: number;
   
   private userCount: number;
 
@@ -149,6 +150,7 @@ export class MemStorage implements IStorage {
     this.communityPostTags = new Map();
     this.communityPostInteractions = new Map();
     this.communityCommentInteractions = new Map();
+    this.purchases = new Map();
     
     this.userCount = 1;
     this.categoryCount = 1;
@@ -161,6 +163,7 @@ export class MemStorage implements IStorage {
     this.communityPostCount = 1;
     this.communityCommentCount = 1;
     this.communityTagCount = 1;
+    this.purchaseCount = 1;
 
     // Initialize with some categories
     this.initializeCategories();
@@ -897,6 +900,29 @@ export class MemStorage implements IStorage {
     }
     
     return result;
+  }
+
+  // Purchase operations
+  async createPurchase(purchase: InsertPurchase): Promise<Purchase> {
+    const newPurchase: Purchase = {
+      id: this.purchaseCount++,
+      ...purchase,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    this.purchases.set(newPurchase.id, newPurchase);
+    return newPurchase;
+  }
+
+  async getUserPurchases(userId: string): Promise<Purchase[]> {
+    return Array.from(this.purchases.values()).filter(purchase => purchase.userId === userId);
+  }
+
+  async getUserPurchase(userId: string, courseId: number): Promise<Purchase | undefined> {
+    return Array.from(this.purchases.values()).find(
+      purchase => purchase.userId === userId && purchase.courseId === courseId
+    );
   }
 }
 
