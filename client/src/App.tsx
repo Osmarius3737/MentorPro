@@ -181,7 +181,9 @@ function App() {
                 )}
               </Route>
 
-              <Route path="/checkout/credits" component={CreditCheckout} />
+              <Route path="/checkout/credits">
+                {() => <div>CHECKOUT TEST PAGE WORKS</div>}
+              </Route>
 
               <Route component={NotFound} />
             </Switch>
