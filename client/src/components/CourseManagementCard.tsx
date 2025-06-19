@@ -90,7 +90,7 @@ const CourseManagementCard = ({
   };
 
   const handleEditCourse = () => {
-    setLocation(`/courses/${course.id}/edit`);
+    setLocation(`/courses/${course.id}/themed-edit`);
   };
 
   const handleManageLessons = () => {

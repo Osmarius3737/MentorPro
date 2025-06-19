@@ -118,7 +118,7 @@ function App() {
               <Route path="/courses/:id/themed-edit">
                 {({ id }) => (
                   <ProtectedRoute>
-                    <ThemedCourseEditor />
+                    <NewThemedCourseEditor />
                   </ProtectedRoute>
                 )}
               </Route>

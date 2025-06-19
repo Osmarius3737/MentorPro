@@ -525,6 +525,41 @@ export const NewThemedCourseEditor: React.FC = () => {
   const isCreating = !courseId || courseId === 'new';
   const isRPGLocked = !isCreating && formData.lessonTheme === 'pixelrpg';
 
+  // Load existing course data when editing
+  const { data: existingCourse, isLoading: courseLoading } = useQuery({
+    queryKey: ['/api/courses', courseId],
+    enabled: !isCreating && !!courseId,
+  });
+
+  const { data: existingLessons, isLoading: lessonsLoading } = useQuery({
+    queryKey: ['/api/courses', courseId, 'lessons'],
+    enabled: !isCreating && !!courseId,
+  });
+
+  // Update form data when existing course data is loaded
+  useEffect(() => {
+    if (existingCourse && !isCreating) {
+      setFormData({
+        title: existingCourse.title || '',
+        description: existingCourse.description || '',
+        categoryId: existingCourse.categoryId || 1,
+        price: existingCourse.price?.toString() || '0',
+        estimatedTime: existingCourse.estimatedTime || '',
+        hashtags: existingCourse.hashtags || [],
+        published: existingCourse.published || false,
+        lessonTheme: existingCourse.lessonTheme || 'standard',
+        themeSettings: existingCourse.themeSettings || getDefaultThemeSettings(existingCourse.lessonTheme || 'standard')
+      });
+    }
+  }, [existingCourse, isCreating]);
+
+  // Update lessons when existing lessons data is loaded
+  useEffect(() => {
+    if (existingLessons && !isCreating) {
+      setLessons(existingLessons);
+    }
+  }, [existingLessons, isCreating]);
+
   // Get default theme settings
   const getDefaultThemeSettings = (theme: LessonThemeType): ThemeSettings => {
     switch (theme) {
@@ -615,15 +650,57 @@ export const NewThemedCourseEditor: React.FC = () => {
   const handleSaveCourse = async () => {
     setIsSaving(true);
     try {
-      // Save course logic here
+      const courseData = {
+        title: formData.title,
+        description: formData.description,
+        categoryId: formData.categoryId,
+        price: parseFloat(formData.price) || 0,
+        estimatedTime: formData.estimatedTime,
+        hashtags: formData.hashtags,
+        published: formData.published,
+        lessonTheme: formData.lessonTheme,
+        themeSettings: formData.themeSettings
+      };
+
+      let response;
+      if (isCreating) {
+        response = await fetch('/api/courses', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(courseData)
+        });
+      } else {
+        response = await fetch(`/api/courses/${courseId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(courseData)
+        });
+      }
+
+      if (!response.ok) {
+        throw new Error('Failed to save course');
+      }
+
+      const savedCourse = await response.json();
+      
+      // Invalidate relevant queries
+      queryClient.invalidateQueries({ queryKey: ['/api/courses'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/courses', courseId] });
+      
       toast({
-        title: "Course saved",
-        description: "Your course has been saved successfully.",
+        title: isCreating ? "Course created" : "Course updated",
+        description: isCreating 
+          ? "Your new course has been created successfully."
+          : "Your course has been updated successfully.",
       });
+
+      if (isCreating) {
+        navigate(`/courses/${savedCourse.id}/themed-edit`);
+      }
     } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to save course. Please try again.",
+        description: `Failed to ${isCreating ? 'create' : 'update'} course. Please try again.`,
         variant: "destructive"
       });
     } finally {
