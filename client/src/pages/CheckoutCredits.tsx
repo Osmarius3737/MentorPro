@@ -108,10 +108,15 @@ export default function CheckoutCredits() {
     console.log('Client Secret param:', clientSecretParam);
     console.log('Package ID param:', packageId);
     
-    if (clientSecretParam && clientSecretParam.length > 10) {
+    if (clientSecretParam) {
       console.log('Client Secret received:', clientSecretParam);
       console.log('Client Secret length:', clientSecretParam.length);
-      setClientSecret(clientSecretParam);
+      
+      // Decode the client secret if it's URL encoded
+      const decodedClientSecret = decodeURIComponent(clientSecretParam);
+      console.log('Decoded client secret:', decodedClientSecret);
+      
+      setClientSecret(decodedClientSecret);
     } else {
       console.error('Invalid client secret:', clientSecretParam);
       toast({
@@ -147,7 +152,23 @@ export default function CheckoutCredits() {
         </Button>
       </div>
 
-      <Elements stripe={stripePromise} options={{ clientSecret }}>
+      <Elements 
+        stripe={stripePromise} 
+        options={{ 
+          clientSecret,
+          appearance: {
+            theme: 'stripe',
+          },
+        }}
+        onError={(error) => {
+          console.error('Stripe Elements error:', error);
+          toast({
+            title: "Payment Error",
+            description: error.message || "Payment system error",
+            variant: "destructive",
+          });
+        }}
+      >
         <CheckoutForm packageInfo={packageInfo} />
       </Elements>
     </div>
