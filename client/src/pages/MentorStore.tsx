@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
+import BuyNowButton from '@/components/BuyNowButton';
 
 interface StoreItem {
   id: string;
@@ -47,6 +48,12 @@ export default function MentorStore() {
   const [purchaseHistory, setPurchaseHistory] = useState<Purchase[]>([]);
   
   const { toast } = useToast();
+
+  // Fetch courses data
+  const { data: courses = [], isLoading: coursesLoading } = useQuery({
+    queryKey: ['/api/courses'],
+    enabled: !!user
+  });
 
   // Store Items
   const storeItems: StoreItem[] = [
@@ -318,13 +325,86 @@ export default function MentorStore() {
           </Card>
         </div>
 
-        <Tabs defaultValue="store" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="store">Store</TabsTrigger>
+        <Tabs defaultValue="courses" className="w-full">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="courses">Courses</TabsTrigger>
+            <TabsTrigger value="store">Store Items</TabsTrigger>
             <TabsTrigger value="history">Purchase History</TabsTrigger>
           </TabsList>
 
-          {/* Store Tab */}
+          {/* Courses Tab */}
+          <TabsContent value="courses" className="space-y-6 mt-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Package className="h-5 w-5 mr-2" />
+                  Available Courses
+                </CardTitle>
+                <CardDescription>Purchase courses to expand your knowledge</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {coursesLoading ? (
+                  <div className="text-center py-8">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                    <p className="text-gray-600">Loading courses...</p>
+                  </div>
+                ) : courses.length === 0 ? (
+                  <div className="text-center py-8">
+                    <Package className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No courses available</h3>
+                    <p className="text-gray-600">Check back later for new courses</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {courses.map((course: any) => (
+                      <Card key={course.id} className="relative overflow-hidden hover:shadow-lg transition-shadow">
+                        <CardHeader>
+                          <div className="flex items-start justify-between">
+                            <div>
+                              <CardTitle className="text-lg line-clamp-2">{course.title}</CardTitle>
+                              <CardDescription className="mt-2 line-clamp-3">
+                                {course.description}
+                              </CardDescription>
+                            </div>
+                          </div>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-4">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center space-x-2">
+                                <Star className="h-4 w-4 text-yellow-500 fill-current" />
+                                <span className="text-sm font-medium">{course.rating || 4.5}</span>
+                                <span className="text-sm text-gray-500">({course.enrollmentCount || 0} enrolled)</span>
+                              </div>
+                              {course.estimatedTime && (
+                                <div className="flex items-center text-sm text-gray-500">
+                                  <Clock className="h-4 w-4 mr-1" />
+                                  {course.estimatedTime}
+                                </div>
+                              )}
+                            </div>
+                            
+                            <div className="flex items-center justify-between">
+                              <div className="text-2xl font-bold text-blue-600">
+                                {course.price === 0 ? 'Free' : `$${course.price}`}
+                              </div>
+                              <BuyNowButton 
+                                courseId={course.id}
+                                coursePrice={course.price}
+                                size="sm"
+                              />
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Store Items Tab */}
           <TabsContent value="store" className="space-y-6 mt-6">
             {/* Category Filter */}
             <div className="flex flex-wrap gap-2 mb-6">
