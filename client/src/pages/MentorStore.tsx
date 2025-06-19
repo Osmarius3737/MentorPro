@@ -92,9 +92,11 @@ export default function MentorStore() {
       }
       
       const data = await response.json();
+      console.log('Payment Intent Response:', data);
       
       // Redirect to checkout with client secret
-      const checkoutUrl = `/checkout/credits?clientSecret=${data.clientSecret}&package=${creditPackage.id}`;
+      const checkoutUrl = `/checkout/credits?clientSecret=${encodeURIComponent(data.clientSecret)}&package=${creditPackage.id}`;
+      console.log('Redirecting to:', checkoutUrl);
       window.location.href = checkoutUrl;
     } catch (error: any) {
       toast({
