@@ -7,37 +7,6 @@ export interface Category {
   courseCount: number;
 }
 
-export type CourseTheme = 'standard' | 'dna' | 'galaxy' | 'language' | 'rpg';
-
-export interface DNAThemeSettings {
-  enableBranching: boolean;
-  scientificMode: boolean;
-  diagramSupport: boolean;
-}
-
-export interface GalaxyThemeSettings {
-  enableNonLinear: boolean;
-  hiddenPlanets: boolean;
-  explorationMode: boolean;
-}
-
-export interface LanguageThemeSettings {
-  sourceLanguage: string;
-  targetLanguage: string;
-  audioSupport: boolean;
-  dailyStreakEnabled: boolean;
-}
-
-export interface RPGThemeSettings {
-  characterName: string;
-  startingLevel: number;
-  enableCutscenes: boolean;
-  storyMode: boolean;
-  difficulty: 'easy' | 'normal' | 'hard';
-}
-
-export type ThemeSettings = DNAThemeSettings | GalaxyThemeSettings | LanguageThemeSettings | RPGThemeSettings;
-
 export interface Course {
   id: number;
   title: string;
@@ -53,8 +22,6 @@ export interface Course {
   published: boolean;
   estimatedTime?: string;
   estimatedDuration?: string;
-  theme: CourseTheme;
-  themeSettings?: ThemeSettings;
   lessonTheme?: string;
   featured?: boolean;
   tags?: string[];
