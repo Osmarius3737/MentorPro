@@ -61,7 +61,10 @@ export default function MentorStore() {
 
   // Handle credit purchase
   const handleCreditPurchase = async (creditPackage: any) => {
+    console.log('Credit purchase clicked for:', creditPackage);
+    
     if (!user) {
+      console.log('User not logged in');
       toast({
         title: "Error",
         description: "Please log in to purchase credits",
@@ -70,35 +73,55 @@ export default function MentorStore() {
       return;
     }
 
+    console.log('User is logged in, creating payment intent...');
+
     try {
+      const requestBody = {
+        amount: creditPackage.price,
+        metadata: {
+          type: 'credits',
+          credits: creditPackage.credits,
+          packageId: creditPackage.id
+        }
+      };
+      
+      console.log('Request body:', requestBody);
+      
       const response = await fetch("/api/create-payment-intent", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         credentials: "include",
-        body: JSON.stringify({
-          amount: creditPackage.price,
-          metadata: {
-            type: 'credits',
-            credits: creditPackage.credits,
-            packageId: creditPackage.id
-          }
-        }),
+        body: JSON.stringify(requestBody),
       });
       
+      console.log('Response status:', response.status);
+      console.log('Response ok:', response.ok);
+      
       if (!response.ok) {
-        throw new Error("Failed to create payment intent");
+        const errorText = await response.text();
+        console.error('Server error response:', errorText);
+        throw new Error(`Failed to create payment intent: ${response.status}`);
       }
       
       const data = await response.json();
       console.log('Payment Intent Response:', data);
       
+      if (!data.clientSecret) {
+        console.error('No client secret in response:', data);
+        throw new Error('Invalid payment response - missing client secret');
+      }
+      
       // Redirect to checkout with client secret
       const checkoutUrl = `/checkout/credits?clientSecret=${encodeURIComponent(data.clientSecret)}&package=${creditPackage.id}`;
       console.log('Redirecting to:', checkoutUrl);
-      window.location.href = checkoutUrl;
+      
+      // Use window.location.assign instead of href for better error handling
+      window.location.assign(checkoutUrl);
+      
     } catch (error: any) {
+      console.error('Credit purchase error:', error);
       toast({
         title: "Error",
         description: error.message || "Failed to initiate payment",
