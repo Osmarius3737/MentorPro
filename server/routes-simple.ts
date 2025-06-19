@@ -6,6 +6,15 @@ import { createInsertSchema } from "drizzle-zod";
 import * as schema from "../shared/schema";
 import { simpleDbStorage } from "./db-storage-simple";
 import { handleAdvancedGeneration } from "./ai-generator";
+import Stripe from "stripe";
+import { requireAuth } from "./auth";
+
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+}
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2023-10-16",
+});
 
 const upload = multer({ dest: 'uploads/' });
 
@@ -159,6 +168,39 @@ export async function registerSimpleRoutes(app: Express) {
   // Health check endpoint
   apiRouter.get("/health", (req: Request, res: Response) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
+  });
+
+  // PAYMENT ROUTES
+
+  // Create payment intent for credit packages
+  apiRouter.post("/create-payment-intent", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { amount, metadata } = req.body;
+      
+      if (!amount || !metadata) {
+        return res.status(400).json({ message: "Amount and metadata are required" });
+      }
+
+      console.log('Creating payment intent for credits:', { amount, metadata });
+      
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.round(amount * 100), // Convert to cents
+        currency: "usd",
+        metadata: {
+          ...metadata,
+          userId: req.user!.id,
+          type: metadata.type || 'credits'
+        }
+      });
+
+      console.log('Payment intent created successfully:', paymentIntent.id);
+      console.log('Client secret format:', paymentIntent.client_secret);
+      
+      res.json({ clientSecret: paymentIntent.client_secret });
+    } catch (error: any) {
+      console.error("Error creating payment intent:", error);
+      res.status(500).json({ message: "Error creating payment intent: " + error.message });
+    }
   });
 
   // AI Generation endpoints 
