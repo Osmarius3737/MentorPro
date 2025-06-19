@@ -89,12 +89,27 @@ export default function MentorStore() {
         }),
       });
       
+      console.log('Response status:', response.status);
+      console.log('Response headers:', response.headers);
+      
       if (!response.ok) {
-        throw new Error(`Server error: ${response.status}`);
+        const errorText = await response.text();
+        console.error('Server response error:', errorText);
+        throw new Error(`Server error: ${response.status} - ${errorText}`);
       }
       
-      const data = await response.json();
-      console.log('Payment intent created successfully');
+      const responseText = await response.text();
+      console.log('Raw response text:', responseText);
+      
+      let data;
+      try {
+        data = JSON.parse(responseText);
+        console.log('Parsed response data:', data);
+      } catch (parseError) {
+        console.error('JSON parse error:', parseError);
+        console.error('Raw response that failed to parse:', responseText);
+        throw new Error('Invalid server response format');
+      }
       
       if (!data.clientSecret) {
         throw new Error('Missing payment information');
