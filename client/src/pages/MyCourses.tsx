@@ -377,7 +377,7 @@ const MyCourses = () => {
                       </Button>
                       <Separator className="hidden md:block my-2" />
                       <Button variant="outline" size="sm" asChild>
-                        <Link href={`/courses/${course.id}/themed-edit`}>
+                        <Link href={`/courses/${course.id}/edit`}>
                           <Edit className="mr-2 h-4 w-4" />
                           Edit
                         </Link>
