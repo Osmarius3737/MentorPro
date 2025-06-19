@@ -98,8 +98,117 @@ export const courseVersions = pgTable("course_versions", {
   hashtags: text("hashtags").array().default([]),
   lessonTheme: text("lesson_theme").default('standard'),
   changes: jsonb("changes"), // JSON describing what changed
-  changeNote: text("change_note"), // User-provided description of changes
-  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Course ratings and reviews system
+export const courseReviews = pgTable("course_reviews", {
+  id: serial("id").primaryKey(),
+  courseId: integer("course_id").notNull().references(() => courses.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  rating: integer("rating").notNull(), // 1-5 stars
+  title: text("title"),
+  content: text("content"),
+  tags: text("tags").array().default([]), // "zabawne", "trudne", "dobrze wyjaśnione"
+  helpfulCount: integer("helpful_count").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Course collaborators for team course creation
+export const courseCollaborators = pgTable("course_collaborators", {
+  id: serial("id").primaryKey(),
+  courseId: integer("course_id").notNull().references(() => courses.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  role: text("role").notNull(), // "editor", "viewer", "reviewer"
+  permissions: jsonb("permissions").notNull(), // detailed permissions
+  invitedBy: varchar("invited_by").notNull().references(() => users.id),
+  acceptedAt: timestamp("accepted_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Course change history for collaboration
+export const courseChangeLog = pgTable("course_change_log", {
+  id: serial("id").primaryKey(),
+  courseId: integer("course_id").notNull().references(() => courses.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  changeType: text("change_type").notNull(), // "lesson_added", "content_modified", etc.
+  description: text("description").notNull(),
+  oldValue: jsonb("old_value"),
+  newValue: jsonb("new_value"),
+  comment: text("comment"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Creator achievements system
+export const creatorAchievements = pgTable("creator_achievements", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  achievementType: text("achievement_type").notNull(), // "creator_of_month", "1000_students"
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  badge: text("badge"), // badge icon/image
+  unlockedAt: timestamp("unlocked_at").notNull().defaultNow(),
+});
+
+// Course marketplace transactions
+export const courseTransactions = pgTable("course_transactions", {
+  id: serial("id").primaryKey(),
+  courseId: integer("course_id").notNull().references(() => courses.id),
+  buyerId: varchar("buyer_id").notNull().references(() => users.id),
+  sellerId: varchar("seller_id").notNull().references(() => users.id),
+  amount: integer("amount").notNull(), // in platform currency
+  transactionType: text("transaction_type").notNull(), // "purchase", "refund"
+  status: text("status").notNull().default("completed"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// User subscriptions for premium features
+export const userSubscriptions = pgTable("user_subscriptions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  subscriptionType: text("subscription_type").notNull(), // "mentor_plus"
+  status: text("status").notNull(), // "active", "cancelled", "expired"
+  startDate: timestamp("start_date").notNull(),
+  endDate: timestamp("end_date").notNull(),
+  autoRenew: boolean("auto_renew").notNull().default(true),
+  price: integer("price").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Activity feed for learning/creating points
+export const userActivities = pgTable("user_activities", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  activityType: text("activity_type").notNull(), // "lesson_completed", "course_created", "review_written"
+  pointsEarned: integer("points_earned").notNull().default(0),
+  description: text("description").notNull(),
+  relatedId: integer("related_id"), // course_id, lesson_id, etc.
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Weekly/monthly leaderboards
+export const leaderboards = pgTable("leaderboards", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  period: text("period").notNull(), // "weekly", "monthly"
+  leaderboardType: text("leaderboard_type").notNull(), // "creators", "learners"
+  score: integer("score").notNull(),
+  rank: integer("rank").notNull(),
+  periodStart: timestamp("period_start").notNull(),
+  periodEnd: timestamp("period_end").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// AI content suggestions for courses
+export const aiContentSuggestions = pgTable("ai_content_suggestions", {
+  id: serial("id").primaryKey(),
+  courseId: integer("course_id").notNull().references(() => courses.id),
+  lessonId: integer("lesson_id").references(() => lessons.id),
+  suggestionType: text("suggestion_type").notNull(), // "quiz", "flashcard", "explanation"
+  content: jsonb("content").notNull(),
+  accepted: boolean("accepted").notNull().default(false),
+  createdBy: text("created_by").notNull().default("ai"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
