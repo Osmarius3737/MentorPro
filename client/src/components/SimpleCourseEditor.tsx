@@ -400,7 +400,7 @@ export const SimpleCourseEditor: React.FC = () => {
 
     // Save order to backend
     try {
-      await apiRequest('POST', '/api/lessons/reorder', {
+      await apiCall('POST', '/api/lessons/reorder', {
         courseId: parseInt(courseId!),
         lessonIds: updatedLessons.map(l => l.id)
       });
