@@ -120,6 +120,7 @@ function App() {
                   </ProtectedRoute>
                 )}
               </Route>
+              <Route path="/editor-test" component={SimpleCourseEditor} />
               <Route path="/create">
                 {() => (
                   <ProtectedRoute>
