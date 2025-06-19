@@ -104,12 +104,13 @@ export default function CheckoutCredits() {
   const packageInfo = packageId ? packages[packageId as keyof typeof packages] : null;
 
   useEffect(() => {
-    if (clientSecretParam) {
+    if (clientSecretParam && clientSecretParam.length > 10) {
+      console.log('Client Secret received:', clientSecretParam);
       setClientSecret(clientSecretParam);
     } else {
       toast({
         title: "Error",
-        description: "Invalid checkout session",
+        description: "Missing payment session",
         variant: "destructive",
       });
       setLocation('/store');
