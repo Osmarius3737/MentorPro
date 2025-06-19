@@ -26,7 +26,7 @@ import GalaxyStellarDashboard from "@/pages/GalaxyStellarDashboard";
 import GalaxySpaceExperiments from "@/pages/GalaxySpaceExperiments";
 import PixelRPGCoursePreview from "@/pages/PixelRPGCoursePreview";
 import PixelRPGLessonView from "@/pages/PixelRPGLessonView";
-import CourseEditor from "@/pages/CourseEditor";
+import SimplifiedCourseEditor from "@/pages/SimplifiedCourseEditor";
 import LessonViewPage from "@/pages/LessonViewPage";
 import ModernLessonView from "@/pages/ModernLessonView";
 import LessonEditor from "@/pages/NewLessonEditor";
@@ -91,7 +91,7 @@ function App() {
               <Route path="/create-course">
                 {() => (
                   <ProtectedRoute>
-                    <CreateCourse />
+                    <SimplifiedCourseEditor />
                   </ProtectedRoute>
                 )}
               </Route>
@@ -108,7 +108,7 @@ function App() {
               <Route path="/courses/:id/edit">
                 {({ id }) => (
                   <ProtectedRoute>
-                    <CourseEditor />
+                    <SimplifiedCourseEditor />
                   </ProtectedRoute>
                 )}
               </Route>
