@@ -540,15 +540,15 @@ export const NewThemedCourseEditor: React.FC = () => {
   useEffect(() => {
     if (existingCourse && !isCreating) {
       setFormData({
-        title: existingCourse.title || '',
-        description: existingCourse.description || '',
-        categoryId: existingCourse.categoryId || 1,
-        price: existingCourse.price?.toString() || '0',
-        estimatedTime: existingCourse.estimatedTime || '',
-        hashtags: existingCourse.hashtags || [],
-        published: existingCourse.published || false,
-        lessonTheme: existingCourse.lessonTheme || 'standard',
-        themeSettings: existingCourse.themeSettings || getDefaultThemeSettings(existingCourse.lessonTheme || 'standard')
+        title: (existingCourse as any).title || '',
+        description: (existingCourse as any).description || '',
+        categoryId: (existingCourse as any).categoryId || 1,
+        price: (existingCourse as any).price?.toString() || '0',
+        estimatedTime: (existingCourse as any).estimatedTime || '',
+        hashtags: (existingCourse as any).hashtags || [],
+        published: (existingCourse as any).published || false,
+        lessonTheme: (existingCourse as any).lessonTheme || 'standard',
+        themeSettings: (existingCourse as any).themeSettings || getDefaultThemeSettings((existingCourse as any).lessonTheme || 'standard')
       });
     }
   }, [existingCourse, isCreating]);
@@ -556,7 +556,7 @@ export const NewThemedCourseEditor: React.FC = () => {
   // Update lessons when existing lessons data is loaded
   useEffect(() => {
     if (existingLessons && !isCreating) {
-      setLessons(existingLessons);
+      setLessons((existingLessons as any) || []);
     }
   }, [existingLessons, isCreating]);
 
@@ -717,6 +717,20 @@ export const NewThemedCourseEditor: React.FC = () => {
     
     setLessons(items);
   };
+
+  // Show loading state while fetching existing course data
+  if (!isCreating && (courseLoading || lessonsLoading)) {
+    return (
+      <div className="max-w-4xl mx-auto p-6 space-y-8">
+        <div className="flex items-center justify-center py-12">
+          <div className="flex items-center space-x-2">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <span className="text-lg text-gray-600">Loading course data...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-8">
