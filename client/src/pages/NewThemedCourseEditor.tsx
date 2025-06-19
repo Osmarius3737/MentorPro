@@ -526,6 +526,22 @@ export const NewThemedCourseEditor: React.FC = () => {
   // Use useRoute to properly extract course ID from URL
   const [match, params] = useRoute('/courses/:id/themed-edit');
   const courseId = match ? params.id : null;
+
+  // Define getDefaultThemeSettings function first
+  const getDefaultThemeSettings = (theme: LessonThemeType): ThemeSettings => {
+    switch (theme) {
+      case 'dna':
+        return { enableBranching: false, scientificMode: true, diagramSupport: true } as DNAThemeSettings;
+      case 'galaxy':
+        return { enableNonLinear: true, hiddenPlanets: false, explorationMode: true } as GalaxyThemeSettings;
+      case 'language':
+        return { sourceLanguage: 'en', targetLanguage: 'es', audioSupport: true, dailyStreakEnabled: true } as LanguageThemeSettings;
+      case 'pixelrpg':
+        return { characterName: 'Hero', startingLevel: 1, enableCutscenes: true, storyMode: true, difficulty: 'normal' } as RPGThemeSettings;
+      default:
+        return {} as ThemeSettings;
+    }
+  };
   
   const [formData, setFormData] = useState<CourseFormData>({
     title: '',
@@ -536,7 +552,7 @@ export const NewThemedCourseEditor: React.FC = () => {
     hashtags: [],
     published: false,
     lessonTheme: 'standard',
-    themeSettings: {} as ThemeSettings
+    themeSettings: getDefaultThemeSettings('standard')
   });
 
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -563,17 +579,20 @@ export const NewThemedCourseEditor: React.FC = () => {
 
   // Update form data when existing course data is loaded
   useEffect(() => {
+    console.log('Course data loading effect triggered:', { existingCourse, isCreating });
     if (existingCourse && !isCreating) {
+      console.log('Loading existing course data:', existingCourse);
+      const courseData = existingCourse as any;
       setFormData({
-        title: (existingCourse as any).title || '',
-        description: (existingCourse as any).description || '',
-        categoryId: (existingCourse as any).categoryId || 1,
-        price: (existingCourse as any).price?.toString() || '0',
-        estimatedTime: (existingCourse as any).estimatedTime || '',
-        hashtags: (existingCourse as any).hashtags || [],
-        published: (existingCourse as any).published || false,
-        lessonTheme: (existingCourse as any).lessonTheme || 'standard',
-        themeSettings: (existingCourse as any).themeSettings || getDefaultThemeSettings((existingCourse as any).lessonTheme || 'standard')
+        title: courseData.title || '',
+        description: courseData.description || '',
+        categoryId: courseData.categoryId || 1,
+        price: courseData.price?.toString() || '0',
+        estimatedTime: courseData.estimatedTime || '',
+        hashtags: courseData.hashtags || [],
+        published: courseData.published || false,
+        lessonTheme: courseData.lessonTheme || 'standard',
+        themeSettings: courseData.themeSettings || getDefaultThemeSettings(courseData.lessonTheme || 'standard')
       });
     }
   }, [existingCourse, isCreating]);
@@ -585,21 +604,7 @@ export const NewThemedCourseEditor: React.FC = () => {
     }
   }, [existingLessons, isCreating]);
 
-  // Get default theme settings
-  const getDefaultThemeSettings = (theme: LessonThemeType): ThemeSettings => {
-    switch (theme) {
-      case 'dna':
-        return { enableBranching: false, scientificMode: true, diagramSupport: true } as DNAThemeSettings;
-      case 'galaxy':
-        return { enableNonLinear: true, hiddenPlanets: false, explorationMode: true } as GalaxyThemeSettings;
-      case 'language':
-        return { sourceLanguage: 'en', targetLanguage: 'es', audioSupport: true, dailyStreakEnabled: true } as LanguageThemeSettings;
-      case 'pixelrpg':
-        return { characterName: 'Hero', startingLevel: 1, enableCutscenes: true, storyMode: true, difficulty: 'normal' } as RPGThemeSettings;
-      default:
-        return {} as ThemeSettings;
-    }
-  };
+
 
   const handleThemeChange = (newTheme: LessonThemeType) => {
     if (isRPGLocked && formData.lessonTheme === 'pixelrpg') return;
@@ -679,7 +684,6 @@ export const NewThemedCourseEditor: React.FC = () => {
         title: formData.title,
         description: formData.description,
         categoryId: formData.categoryId,
-        price: parseFloat(formData.price) || 0,
         estimatedTime: formData.estimatedTime,
         hashtags: formData.hashtags,
         published: formData.published,
@@ -807,26 +811,14 @@ export const NewThemedCourseEditor: React.FC = () => {
                   rows={4}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="price">Price ($)</Label>
-                  <Input
-                    id="price"
-                    type="number"
-                    value={formData.price}
-                    onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))}
-                    placeholder="0"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="estimatedTime">Estimated Time</Label>
-                  <Input
-                    id="estimatedTime"
-                    value={formData.estimatedTime}
-                    onChange={(e) => setFormData(prev => ({ ...prev, estimatedTime: e.target.value }))}
-                    placeholder="e.g., 2 hours"
-                  />
-                </div>
+              <div>
+                <Label htmlFor="estimatedTime">Estimated Time</Label>
+                <Input
+                  id="estimatedTime"
+                  value={formData.estimatedTime}
+                  onChange={(e) => setFormData(prev => ({ ...prev, estimatedTime: e.target.value }))}
+                  placeholder="e.g., 2 hours"
+                />
               </div>
               <div>
                 <Label htmlFor="hashtags">Hashtags</Label>
