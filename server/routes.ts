@@ -1302,13 +1302,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // PAYMENT ROUTES
 
-  // Create payment intent for course purchase
+  // Create payment intent for credit packages and course purchases
   apiRouter.post("/create-payment-intent", requireAuth, async (req: Request, res: Response) => {
     try {
-      const { courseId } = req.body;
+      const { courseId, amount, metadata } = req.body;
       
+      // Handle credit package purchases
+      if (amount && metadata) {
+        console.log('Creating payment intent for credits:', { amount, metadata });
+        
+        const paymentIntent = await stripe.paymentIntents.create({
+          amount: Math.round(amount * 100), // Convert to cents
+          currency: "usd",
+          metadata: {
+            ...metadata,
+            userId: req.user!.id,
+            type: metadata.type || 'credits'
+          }
+        });
+
+        console.log('Payment intent created successfully:', paymentIntent.id);
+        return res.json({ clientSecret: paymentIntent.client_secret });
+      }
+      
+      // Handle course purchases (legacy)
       if (!courseId) {
-        return res.status(400).json({ message: "Course ID is required" });
+        return res.status(400).json({ message: "Course ID or payment amount is required" });
       }
 
       // Get course details
