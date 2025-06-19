@@ -28,7 +28,7 @@ import {
   BookOpen
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { apiRequest } from '@/lib/queryClient';
+import { apiCall } from '@/lib/api';
 
 interface Course {
   id?: number;
@@ -225,13 +225,10 @@ export const SimpleCourseEditor: React.FC = () => {
       const loadCourse = async () => {
         setIsLoading(true);
         try {
-          const [courseResponse, lessonsResponse] = await Promise.all([
-            apiRequest('GET', `/api/courses/${courseId}`),
-            apiRequest('GET', `/api/courses/${courseId}/lessons`)
+          const [courseData, lessonsData] = await Promise.all([
+            apiCall('GET', `/api/courses/${courseId}`),
+            apiCall('GET', `/api/courses/${courseId}/lessons`)
           ]);
-          
-          const courseData = await courseResponse.json();
-          const lessonsData = await lessonsResponse.json();
           
           if (courseData) {
             setFormData({
@@ -301,11 +298,9 @@ export const SimpleCourseEditor: React.FC = () => {
         categoryId: parseInt(formData.categoryId.toString())
       };
 
-      const response = isCreating 
-        ? await apiRequest('POST', '/api/courses', courseData)
-        : await apiRequest('PUT', `/api/courses/${courseId}`, courseData);
-
-      const responseData = await response.json();
+      const responseData = isCreating 
+        ? await apiCall('POST', '/api/courses', courseData)
+        : await apiCall('PUT', `/api/courses/${courseId}`, courseData);
 
       if (responseData) {
         toast({
@@ -349,8 +344,7 @@ export const SimpleCourseEditor: React.FC = () => {
         type
       };
 
-      const response = await apiRequest('POST', '/api/lessons', lessonData);
-      const responseData = await response.json();
+      const responseData = await apiCall('POST', '/api/lessons', lessonData);
 
       if (responseData && responseData.lesson) {
         setLessons(prev => [...prev, responseData.lesson]);
@@ -374,7 +368,7 @@ export const SimpleCourseEditor: React.FC = () => {
 
   const handleDeleteLesson = async (lessonId: number) => {
     try {
-      await apiRequest('DELETE', `/api/lessons/${lessonId}`);
+      await apiCall('DELETE', `/api/lessons/${lessonId}`);
       setLessons(prev => prev.filter(lesson => lesson.id !== lessonId));
       toast({
         title: "Success",

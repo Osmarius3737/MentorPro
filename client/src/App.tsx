@@ -109,35 +109,14 @@ function App() {
               <Route path="/courses/:id/edit">
                 {({ id }) => (
                   <ProtectedRoute>
-                    <CourseEditor />
+                    <SimpleCourseEditor />
                   </ProtectedRoute>
                 )}
               </Route>
-              <Route path="/courses/:id/themed-edit">
-                {({ id }) => (
-                  <ProtectedRoute>
-                    <NewThemedCourseEditor />
-                  </ProtectedRoute>
-                )}
-              </Route>
-              <Route path="/courses/new/themed">
+              <Route path="/courses/new">
                 {() => (
                   <ProtectedRoute>
-                    <NewThemedCourseEditor />
-                  </ProtectedRoute>
-                )}
-              </Route>
-              <Route path="/courses/create-themed">
-                {() => (
-                  <ProtectedRoute>
-                    <NewThemedCourseEditor />
-                  </ProtectedRoute>
-                )}
-              </Route>
-              <Route path="/themed-courses">
-                {() => (
-                  <ProtectedRoute>
-                    <ThemedCourseDemo />
+                    <SimpleCourseEditor />
                   </ProtectedRoute>
                 )}
               </Route>
