@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useLocation } from 'wouter';
+import { useLocation, useRoute } from 'wouter';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import { 
@@ -519,10 +519,13 @@ const ThemeSpecificSettings: React.FC<{ theme: LessonThemeType; settings: ThemeS
 };
 
 export const NewThemedCourseEditor: React.FC = () => {
-  const { courseId } = useParams();
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  // Use useRoute to properly extract course ID from URL
+  const [match, params] = useRoute('/courses/:id/themed-edit');
+  const courseId = match ? params.id : null;
   
   const [formData, setFormData] = useState<CourseFormData>({
     title: '',
@@ -543,6 +546,9 @@ export const NewThemedCourseEditor: React.FC = () => {
 
   const isCreating = !courseId || courseId === 'new';
   const isRPGLocked = !isCreating && formData.lessonTheme === 'pixelrpg';
+
+  // Debug logging
+  console.log('NewThemedCourseEditor - courseId:', courseId, 'isCreating:', isCreating);
 
   // Load existing course data when editing
   const { data: existingCourse, isLoading: courseLoading } = useQuery({
