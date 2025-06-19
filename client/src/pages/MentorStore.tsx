@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
 import { useAuth } from '@/hooks/useAuth';
 import { 
   Coins, ShoppingCart, Zap, Star, Crown, Award, Trophy, Shield,
@@ -49,7 +50,7 @@ export default function MentorStore() {
   const [purchaseHistory, setPurchaseHistory] = useState<Purchase[]>([]);
   
   const { toast } = useToast();
-
+  const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
 
   // Credit packages for purchase
@@ -122,7 +123,8 @@ export default function MentorStore() {
       console.log('Storing client secret in session and navigating to checkout');
       
       // Navigate to checkout page without URL parameters
-      window.location.href = '/checkout/credits';
+      setLocation('/checkout/credits');
+      console.log('Navigating to /checkout/credits');
       
     } catch (error: any) {
       console.error('Payment error:', error);
