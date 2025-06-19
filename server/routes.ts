@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { requireAuth } from "./auth";
 import { z } from "zod";
+import Stripe from "stripe";
 import {
   insertUserSchema,
   insertCategorySchema,
@@ -15,11 +16,19 @@ import {
   insertCommunityTagSchema,
   insertCommunityPostTagSchema,
   insertCommunityPostInteractionSchema,
-  insertCommunityCommentInteractionSchema
+  insertCommunityCommentInteractionSchema,
+  insertPurchaseSchema
 } from "@shared/schema";
 import aiRoutes from './routes/ai-routes';
 import gameRoutes from './routes/game-routes';
 import enrollmentRoutes from './routes/enrollment-routes';
+
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+}
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2024-06-20",
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const apiRouter = express.Router();
@@ -1288,6 +1297,118 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error fetching user enrollments:', error);
       res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // PAYMENT ROUTES
+
+  // Create payment intent for course purchase
+  apiRouter.post("/create-payment-intent", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { courseId } = req.body;
+      
+      if (!courseId) {
+        return res.status(400).json({ message: "Course ID is required" });
+      }
+
+      // Get course details
+      const course = await storage.getCourseById(courseId);
+      if (!course) {
+        return res.status(404).json({ message: "Course not found" });
+      }
+
+      // Check if user already purchased this course
+      const existingPurchase = await storage.getUserPurchase(req.user!.id, courseId);
+      if (existingPurchase) {
+        return res.status(400).json({ message: "Course already purchased" });
+      }
+
+      // Create payment intent
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: course.price * 100, // Convert to cents
+        currency: "usd",
+        metadata: {
+          courseId: courseId.toString(),
+          userId: req.user!.id,
+          courseTitle: course.title
+        }
+      });
+
+      res.json({ clientSecret: paymentIntent.client_secret });
+    } catch (error: any) {
+      console.error("Error creating payment intent:", error);
+      res.status(500).json({ message: "Error creating payment intent: " + error.message });
+    }
+  });
+
+  // Confirm payment and record purchase
+  apiRouter.post("/confirm-payment", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { paymentIntentId } = req.body;
+      
+      if (!paymentIntentId) {
+        return res.status(400).json({ message: "Payment intent ID is required" });
+      }
+
+      // Retrieve payment intent from Stripe
+      const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+      
+      if (paymentIntent.status !== 'succeeded') {
+        return res.status(400).json({ message: "Payment not successful" });
+      }
+
+      const courseId = parseInt(paymentIntent.metadata.courseId);
+      const userId = paymentIntent.metadata.userId;
+
+      // Verify user matches
+      if (userId !== req.user!.id) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+
+      // Record purchase
+      const purchase = await storage.createPurchase({
+        userId,
+        courseId,
+        stripePaymentIntentId: paymentIntentId,
+        amount: paymentIntent.amount,
+        currency: paymentIntent.currency,
+        status: "succeeded"
+      });
+
+      // Automatically enroll user in the course
+      await storage.createEnrollment({
+        userId,
+        courseId,
+        enrolledAt: new Date()
+      });
+
+      res.json({ success: true, purchase });
+    } catch (error: any) {
+      console.error("Error confirming payment:", error);
+      res.status(500).json({ message: "Error confirming payment: " + error.message });
+    }
+  });
+
+  // Get user's purchases
+  apiRouter.get("/purchases", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const purchases = await storage.getUserPurchases(req.user!.id);
+      res.json(purchases);
+    } catch (error: any) {
+      console.error("Error fetching purchases:", error);
+      res.status(500).json({ message: "Error fetching purchases" });
+    }
+  });
+
+  // Check if user has purchased a specific course
+  apiRouter.get("/purchases/course/:courseId", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const courseId = parseInt(req.params.courseId);
+      const purchase = await storage.getUserPurchase(req.user!.id, courseId);
+      res.json({ purchased: !!purchase, purchase });
+    } catch (error: any) {
+      console.error("Error checking purchase:", error);
+      res.status(500).json({ message: "Error checking purchase" });
     }
   });
 

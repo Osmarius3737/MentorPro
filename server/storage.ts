@@ -1,7 +1,7 @@
 import {
   users, categories, courses, lessons, enrollments, lessonProgress,
   communityPosts, communityComments, communityTags, communityPostTags,
-  communityPostInteractions, communityCommentInteractions,
+  communityPostInteractions, communityCommentInteractions, purchases,
   type User, type InsertUser, type UpsertUser,
   type Category, type InsertCategory,
   type Course, type InsertCourse,
@@ -13,7 +13,8 @@ import {
   type CommunityTag, type InsertCommunityTag,
   type CommunityPostTag, type InsertCommunityPostTag,
   type CommunityPostInteraction, type InsertCommunityPostInteraction,
-  type CommunityCommentInteraction, type InsertCommunityCommentInteraction
+  type CommunityCommentInteraction, type InsertCommunityCommentInteraction,
+  type Purchase, type InsertPurchase
 } from "@shared/schema";
 
 // Storage interface for all CRUD operations
@@ -96,6 +97,11 @@ export interface IStorage {
   // Comment interactions
   addCommentInteraction(interaction: InsertCommunityCommentInteraction): Promise<CommunityCommentInteraction>;
   removeCommentInteraction(userId: string, commentId: number, type: string): Promise<boolean>;
+  
+  // Purchase operations
+  createPurchase(purchase: InsertPurchase): Promise<Purchase>;
+  getUserPurchases(userId: string): Promise<Purchase[]>;
+  getUserPurchase(userId: string, courseId: number): Promise<Purchase | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -113,6 +119,7 @@ export class MemStorage implements IStorage {
   private communityPostTags: Map<string, CommunityPostTag>; // composite key postId-tagId
   private communityPostInteractions: Map<string, CommunityPostInteraction>; // composite key userId-postId-type
   private communityCommentInteractions: Map<string, CommunityCommentInteraction>; // composite key userId-commentId-type
+  private purchases: Map<number, Purchase>;
   
   private categoryCount: number;
   private courseCount: number;
