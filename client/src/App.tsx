@@ -36,7 +36,7 @@ import CreateLessonCourse from "@/pages/CreateLessonCourse";
 import LessonView from "@/pages/LessonView";
 import Dashboard from "@/pages/ImprovedDashboard";
 import MyCourses from "@/pages/MyCourses";
-import Store from "@/pages/Store";
+import MentorStore from "@/pages/MentorStore";
 import SocialProfile from "@/pages/SocialProfile";
 import Achievements from "@/pages/Achievements";
 import AuthPage from "@/pages/AuthPage";
@@ -131,7 +131,7 @@ function App() {
               <Route path="/store">
                 {() => (
                   <ProtectedRoute>
-                    <Store />
+                    <MentorStore />
                   </ProtectedRoute>
                 )}
               </Route>
