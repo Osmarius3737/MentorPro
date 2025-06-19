@@ -1378,8 +1378,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Automatically enroll user in the course
       await storage.createEnrollment({
         userId,
-        courseId,
-        enrolledAt: new Date()
+        courseId
       });
 
       res.json({ success: true, purchase });

@@ -3,13 +3,13 @@ import { db } from "./db";
 import { 
   users, categories, courses, lessons, enrollments, lessonProgress,
   communityPosts, communityComments, communityTags, communityPostTags,
-  communityPostInteractions, communityCommentInteractions,
+  communityPostInteractions, communityCommentInteractions, purchases,
   User, Category, Course, Lesson, Enrollment, LessonProgress,
   InsertUser, InsertCategory, InsertCourse, InsertLesson, InsertEnrollment, InsertLessonProgress,
   UpsertUser, CommunityPost, InsertCommunityPost, CommunityComment, InsertCommunityComment,
   CommunityTag, InsertCommunityTag, CommunityPostTag, InsertCommunityPostTag,
   CommunityPostInteraction, InsertCommunityPostInteraction,
-  CommunityCommentInteraction
+  CommunityCommentInteraction, Purchase, InsertPurchase
 } from "@shared/schema";
 import { IStorage } from "./storage";
 
@@ -823,5 +823,24 @@ export class DbStorage implements IStorage {
       console.error('Error fetching popular hashtags:', error);
       return [];
     }
+  }
+
+  // Purchase operations
+  async createPurchase(purchase: InsertPurchase): Promise<Purchase> {
+    const result = await db.insert(purchases).values({
+      ...purchase,
+      currency: purchase.currency || "usd"
+    }).returning();
+    return result[0];
+  }
+
+  async getUserPurchases(userId: string): Promise<Purchase[]> {
+    return await db.select().from(purchases).where(eq(purchases.userId, userId));
+  }
+
+  async getUserPurchase(userId: string, courseId: number): Promise<Purchase | undefined> {
+    const result = await db.select().from(purchases)
+      .where(and(eq(purchases.userId, userId), eq(purchases.courseId, courseId)));
+    return result[0];
   }
 }
