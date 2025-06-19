@@ -181,13 +181,7 @@ function App() {
                 )}
               </Route>
 
-              <Route path="/checkout/credits">
-                {() => (
-                  <ProtectedRoute>
-                    <CreditCheckout />
-                  </ProtectedRoute>
-                )}
-              </Route>
+              <Route path="/checkout/credits" component={CreditCheckout} />
 
               <Route component={NotFound} />
             </Switch>
