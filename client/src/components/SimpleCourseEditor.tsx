@@ -515,11 +515,13 @@ export const SimpleCourseEditor: React.FC = () => {
                         <SelectValue placeholder="Select category" />
                       </SelectTrigger>
                       <SelectContent>
-                        {categories.map((category) => (
+                        {categories && categories.length > 0 ? categories.map((category) => (
                           <SelectItem key={category.id} value={category.id.toString()}>
                             {category.name}
                           </SelectItem>
-                        ))}
+                        )) : (
+                          <SelectItem value="1">General</SelectItem>
+                        )}
                       </SelectContent>
                     </Select>
                   </div>
