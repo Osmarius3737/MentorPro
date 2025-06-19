@@ -44,6 +44,7 @@ import AIContentAdjuster from "@/pages/AIContentAdjuster";
 import GameGenerator from "@/pages/GameGenerator";
 import Checkout from "@/pages/Checkout";
 import CheckoutCredits from "@/pages/CheckoutCredits";
+import CreditCheckout from "@/pages/CreditCheckout";
 
 import NotFound from "@/pages/not-found";
 
@@ -183,7 +184,7 @@ function App() {
               <Route path="/checkout/credits">
                 {() => (
                   <ProtectedRoute>
-                    <CheckoutCredits />
+                    <CreditCheckout />
                   </ProtectedRoute>
                 )}
               </Route>
