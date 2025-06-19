@@ -160,14 +160,7 @@ export default function CheckoutCredits() {
             theme: 'stripe',
           },
         }}
-        onError={(error) => {
-          console.error('Stripe Elements error:', error);
-          toast({
-            title: "Payment Error",
-            description: error.message || "Payment system error",
-            variant: "destructive",
-          });
-        }}
+
       >
         <CheckoutForm packageInfo={packageInfo} />
       </Elements>
