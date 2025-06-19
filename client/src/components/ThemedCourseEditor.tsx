@@ -34,6 +34,19 @@ import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 
+// Form data interface
+interface CourseFormData {
+  title: string;
+  description: string;
+  categoryId: number;
+  price: string;
+  estimatedTime: string;
+  hashtags: string[];
+  published: boolean;
+  theme: CourseTheme;
+  themeSettings: ThemeSettings;
+}
+
 // Theme-specific editor components
 const DNAEditor: React.FC<{ course: Course; onUpdate: (updates: Partial<Course>) => void; settings: DNAThemeSettings; onSettingsUpdate: (settings: DNAThemeSettings) => void }> = ({ course, onUpdate, settings, onSettingsUpdate }) => (
   <Card className="border-purple-200 bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20">
@@ -307,15 +320,15 @@ export const ThemedCourseEditor: React.FC = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<CourseFormData>({
     title: '',
     description: '',
     categoryId: 1,
     price: '0',
     estimatedTime: '',
-    hashtags: [] as string[],
+    hashtags: [],
     published: false,
-    theme: 'standard' as CourseTheme,
+    theme: 'standard',
     themeSettings: {} as ThemeSettings
   });
 
@@ -356,14 +369,32 @@ export const ThemedCourseEditor: React.FC = () => {
   };
 
   const renderThemeEditor = () => {
-    const course = formData as Course;
+    // Create a partial course object for theme editors
+    const courseData = {
+      id: 0,
+      authorId: 0,
+      rating: 0,
+      enrollmentCount: 0,
+      createdAt: '',
+      updatedAt: '',
+      ...formData,
+      price: parseInt(formData.price) || 0
+    } as Course;
+    
+    const handleUpdate = (updates: Partial<Course>) => {
+      setFormData(prev => ({
+        ...prev,
+        ...updates,
+        price: updates.price ? updates.price.toString() : prev.price
+      }));
+    };
     
     switch (formData.theme) {
       case 'dna':
         return (
           <DNAEditor
-            course={course}
-            onUpdate={(updates) => setFormData(prev => ({ ...prev, ...updates }))}
+            course={courseData}
+            onUpdate={handleUpdate}
             settings={formData.themeSettings as DNAThemeSettings}
             onSettingsUpdate={handleThemeSettingsUpdate}
           />
@@ -371,8 +402,8 @@ export const ThemedCourseEditor: React.FC = () => {
       case 'galaxy':
         return (
           <GalaxyEditor
-            course={course}
-            onUpdate={(updates) => setFormData(prev => ({ ...prev, ...updates }))}
+            course={courseData}
+            onUpdate={handleUpdate}
             settings={formData.themeSettings as GalaxyThemeSettings}
             onSettingsUpdate={handleThemeSettingsUpdate}
           />
@@ -380,8 +411,8 @@ export const ThemedCourseEditor: React.FC = () => {
       case 'language':
         return (
           <LanguageEditor
-            course={course}
-            onUpdate={(updates) => setFormData(prev => ({ ...prev, ...updates }))}
+            course={courseData}
+            onUpdate={handleUpdate}
             settings={formData.themeSettings as LanguageThemeSettings}
             onSettingsUpdate={handleThemeSettingsUpdate}
           />
@@ -389,8 +420,8 @@ export const ThemedCourseEditor: React.FC = () => {
       case 'rpg':
         return (
           <RPGEditor
-            course={course}
-            onUpdate={(updates) => setFormData(prev => ({ ...prev, ...updates }))}
+            course={courseData}
+            onUpdate={handleUpdate}
             settings={formData.themeSettings as RPGThemeSettings}
             onSettingsUpdate={handleThemeSettingsUpdate}
           />
