@@ -1030,6 +1030,9 @@ const CourseEditor = () => {
                 />
               </div>
 
+              {/* Theme-Specific Settings */}
+              {renderThemeSpecificSettings()}
+
               <Separator className="my-6" />
 
               <div className="space-y-6">
