@@ -6,6 +6,16 @@ async function createSampleLessons() {
   try {
     console.log('Creating sample lessons...');
     
+    // First, ensure we have sample courses to reference
+    await client.query(`
+      INSERT INTO courses (id, title, description, author_id, category_id, published, estimated_time)
+      VALUES 
+        (1, 'Web Development Fundamentals', 'Learn the basics of web development with HTML, CSS, and JavaScript', '123456', 1, true, '4 hours'),
+        (3, 'React Development Course', 'Master React.js for modern web applications', '123456', 1, true, '6 hours'),
+        (5, 'Spanish for Beginners', 'Start your Spanish learning journey with basic vocabulary and grammar', '123456', 1, true, '3 hours')
+      ON CONFLICT (id) DO NOTHING;
+    `);
+    
     // Sample lessons for Course 1 (Web Development Fundamentals)
     await client.query(`
       INSERT INTO lessons (course_id, title, content, "order")
