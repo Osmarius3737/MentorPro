@@ -29,6 +29,7 @@ import PixelRPGLessonView from "@/pages/PixelRPGLessonView";
 import CourseEditor from "@/pages/CourseEditor";
 import ThemedCourseEditor from "@/components/ThemedCourseEditor";
 import ThemedCourseDemo from "@/pages/ThemedCourseDemo";
+import NewThemedCourseEditor from "@/pages/NewThemedCourseEditor";
 import LessonViewPage from "@/pages/LessonViewPage";
 import ModernLessonView from "@/pages/ModernLessonView";
 import LessonEditor from "@/pages/NewLessonEditor";
@@ -124,7 +125,14 @@ function App() {
               <Route path="/courses/new/themed">
                 {() => (
                   <ProtectedRoute>
-                    <ThemedCourseEditor />
+                    <NewThemedCourseEditor />
+                  </ProtectedRoute>
+                )}
+              </Route>
+              <Route path="/courses/create-themed">
+                {() => (
+                  <ProtectedRoute>
+                    <NewThemedCourseEditor />
                   </ProtectedRoute>
                 )}
               </Route>

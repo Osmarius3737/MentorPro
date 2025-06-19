@@ -104,7 +104,7 @@ const ThemedCourseDemo: React.FC = () => {
   ];
 
   const handleCreateCourse = (themeId: string) => {
-    navigate(`/courses/new/themed?theme=${themeId}`);
+    navigate(`/courses/create-themed?theme=${themeId}`);
   };
 
   return (
@@ -267,7 +267,7 @@ const ThemedCourseDemo: React.FC = () => {
           <Button onClick={() => navigate('/courses')} variant="outline">
             View Existing Courses
           </Button>
-          <Button onClick={() => navigate('/courses/new/themed')}>
+          <Button onClick={() => navigate('/courses/create-themed')}>
             Start Creating
           </Button>
         </div>
