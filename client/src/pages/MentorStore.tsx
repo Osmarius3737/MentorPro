@@ -61,31 +61,17 @@ export default function MentorStore() {
 
   // Handle credit purchase
   const handleCreditPurchase = async (creditPackage: any) => {
-    console.log('Credit purchase clicked for:', creditPackage);
-    
     if (!user) {
-      console.log('User not logged in');
       toast({
-        title: "Error",
+        title: "Authentication Required",
         description: "Please log in to purchase credits",
         variant: "destructive",
       });
       return;
     }
 
-    console.log('User is logged in, creating payment intent...');
-
     try {
-      const requestBody = {
-        amount: creditPackage.price,
-        metadata: {
-          type: 'credits',
-          credits: creditPackage.credits,
-          packageId: creditPackage.id
-        }
-      };
-      
-      console.log('Request body:', requestBody);
+      console.log('Starting credit purchase for:', creditPackage);
       
       const response = await fetch("/api/create-payment-intent", {
         method: "POST",
@@ -93,38 +79,38 @@ export default function MentorStore() {
           "Content-Type": "application/json",
         },
         credentials: "include",
-        body: JSON.stringify(requestBody),
+        body: JSON.stringify({
+          amount: creditPackage.price,
+          metadata: {
+            type: 'credits',
+            credits: creditPackage.credits,
+            packageId: creditPackage.id
+          }
+        }),
       });
       
-      console.log('Response status:', response.status);
-      console.log('Response ok:', response.ok);
-      
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error('Server error response:', errorText);
-        throw new Error(`Failed to create payment intent: ${response.status}`);
+        throw new Error(`Server error: ${response.status}`);
       }
       
       const data = await response.json();
-      console.log('Payment Intent Response:', data);
+      console.log('Payment intent created successfully');
       
       if (!data.clientSecret) {
-        console.error('No client secret in response:', data);
-        throw new Error('Invalid payment response - missing client secret');
+        throw new Error('Missing payment information');
       }
       
-      // Redirect to checkout with client secret
+      // Navigate to checkout page
       const checkoutUrl = `/checkout/credits?clientSecret=${encodeURIComponent(data.clientSecret)}&package=${creditPackage.id}`;
-      console.log('Redirecting to:', checkoutUrl);
+      console.log('Navigating to checkout:', checkoutUrl);
       
-      // Use window.location.assign instead of href for better error handling
-      window.location.assign(checkoutUrl);
+      window.location.href = checkoutUrl;
       
     } catch (error: any) {
-      console.error('Credit purchase error:', error);
+      console.error('Payment error:', error);
       toast({
-        title: "Error",
-        description: error.message || "Failed to initiate payment",
+        title: "Payment Error",
+        description: error.message || "Unable to process payment",
         variant: "destructive",
       });
     }
@@ -484,28 +470,46 @@ export default function MentorStore() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {creditPackages.map((pkg) => (
-                    <div 
+                    <Card 
                       key={pkg.id} 
-                      className={`p-4 border rounded-lg text-center ${
-                        pkg.bestValue ? 'border-blue-500 bg-blue-50' : ''
+                      className={`relative ${
+                        pkg.bestValue ? 'border-2 border-blue-500 shadow-lg' : 'border'
                       }`}
                     >
-                      <Coins className="h-8 w-8 mx-auto mb-2 text-blue-600" />
-                      <h3 className="font-medium">{pkg.name}</h3>
-                      <p className="text-sm text-gray-600 mb-2">
-                        ${pkg.price} {pkg.bestValue && <span className="text-green-600">(Best Value)</span>}
-                      </p>
-                      <Button 
-                        size="sm" 
-                        className="w-full"
-                        onClick={() => handleCreditPurchase(pkg)}
-                      >
-                        Buy Now
-                      </Button>
-                    </div>
+                      {pkg.bestValue && (
+                        <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                          <span className="bg-blue-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                            Best Value
+                          </span>
+                        </div>
+                      )}
+                      <CardContent className="p-6 text-center">
+                        <div className="mb-4">
+                          <Coins className="h-12 w-12 mx-auto text-blue-600 mb-2" />
+                          <h3 className="text-xl font-semibold">{pkg.credits.toLocaleString()} Credits</h3>
+                          <p className="text-3xl font-bold text-blue-600 mt-2">${pkg.price}</p>
+                          <p className="text-sm text-gray-500 mt-1">
+                            ${(pkg.price / pkg.credits * 1000).toFixed(2)} per 1000 credits
+                          </p>
+                        </div>
+                        <Button 
+                          className="w-full"
+                          size="lg"
+                          onClick={() => handleCreditPurchase(pkg)}
+                        >
+                          Buy Now
+                        </Button>
+                      </CardContent>
+                    </Card>
                   ))}
+                </div>
+                
+                <div className="mt-6 text-center">
+                  <p className="text-sm text-gray-500">
+                    Secure payment powered by Stripe • Instant credit delivery
+                  </p>
                 </div>
               </CardContent>
             </Card>
