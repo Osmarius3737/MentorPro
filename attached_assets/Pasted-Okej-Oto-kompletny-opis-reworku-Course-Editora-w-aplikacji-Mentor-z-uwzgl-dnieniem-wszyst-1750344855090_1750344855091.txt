@@ -1,0 +1,165 @@
+Okej! Oto **kompletny opis reworku Course Editora** w aplikacji **Mentor** — z uwzględnieniem wszystkich trybów (themes): `dna`, `rpg`, `galaxy`, `language`.
+
+---
+
+# 🛠️ **Course Editor Rework – nowa architektura i tryby**
+
+---
+
+## 🔧 1. **Nowe założenie główne**
+
+Course Editor jest teraz **modularny i tematyzowalny** — jego layout, mechanika i narracja zmieniają się w zależności od wybranego **theme**.
+
+Theme można wybrać:
+
+* 🟢 podczas tworzenia kursu (`dna`, `galaxy`, `language`, `rpg`)
+* 🔁 podczas edycji kursu (wszystkie oprócz `rpg`)
+* 🔒 `rpg` może być wybrany **tylko na początku** — i **nie można go zmienić później**
+
+---
+
+## 🧬 2. **Theme: DNA (Science Mode)**
+
+> **Styl kursu**: edukacyjny, uporządkowany, naukowy
+> **Idealny dla**: biologii, medycyny, chemii, fizyki
+
+### 🔹 UI
+
+* Główna metafora: **łańcuch DNA** jako struktura kursu
+* Każda lekcja to **gen**, moduł to **segment**
+* Ikony: mikroskopy, molekuły, atomy
+* Kolory: niebieski, fiolet, biel
+
+### 🔹 Funkcje specjalne
+
+* Lekcje mają **ścieżkę logiczną**: mogą się „rozgałęziać”
+* Wspierany **tryb quizów naukowych**
+* Dodatkowe wsparcie dla diagramów / rysunków
+
+---
+
+## 🪐 3. **Theme: Galaxy (Eksploracyjny)**
+
+> **Styl kursu**: otwarty, odkrywczy, nieco sandboxowy
+> **Idealny dla**: filozofii, historii, eksploracji koncepcji
+
+### 🔹 UI
+
+* Główna metafora: **układ planetarny**
+* Moduły = planety, lekcje = księżyce
+* Interfejs to mapa galaktyki
+
+### 🔹 Funkcje specjalne
+
+* **Swobodne przemieszczanie się** między lekcjami
+* Lekcje mogą być **nieliniowe** (w przeciwieństwie do DNA)
+* Możliwość ukrywania „ukrytych planet” — bonusowych lekcji
+
+---
+
+## 🌍 4. **Theme: Language (Tryb Językowy)**
+
+> **Styl kursu**: klasyczny, lekko Duolingo-style
+> **Idealny dla**: nauki języków
+
+### 🔹 UI
+
+* Główna metafora: **ścieżka edukacyjna**
+* Sekcje = miasta, lekcje = kroki podróży
+* Każda sekcja ma swoje osiągnięcie/znaczek
+
+### 🔹 Funkcje specjalne
+
+* Obsługa tłumaczeń, audio, dialogów
+* Lekcje mogą mieć ćwiczenia typu: "przeciągnij", "uzupełnij", "powiedz głośno"
+* Postępy: procent ukończenia, daily streak
+
+---
+
+## 🛡️ 5. **Theme: RPG (Tryb Przygody)**
+
+> **Styl kursu**: narracyjny, fabularny, gamifikowany
+> **Idealny dla**: kursów motywacyjnych, storytellingu, edukacji dzieci
+
+### 🔒 Tylko przy tworzeniu kursu — brak możliwości zmiany!
+
+### 🔹 UI
+
+* Główna metafora: **świat fantasy**
+* Moduły = regiony/mapy
+* Lekcje = misje
+* Kursant ma **postać z EXP, ekwipunkiem, statystykami**
+
+### 🔹 Funkcje specjalne
+
+* Lekcje = „potyczki” lub „zadania”
+* Quiz = walka z potworem
+* Możliwość dodawania cutscenek, opowieści, fabuły
+* Postępy: poziomy, skille, exp, odblokowane lokacje
+
+---
+
+## ⚙️ 6. **Modularność i API Themes**
+
+Wewnątrz struktury danych kursu:
+
+```ts
+type Course = {
+  id: string;
+  name: string;
+  theme: 'dna' | 'galaxy' | 'language' | 'rpg';
+  modules: Module[];
+  settings: CourseSettings;
+}
+```
+
+```ts
+type CourseSettings = {
+  rpgSettings?: RPGSettings;
+  languageSettings?: LanguageSettings;
+  galaxySettings?: GalaxyConfig;
+}
+```
+
+---
+
+## 🧩 7. **Edytor jako adaptujący się layout**
+
+Każdy Theme ładuje swój **layout, komponenty, style i interakcje**:
+
+```ts
+switch(course.theme) {
+  case 'dna': return <DnaEditorLayout course={course} />;
+  case 'galaxy': return <GalaxyEditorLayout course={course} />;
+  case 'language': return <LanguageEditorLayout course={course} />;
+  case 'rpg': return <RpgEditorLayout course={course} />;
+}
+```
+
+---
+
+## 🧠 8. **UX i komunikaty**
+
+* Jeśli kurs ma theme `rpg`:
+
+  * Pokazujemy komunikat: „Ten kurs działa w trybie RPG. Theme nie może być zmieniony.”
+* W przeciwnym wypadku:
+
+  * Użytkownik może kliknąć ikonę i zmienić theme na `dna`, `galaxy`, `language` (z live preview)
+
+---
+
+## 🗺️ 9. **Widok z lotu ptaka – porównanie themes**
+
+| Cecha              | DNA         | Galaxy        | Language    | RPG         |
+| ------------------ | ----------- | ------------- | ----------- | ----------- |
+| Tryb lekcji        | liniowy     | otwarty       | progresywny | fabularny   |
+| Interfejs          | geny/DNA    | planety       | ścieżka     | mapa świata |
+| Quizy              | naukowe     | eksploracyjne | językowe    | potyczki    |
+| Gamifikacja        | umiarkowana | umiarkowana   | klasyczna   | intensywna  |
+| Edytowalność theme | tak         | tak           | tak         | nie         |
+| Komu dedykowane    | studentom   | odkrywcom     | językowcom  | graczom     |
+
+---
+
+Chcesz, żebym teraz przygotował komponenty UI lub `JSON` dla kursu w którymś theme?
