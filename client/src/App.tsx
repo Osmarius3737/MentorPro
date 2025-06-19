@@ -113,6 +113,13 @@ function App() {
                   </ProtectedRoute>
                 )}
               </Route>
+              <Route path="/courses/:courseId/enhanced-editor">
+                {({ courseId }) => (
+                  <ProtectedRoute>
+                    <EnhancedCourseEditor />
+                  </ProtectedRoute>
+                )}
+              </Route>
               <Route path="/create">
                 {() => (
                   <ProtectedRoute>
