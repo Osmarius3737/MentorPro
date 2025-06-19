@@ -565,14 +565,15 @@ export const NewThemedCourseEditor: React.FC = () => {
 
   // Debug logging
   console.log('NewThemedCourseEditor - courseId:', courseId, 'isCreating:', isCreating);
+  console.log('Current formData:', formData);
 
   // Load existing course data when editing
-  const { data: existingCourse, isLoading: courseLoading } = useQuery({
+  const { data: existingCourse, isLoading: courseLoading } = useQuery<any>({
     queryKey: [`/api/courses/${courseId}`],
     enabled: !isCreating && !!courseId,
   });
 
-  const { data: existingLessons, isLoading: lessonsLoading } = useQuery({
+  const { data: existingLessons, isLoading: lessonsLoading } = useQuery<any[]>({
     queryKey: [`/api/courses/${courseId}/lessons`],
     enabled: !isCreating && !!courseId,
   });
@@ -588,18 +589,20 @@ export const NewThemedCourseEditor: React.FC = () => {
     
     if (existingCourse && !isCreating && !courseLoading) {
       console.log('Loading existing course data:', existingCourse);
-      setFormData({
-        title: existingCourse.title || '',
-        description: existingCourse.description || '',
-        categoryId: existingCourse.categoryId || 1,
-        price: existingCourse.price?.toString() || '0',
-        estimatedTime: existingCourse.estimatedTime || '',
-        hashtags: existingCourse.hashtags || [],
-        published: existingCourse.published || false,
-        lessonTheme: existingCourse.lessonTheme || 'standard',
-        themeSettings: existingCourse.themeSettings || getDefaultThemeSettings(existingCourse.lessonTheme || 'standard')
-      });
-      console.log('Form data updated with course data');
+      const courseData = existingCourse as any;
+      const newFormData = {
+        title: courseData.title || '',
+        description: courseData.description || '',
+        categoryId: courseData.categoryId || 1,
+        price: courseData.price?.toString() || '0',
+        estimatedTime: courseData.estimatedTime || '',
+        hashtags: courseData.hashtags || [],
+        published: courseData.published || false,
+        lessonTheme: courseData.lessonTheme || 'standard',
+        themeSettings: courseData.themeSettings || getDefaultThemeSettings(courseData.lessonTheme || 'standard')
+      };
+      console.log('Setting form data to:', newFormData);
+      setFormData(newFormData);
     }
   }, [existingCourse, isCreating, courseLoading]);
 
