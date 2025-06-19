@@ -58,9 +58,7 @@ function App() {
               <Toaster />
               <Layout>
               <Switch>
-              <Route path="/checkout/credits">
-                {() => <div>CHECKOUT TEST PAGE WORKS</div>}
-              </Route>
+              <Route path="/checkout/credits" component={CreditCheckout} />
               <Route path="/" component={Home} />
               <Route path="/auth" component={AuthPage} />
               <Route path="/explore" component={HashtagExplore} />
