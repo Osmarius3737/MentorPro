@@ -568,34 +568,40 @@ export const NewThemedCourseEditor: React.FC = () => {
 
   // Load existing course data when editing
   const { data: existingCourse, isLoading: courseLoading } = useQuery({
-    queryKey: ['/api/courses', courseId],
+    queryKey: [`/api/courses/${courseId}`],
     enabled: !isCreating && !!courseId,
   });
 
   const { data: existingLessons, isLoading: lessonsLoading } = useQuery({
-    queryKey: ['/api/courses', courseId, 'lessons'],
+    queryKey: [`/api/courses/${courseId}/lessons`],
     enabled: !isCreating && !!courseId,
   });
 
   // Update form data when existing course data is loaded
   useEffect(() => {
-    console.log('Course data loading effect triggered:', { existingCourse, isCreating });
-    if (existingCourse && !isCreating) {
+    console.log('Course data loading effect triggered:', { 
+      existingCourse, 
+      isCreating, 
+      courseId,
+      courseLoading 
+    });
+    
+    if (existingCourse && !isCreating && !courseLoading) {
       console.log('Loading existing course data:', existingCourse);
-      const courseData = existingCourse as any;
       setFormData({
-        title: courseData.title || '',
-        description: courseData.description || '',
-        categoryId: courseData.categoryId || 1,
-        price: courseData.price?.toString() || '0',
-        estimatedTime: courseData.estimatedTime || '',
-        hashtags: courseData.hashtags || [],
-        published: courseData.published || false,
-        lessonTheme: courseData.lessonTheme || 'standard',
-        themeSettings: courseData.themeSettings || getDefaultThemeSettings(courseData.lessonTheme || 'standard')
+        title: existingCourse.title || '',
+        description: existingCourse.description || '',
+        categoryId: existingCourse.categoryId || 1,
+        price: existingCourse.price?.toString() || '0',
+        estimatedTime: existingCourse.estimatedTime || '',
+        hashtags: existingCourse.hashtags || [],
+        published: existingCourse.published || false,
+        lessonTheme: existingCourse.lessonTheme || 'standard',
+        themeSettings: existingCourse.themeSettings || getDefaultThemeSettings(existingCourse.lessonTheme || 'standard')
       });
+      console.log('Form data updated with course data');
     }
-  }, [existingCourse, isCreating]);
+  }, [existingCourse, isCreating, courseLoading]);
 
   // Update lessons when existing lessons data is loaded
   useEffect(() => {
