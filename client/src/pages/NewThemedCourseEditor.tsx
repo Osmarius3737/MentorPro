@@ -205,7 +205,7 @@ const NewLessonForm: React.FC<NewLessonFormProps> = ({ onAddLesson, onCancel }) 
   );
 };
 
-const LessonVisualThemeSelector: React.FC<{ selectedTheme: LessonThemeType; onChange: (theme: LessonThemeType) => void }> = ({ selectedTheme, onChange }) => {
+const LessonVisualThemeSelector: React.FC<{ selectedTheme: LessonThemeType; onChange: (theme: LessonThemeType) => void; isEditing?: boolean; isRPGLocked?: boolean }> = ({ selectedTheme, onChange, isEditing = false, isRPGLocked = false }) => {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
@@ -221,17 +221,26 @@ const LessonVisualThemeSelector: React.FC<{ selectedTheme: LessonThemeType; onCh
         onValueChange={(value) => onChange(value as LessonThemeType)}
         className="grid grid-cols-2 md:grid-cols-3 gap-4"
       >
-        {themeOptions.map((theme) => (
-          <div key={theme.id} className="relative">
-            <RadioGroupItem
-              value={theme.id}
-              id={theme.id}
-              className="peer sr-only"
-            />
-            <Label
-              htmlFor={theme.id}
-              className="flex flex-col items-center space-y-3 rounded-lg border-2 border-gray-200 dark:border-gray-700 p-4 hover:bg-gray-50 dark:hover:bg-gray-800 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/5 cursor-pointer transition-all"
-            >
+        {themeOptions.map((theme) => {
+          const isRPGTheme = theme.id === 'pixelrpg';
+          const isDisabled = isEditing && isRPGTheme && !isRPGLocked;
+          
+          return (
+            <div key={theme.id} className="relative">
+              <RadioGroupItem
+                value={theme.id}
+                id={theme.id}
+                className="peer sr-only"
+                disabled={isDisabled}
+              />
+              <Label
+                htmlFor={theme.id}
+                className={`flex flex-col items-center space-y-3 rounded-lg border-2 p-4 transition-all ${
+                  isDisabled 
+                    ? 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 opacity-50 cursor-not-allowed' 
+                    : 'border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/5 cursor-pointer'
+                }`}
+              >
               {/* Visual Preview */}
               <div className="relative w-full h-20 rounded-lg overflow-hidden">
                 <div className={`w-full h-full ${theme.previewColor} relative`}>
@@ -260,9 +269,19 @@ const LessonVisualThemeSelector: React.FC<{ selectedTheme: LessonThemeType; onCh
                   <CheckCircle2 className="h-5 w-5 text-primary bg-white dark:bg-gray-800 rounded-full" />
                 </div>
               )}
+              
+              {/* Lock Indicator for RPG when editing */}
+              {isDisabled && (
+                <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-lg">
+                  <div className="bg-white dark:bg-gray-800 rounded-full p-2">
+                    <Lock className="h-4 w-4 text-gray-600 dark:text-gray-400" />
+                  </div>
+                </div>
+              )}
             </Label>
           </div>
-        ))}
+          )
+        })}
       </RadioGroup>
     </div>
   );
@@ -740,7 +759,10 @@ export const NewThemedCourseEditor: React.FC = () => {
             {isCreating ? 'Create New Course' : 'Edit Course'}
           </h1>
           <p className="text-gray-600 dark:text-gray-400 mt-1">
-            Design your course with themed learning experiences
+            {isCreating 
+              ? 'Design your course with themed learning experiences'
+              : 'Update your course settings and content'
+            }
           </p>
         </div>
       </div>
