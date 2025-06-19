@@ -384,8 +384,15 @@ export const ThemedCourseEditor: React.FC = () => {
     const handleUpdate = (updates: Partial<Course>) => {
       setFormData(prev => ({
         ...prev,
-        ...updates,
-        price: updates.price ? updates.price.toString() : prev.price
+        title: updates.title || prev.title,
+        description: updates.description || prev.description,
+        categoryId: updates.categoryId || prev.categoryId,
+        price: updates.price ? updates.price.toString() : prev.price,
+        estimatedTime: updates.estimatedTime || prev.estimatedTime,
+        hashtags: updates.tags || prev.hashtags,
+        published: updates.published !== undefined ? updates.published : prev.published,
+        theme: updates.theme || prev.theme,
+        themeSettings: updates.themeSettings || prev.themeSettings
       }));
     };
     
