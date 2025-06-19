@@ -77,12 +77,9 @@ const CheckoutForm = ({ packageInfo }: { packageInfo: any }) => {
 
 export default function CreditCheckout() {
   const [clientSecret, setClientSecret] = useState("");
+  const [packageId, setPackageId] = useState("");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-
-  const urlParams = new URLSearchParams(window.location.search);
-  const clientSecretParam = urlParams.get('clientSecret');
-  const packageId = urlParams.get('package');
 
   const packages = {
     '500-credits': { credits: 500, price: 4.99, name: '500 Credits' },
@@ -93,8 +90,31 @@ export default function CreditCheckout() {
   const packageInfo = packageId ? packages[packageId as keyof typeof packages] : null;
 
   useEffect(() => {
-    if (clientSecretParam && packageInfo) {
-      setClientSecret(clientSecretParam);
+    // Get payment data from session storage
+    const storedClientSecret = sessionStorage.getItem('stripeClientSecret');
+    const storedPackageId = sessionStorage.getItem('creditPackageId');
+    
+    console.log('Stored client secret:', storedClientSecret);
+    console.log('Stored package ID:', storedPackageId);
+    
+    if (storedClientSecret && storedPackageId) {
+      // Validate client secret format (should start with 'pi_' and contain '_secret_')
+      if (storedClientSecret.startsWith('pi_') && storedClientSecret.includes('_secret_')) {
+        setClientSecret(storedClientSecret);
+        setPackageId(storedPackageId);
+        
+        // Clear session storage after use
+        sessionStorage.removeItem('stripeClientSecret');
+        sessionStorage.removeItem('creditPackageId');
+      } else {
+        console.error('Invalid client secret format:', storedClientSecret);
+        toast({
+          title: "Payment Error",
+          description: "Invalid payment session format",
+          variant: "destructive",
+        });
+        setLocation('/store');
+      }
     } else {
       toast({
         title: "Invalid Session",
@@ -103,7 +123,7 @@ export default function CreditCheckout() {
       });
       setLocation('/store');
     }
-  }, [clientSecretParam, packageInfo, setLocation, toast]);
+  }, [setLocation, toast]);
 
   if (!clientSecret || !packageInfo) {
     return (

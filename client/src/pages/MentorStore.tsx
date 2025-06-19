@@ -100,11 +100,14 @@ export default function MentorStore() {
         throw new Error('Missing payment information');
       }
       
-      // Navigate to checkout page
-      const checkoutUrl = `/checkout/credits?clientSecret=${encodeURIComponent(data.clientSecret)}&package=${creditPackage.id}`;
-      console.log('Navigating to checkout:', checkoutUrl);
+      // Store payment data in session storage to avoid URL encoding issues
+      sessionStorage.setItem('stripeClientSecret', data.clientSecret);
+      sessionStorage.setItem('creditPackageId', creditPackage.id);
       
-      window.location.href = checkoutUrl;
+      console.log('Storing client secret in session and navigating to checkout');
+      
+      // Navigate to checkout page without URL parameters
+      window.location.href = '/checkout/credits';
       
     } catch (error: any) {
       console.error('Payment error:', error);
