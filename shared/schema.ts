@@ -38,6 +38,8 @@ export const users = pgTable("users", {
   avatar: text("avatar"),
   currency: integer("currency").notNull().default(0),
   isPublic: boolean("is_public").notNull().default(true),
+  stripeCustomerId: text("stripe_customer_id"),
+  stripeSubscriptionId: text("stripe_subscription_id"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -247,6 +249,19 @@ export const courseFlashcards = pgTable("course_flashcards", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+// Purchases table for tracking payments
+export const purchases = pgTable("purchases", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  courseId: integer("course_id").notNull().references(() => courses.id),
+  stripePaymentIntentId: text("stripe_payment_intent_id").notNull(),
+  amount: integer("amount").notNull(), // Amount in cents
+  currency: text("currency").notNull().default("usd"),
+  status: text("status").notNull(), // succeeded, pending, failed
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 // Zod schemas for insertions
 export const insertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
@@ -389,6 +404,12 @@ export const insertCourseFlashcardSchema = createInsertSchema(courseFlashcards).
   updatedAt: true,
 });
 
+export const insertPurchaseSchema = createInsertSchema(purchases).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types for exports
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -443,3 +464,6 @@ export type InsertCourseNote = z.infer<typeof insertCourseNoteSchema>;
 
 export type CourseFlashcard = typeof courseFlashcards.$inferSelect;
 export type InsertCourseFlashcard = z.infer<typeof insertCourseFlashcardSchema>;
+
+export type Purchase = typeof purchases.$inferSelect;
+export type InsertPurchase = z.infer<typeof insertPurchaseSchema>;
