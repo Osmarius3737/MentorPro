@@ -14,40 +14,6 @@ import {
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// Course Theme Types
-export const courseThemes = ['standard', 'dna', 'galaxy', 'language', 'rpg'] as const;
-export type CourseTheme = typeof courseThemes[number];
-
-// Theme-specific settings types
-export interface DNAThemeSettings {
-  enableBranching: boolean;
-  scientificMode: boolean;
-  diagramSupport: boolean;
-}
-
-export interface GalaxyThemeSettings {
-  enableNonLinear: boolean;
-  hiddenPlanets: boolean;
-  explorationMode: boolean;
-}
-
-export interface LanguageThemeSettings {
-  sourceLanguage: string;
-  targetLanguage: string;
-  audioSupport: boolean;
-  dailyStreakEnabled: boolean;
-}
-
-export interface RPGThemeSettings {
-  characterName: string;
-  startingLevel: number;
-  enableCutscenes: boolean;
-  storyMode: boolean;
-  difficulty: 'easy' | 'normal' | 'hard';
-}
-
-export type ThemeSettings = DNAThemeSettings | GalaxyThemeSettings | LanguageThemeSettings | RPGThemeSettings;
-
 // Session storage table for Replit Auth
 export const sessions = pgTable(
   "sessions",
@@ -101,8 +67,6 @@ export const courses = pgTable('courses', {
   rating: integer('rating').notNull().default(0),
   enrollmentCount: integer('enrollment_count').notNull().default(0),
   hashtags: text('hashtags').array().default([]),
-  theme: varchar('theme', { length: 20 }).notNull().default('standard'), // 'dna', 'galaxy', 'language', 'rpg', 'standard'
-  themeSettings: jsonb('theme_settings'), // Store theme-specific configuration
   lessonTheme: varchar('lesson_theme', { length: 50 }).default('standard'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
