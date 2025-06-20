@@ -34,12 +34,16 @@ export interface AIGenerationResponse {
     processingTime: number;
     tokensUsed?: number;
     language: string;
+    creditsRequired?: number;
+    creditsAvailable?: number;
+    aiModel?: string;
+    quality?: string;
   };
   error?: string;
 }
 
 class AIGenerator {
-  private operationHandlers: Map<string, (req: AIGenerationRequest) => Promise<any>>;
+  private operationHandlers: Map<string, (req: AIGenerationRequest, aiModel: string) => Promise<any>>;
 
   constructor() {
     this.operationHandlers = new Map([

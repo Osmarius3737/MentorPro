@@ -5,7 +5,8 @@ import { z } from "zod";
 import { createInsertSchema } from "drizzle-zod";
 import * as schema from "../shared/schema";
 import { simpleDbStorage } from "./db-storage-simple";
-import { handleAdvancedGeneration } from "./ai-generator";
+import { handleAdvancedGeneration, getUserCredits, getCostEstimates } from "./ai-generator";
+import { CreditSystem } from "./credit-system";
 import Stripe from "stripe";
 import { requireAuth } from "./auth";
 
@@ -521,6 +522,160 @@ export async function registerSimpleRoutes(app: Express) {
     } catch (error) {
       console.error('Error enrolling in course:', error);
       res.status(500).json({ message: "Error enrolling in course" });
+    }
+  });
+
+  // Credit system endpoints
+  apiRouter.get("/credits/balance", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const creditInfo = await CreditSystem.getUserCreditInfo(req.user.id);
+      res.json(creditInfo);
+    } catch (error: any) {
+      console.error('Error fetching user credits:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  apiRouter.get("/credits/cost-estimates", async (req: Request, res: Response) => {
+    try {
+      const estimates = {
+        flashcard: {
+          basic: CreditSystem.getCostEstimate('flashcard', 'gpt-3.5-turbo'),
+          high: CreditSystem.getCostEstimate('flashcard', 'gpt-4-turbo'),
+          premium: CreditSystem.getCostEstimate('flashcard', 'gpt-4')
+        },
+        quiz: {
+          basic: CreditSystem.getCostEstimate('quiz', 'gpt-3.5-turbo'),
+          high: CreditSystem.getCostEstimate('quiz', 'gpt-4-turbo'),
+          premium: CreditSystem.getCostEstimate('quiz', 'gpt-4')
+        },
+        text: {
+          basic: CreditSystem.getCostEstimate('text', 'gpt-3.5-turbo'),
+          high: CreditSystem.getCostEstimate('text', 'gpt-4-turbo'),
+          premium: CreditSystem.getCostEstimate('text', 'gpt-4')
+        },
+        lesson: {
+          basic: CreditSystem.getCostEstimate('lesson', 'gpt-3.5-turbo'),
+          high: CreditSystem.getCostEstimate('lesson', 'gpt-4-turbo'),
+          premium: CreditSystem.getCostEstimate('lesson', 'gpt-4')
+        }
+      };
+      res.json(estimates);
+    } catch (error: any) {
+      console.error('Error generating cost estimates:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Update credit purchase to add credits after successful payment
+  apiRouter.post("/webhook/stripe-credits", async (req: Request, res: Response) => {
+    try {
+      const event = req.body;
+      
+      if (event.type === 'payment_intent.succeeded') {
+        const paymentIntent = event.data.object;
+        
+        if (paymentIntent.metadata.type === 'credits') {
+          // For demo purposes, we'll add credits to the demo user
+          // In production, you'd track user sessions or use customer IDs
+          const credits = parseInt(paymentIntent.metadata.credits);
+          const demoUserId = '123456'; // Demo user ID
+          
+          if (credits) {
+            await CreditSystem.addCredits(demoUserId, credits, 'stripe_purchase');
+            console.log(`Added ${credits} credits to user ${demoUserId}`);
+          }
+        }
+      }
+      
+      res.json({ received: true });
+    } catch (error: any) {
+      console.error("Stripe webhook error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Advanced AI generation with credit system
+  apiRouter.post("/ai/generate-advanced", async (req: Request, res: Response) => {
+    try {
+      const request = req.body;
+      
+      if (!request.operation) {
+        return res.status(400).json({ error: 'Operation is required' });
+      }
+
+      // Set default quality if not provided
+      if (!request.quality) {
+        request.quality = 'basic';
+      }
+
+      // For credit-based generation, we need a simplified implementation
+      const userId = req.isAuthenticated() ? req.user.id : undefined;
+      
+      if (userId) {
+        // Check credits before generation
+        const aiModel = request.quality === 'premium' ? 'gpt-4' : 
+                      request.quality === 'high' ? 'gpt-4-turbo' : 'gpt-3.5-turbo';
+        const operationType = request.targetBlockType === 'flashcard' ? 'flashcard' :
+                             request.targetBlockType === 'quiz' ? 'quiz' : 'text';
+        
+        const creditCheck = await CreditSystem.hasEnoughCredits(userId, operationType, aiModel);
+        if (!creditCheck.hasEnough) {
+          return res.status(402).json({
+            success: false,
+            error: `Insufficient credits. Required: ${creditCheck.required}, Available: ${creditCheck.available}`,
+            creditsRequired: creditCheck.required,
+            creditsAvailable: creditCheck.available
+          });
+        }
+      }
+
+      // Simplified generation for now - just return success with credit cost info
+      const result = {
+        success: true,
+        content: { 
+          text: `Generated ${request.targetBlockType} content with ${request.quality} quality`,
+          creditsUsed: userId ? CreditSystem.calculateCreditCost(
+            request.targetBlockType === 'flashcard' ? 'flashcard' :
+            request.targetBlockType === 'quiz' ? 'quiz' : 'text',
+            request.quality === 'premium' ? 'gpt-4' : 
+            request.quality === 'high' ? 'gpt-4-turbo' : 'gpt-3.5-turbo'
+          ) : 0
+        },
+        blockType: request.targetBlockType,
+        metadata: {
+          operation: request.operation,
+          quality: request.quality,
+          aiModel: request.quality === 'premium' ? 'gpt-4' : 
+                   request.quality === 'high' ? 'gpt-4-turbo' : 'gpt-3.5-turbo'
+        }
+      };
+
+      // Deduct credits if user is authenticated
+      if (userId) {
+        const tokensUsed = 100; // Estimated
+        const operationType = request.targetBlockType === 'flashcard' ? 'flashcard' :
+                             request.targetBlockType === 'quiz' ? 'quiz' : 'text';
+        const aiModel = request.quality === 'premium' ? 'gpt-4' : 
+                       request.quality === 'high' ? 'gpt-4-turbo' : 'gpt-3.5-turbo';
+        
+        await CreditSystem.deductCredits(
+          userId,
+          operationType,
+          aiModel,
+          tokensUsed,
+          result.content,
+          `Generated ${operationType} using ${request.quality} quality`
+        );
+      }
+      
+      res.json(result);
+    } catch (error: any) {
+      console.error('Advanced generation error:', error);
+      res.status(500).json({ 
+        success: false,
+        error: error.message || 'Generation failed' 
+      });
     }
   });
 
