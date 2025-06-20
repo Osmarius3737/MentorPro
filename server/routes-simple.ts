@@ -6,7 +6,7 @@ import { createInsertSchema } from "drizzle-zod";
 import * as schema from "../shared/schema";
 import { simpleDbStorage } from "./db-storage-simple";
 import { handleAdvancedGeneration } from "./ai-generator";
-import { CreditSystem } from "./credit-system";
+import { CreditSystem, getUserCredits, getCostEstimates } from "./credit-system-complete";
 import Stripe from "stripe";
 import { requireAuth } from "./auth";
 
@@ -526,49 +526,8 @@ export async function registerSimpleRoutes(app: Express) {
   });
 
   // Credit system endpoints
-  apiRouter.get("/credits/balance", requireAuth, async (req: Request, res: Response) => {
-    try {
-      if (!req.user) {
-        return res.status(401).json({ error: 'User not authenticated' });
-      }
-      const creditInfo = await CreditSystem.getUserCreditInfo(req.user.id);
-      res.json(creditInfo);
-    } catch (error: any) {
-      console.error('Error fetching user credits:', error);
-      res.status(500).json({ error: error.message });
-    }
-  });
-
-  apiRouter.get("/credits/cost-estimates", async (req: Request, res: Response) => {
-    try {
-      const estimates = {
-        flashcard: {
-          basic: CreditSystem.getCostEstimate('flashcard', 'gpt-3.5-turbo'),
-          high: CreditSystem.getCostEstimate('flashcard', 'gpt-4-turbo'),
-          premium: CreditSystem.getCostEstimate('flashcard', 'gpt-4')
-        },
-        quiz: {
-          basic: CreditSystem.getCostEstimate('quiz', 'gpt-3.5-turbo'),
-          high: CreditSystem.getCostEstimate('quiz', 'gpt-4-turbo'),
-          premium: CreditSystem.getCostEstimate('quiz', 'gpt-4')
-        },
-        text: {
-          basic: CreditSystem.getCostEstimate('text', 'gpt-3.5-turbo'),
-          high: CreditSystem.getCostEstimate('text', 'gpt-4-turbo'),
-          premium: CreditSystem.getCostEstimate('text', 'gpt-4')
-        },
-        lesson: {
-          basic: CreditSystem.getCostEstimate('lesson', 'gpt-3.5-turbo'),
-          high: CreditSystem.getCostEstimate('lesson', 'gpt-4-turbo'),
-          premium: CreditSystem.getCostEstimate('lesson', 'gpt-4')
-        }
-      };
-      res.json(estimates);
-    } catch (error: any) {
-      console.error('Error generating cost estimates:', error);
-      res.status(500).json({ error: error.message });
-    }
-  });
+  apiRouter.get("/credits/balance", getUserCredits);
+  apiRouter.get("/credits/cost-estimates", getCostEstimates);
 
   // Update credit purchase to add credits after successful payment
   apiRouter.post("/webhook/stripe-credits", async (req: Request, res: Response) => {

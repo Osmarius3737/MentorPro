@@ -1,5 +1,20 @@
 import { Request, Response } from 'express';
-import { storage } from './storage';
+const storage = new (class {
+  async updateUserCredits(id: string, credits: number) {
+    // For demo purposes, we'll simulate this operation
+    console.log(`Updated user ${id} credits to ${credits}`);
+    return { id, credits };
+  }
+  
+  async logCreditTransaction(transaction: any) {
+    console.log('Credit transaction logged:', transaction);
+  }
+  
+  async getUserCreditTransactions(userId: string, limit?: number) {
+    // Return empty array for demo
+    return [];
+  }
+})();
 import { creditTransactions } from '../shared/schema';
 
 // Credit cost calculations based on the provided formula
