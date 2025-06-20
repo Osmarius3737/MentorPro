@@ -183,10 +183,20 @@ export default function AdvancedAILessonEditor({
         const blockType = response.blockType || selectedContentType;
         
         // Fix content structure for different block types
-        if (blockType === 'text' && response.content.text && !response.content.html) {
-          processedContent = { html: response.content.text };
-        } else if (blockType === 'text' && typeof response.content === 'string') {
-          processedContent = { html: response.content };
+        if (blockType === 'text') {
+          if (response.content.html) {
+            // Already has HTML structure
+            processedContent = { html: response.content.html };
+          } else if (response.content.text) {
+            // Has text field, use it as HTML
+            processedContent = { html: response.content.text };
+          } else if (typeof response.content === 'string') {
+            // Raw string content, use as HTML
+            processedContent = { html: response.content };
+          } else {
+            // Fallback: convert content to HTML
+            processedContent = { html: JSON.stringify(response.content) };
+          }
         }
 
         const newBlock: LessonBlock = {
