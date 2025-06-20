@@ -178,10 +178,21 @@ export default function AdvancedAILessonEditor({
       });
 
       if (response.content) {
+        // Ensure content structure matches what the frontend expects
+        let processedContent = response.content;
+        const blockType = response.blockType || selectedContentType;
+        
+        // Fix content structure for different block types
+        if (blockType === 'text' && response.content.text && !response.content.html) {
+          processedContent = { html: response.content.text };
+        } else if (blockType === 'text' && typeof response.content === 'string') {
+          processedContent = { html: response.content };
+        }
+
         const newBlock: LessonBlock = {
           id: Date.now().toString(),
-          type: response.blockType || selectedContentType,
-          content: response.content,
+          type: blockType,
+          content: processedContent,
           aiGenerated: true,
           metadata: {
             aiModel: aiState.selectedModel,
@@ -195,7 +206,7 @@ export default function AdvancedAILessonEditor({
         
         toast({
           title: "Content Generated!",
-          description: `Successfully created ${response.blockType} content with ${response.confidence}% confidence`,
+          description: `Successfully created ${blockType} content with ${response.confidence}% confidence`,
         });
       }
     } catch (error) {
