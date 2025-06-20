@@ -5,7 +5,6 @@ import { z } from "zod";
 import { createInsertSchema } from "drizzle-zod";
 import * as schema from "../shared/schema";
 import { simpleDbStorage } from "./db-storage-simple";
-import { handleAdvancedGeneration } from "./ai-generator";
 import { generateAISuggestions, handleAdvancedGeneration as handleAdvancedAI, analyzeContentQuality } from "./ai-advanced";
 import { CreditSystem, getUserCredits, getCostEstimates } from "./credit-system-complete";
 import Stripe from "stripe";
@@ -273,7 +272,15 @@ export async function registerSimpleRoutes(app: Express) {
   });
 
   // Advanced AI generator with multiple operations and settings
-  apiRouter.post("/ai/generate-advanced", handleAdvancedGeneration);
+  apiRouter.post("/ai/generate-advanced", async (req: Request, res: Response) => {
+    try {
+      const { handleAdvancedGeneration } = await import('./ai-advanced');
+      return handleAdvancedGeneration(req, res);
+    } catch (error) {
+      console.error('Failed to load advanced AI handler:', error);
+      res.status(500).json({ error: 'AI service unavailable' });
+    }
+  });
 
   // AI content generation for lesson editor
   apiRouter.post("/ai/generate-content", async (req: Request, res: Response) => {
