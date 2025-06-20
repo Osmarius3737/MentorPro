@@ -144,14 +144,30 @@ function App() {
               <Route path="/courses/:courseId/edit-lesson">
                 {(params) => (
                   <ProtectedRoute>
-                    <WorkingLessonEditor />
+                    <AdvancedAILessonEditor
+                      courseId={params.courseId ? parseInt(params.courseId) : undefined}
+                      onSave={async (lessonData) => {
+                        console.log('Lesson saved:', lessonData);
+                      }}
+                      onCancel={() => {
+                        window.history.back();
+                      }}
+                    />
                   </ProtectedRoute>
                 )}
               </Route>
               <Route path="/lessons/:lessonId/edit">
                 {(params) => (
                   <ProtectedRoute>
-                    <WorkingLessonEditor />
+                    <AdvancedAILessonEditor
+                      lessonId={params.lessonId ? parseInt(params.lessonId) : undefined}
+                      onSave={async (lessonData) => {
+                        console.log('Lesson saved:', lessonData);
+                      }}
+                      onCancel={() => {
+                        window.history.back();
+                      }}
+                    />
                   </ProtectedRoute>
                 )}
               </Route>

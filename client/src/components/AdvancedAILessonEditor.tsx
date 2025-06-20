@@ -121,14 +121,41 @@ const AdvancedAILessonEditor: React.FC<AdvancedAILessonEditorProps> = ({
   const [showAiDialog, setShowAiDialog] = useState(false);
   const [selectedBlockType, setSelectedBlockType] = useState<string>('text');
 
+  // Fetch lesson data if lessonId is provided
+  const { data: lessonData } = useQuery({
+    queryKey: ['/api/lessons', lessonId],
+    enabled: !!lessonId,
+  });
+
   // Load existing lesson data
   useEffect(() => {
-    if (lesson) {
-      setTitle(lesson.title || '');
-      setDescription(lesson.description || '');
-      setBlocks(lesson.content?.blocks || []);
+    const currentLesson = lesson || lessonData;
+    if (currentLesson) {
+      setTitle(currentLesson.title || '');
+      setDescription(currentLesson.description || '');
+      
+      // Parse lesson content if it's a string
+      let contentBlocks = [];
+      if (typeof currentLesson.content === 'string') {
+        try {
+          const parsed = JSON.parse(currentLesson.content);
+          contentBlocks = parsed.blocks || [];
+        } catch (e) {
+          // If parsing fails, create a single text block with the content
+          contentBlocks = [{
+            id: Date.now().toString(),
+            type: 'text',
+            content: currentLesson.content,
+            metadata: {}
+          }];
+        }
+      } else if (currentLesson.content?.blocks) {
+        contentBlocks = currentLesson.content.blocks;
+      }
+      
+      setBlocks(contentBlocks);
     }
-  }, [lesson]);
+  }, [lesson, lessonData]);
 
   // Generate AI suggestions based on content
   useEffect(() => {
