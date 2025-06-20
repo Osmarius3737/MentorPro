@@ -68,36 +68,52 @@ function parseAICommand(command: string): {
   parameters: Record<string, any>;
   subject: string;
 } {
-  const lowerCommand = command.toLowerCase();
+  if (!command || typeof command !== 'string') {
+    return {
+      contentType: 'text',
+      parameters: {},
+      subject: 'general topic'
+    };
+  }
+
+  const trimmedCommand = command.trim();
+  const lowerCommand = trimmedCommand.toLowerCase();
   
-  // Content type detection patterns
+  // Content type detection patterns - improved to handle direct topic input
   const patterns = {
-    flashcards: /(\d+)?\s*(flashcards?|cards?)\s+(?:about|on|for)\s+(.+)/i,
-    quiz: /(\d+)?\s*(quiz|questions?|mcq)\s+(?:about|on|for)\s+(.+)/i,
+    flashcards: /(?:(\d+)\s+)?(flashcards?|cards?)\s+(?:about|on|for)\s+(.+)/i,
+    quiz: /(?:(\d+)\s+)?(quiz|questions?|mcq)\s+(?:about|on|for)\s+(.+)/i,
     code: /(code|programming|script|function)\s+(?:example|for|about)\s+(.+)/i,
     text: /(explain|describe|write about|create content)\s+(.+)/i,
     'knowledge-graph': /(mind map|concept map|knowledge graph)\s+(?:for|about)\s+(.+)/i
   };
 
   for (const [type, pattern] of Object.entries(patterns)) {
-    const match = command.match(pattern);
+    const match = trimmedCommand.match(pattern);
     if (match) {
-      const quantity = match[1] ? parseInt(match[1]) : getDefaultQuantity(type);
-      const subject = match[2] || match[3] || match[1];
+      let subject = '';
+      let quantity = getDefaultQuantity(type);
+      
+      if (type === 'flashcards' || type === 'quiz') {
+        quantity = match[1] ? parseInt(match[1]) : getDefaultQuantity(type);
+        subject = match[3] || match[2];
+      } else {
+        subject = match[2] || match[1];
+      }
       
       return {
         contentType: type,
-        parameters: { quantity, subject },
-        subject: subject.trim()
+        parameters: { quantity, subject: subject?.trim() || trimmedCommand },
+        subject: subject?.trim() || trimmedCommand
       };
     }
   }
 
-  // Default to text content if no pattern matches
+  // If no pattern matches, treat the entire command as the subject for text content
   return {
     contentType: 'text',
-    parameters: {},
-    subject: command
+    parameters: { subject: trimmedCommand },
+    subject: trimmedCommand
   };
 }
 
@@ -343,6 +359,17 @@ export async function handleAdvancedGeneration(req: Request, res: Response) {
 
     // Parse the AI command
     const { contentType, parameters, subject } = parseAICommand(request.command);
+    
+    // Debug logging
+    console.log('AI Command:', request.command);
+    console.log('Parsed subject:', subject);
+    console.log('Content type:', contentType);
+    console.log('Parameters:', parameters);
+    
+    // Ensure subject is not undefined
+    if (!subject || subject === 'undefined') {
+      parameters.subject = request.command.trim();
+    }
     
     // Get model configuration
     const modelConfig = AI_MODELS[request.model as keyof typeof AI_MODELS];
