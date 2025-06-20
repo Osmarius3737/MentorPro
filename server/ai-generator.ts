@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import OpenAI from 'openai';
+import { CreditSystem } from './credit-system';
 
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -12,6 +13,7 @@ export interface AIGenerationRequest {
   contentLanguage: string;
   targetBlockType: 'text' | 'quiz' | 'flashcard' | 'image' | 'code';
   length: 'short' | 'medium' | 'long';
+  quality: 'basic' | 'high' | 'premium'; // Maps to gpt-3.5-turbo, gpt-4-turbo, gpt-4
   textOrContext?: string;
   fileId?: string;
   customPrompt?: string;
@@ -52,16 +54,42 @@ class AIGenerator {
     ]);
   }
 
-  async generate(request: AIGenerationRequest): Promise<AIGenerationResponse> {
+  async generate(request: AIGenerationRequest, userId?: string): Promise<AIGenerationResponse> {
     const startTime = Date.now();
     
     try {
+      // Map quality to AI model
+      const aiModel = this.getAIModel(request.quality);
+      
+      // Map operation to credit operation type
+      const operationType = this.getOperationType(request.operation, request.targetBlockType);
+      
+      // Check if user has sufficient credits (if userId provided)
+      if (userId) {
+        const creditCheck = await CreditSystem.hasEnoughCredits(userId, operationType, aiModel);
+        if (!creditCheck.hasEnough) {
+          return {
+            success: false,
+            blockType: request.targetBlockType,
+            error: `Insufficient credits. Required: ${creditCheck.required}, Available: ${creditCheck.available}`,
+            metadata: {
+              operation: request.operation,
+              processingTime: 0,
+              language: request.contentLanguage,
+              creditsRequired: creditCheck.required,
+              creditsAvailable: creditCheck.available
+            }
+          };
+        }
+      }
+
       const handler = this.operationHandlers.get(request.operation);
       if (!handler) {
         throw new Error(`Unknown operation: ${request.operation}`);
       }
 
-      const content = await handler(request);
+      // Generate content with selected AI model
+      const content = await handler(request, aiModel);
       const processingTime = Date.now() - startTime;
 
       // Determine correct block type based on operation and content
@@ -72,6 +100,19 @@ class AIGenerator {
         blockType = 'quiz';
       }
 
+      // Deduct credits after successful generation (if userId provided)
+      if (userId) {
+        const tokensUsed = content.tokensUsed || this.estimateTokens(request, content);
+        await CreditSystem.deductCredits(
+          userId,
+          operationType,
+          aiModel,
+          tokensUsed,
+          content,
+          `Generated ${operationType} using ${request.quality} quality (${aiModel})`
+        );
+      }
+
       return {
         success: true,
         content,
@@ -79,7 +120,10 @@ class AIGenerator {
         metadata: {
           operation: request.operation,
           processingTime,
-          language: request.contentLanguage
+          language: request.contentLanguage,
+          tokensUsed: content.tokensUsed,
+          aiModel,
+          quality: request.quality
         }
       };
     } catch (error) {
@@ -89,6 +133,33 @@ class AIGenerator {
         error: error instanceof Error ? error.message : 'Generation failed'
       };
     }
+  }
+
+  private getAIModel(quality: string): 'gpt-3.5-turbo' | 'gpt-4-turbo' | 'gpt-4' {
+    switch (quality) {
+      case 'basic': return 'gpt-3.5-turbo';
+      case 'high': return 'gpt-4-turbo';
+      case 'premium': return 'gpt-4';
+      default: return 'gpt-3.5-turbo';
+    }
+  }
+
+  private getOperationType(operation: string, targetBlockType: string): 'flashcard' | 'quiz' | 'text' | 'lesson' {
+    if (operation === 'generate_flashcards' || targetBlockType === 'flashcard') {
+      return 'flashcard';
+    } else if (operation === 'turn_into_quiz' || targetBlockType === 'quiz') {
+      return 'quiz';
+    } else if (targetBlockType === 'text' || operation.includes('text')) {
+      return 'text';
+    } else {
+      return 'text'; // Default to text for other operations
+    }
+  }
+
+  private estimateTokens(request: AIGenerationRequest, content: any): number {
+    // Rough token estimation based on content length
+    const contentStr = JSON.stringify(content);
+    return Math.ceil(contentStr.length / 4); // ~4 characters per token
   }
 
   private buildSystemPrompt(request: AIGenerationRequest): string {
@@ -155,12 +226,12 @@ class AIGenerator {
     return prompt;
   }
 
-  private async handleCustomGenerate(request: AIGenerationRequest): Promise<any> {
+  private async handleCustomGenerate(request: AIGenerationRequest, aiModel: string): Promise<any> {
     const systemPrompt = this.buildSystemPrompt(request) + 
       `Generate educational content based on the user's prompt. Format the response appropriately for the target block type: ${request.targetBlockType}.`;
 
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: aiModel,
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: request.customPrompt || request.textOrContext || '' }
@@ -172,10 +243,15 @@ class AIGenerator {
     const content = completion.choices[0].message.content;
     
     if (request.targetBlockType === 'quiz' || request.targetBlockType === 'flashcard') {
-      return JSON.parse(content || '{}');
+      const parsed = JSON.parse(content || '{}');
+      return { ...parsed, tokensUsed: completion.usage?.total_tokens || 0 };
     }
     
-    return { text: content, html: this.formatAsHTML(content) };
+    return { 
+      text: content, 
+      html: this.formatAsHTML(content),
+      tokensUsed: completion.usage?.total_tokens || 0
+    };
   }
 
   private async handleSummarize(request: AIGenerationRequest): Promise<any> {
