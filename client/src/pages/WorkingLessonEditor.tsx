@@ -33,7 +33,7 @@ export default function WorkingLessonEditor() {
   });
 
   // Get course data if we have courseId
-  const finalCourseId = courseId || lesson?.courseId;
+  const finalCourseId = courseId || (lesson as any)?.courseId;
 
   const handleSave = async (lessonData: any) => {
     const endpoint = lessonId ? `/api/lessons/${lessonId}` : '/api/lessons';
@@ -79,8 +79,8 @@ export default function WorkingLessonEditor() {
 
   return (
     <AdvancedLessonEditor
-      courseId={finalCourseId}
-      lessonId={lessonId}
+      courseId={finalCourseId || undefined}
+      lessonId={lessonId ?? undefined}
       lesson={lesson}
       onSave={handleSave}
       onCancel={handleCancel}
