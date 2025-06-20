@@ -1,9 +1,10 @@
-import { eq, and, sql, or } from "drizzle-orm";
+import { eq, and, sql, or, desc } from "drizzle-orm";
 import { db } from "./db";
 import { 
   users, categories, courses, lessons, enrollments, lessonProgress,
   communityPosts, communityComments, communityTags, communityPostTags,
   communityPostInteractions, communityCommentInteractions, purchases,
+  creditTransactions, creditPurchases,
   User, Category, Course, Lesson, Enrollment, LessonProgress,
   InsertUser, InsertCategory, InsertCourse, InsertLesson, InsertEnrollment, InsertLessonProgress,
   UpsertUser, CommunityPost, InsertCommunityPost, CommunityComment, InsertCommunityComment,
@@ -90,6 +91,83 @@ export class DbStorage implements IStorage {
 
     const newCurrency = user.currency + amount;
     return this.updateUser(id, { currency: newCurrency });
+  }
+
+  async updateUserCredits(id: string, credits: number): Promise<User | undefined> {
+    const user = await this.getUser(id);
+    if (!user) return undefined;
+
+    return this.updateUser(id, { credits: credits });
+  }
+
+  // Credit system operations
+  async logCreditTransaction(transaction: {
+    userId: string;
+    operationType: string;
+    aiModel: string;
+    tokensUsed: number;
+    creditsCost: number;
+    contentGenerated: any;
+    description?: string;
+  }): Promise<void> {
+    try {
+      const transactionData = {
+        userId: transaction.userId,
+        operationType: transaction.operationType,
+        aiModel: transaction.aiModel,
+        tokensUsed: transaction.tokensUsed,
+        creditsCost: transaction.creditsCost,
+        contentGenerated: JSON.stringify(transaction.contentGenerated),
+        description: transaction.description || null,
+        createdAt: new Date()
+      };
+      
+      await db.insert(creditTransactions).values(transactionData);
+    } catch (error) {
+      console.error('Error logging credit transaction:', error);
+      throw error;
+    }
+  }
+
+  async getUserCreditTransactions(userId: string, limit: number = 10): Promise<any[]> {
+    try {
+      const result = await db.select()
+        .from(creditTransactions)
+        .where(eq(creditTransactions.userId, userId))
+        .orderBy(desc(creditTransactions.createdAt))
+        .limit(limit);
+      
+      return result;
+    } catch (error) {
+      console.error('Error fetching user credit transactions:', error);
+      return [];
+    }
+  }
+
+  async logCreditPurchase(purchase: {
+    userId: string;
+    packageId: string;
+    creditsAmount: number;
+    priceUsd: number;
+    stripePaymentIntentId: string;
+    status: string;
+  }): Promise<void> {
+    try {
+      const purchaseData = {
+        userId: purchase.userId,
+        packageId: purchase.packageId,
+        creditsAmount: purchase.creditsAmount,
+        priceUsd: purchase.priceUsd,
+        stripePaymentIntentId: purchase.stripePaymentIntentId,
+        status: purchase.status,
+        createdAt: new Date()
+      };
+      
+      await db.insert(creditPurchases).values(purchaseData);
+    } catch (error) {
+      console.error('Error logging credit purchase:', error);
+      throw error;
+    }
   }
 
   // Category operations
