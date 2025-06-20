@@ -41,6 +41,15 @@ interface AdvancedAIRequest {
     autoFormat: boolean;
     generateMultipleLevels: boolean;
     addEmojiVisuals: boolean;
+    // Enhanced options
+    contentLanguage: string;
+    writingStyle: string;
+    textBlockLength: string;
+    flashcardCount: number;
+    quizQuestionCount: number;
+    includeExamples: boolean;
+    difficultyLevel: string;
+    contentTone: string;
   };
   context?: {
     title?: string;
@@ -127,11 +136,55 @@ function getDefaultQuantity(contentType: string): number {
 
 // Generate system prompt based on settings and content type
 function buildSystemPrompt(request: AdvancedAIRequest, contentType: string, parameters: any): string {
-  const { creativity, technicalDepth, outputLength, autoFormat, addEmojiVisuals } = request.settings;
+  const { 
+    creativity, technicalDepth, outputLength, autoFormat, addEmojiVisuals,
+    contentLanguage, writingStyle, textBlockLength, flashcardCount, 
+    quizQuestionCount, includeExamples, difficultyLevel, contentTone
+  } = request.settings;
   
   let basePrompt = `You are an expert educational content creator with advanced AI capabilities. `;
   
-  // Adjust tone based on creativity level
+  // Language specification
+  const languageMap: Record<string, string> = {
+    'en': 'English',
+    'es': 'Spanish',
+    'fr': 'French', 
+    'de': 'German',
+    'it': 'Italian',
+    'pl': 'Polish',
+    'pt': 'Portuguese',
+    'ru': 'Russian',
+    'zh': 'Chinese',
+    'ja': 'Japanese'
+  };
+  
+  const targetLanguage = languageMap[contentLanguage] || 'English';
+  basePrompt += `Create all content in ${targetLanguage}. `;
+  
+  // Writing style adaptation
+  const styleGuide: Record<string, string> = {
+    'educational': 'Use clear, instructional language that facilitates learning',
+    'conversational': 'Write in a friendly, approachable conversational tone',
+    'academic': 'Employ formal academic language with precise terminology',
+    'simple': 'Use simple, clear language that is easy to understand',
+    'engaging': 'Create fun, engaging content that captures attention',
+    'professional': 'Maintain a professional, authoritative tone'
+  };
+  
+  basePrompt += `${styleGuide[writingStyle] || styleGuide.educational}. `;
+  
+  // Content tone
+  const toneGuide: Record<string, string> = {
+    'neutral': 'Maintain a balanced, objective tone',
+    'friendly': 'Use a warm, welcoming approach',
+    'formal': 'Keep a respectful, formal tone',
+    'enthusiastic': 'Show excitement and passion for the subject',
+    'encouraging': 'Be supportive and motivating'
+  };
+  
+  basePrompt += `${toneGuide[contentTone] || toneGuide.neutral}. `;
+  
+  // Adjust creativity level
   if (creativity > 80) {
     basePrompt += `Use a highly creative, engaging, and innovative approach. `;
   } else if (creativity > 50) {
@@ -140,17 +193,40 @@ function buildSystemPrompt(request: AdvancedAIRequest, contentType: string, para
     basePrompt += `Focus on clear, structured, and straightforward content. `;
   }
 
-  // Adjust technical depth
-  basePrompt += `Target ${technicalDepth} level learners. `;
+  // Technical depth and difficulty
+  const difficultyMap: Record<string, string> = {
+    'beginner': 'beginner-friendly with basic concepts',
+    'intermediate': 'intermediate level with moderate complexity',
+    'advanced': 'advanced level with sophisticated concepts',
+    'mixed': 'varied difficulty levels progressing from basic to advanced'
+  };
+  
+  basePrompt += `Target ${technicalDepth} level learners with ${difficultyMap[difficultyLevel] || 'appropriate'} content. `;
   
   // Content length guidance
-  const lengthGuide = {
-    short: 'Keep content concise and focused.',
-    medium: 'Provide moderate detail with clear explanations.',
-    long: 'Include comprehensive explanations with examples.',
-    comprehensive: 'Create detailed, thorough content with multiple examples and perspectives.'
+  const lengthGuide: Record<string, string> = {
+    'sentence': 'Keep each explanation to 1-2 sentences',
+    'paragraph': 'Provide moderate detail in paragraph form',
+    'section': 'Create full sections with comprehensive explanations',
+    'comprehensive': 'Include detailed, thorough content with multiple examples'
   };
-  basePrompt += lengthGuide[outputLength as keyof typeof lengthGuide] || lengthGuide.medium;
+  
+  if (contentType === 'text') {
+    basePrompt += `${lengthGuide[textBlockLength] || lengthGuide.paragraph}. `;
+  } else {
+    const outputLengthGuide = {
+      short: 'Keep content concise and focused.',
+      medium: 'Provide moderate detail with clear explanations.',
+      long: 'Include comprehensive explanations with examples.',
+      comprehensive: 'Create detailed, thorough content with multiple examples and perspectives.'
+    };
+    basePrompt += outputLengthGuide[outputLength as keyof typeof outputLengthGuide] || outputLengthGuide.medium;
+  }
+
+  // Examples inclusion
+  if (includeExamples) {
+    basePrompt += ` Include relevant examples and practical applications to illustrate concepts. `;
+  }
 
   // Visual elements
   if (addEmojiVisuals) {
