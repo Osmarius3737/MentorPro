@@ -1,0 +1,96 @@
+Sure! Here's a description of an **Ultra-Advanced but Very Simple-to-Use Lesson Editor** for *Mentor*:
+
+---
+
+### 🌟 **Mentor Ultra Lesson Editor** — *Powerful. Intuitive. Seamless.*
+
+#### 🎯 **Overview**
+
+The Mentor Ultra Lesson Editor combines the **power of professional course authoring tools** with the **simplicity of a drag-and-drop interface**, allowing *anyone* — from teachers to learners — to design stunning, interactive lessons in minutes.
+
+---
+
+### 🧠 **Smart Content Blocks**
+
+* **Auto-Detect Format**: Paste text, and the editor auto-suggests flashcards, quiz questions, summaries, or diagrams.
+* **AI Assist**: Highlight any content and click *“Generate with AI”* to get:
+
+  * Flashcards
+  * Multiple-choice or open-ended questions
+  * Simplified explanations
+  * Images, examples, or analogies
+
+---
+
+### 🧩 **Drag-and-Drop Magic**
+
+* **Blocks include**: Text, image, audio, video, quiz, flashcards, interactive simulations, code snippets.
+* **Snap-to-Grid Interface**: Easily arrange and reorder lesson components with visual clarity.
+
+---
+
+### 🎨 **Live Previews + Themes**
+
+* **Preview** lessons exactly how they will look on mobile, tablet, or desktop.
+* Choose from modern, responsive **themes** (e.g. clean, playful, dark mode) — or create your own.
+
+---
+
+### 🛠️ **Advanced Features (Made Simple)**
+
+* **Version History**: Undo any mistake. Restore earlier versions.
+* **Reusable Templates**: Save lesson layouts or entire blocks to reuse.
+* **Content Tree View**: Quickly navigate large lessons using an outline panel.
+* **Inline Comments**: Collaborate with others via sticky notes or inline suggestions.
+
+---
+
+### 🎙️ **Multimedia First**
+
+* **Voice-to-Text**: Dictate content directly into blocks.
+* **Video & Audio Recorder**: Record and embed without leaving the editor.
+* **Image Generator**: Use AI to create diagrams, charts, or educational illustrations.
+
+---
+
+### 📚 **Lesson Modes**
+
+Switch between modes to generate different learning experiences:
+
+* 📄 **Summary Mode**
+* ❓ **Quiz Mode**
+* 💡 **Practice Mode**
+* 🔁 **Revision Mode**
+
+One click transforms your lesson!
+
+---
+
+### 🔐 **Accessibility + Internationalization**
+
+* WCAG 2.1 compatible: alt text, keyboard navigation, color contrast.
+* Translate content to any language instantly with AI assist.
+
+---
+
+### ⚙️ **Developer & Power User Tools**
+
+* **Markdown, LaTeX & Code Blocks**
+* **Custom Scripts or Widgets** (optional for advanced users)
+* **APIs for lesson import/export**
+
+---
+
+### 🧩 Perfect for:
+
+* Teachers
+* Students creating notes
+* Professional educators designing full courses
+* Creators building micro-lessons, flashcard decks, or interactive explainers
+
+---
+
+**In short:**
+💡 *Mentor’s Ultra Lesson Editor is as easy as Google Docs but as powerful as Notion + Duolingo Studio + AI — all in one.*
+
+Want a mockup or prototype idea next?

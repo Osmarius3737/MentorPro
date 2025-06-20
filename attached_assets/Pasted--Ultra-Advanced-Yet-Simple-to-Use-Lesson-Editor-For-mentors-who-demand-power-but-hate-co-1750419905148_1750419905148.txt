@@ -1,0 +1,85 @@
+### **Ultra-Advanced, Yet Simple-to-Use Lesson Editor**  
+**For mentors who demand power but hate complexity.**  
+
+#### **1. Core Philosophy**  
+- **"Type or Talk, AI Handles the Rest"** – No menus. Just write/speak naturally, and the editor auto-formats.  
+- **Zero-Click Publishing** – Edits save in real-time; no "Save" button needed.  
+
+---
+
+### **2. Key Features**  
+
+#### **A. Effortless Content Creation**  
+- **AI-Powered "Fill-in-the-Blank" Templates**  
+  - Example: Type `"Create a 5-minute intro to Python with 3 bullet points"` → AI generates a draft.  
+- **Voice-to-Lesson**  
+  - Speak naturally → AI transcribes, structures, and adds visuals (e.g., "Explain loops" → adds a flowchart).  
+- **One-Click Media Magic**  
+  - Paste a YouTube link → Auto-embeds video + extracts key timestamps.  
+  - Drag an image → AI suggests annotations/captions.  
+
+#### **B. Smart Structure Tools**  
+- **Auto-Outline Generator**  
+  - Type a topic (e.g., "Blockchain") → AI suggests sections (e.g., "History," "Use Cases," "Coding Demo").  
+- **Dynamic Lesson Chunks**  
+  - Content breaks into reusable "blocks" (text/video/quiz) for easy rearranging (drag or voice: "Move this after Example 2").  
+
+#### **C. Real-Time Student Simulation**  
+- **"Preview as Student" Toggle**  
+  - Instantly see how lessons render on mobile/desktop.  
+- **AI "Confusion Check"**  
+  - Scans lessons for jargon → suggests simplifications (e.g., "Replace 'polymorphism' with 'shape-shifting code'?").  
+
+#### **D. Advanced but Invisible Customization**  
+- **Adaptive Difficulty**  
+  - Tag sections as "Beginner/Advanced" → AI auto-adjusts content for each student.  
+- **Secret Power User Shortcuts**  
+  - Example: Type `"!!quiz"` → inserts a preformatted quiz template.  
+
+---
+
+### **3. Minimalist UI Design**  
+- **Distraction-Free Zen Mode**  
+  - Only shows the lesson; all tools fade until hovered.  
+- **Command Bar (Like Notion)**  
+  - Press `/` to insert anything (video, quiz, code block) without menus.  
+- **Contextual Sidebar**  
+  - Right-click any element for advanced options (e.g., "Convert text to video script").  
+
+---
+
+### **4. Tech Stack for Maximum Simplicity**  
+- **Frontend:** Tiptap (ProseMirror) + AI APIs (GPT-4 Vision, Whisper).  
+- **Collaboration:** Liveblocks for real-time co-editing.  
+- **Storage:** Edge-friendly (e.g., Vercel KV) for instant saves.  
+
+---
+
+### **5. Example Workflow**  
+1. **Mentor types:**  
+   `"Teach recursion with a pizza analogy, add a Python demo, and end with a quiz."`  
+2. **AI responds:**  
+   - Generates a lesson with:  
+     - Text: "Recursion is like slicing a pizza..."  
+     - Embedded IDE for live coding.  
+     - 3-question quiz (auto-graded).  
+3. **Mentor refines:**  
+   - Drags the quiz above the demo.  
+   - Says: "Make the pizza example shorter." → AI trims text.  
+4. **Publish:** Hits `Ctrl+Enter` → lesson goes live.  
+
+---
+
+### **6. Hidden Complexity, Visible Simplicity**  
+- **Behind the Scenes:**  
+  - AI handles SEO, accessibility (alt-text for images), and multi-language support.  
+- **For the Mentor:**  
+  - Feels like writing a doc, but outputs a polished, interactive lesson.  
+
+---
+
+**Why It Works:**  
+- **Gen Z Approved:** Feels like TikTok + Notion had a baby.  
+- **Mentor-Proof:** No training needed. Just type/talk.  
+
+Need a feature prioritized or a mockup? 🚀
