@@ -47,6 +47,10 @@ app.use((req, res, next) => {
     const { createSampleLessons } = await import('./create-sample-lessons');
     await createSampleLessons();
 
+    // Fix course ownership for demo user
+    const { fixCourseOwnership } = await import('./fix-course-ownership');
+    await fixCourseOwnership();
+
     // Set up authentication
     await setupAuth(app);
 
