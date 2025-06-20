@@ -288,6 +288,10 @@ const CourseManagement = () => {
     }
   };
 
+  // Debug: Log the authored courses to see what's being fetched
+  console.log('Authored courses in CourseManagement:', authoredCourses);
+  console.log('Authored courses length:', authoredCourses.length);
+
   const filteredCourses = authoredCourses.filter(course => {
     const matchesSearch = course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          course.description.toLowerCase().includes(searchQuery.toLowerCase());
