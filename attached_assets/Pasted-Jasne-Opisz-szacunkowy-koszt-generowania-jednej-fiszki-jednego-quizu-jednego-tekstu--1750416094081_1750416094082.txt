@@ -1,0 +1,105 @@
+Jasne! Opiszę szacunkowy koszt generowania **jednej fiszki**, **jednego quizu**, **jednego tekstu** oraz **całej lekcji** w zależności od modelu (jakości), czyli:
+
+* Niska jakość → GPT-3.5 Turbo
+* Średnia jakość → GPT-4 Turbo
+* Wysoka jakość → GPT-4 pełny
+
+Przyjmę:
+
+* 100% marżę na tokenie (czyli koszt \*2)
+* przykładową liczbę tokenów dla każdego typu contentu
+* kursy: $r_{AI} = 1000$ AI Coins/USD, $r_{Mentor} = 5$ Mentor Coins/AI Coin
+
+---
+
+## Założenia dotyczące długości contentu:
+
+| Typ contentu | Liczba tokenów $T$ (przykładowa)                                                 |
+| ------------ | -------------------------------------------------------------------------------- |
+| 1 fiszka     | 50 tokenów                                                                       |
+| 1 quiz       | 200 tokenów (pytania + odpowiedzi)                                               |
+| 1 tekst      | 500 tokenów                                                                      |
+| 1 lekcja     | 5 fiszek + 2 quizy + 1 tekst → $5 \times 50 + 2 \times 200 + 500 = 1250$ tokenów |
+
+---
+
+## Koszty bazowe modeli za 1000 tokenów (bez marży):
+
+| Model         | Koszt $C_{model}$ USD/1000 tokenów |
+| ------------- | ---------------------------------- |
+| GPT-3.5 Turbo | 0.0035                             |
+| GPT-4 Turbo   | 0.04                               |
+| GPT-4 pełny   | 0.09                               |
+
+---
+
+## Wzór na koszt w USD z marżą 100%:
+
+$$
+Cost_{USD} = \frac{T}{1000} \times 2 \times C_{model}
+$$
+
+---
+
+## Obliczenia:
+
+### 1. Fiszka (50 tokenów):
+
+| Model         | Koszt USD                                      | AI Coins (x1000) | Mentor Coins (x5) |
+| ------------- | ---------------------------------------------- | ---------------- | ----------------- |
+| GPT-3.5 Turbo | $50/1000 \times 2 \times 0.0035 = 0.00035$ USD | 0.35             | 1.75              |
+| GPT-4 Turbo   | $50/1000 \times 2 \times 0.04 = 0.004$ USD     | 4                | 20                |
+| GPT-4 pełny   | $50/1000 \times 2 \times 0.09 = 0.009$ USD     | 9                | 45                |
+
+---
+
+### 2. Quiz (200 tokenów):
+
+| Model         | Koszt USD                                      | AI Coins | Mentor Coins |
+| ------------- | ---------------------------------------------- | -------- | ------------ |
+| GPT-3.5 Turbo | $200/1000 \times 2 \times 0.0035 = 0.0014$ USD | 1.4      | 7            |
+| GPT-4 Turbo   | $200/1000 \times 2 \times 0.04 = 0.016$ USD    | 16       | 80           |
+| GPT-4 pełny   | $200/1000 \times 2 \times 0.09 = 0.036$ USD    | 36       | 180          |
+
+---
+
+### 3. Tekst (500 tokenów):
+
+| Model         | Koszt USD                                      | AI Coins | Mentor Coins |
+| ------------- | ---------------------------------------------- | -------- | ------------ |
+| GPT-3.5 Turbo | $500/1000 \times 2 \times 0.0035 = 0.0035$ USD | 3.5      | 17.5         |
+| GPT-4 Turbo   | $500/1000 \times 2 \times 0.04 = 0.04$ USD     | 40       | 200          |
+| GPT-4 pełny   | $500/1000 \times 2 \times 0.09 = 0.09$ USD     | 90       | 450          |
+
+---
+
+### 4. Cała lekcja (1250 tokenów):
+
+| Model         | Koszt USD                                        | AI Coins | Mentor Coins |
+| ------------- | ------------------------------------------------ | -------- | ------------ |
+| GPT-3.5 Turbo | $1250/1000 \times 2 \times 0.0035 = 0.00875$ USD | 8.75     | 43.75        |
+| GPT-4 Turbo   | $1250/1000 \times 2 \times 0.04 = 0.1$ USD       | 100      | 500          |
+| GPT-4 pełny   | $1250/1000 \times 2 \times 0.09 = 0.225$ USD     | 225      | 1125         |
+
+---
+
+## Podsumowanie
+
+| Content | Model         | USD     | AI Coins | Mentor Coins |
+| ------- | ------------- | ------- | -------- | ------------ |
+| Fiszka  | GPT-3.5 Turbo | 0.00035 | 0.35     | 1.75         |
+| Fiszka  | GPT-4 Turbo   | 0.004   | 4        | 20           |
+| Fiszka  | GPT-4 pełny   | 0.009   | 9        | 45           |
+| Quiz    | GPT-3.5 Turbo | 0.0014  | 1.4      | 7            |
+| Quiz    | GPT-4 Turbo   | 0.016   | 16       | 80           |
+| Quiz    | GPT-4 pełny   | 0.036   | 36       | 180          |
+| Tekst   | GPT-3.5 Turbo | 0.0035  | 3.5      | 17.5         |
+| Tekst   | GPT-4 Turbo   | 0.04    | 40       | 200          |
+| Tekst   | GPT-4 pełny   | 0.09    | 90       | 450          |
+| Lekcja  | GPT-3.5 Turbo | 0.00875 | 8.75     | 43.75        |
+| Lekcja  | GPT-4 Turbo   | 0.1     | 100      | 500          |
+| Lekcja  | GPT-4 pełny   | 0.225   | 225      | 1125         |
+
+---
+
+Chcesz, mogę zrobić prostą funkcję w Pythonie, która przyjmie liczbę tokenów i model, i zwróci te koszty?

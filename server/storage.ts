@@ -2,6 +2,7 @@ import {
   users, categories, courses, lessons, enrollments, lessonProgress,
   communityPosts, communityComments, communityTags, communityPostTags,
   communityPostInteractions, communityCommentInteractions, purchases,
+  creditTransactions, creditPurchases,
   type User, type InsertUser, type UpsertUser,
   type Category, type InsertCategory,
   type Course, type InsertCourse,
@@ -25,6 +26,27 @@ export interface IStorage {
   upsertUser(user: UpsertUser): Promise<User>;
   updateUser(id: string, user: Partial<User>): Promise<User | undefined>;
   updateUserCurrency(id: string, amount: number): Promise<User | undefined>;
+  updateUserCredits(id: string, credits: number): Promise<User | undefined>;
+  
+  // Credit system operations
+  logCreditTransaction(transaction: {
+    userId: string;
+    operationType: string;
+    aiModel: string;
+    tokensUsed: number;
+    creditsCost: number;
+    contentGenerated: any;
+    description?: string;
+  }): Promise<void>;
+  getUserCreditTransactions(userId: string, limit?: number): Promise<any[]>;
+  logCreditPurchase(purchase: {
+    userId: string;
+    packageId: string;
+    creditsAmount: number;
+    priceUsd: number;
+    stripePaymentIntentId: string;
+    status: string;
+  }): Promise<void>;
   
   // Category operations
   getAllCategories(): Promise<Category[]>;
@@ -248,7 +270,10 @@ export class MemStorage implements IStorage {
         bio: userData.bio || null,
         avatar: userData.avatar || userData.profileImageUrl,
         currency: userData.currency || 0,
+        credits: 0,
         isPublic: userData.isPublic !== undefined ? userData.isPublic : true,
+        stripeCustomerId: null,
+        stripeSubscriptionId: null,
         createdAt: new Date(),
         updatedAt: new Date(),
       };
