@@ -37,6 +37,7 @@ export const users = pgTable("users", {
   bio: text("bio"),
   avatar: text("avatar"),
   currency: integer("currency").notNull().default(0),
+  credits: integer("credits").notNull().default(0),
   isPublic: boolean("is_public").notNull().default(true),
   stripeCustomerId: text("stripe_customer_id"),
   stripeSubscriptionId: text("stripe_subscription_id"),
@@ -257,6 +258,32 @@ export const purchases = pgTable("purchases", {
   stripePaymentIntentId: text("stripe_payment_intent_id").notNull(),
   amount: integer("amount").notNull(), // Amount in cents
   currency: text("currency").notNull().default("usd"),
+  status: text("status").notNull(), // succeeded, pending, failed
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Credit transactions table for tracking AI operations
+export const creditTransactions = pgTable("credit_transactions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  operationType: text("operation_type").notNull(), // flashcard, quiz, text, lesson
+  aiModel: text("ai_model").notNull(), // gpt-3.5-turbo, gpt-4-turbo, gpt-4
+  tokensUsed: integer("tokens_used").notNull(),
+  creditsCost: integer("credits_cost").notNull(),
+  contentGenerated: json("content_generated"), // Store the generated content
+  description: text("description"), // Human readable description
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Credit purchases table for tracking credit package purchases
+export const creditPurchases = pgTable("credit_purchases", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  packageId: text("package_id").notNull(), // 500-credits, 1200-credits, etc.
+  creditsAmount: integer("credits_amount").notNull(),
+  priceUsd: integer("price_usd").notNull(), // Price in cents
+  stripePaymentIntentId: text("stripe_payment_intent_id").notNull(),
   status: text("status").notNull(), // succeeded, pending, failed
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
