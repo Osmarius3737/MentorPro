@@ -642,5 +642,10 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
 
+  // Advanced AI routes
+  apiRouter.post("/ai/suggestions", generateAISuggestions);
+  apiRouter.post("/ai/advanced-generate", handleAdvancedAI);
+  apiRouter.post("/ai/analyze-content", analyzeContentQuality);
+
   app.use("/api", apiRouter);
 }
