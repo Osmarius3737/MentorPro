@@ -1,0 +1,121 @@
+[Info] Successfully preconnected to https://fonts.gstatic.com/
+[Info] Successfully preconnected to https://fonts.googleapis.com/
+[Debug] [vite] connecting... (client, line 495)
+[Debug] [vite] connected. (client, line 618)
+[Warning] Failed to fetch popular hashtags (useGlobalSearch.ts, line 30)
+[Error] Error parsing JSON in query function: – SyntaxError: The string did not match the expected pattern.
+SyntaxError: The string did not match the expected pattern.
+	(anonimowa funkcja) (queryClient.ts:41)
+	asyncFunctionResume
+	(anonimowa funkcja)
+	promiseReactionJobWithoutPromise
+	promiseReactionJob
+[Info] Successfully preconnected to https://api.stripe.com/
+[Log] Authored courses in CourseManagement: – Array (0) (CourseManagement.tsx, line 249)
+Array (0)
+[Log] Authored courses length: – 0 (CourseManagement.tsx, line 250)
+[Log] Authored courses in CourseManagement: – Array (0) (CourseManagement.tsx, line 249)
+Array (0)
+[Log] Authored courses length: – 0 (CourseManagement.tsx, line 250)
+[Log] Authored courses in CourseManagement: – Array (0) (CourseManagement.tsx, line 249)
+Array (0)
+[Log] Authored courses length: – 0 (CourseManagement.tsx, line 250)
+[Error] Failed to load resource: the server responded with a status of 400 (Bad Request) (statistics, line 0)
+[Log] Authored courses in CourseManagement: – Array (0) (CourseManagement.tsx, line 249)
+Array (0)
+[Log] Authored courses length: – 0 (CourseManagement.tsx, line 250)
+[Log] Authored courses in CourseManagement: – Array (0) (CourseManagement.tsx, line 249)
+Array (0)
+[Log] Authored courses length: – 0 (CourseManagement.tsx, line 250)
+[Log] Fetched 14 authored courses for user 123456 (useCourseStore.ts, line 46)
+[Log] Authored courses in CourseManagement: – Array (14) (CourseManagement.tsx, line 249)
+Array (14)
+[Log] Authored courses length: – 14 (CourseManagement.tsx, line 250)
+[Error] Error parsing JSON in query function: – SyntaxError: The string did not match the expected pattern.
+SyntaxError: The string did not match the expected pattern.
+	(anonimowa funkcja) (queryClient.ts:41)
+	asyncFunctionResume
+	(anonimowa funkcja)
+	promiseReactionJobWithoutPromise
+	promiseReactionJob
+[Error] Warning: Connect(Droppable): Support for defaultProps will be removed from memo components in a future major release. Use JavaScript default parameters instead.
+Provider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-beautiful-dnd.js?v=2a5a6a86:947:19
+App@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-beautiful-dnd.js?v=2a5a6a86:7464:24
+ErrorBoundary2@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-beautiful-dnd.js?v=2a5a6a86:1961:40
+DragDropContext@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/react-beautiful-dnd.js?v=2a5a6a86:7584:35
+div
+_c9@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/ui/card.tsx:114:65
+div
+_c@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/ui/card.tsx:20:64
+div
+Primitive.div@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PALV7G7K.js?v=2a5a6a86:43:32
+Presence@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-HWKDBQ7L.js?v=2a5a6a86:25:31
+TabsContent@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tabs.js?v=2a5a6a86:176:80
+_c5@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/ui/tabs.tsx:72:65
+div
+Primitive.div@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PALV7G7K.js?v=2a5a6a86:43:32
+TabsProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=2a5a6a86:38:42
+Tabs@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tabs.js?v=2a5a6a86:63:35
+div
+SimplifiedCourseEditor@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/pages/SimplifiedCourseEditor.tsx:238:35
+ProtectedRoute@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/ProtectedRoute.tsx:24:5
+Route@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=2a5a6a86:324:27
+Switch@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=2a5a6a86:380:27
+main
+div
+Layout@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/Layout.tsx:20:32
+TooltipProviderProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=2a5a6a86:38:42
+TooltipProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=2a5a6a86:65:43
+ThemeProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/themes/ThemeContext.tsx:40:6
+AuthProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/AuthProvider.tsx:142:6
+QueryClientProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=2a5a6a86:2805:9
+ErrorBoundary@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/ErrorBoundary.tsx:10:10
+App
+	printWarning (chunk-WERSD76P.js:521)
+	error (chunk-WERSD76P.js:505)
+	updateMemoComponent (chunk-WERSD76P.js:14382)
+	beginWork$1 (chunk-WERSD76P.js:19753)
+	performUnitOfWork (chunk-WERSD76P.js:19198)
+	workLoopSync (chunk-WERSD76P.js:19137)
+	renderRootSync (chunk-WERSD76P.js:19116)
+	performSyncWorkOnRoot (chunk-WERSD76P.js:18874)
+	performSyncWorkOnRoot
+	flushSyncCallbacks (chunk-WERSD76P.js:9119)
+	(anonimowa funkcja) (chunk-WERSD76P.js:18627)
+[Error] API Request failed: – TypeError: Method is not a valid HTTP token. — useAuth.ts:40
+TypeError: Method is not a valid HTTP token. — useAuth.ts:40
+	(anonimowa funkcja) (queryClient.ts:26)
+	asyncFunctionResume
+	(anonimowa funkcja)
+	promiseReactionJobWithoutPromise
+	promiseReactionJob
+[Error] AI generation failed:
+TypeError: Method is not a valid HTTP token.
+fetch
+(anonimowa funkcja) — useAuth.ts:40
+asyncFunctionResume
+(anonimowa funkcja) — queryClient.ts:24
+asyncFunctionResume
+(anonimowa funkcja) — AdvancedAILessonEditor.tsx:158
+asyncFunctionResume
+callCallback2 — react-dom.development.js:4164
+dispatchEvent
+invokeGuardedCallbackDev — react-dom.development.js:4213
+invokeGuardedCallback — react-dom.development.js:4277
+invokeGuardedCallbackAndCatchFirstError — react-dom.development.js:4291
+executeDispatch — react-dom.development.js:9041
+processDispatchQueueItemsInOrder — react-dom.development.js:9073
+processDispatchQueue — react-dom.development.js:9086
+dispatchEventsForPlugins — react-dom.development.js:9097
+batchedUpdates$1 — react-dom.development.js:26179
+batchedUpdates — react-dom.development.js:3991
+dispatchEventForPluginEventSystem — react-dom.development.js:9287
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay — react-dom.development.js:6465
+dispatchEvent — react-dom.development.js:6457:85
+dispatchDiscreteEvent — react-dom.development.js:6430
+dispatchDiscreteEvent
+	(anonimowa funkcja) (AdvancedAILessonEditor.tsx:185)
+	asyncFunctionResume
+	(anonimowa funkcja)
+	promiseReactionJobWithoutPromise
+	promiseReactionJob

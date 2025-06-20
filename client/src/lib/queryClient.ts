@@ -7,28 +7,25 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
-export const apiRequest = async (method: string, url: string, data?: any): Promise<Response> => {
+export const apiRequest = async (url: string, options?: RequestInit): Promise<any> => {
   try {
-    const options: RequestInit = {
-      method,
+    const defaultOptions: RequestInit = {
+      method: 'GET',
       headers: {
         'Content-Type': 'application/json',
       },
       credentials: 'include',
+      ...options,
     };
 
-    if (data && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
-      options.body = JSON.stringify(data);
+    const response = await fetch(url, defaultOptions);
+
+    if (!response.ok) {
+      const text = await response.text();
+      throw new Error(`${response.status}: ${text}`);
     }
 
-    const response = await fetch(url, options);
-
-    // Ensure we return a proper Response object
-    if (!response || typeof response.json !== 'function') {
-      throw new Error('Invalid response from server');
-    }
-
-    return response;
+    return await response.json();
   } catch (error) {
     console.error('API Request failed:', error);
     throw error;
