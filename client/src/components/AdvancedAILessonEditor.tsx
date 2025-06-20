@@ -23,12 +23,35 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import RichTextEditor from '@/components/RichTextEditor';
 
-// AI Models Configuration
+// AI Models Configuration with Pricing
 const AI_MODELS = [
-  { id: 'gpt-4o', name: 'GPT-4o', description: 'Best for creative explanations', icon: '🧠' },
-  { id: 'claude-3', name: 'Claude 3', description: 'Ideal for structured technical content', icon: '🤖' },
-  { id: 'gemini-1.5', name: 'Gemini 1.5', description: 'For research-heavy topics', icon: '💎' },
-  { id: 'custom', name: 'Custom Fine-Tuned', description: 'Your own trained AI', icon: '⚡' }
+  { 
+    id: 'gpt-3.5-turbo', 
+    name: 'GPT-3.5 Turbo', 
+    description: 'Low cost, fast generation', 
+    icon: '💡',
+    quality: 'basic',
+    costPerToken: 0.0035,
+    mentorCoins: { flashcard: 2, quiz: 7, text: 18, lesson: 44 }
+  },
+  { 
+    id: 'gpt-4-turbo', 
+    name: 'GPT-4 Turbo', 
+    description: 'Balanced quality and speed', 
+    icon: '🚀',
+    quality: 'premium',
+    costPerToken: 0.04,
+    mentorCoins: { flashcard: 20, quiz: 80, text: 200, lesson: 500 }
+  },
+  { 
+    id: 'gpt-4', 
+    name: 'GPT-4', 
+    description: 'Highest quality content', 
+    icon: '🧠',
+    quality: 'ultra',
+    costPerToken: 0.09,
+    mentorCoins: { flashcard: 45, quiz: 180, text: 450, lesson: 1125 }
+  }
 ];
 
 // Content Block Types
@@ -105,7 +128,7 @@ const AdvancedAILessonEditor: React.FC<AdvancedAILessonEditorProps> = ({
   // AI Generation state
   const [aiState, setAiState] = useState<AIGenerationState>({
     isGenerating: false,
-    selectedModel: 'gpt-4o',
+    selectedModel: 'gpt-3.5-turbo',
     creativity: 70,
     technicalDepth: 'intermediate',
     outputLength: 'medium',
@@ -179,6 +202,29 @@ const AdvancedAILessonEditor: React.FC<AdvancedAILessonEditorProps> = ({
     } catch (error) {
       console.error('Failed to generate AI suggestions:', error);
     }
+  };
+
+  // Cost estimation function
+  const estimateContentCost = (contentType: string, model: string) => {
+    const modelConfig = AI_MODELS.find(m => m.id === model);
+    if (!modelConfig) return { mentorCoins: 0, contentType: 'unknown' };
+
+    const costs = modelConfig.mentorCoins;
+    
+    // Determine content type from command
+    if (contentType.includes('flashcard') || contentType.includes('fiszka')) {
+      return { mentorCoins: costs.flashcard, contentType: 'flashcard' };
+    } else if (contentType.includes('quiz') || contentType.includes('test')) {
+      return { mentorCoins: costs.quiz, contentType: 'quiz' };
+    } else if (contentType.includes('lesson') || contentType.includes('lekcja')) {
+      return { mentorCoins: costs.lesson, contentType: 'lesson' };
+    } else {
+      return { mentorCoins: costs.text, contentType: 'text' };
+    }
+  };
+
+  const getCurrentModelConfig = () => {
+    return AI_MODELS.find(m => m.id === aiState.selectedModel) || AI_MODELS[0];
   };
 
   const handleAICommand = async () => {
@@ -606,23 +652,45 @@ const AdvancedAILessonEditor: React.FC<AdvancedAILessonEditorProps> = ({
                       ))}
                     </SelectContent>
                   </Select>
-                  <Button 
-                    onClick={handleAICommand}
-                    disabled={aiState.isGenerating}
-                    className="bg-white text-purple-600 hover:bg-white/90"
-                  >
-                    {aiState.isGenerating ? (
-                      <>
-                        <div className="animate-spin h-4 w-4 mr-2 border-2 border-purple-600 border-t-transparent rounded-full" />
-                        Generating...
-                      </>
-                    ) : (
-                      <>
-                        <Zap className="h-4 w-4 mr-2" />
-                        Generate
-                      </>
+                  <div className="flex flex-col gap-2">
+                    {/* Cost Display */}
+                    {aiState.command && (
+                      <div className="bg-white/10 rounded-lg p-3 backdrop-blur-sm">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                            <span className="text-white/90 text-sm">
+                              Estimated Cost: {estimateContentCost(aiState.command.toLowerCase(), aiState.selectedModel).mentorCoins} Mentor Coins
+                            </span>
+                          </div>
+                          <Badge variant="secondary" className="bg-white/20 text-white">
+                            {getCurrentModelConfig().quality}
+                          </Badge>
+                        </div>
+                        <div className="text-white/70 text-xs mt-1">
+                          {getCurrentModelConfig().name} • {estimateContentCost(aiState.command.toLowerCase(), aiState.selectedModel).contentType}
+                        </div>
+                      </div>
                     )}
-                  </Button>
+                    
+                    <Button 
+                      onClick={handleAICommand}
+                      disabled={aiState.isGenerating}
+                      className="bg-white text-purple-600 hover:bg-white/90"
+                    >
+                      {aiState.isGenerating ? (
+                        <>
+                          <div className="animate-spin h-4 w-4 mr-2 border-2 border-purple-600 border-t-transparent rounded-full" />
+                          Generating...
+                        </>
+                      ) : (
+                        <>
+                          <Zap className="h-4 w-4 mr-2" />
+                          Generate
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </div>
                 
                 {/* Advanced Options Toggle */}

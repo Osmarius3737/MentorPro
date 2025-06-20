@@ -6,14 +6,29 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
-// AI Model configurations
+// AI Model configurations with pricing
 const AI_MODELS = {
-  'gpt-4o': { name: 'gpt-4o', provider: 'openai', capabilities: ['text', 'code', 'analysis'] },
-  'gpt-4-turbo': { name: 'gpt-4-turbo', provider: 'openai', capabilities: ['text', 'code', 'analysis'] },
-  'gpt-3.5-turbo': { name: 'gpt-3.5-turbo', provider: 'openai', capabilities: ['text', 'code'] },
-  'claude-3': { name: 'claude-3-sonnet-20240229', provider: 'anthropic', capabilities: ['text', 'analysis'] },
-  'gemini-1.5': { name: 'gemini-1.5-pro', provider: 'google', capabilities: ['text', 'multimodal'] },
-  'custom': { name: 'custom-model', provider: 'custom', capabilities: ['text'] }
+  'gpt-3.5-turbo': { 
+    name: 'gpt-3.5-turbo', 
+    provider: 'openai', 
+    capabilities: ['text', 'code'],
+    costPerToken: 0.0035,
+    mentorCoins: { flashcard: 2, quiz: 7, text: 18, lesson: 44 }
+  },
+  'gpt-4-turbo': { 
+    name: 'gpt-4-turbo', 
+    provider: 'openai', 
+    capabilities: ['text', 'code', 'analysis'],
+    costPerToken: 0.04,
+    mentorCoins: { flashcard: 20, quiz: 80, text: 200, lesson: 500 }
+  },
+  'gpt-4': { 
+    name: 'gpt-4', 
+    provider: 'openai', 
+    capabilities: ['text', 'code', 'analysis'],
+    costPerToken: 0.09,
+    mentorCoins: { flashcard: 45, quiz: 180, text: 450, lesson: 1125 }
+  }
 };
 
 interface AdvancedAIRequest {
@@ -282,19 +297,49 @@ export async function handleAdvancedGeneration(req: Request, res: Response) {
       });
     }
 
+    // Check user authentication
+    if (!req.user?.id) {
+      return res.status(401).json({ error: 'Authentication required' });
+    }
+
     // Parse the AI command
     const { contentType, parameters, subject } = parseAICommand(request.command);
+    
+    // Calculate credit cost
+    const modelConfig = AI_MODELS[request.model as keyof typeof AI_MODELS];
+    if (!modelConfig) {
+      return res.status(400).json({ error: 'Unsupported AI model' });
+    }
+
+    let creditCost = 0;
+    if (contentType.includes('flashcard') || contentType.includes('fiszka')) {
+      creditCost = modelConfig.mentorCoins.flashcard;
+    } else if (contentType.includes('quiz') || contentType.includes('test')) {
+      creditCost = modelConfig.mentorCoins.quiz;
+    } else if (contentType.includes('lesson') || contentType.includes('lekcja')) {
+      creditCost = modelConfig.mentorCoins.lesson;
+    } else {
+      creditCost = modelConfig.mentorCoins.text;
+    }
+
+    // Check if user has sufficient credits
+    const userCredits = await getUserCredits(req.user.id);
+    if (userCredits < creditCost) {
+      return res.status(402).json({ 
+        error: 'Insufficient credits',
+        required: creditCost,
+        available: userCredits
+      });
+    }
+
+    // Deduct credits before generation
+    await deductCredits(req.user.id, creditCost, `AI ${contentType} generation`);
     
     // Build system prompt
     const systemPrompt = buildSystemPrompt(request, contentType, parameters);
     
     // Generate content using appropriate model
     let generationResult;
-    const modelConfig = AI_MODELS[request.model as keyof typeof AI_MODELS];
-    
-    if (!modelConfig) {
-      return res.status(400).json({ error: 'Unsupported AI model' });
-    }
 
     // For now, use OpenAI as the primary provider
     // In a real implementation, you'd route to different providers
