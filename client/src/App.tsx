@@ -45,6 +45,7 @@ import GameGenerator from "@/pages/GameGenerator";
 import Checkout from "@/pages/Checkout";
 import CheckoutCredits from "@/pages/CheckoutCredits";
 import CreditCheckout from "@/pages/CreditCheckout";
+import CreditSystemDemo from "@/pages/CreditSystemDemo";
 
 import NotFound from "@/pages/not-found";
 
@@ -59,6 +60,13 @@ function App() {
               <Layout>
               <Switch>
               <Route path="/checkout/credits" component={CreditCheckout} />
+              <Route path="/credit-demo">
+                {() => (
+                  <ProtectedRoute>
+                    <CreditSystemDemo />
+                  </ProtectedRoute>
+                )}
+              </Route>
               <Route path="/" component={Home} />
               <Route path="/auth" component={AuthPage} />
               <Route path="/explore" component={HashtagExplore} />
