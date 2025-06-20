@@ -272,15 +272,7 @@ export async function registerSimpleRoutes(app: Express) {
   });
 
   // Advanced AI generator with multiple operations and settings
-  apiRouter.post("/ai/generate-advanced", async (req: Request, res: Response) => {
-    try {
-      const { handleAdvancedGeneration } = await import('./ai-advanced');
-      return handleAdvancedGeneration(req, res);
-    } catch (error) {
-      console.error('Failed to load advanced AI handler:', error);
-      res.status(500).json({ error: 'AI service unavailable' });
-    }
-  });
+  apiRouter.post("/ai/generate-advanced", handleAdvancedAI);
 
   // AI content generation for lesson editor
   apiRouter.post("/ai/generate-content", async (req: Request, res: Response) => {
