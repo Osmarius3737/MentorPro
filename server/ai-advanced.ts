@@ -236,21 +236,26 @@ function buildSystemPrompt(request: AdvancedAIRequest, contentType: string, para
   // Content-specific instructions
   switch (contentType) {
     case 'flashcards':
-      basePrompt += `\n\nCreate ${parameters.quantity} educational flashcards about "${parameters.subject}". 
+      const flashcardQuantity = flashcardCount || parameters.quantity || 5;
+      basePrompt += `\n\nCreate ${flashcardQuantity} educational flashcards about "${parameters.subject}". 
       Each flashcard should have:
       - Front: A clear, concise question or term
       - Back: A comprehensive answer or definition
-      - Difficulty: Appropriate for ${technicalDepth} level
+      - Difficulty: ${difficultyLevel} level
+      ${includeExamples ? '- Include practical examples where relevant' : ''}
       Format as JSON array with "front" and "back" properties.`;
       break;
       
     case 'quiz':
-      basePrompt += `\n\nCreate ${parameters.quantity} quiz questions about "${parameters.subject}".
+      const quizQuantity = quizQuestionCount || parameters.quantity || 3;
+      basePrompt += `\n\nCreate ${quizQuantity} quiz questions about "${parameters.subject}".
       Each question should include:
       - Question text
       - 4 multiple choice options
       - Correct answer index
       - Explanation of why the answer is correct
+      - Difficulty: ${difficultyLevel} level
+      ${includeExamples ? '- Include examples in explanations where helpful' : ''}
       Format as JSON array with question objects.`;
       break;
       
