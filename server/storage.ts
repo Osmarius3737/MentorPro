@@ -247,7 +247,7 @@ export class MemStorage implements IStorage {
         firstName: userData.firstName,
         lastName: userData.lastName,
         profileImageUrl: userData.profileImageUrl,
-        ...(userData.displayName && { displayName: userData.displayName }),
+        displayName: userData.displayName || existingUser.displayName,
         ...(userData.bio !== undefined && { bio: userData.bio }),
         ...(userData.avatar !== undefined && { avatar: userData.avatar }),
         ...(userData.currency !== undefined && { currency: userData.currency }),
@@ -308,6 +308,51 @@ export class MemStorage implements IStorage {
     
     this.users.set(id, updatedUser);
     return updatedUser;
+  }
+
+  async updateUserCredits(id: string, credits: number): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (!user) return undefined;
+    
+    const updatedUser: User = {
+      ...user,
+      credits: credits,
+      updatedAt: new Date(),
+    };
+    
+    this.users.set(id, updatedUser);
+    return updatedUser;
+  }
+
+  // Credit system operations
+  async logCreditTransaction(transaction: {
+    userId: string;
+    operationType: string;
+    aiModel: string;
+    tokensUsed: number;
+    creditsCost: number;
+    contentGenerated: any;
+    description?: string;
+  }): Promise<void> {
+    // For MemStorage, we'll just log to console - in production this would go to database
+    console.log('Credit transaction:', transaction);
+  }
+
+  async getUserCreditTransactions(userId: string, limit?: number): Promise<any[]> {
+    // For MemStorage, return empty array - in production this would query database
+    return [];
+  }
+
+  async logCreditPurchase(purchase: {
+    userId: string;
+    packageId: string;
+    creditsAmount: number;
+    priceUsd: number;
+    stripePaymentIntentId: string;
+    status: string;
+  }): Promise<void> {
+    // For MemStorage, we'll just log to console - in production this would go to database
+    console.log('Credit purchase:', purchase);
   }
 
   // Category operations
