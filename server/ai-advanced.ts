@@ -232,18 +232,62 @@ function processGeneratedContent(rawContent: string, contentType: string): any {
     const jsonContent = JSON.parse(rawContent);
     return jsonContent;
   } catch (error) {
-    // If not JSON, process as text
+    // If not JSON, process as text and convert markdown to HTML
+    const htmlContent = convertMarkdownToHTML(rawContent);
+    
     switch (contentType) {
       case 'flashcards':
-        return { cards: [{ front: 'Generated content', back: rawContent }] };
+        return { cards: [{ front: 'Generated content', back: htmlContent }] };
       case 'quiz':
-        return { questions: [{ question: rawContent, options: [], correct: 0, explanation: '' }] };
+        return { questions: [{ question: htmlContent, options: [], correct: 0, explanation: '' }] };
       case 'code':
         return { code: rawContent, language: 'javascript', explanation: 'Generated code example' };
+      case 'text':
+      case 'lesson':
       default:
-        return { text: rawContent };
+        return { html: htmlContent };
     }
   }
+}
+
+// Simple markdown to HTML converter
+function convertMarkdownToHTML(markdown: string): string {
+  let html = markdown;
+  
+  // Headers
+  html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+  html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+  html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+  
+  // Bold
+  html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  
+  // Italic
+  html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+  
+  // Code blocks
+  html = html.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+  
+  // Inline code
+  html = html.replace(/`([^`]*)`/g, '<code>$1</code>');
+  
+  // Lists
+  html = html.replace(/^\* (.*$)/gim, '<li>$1</li>');
+  html = html.replace(/(<li>.*<\/li>)/gi, '<ul>$1</ul>');
+  
+  // Line breaks and paragraphs
+  html = html.replace(/\n\n/g, '</p><p>');
+  html = html.replace(/\n/g, '<br>');
+  
+  // Wrap in paragraphs if not already wrapped
+  if (!html.startsWith('<')) {
+    html = '<p>' + html + '</p>';
+  }
+  
+  // Clean up empty paragraphs
+  html = html.replace(/<p><\/p>/g, '');
+  
+  return html;
 }
 
 // Generate AI suggestions based on content context
