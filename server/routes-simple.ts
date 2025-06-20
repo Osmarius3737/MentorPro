@@ -6,6 +6,7 @@ import { createInsertSchema } from "drizzle-zod";
 import * as schema from "../shared/schema";
 import { simpleDbStorage } from "./db-storage-simple";
 import { handleAdvancedGeneration } from "./ai-generator";
+import { generateAISuggestions, handleAdvancedGeneration as handleAdvancedAI, analyzeContentQuality } from "./ai-advanced";
 import { CreditSystem, getUserCredits, getCostEstimates } from "./credit-system-complete";
 import Stripe from "stripe";
 import { requireAuth } from "./auth";
