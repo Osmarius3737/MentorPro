@@ -297,43 +297,14 @@ export async function handleAdvancedGeneration(req: Request, res: Response) {
       });
     }
 
-    // Check user authentication
-    if (!req.user?.id) {
-      return res.status(401).json({ error: 'Authentication required' });
-    }
-
     // Parse the AI command
     const { contentType, parameters, subject } = parseAICommand(request.command);
     
-    // Calculate credit cost
+    // Get model configuration
     const modelConfig = AI_MODELS[request.model as keyof typeof AI_MODELS];
     if (!modelConfig) {
       return res.status(400).json({ error: 'Unsupported AI model' });
     }
-
-    let creditCost = 0;
-    if (contentType.includes('flashcard') || contentType.includes('fiszka')) {
-      creditCost = modelConfig.mentorCoins.flashcard;
-    } else if (contentType.includes('quiz') || contentType.includes('test')) {
-      creditCost = modelConfig.mentorCoins.quiz;
-    } else if (contentType.includes('lesson') || contentType.includes('lekcja')) {
-      creditCost = modelConfig.mentorCoins.lesson;
-    } else {
-      creditCost = modelConfig.mentorCoins.text;
-    }
-
-    // Check if user has sufficient credits
-    const userCredits = await getUserCredits(req.user.id);
-    if (userCredits < creditCost) {
-      return res.status(402).json({ 
-        error: 'Insufficient credits',
-        required: creditCost,
-        available: userCredits
-      });
-    }
-
-    // Deduct credits before generation
-    await deductCredits(req.user.id, creditCost, `AI ${contentType} generation`);
     
     // Build system prompt
     const systemPrompt = buildSystemPrompt(request, contentType, parameters);
