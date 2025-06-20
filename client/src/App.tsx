@@ -231,6 +231,8 @@ function App() {
                 )}
               </Route>
 
+              <Route path="/ai-demo" component={AdvancedAIDemo} />
+
               <Route component={NotFound} />
             </Switch>
           </Layout>
