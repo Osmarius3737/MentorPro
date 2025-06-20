@@ -5,7 +5,7 @@ import { z } from "zod";
 import { createInsertSchema } from "drizzle-zod";
 import * as schema from "../shared/schema";
 import { simpleDbStorage } from "./db-storage-simple";
-import { handleAdvancedGeneration, getUserCredits, getCostEstimates } from "./ai-generator";
+import { handleAdvancedGeneration } from "./ai-generator";
 import { CreditSystem } from "./credit-system";
 import Stripe from "stripe";
 import { requireAuth } from "./auth";
@@ -14,7 +14,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2023-10-16",
+  apiVersion: "2024-06-20",
 });
 
 const upload = multer({ dest: 'uploads/' });
@@ -528,6 +528,9 @@ export async function registerSimpleRoutes(app: Express) {
   // Credit system endpoints
   apiRouter.get("/credits/balance", requireAuth, async (req: Request, res: Response) => {
     try {
+      if (!req.user) {
+        return res.status(401).json({ error: 'User not authenticated' });
+      }
       const creditInfo = await CreditSystem.getUserCreditInfo(req.user.id);
       res.json(creditInfo);
     } catch (error: any) {
