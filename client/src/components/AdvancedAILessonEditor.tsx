@@ -23,7 +23,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import RichTextEditor from '@/components/RichTextEditor';
 
-// AI Models Configuration with Pricing
+// AI Models Configuration with Token-Based Pricing
 const AI_MODELS = [
   { 
     id: 'gpt-3.5-turbo', 
@@ -31,8 +31,8 @@ const AI_MODELS = [
     description: 'Low cost, fast generation', 
     icon: '💡',
     quality: 'basic',
-    costPerToken: 0.0035,
-    mentorCoins: { flashcard: 2, quiz: 7, text: 18, lesson: 44 }
+    costPerToken: 0.007, // 0.007 AI Coins per token
+    estimatedTokens: { flashcard: 100, quiz: 300, text: 500, lesson: 1000 }
   },
   { 
     id: 'gpt-4-turbo', 
@@ -40,8 +40,8 @@ const AI_MODELS = [
     description: 'Balanced quality and speed', 
     icon: '🚀',
     quality: 'premium',
-    costPerToken: 0.04,
-    mentorCoins: { flashcard: 20, quiz: 80, text: 200, lesson: 500 }
+    costPerToken: 0.08, // 0.08 AI Coins per token
+    estimatedTokens: { flashcard: 100, quiz: 300, text: 500, lesson: 1000 }
   },
   { 
     id: 'gpt-4', 
@@ -49,8 +49,8 @@ const AI_MODELS = [
     description: 'Highest quality content', 
     icon: '🧠',
     quality: 'ultra',
-    costPerToken: 0.09,
-    mentorCoins: { flashcard: 45, quiz: 180, text: 450, lesson: 1125 }
+    costPerToken: 0.18, // 0.18 AI Coins per token
+    estimatedTokens: { flashcard: 100, quiz: 300, text: 500, lesson: 1000 }
   }
 ];
 
@@ -143,6 +143,7 @@ const AdvancedAILessonEditor: React.FC<AdvancedAILessonEditorProps> = ({
   const [aiSuggestions, setAiSuggestions] = useState<string[]>([]);
   const [showAiDialog, setShowAiDialog] = useState(false);
   const [selectedBlockType, setSelectedBlockType] = useState<string>('text');
+  const [selectedContentType, setSelectedContentType] = useState<string>('text');
 
   // Fetch lesson data if lessonId is provided
   const { data: lessonData } = useQuery({
@@ -204,23 +205,38 @@ const AdvancedAILessonEditor: React.FC<AdvancedAILessonEditorProps> = ({
     }
   };
 
-  // Cost estimation function
+  // Token-based cost estimation function
   const estimateContentCost = (contentType: string, model: string) => {
     const modelConfig = AI_MODELS.find(m => m.id === model);
-    if (!modelConfig) return { mentorCoins: 0, contentType: 'unknown' };
+    if (!modelConfig) return { aiCoins: 0, contentType: 'unknown', estimatedTokens: 0 };
 
-    const costs = modelConfig.mentorCoins;
+    const estimatedTokens = modelConfig.estimatedTokens;
     
-    // Determine content type from command
+    // Determine content type from command and calculate cost
+    let tokenCount = 0;
+    let type = 'text';
+    
     if (contentType.includes('flashcard') || contentType.includes('fiszka')) {
-      return { mentorCoins: costs.flashcard, contentType: 'flashcard' };
+      tokenCount = estimatedTokens.flashcard;
+      type = 'flashcard';
     } else if (contentType.includes('quiz') || contentType.includes('test')) {
-      return { mentorCoins: costs.quiz, contentType: 'quiz' };
+      tokenCount = estimatedTokens.quiz;
+      type = 'quiz';
     } else if (contentType.includes('lesson') || contentType.includes('lekcja')) {
-      return { mentorCoins: costs.lesson, contentType: 'lesson' };
+      tokenCount = estimatedTokens.lesson;
+      type = 'lesson';
     } else {
-      return { mentorCoins: costs.text, contentType: 'text' };
+      tokenCount = estimatedTokens.text;
+      type = 'text';
     }
+    
+    const totalCost = Math.ceil(tokenCount * modelConfig.costPerToken * 100) / 100;
+    
+    return { 
+      aiCoins: totalCost, 
+      contentType: type, 
+      estimatedTokens: tokenCount 
+    };
   };
 
   const getCurrentModelConfig = () => {
@@ -617,20 +633,48 @@ const AdvancedAILessonEditor: React.FC<AdvancedAILessonEditorProps> = ({
 
       <div className="max-w-7xl mx-auto px-4 py-6">
         <div className="grid grid-cols-12 gap-6">
-          {/* AI Command Bar */}
+          {/* AI Content Generator */}
           <div className="col-span-12">
-            <Card className="bg-gradient-to-r from-purple-500 to-blue-600 text-white">
-              <CardContent className="p-6">
+            <Card className="border border-gray-200 bg-white">
+              <CardContent className="p-4">
                 <div className="flex items-center space-x-2 mb-4">
-                  <Sparkles className="h-5 w-5" />
-                  <span className="font-semibold">AI Command Bar</span>
+                  <Brain className="h-5 w-5 text-blue-600" />
+                  <span className="font-medium text-gray-900">AI Content Generator</span>
                 </div>
+                
+                {/* Content Type Selection */}
+                <div className="mb-4">
+                  <Label className="text-sm font-medium text-gray-700 mb-2 block">Content Type</Label>
+                  <div className="grid grid-cols-4 gap-2">
+                    {[
+                      { id: 'flashcards', label: 'Flashcards', icon: '🧠', desc: 'Interactive cards' },
+                      { id: 'quiz', label: 'Quiz', icon: '❓', desc: 'Multiple choice tests' },
+                      { id: 'text', label: 'Text Content', icon: '📝', desc: 'Rich text blocks' },
+                      { id: 'lesson', label: 'Full Lesson', icon: '📚', desc: 'Complete structure' }
+                    ].map(type => (
+                      <button
+                        key={type.id}
+                        onClick={() => setSelectedContentType(type.id)}
+                        className={`p-3 rounded-lg border text-left transition-colors ${
+                          selectedContentType === type.id
+                            ? 'border-blue-500 bg-blue-50 text-blue-900'
+                            : 'border-gray-200 hover:border-gray-300 text-gray-700'
+                        }`}
+                      >
+                        <div className="text-lg mb-1">{type.icon}</div>
+                        <div className="font-medium text-sm">{type.label}</div>
+                        <div className="text-xs opacity-75">{type.desc}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 <div className="flex space-x-2">
                   <Input
                     value={aiState.command}
                     onChange={(e) => setAiState(prev => ({ ...prev, command: e.target.value }))}
-                    placeholder="Create 10 flashcards about React hooks with practical examples..."
-                    className="flex-1 bg-white/10 border-white/20 text-white placeholder-white/70"
+                    placeholder={`Describe your ${selectedContentType} content...`}
+                    className="flex-1"
                   />
                   <Select value={aiState.selectedModel} onValueChange={(value) => 
                     setAiState(prev => ({ ...prev, selectedModel: value }))
@@ -660,7 +704,7 @@ const AdvancedAILessonEditor: React.FC<AdvancedAILessonEditorProps> = ({
                           <div className="flex items-center gap-2">
                             <div className="w-2 h-2 bg-green-400 rounded-full"></div>
                             <span className="text-white/90 text-sm">
-                              Estimated Cost: {estimateContentCost(aiState.command.toLowerCase(), aiState.selectedModel).mentorCoins} Mentor Coins
+                              Estimated Cost: {estimateContentCost(aiState.command.toLowerCase(), aiState.selectedModel).aiCoins} AI Coins
                             </span>
                           </div>
                           <Badge variant="secondary" className="bg-white/20 text-white">
