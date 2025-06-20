@@ -121,10 +121,10 @@ export default function WorkingLessonEditor() {
   };
 
   const handleCancel = () => {
-    navigate(`/courses/${courseId}`);
+    navigate(`/courses/${finalCourseId}`);
   };
 
-  if (!matchRoute || !courseId) {
+  if ((!matchCourseRoute && !matchLessonRoute)) {
     navigate('/courses');
     return null;
   }
