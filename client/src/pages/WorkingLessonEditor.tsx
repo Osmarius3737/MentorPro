@@ -27,27 +27,36 @@ interface Course {
 }
 
 export default function WorkingLessonEditor() {
-  const [matchRoute, params] = useRoute('/courses/:courseId/edit-lesson/:lessonId?');
+  const [matchCourseRoute, courseParams] = useRoute('/courses/:courseId/edit-lesson/:lessonId?');
+  const [matchLessonRoute, lessonParams] = useRoute('/lessons/:lessonId/edit');
   const [, navigate] = useLocation();
   const { toast } = useToast();
 
-  const courseId = matchRoute ? parseInt(params.courseId) : null;
-  const lessonId = matchRoute && params.lessonId ? parseInt(params.lessonId) : null;
+  // Handle both URL patterns
+  const courseId = matchCourseRoute ? parseInt(courseParams.courseId) : null;
+  const lessonId = matchCourseRoute && courseParams.lessonId 
+    ? parseInt(courseParams.lessonId) 
+    : matchLessonRoute 
+    ? parseInt(lessonParams.lessonId) 
+    : null;
 
   const [lessonTitle, setLessonTitle] = useState('');
   const [lessonContent, setLessonContent] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
-  // Fetch course data
-  const { data: course, isLoading: courseLoading } = useQuery<Course>({
-    queryKey: [`/api/courses/${courseId}`],
-    enabled: !!courseId,
-  });
-
-  // Fetch lesson data if editing existing lesson
+  // Fetch lesson data if editing existing lesson (we need this first to get courseId)
   const { data: lesson, isLoading: lessonLoading } = useQuery<Lesson>({
     queryKey: [`/api/lessons/${lessonId}`],
     enabled: !!lessonId,
+  });
+
+  // Get courseId from lesson data if not available from URL
+  const finalCourseId = courseId || lesson?.courseId;
+
+  // Fetch course data
+  const { data: course, isLoading: courseLoading } = useQuery<Course>({
+    queryKey: [`/api/courses/${finalCourseId}`],
+    enabled: !!finalCourseId,
   });
 
   // Populate form with lesson data
@@ -59,7 +68,7 @@ export default function WorkingLessonEditor() {
   }, [lesson]);
 
   const handleSave = async () => {
-    if (!courseId || !lessonTitle.trim()) {
+    if (!finalCourseId || !lessonTitle.trim()) {
       toast({
         title: "Validation Error",
         description: "Please provide a lesson title",
@@ -73,7 +82,7 @@ export default function WorkingLessonEditor() {
       const lessonData = {
         title: lessonTitle,
         content: lessonContent,
-        courseId: courseId,
+        courseId: finalCourseId,
         order: lesson?.order || 1
       };
 
@@ -95,7 +104,7 @@ export default function WorkingLessonEditor() {
         });
         
         // Navigate back to course editor
-        navigate(`/courses/${courseId}`);
+        navigate(`/courses/${finalCourseId}`);
       } else {
         throw new Error('Failed to save lesson');
       }

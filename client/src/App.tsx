@@ -146,6 +146,13 @@ function App() {
                   </ProtectedRoute>
                 )}
               </Route>
+              <Route path="/lessons/:lessonId/edit">
+                {(params) => (
+                  <ProtectedRoute>
+                    <WorkingLessonEditor />
+                  </ProtectedRoute>
+                )}
+              </Route>
               <Route path="/lesson-editor/:courseId/:lessonId?">
                 {(params) => (
                   <ProtectedRoute>
