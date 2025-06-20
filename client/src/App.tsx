@@ -130,6 +130,20 @@ function App() {
                   </ProtectedRoute>
                 )}
               </Route>
+              <Route path="/courses/:courseId/edit-lesson">
+                {(params) => (
+                  <ProtectedRoute>
+                    <LessonEditor />
+                  </ProtectedRoute>
+                )}
+              </Route>
+              <Route path="/lesson-editor/:courseId/:lessonId?">
+                {(params) => (
+                  <ProtectedRoute>
+                    <CreateLesson />
+                  </ProtectedRoute>
+                )}
+              </Route>
               <Route path="/store">
                 {() => (
                   <ProtectedRoute>
