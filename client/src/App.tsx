@@ -47,6 +47,8 @@ import CheckoutCredits from "@/pages/CheckoutCredits";
 import CreditCheckout from "@/pages/CreditCheckout";
 import CreditSystemDemo from "@/pages/CreditSystemDemo";
 import WorkingLessonEditor from "@/pages/WorkingLessonEditor";
+import AdvancedAILessonEditor from "@/components/AdvancedAILessonEditor";
+import AdvancedAIDemo from "@/pages/AdvancedAIDemo";
 
 import NotFound from "@/pages/not-found";
 
@@ -150,6 +152,23 @@ function App() {
                 {(params) => (
                   <ProtectedRoute>
                     <WorkingLessonEditor />
+                  </ProtectedRoute>
+                )}
+              </Route>
+              <Route path="/ai-lesson-editor/:courseId/:lessonId?">
+                {(params) => (
+                  <ProtectedRoute>
+                    <AdvancedAILessonEditor
+                      courseId={params.courseId ? parseInt(params.courseId) : undefined}
+                      lessonId={params.lessonId ? parseInt(params.lessonId) : undefined}
+                      onSave={async (lessonData) => {
+                        // This will be handled by the component's internal logic
+                        console.log('Lesson saved:', lessonData);
+                      }}
+                      onCancel={() => {
+                        window.history.back();
+                      }}
+                    />
                   </ProtectedRoute>
                 )}
               </Route>

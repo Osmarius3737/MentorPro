@@ -145,8 +145,9 @@ const AdvancedAILessonEditor: React.FC<AdvancedAILessonEditorProps> = ({
         model: aiState.selectedModel
       });
       
-      if (response.suggestions) {
-        setAiSuggestions(response.suggestions);
+      const data = await response.json();
+      if (data.suggestions) {
+        setAiSuggestions(data.suggestions);
       }
     } catch (error) {
       console.error('Failed to generate AI suggestions:', error);
@@ -185,16 +186,17 @@ const AdvancedAILessonEditor: React.FC<AdvancedAILessonEditorProps> = ({
         }
       });
 
-      if (response.content) {
+      const data = await response.json();
+      if (data.content) {
         const newBlock: LessonBlock = {
           id: Date.now().toString(),
-          type: response.blockType || selectedBlockType,
-          content: response.content,
+          type: data.blockType || selectedBlockType,
+          content: data.content,
           aiGenerated: true,
           metadata: {
             aiModel: aiState.selectedModel,
-            confidence: response.confidence || 0.85,
-            suggestions: response.suggestions || []
+            confidence: data.confidence || 0.85,
+            suggestions: data.suggestions || []
           }
         };
 
@@ -203,7 +205,7 @@ const AdvancedAILessonEditor: React.FC<AdvancedAILessonEditorProps> = ({
         
         toast({
           title: "Content Generated",
-          description: `${response.blockType} content generated successfully using ${aiState.selectedModel}`,
+          description: `${data.blockType} content generated successfully using ${aiState.selectedModel}`,
         });
       }
     } catch (error) {
@@ -285,9 +287,9 @@ const AdvancedAILessonEditor: React.FC<AdvancedAILessonEditorProps> = ({
         content: { blocks },
         metadata: {
           aiGenerated: blocks.some(block => block.aiGenerated),
-          aiModelsUsed: [...new Set(blocks.filter(b => b.aiGenerated).map(b => b.metadata?.aiModel))],
+          aiModelsUsed: Array.from(new Set(blocks.filter(b => b.aiGenerated).map(b => b.metadata?.aiModel).filter(Boolean))),
           totalBlocks: blocks.length,
-          blockTypes: [...new Set(blocks.map(b => b.type))]
+          blockTypes: Array.from(new Set(blocks.map(b => b.type)))
         }
       };
 
