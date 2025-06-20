@@ -46,6 +46,7 @@ import Checkout from "@/pages/Checkout";
 import CheckoutCredits from "@/pages/CheckoutCredits";
 import CreditCheckout from "@/pages/CreditCheckout";
 import CreditSystemDemo from "@/pages/CreditSystemDemo";
+import WorkingLessonEditor from "@/pages/WorkingLessonEditor";
 
 import NotFound from "@/pages/not-found";
 
@@ -134,14 +135,14 @@ function App() {
               <Route path="/courses/:courseId/edit-lesson/:lessonId?">
                 {(params) => (
                   <ProtectedRoute>
-                    <CreateLesson />
+                    <WorkingLessonEditor />
                   </ProtectedRoute>
                 )}
               </Route>
               <Route path="/courses/:courseId/edit-lesson">
                 {(params) => (
                   <ProtectedRoute>
-                    <LessonEditor />
+                    <WorkingLessonEditor />
                   </ProtectedRoute>
                 )}
               </Route>
