@@ -1,0 +1,37 @@
+Below are **12 additional AI-powered content types** you could surface next to *Flashcards | Quiz | Text Content | Full Lesson*.  I’ve grouped them by the kind of learning experience they unlock and added quick notes on how each could integrate with the editor and your existing “Generate Content” flow.
+
+| #                                    | New Content Type        | What It Produces                                                   | Why Learners Love It                          | Extra UI/UX Touches                                  |
+| ------------------------------------ | ----------------------- | ------------------------------------------------------------------ | --------------------------------------------- | ---------------------------------------------------- |
+| **A. Active Production & Role-Play** |                         |                                                                    |                                               |                                                      |
+| 1                                    | **Dialogue Simulator**  | Multi-turn role-play scripts (e.g., doctor↔patient, job interview) | Safe space to practise speaking & soft skills | Chat-style preview; toggle for voice synthesis       |
+| 2                                    | **Scenario Builder**    | Branching “choose-your-path” cases with consequences               | Engagement + decision-making practice         | Node-based mini flowchart editor                     |
+| 3                                    | **Writing Prompt Pack** | 5–10 calibrated prompts + model answers (essays, poems, emails)    | Guided creative or academic writing           | Difficulty slider auto-tunes word count & complexity |
+| **B. Retrieval & Mastery Games**     |                         |                                                                    |                                               |                                                      |
+| 4                                    | **Cloze Generator**     | Fill-in-the-blank passages (text or code)                          | Tests recall in context                       | Live “highlight-to-clozify” UX                       |
+| 5                                    | **Speed Drill**         | 60-second rapid-fire Q\&A sets                                     | Builds fluency under time pressure            | Built-in timer + scoreboard                          |
+| 6                                    | **Boss Battle**         | End-of-unit mixed quiz with health bar & power-ups                 | Gamified culmination event                    | RPG skin that uses your pixel Course Heroes          |
+| **C. Visual & Multimedia**           |                         |                                                                    |                                               |                                                      |
+| 7                                    | **AI Image Flashcards** | Card pairs where the answer is an auto-generated picture/diagram   | Great for anatomy, geography, art             | Integrate with DALLE / Unsplash picker               |
+| 8                                    | **Interactive Diagram** | SVG diagram with draggable labels                                  | Spatial learning of systems & cycles          | Inline edit of hotspots + reveal animations          |
+| 9                                    | **Video Micro-Lesson**  | 1–2 min narrated slideshow script + recommended visuals            | Snack-sized explainer videos                  | “Export to Camtasia / PPT” button                    |
+| **D. Higher-Order Thinking**         |                         |                                                                    |                                               |                                                      |
+| 10                                   | **Case Study Kit**      | Brief, data set, guiding questions & model discussion              | Critical-thinking practice                    | PDF/CSV upload for custom data                       |
+| 11                                   | **Debate Deck**         | Motion + pro/contra arguments, talking points & rebuttals          | Teaches rhetoric & perspective-taking         | Timer + random side assignment                       |
+| 12                                   | **Project Brief**       | Step-by-step mini-project with rubric & submission checklist       | Encourages creation beyond the platform       | Rubric auto-links to peer-review module              |
+
+---
+
+### How to slot these into the current editor
+
+1. **Card-style picker**
+   Add each new type as a card in your existing “Content Type” selector.
+2. **Minimal inputs first**
+   Keep the single prompt box (“Describe your …”) and hide granular knobs under “Advanced Options” to preserve simplicity.
+3. **Template-aware generation**
+   Behind the scenes, pass a *template name* (“Debate\_Deck\_v1”) plus user params to the GPT call so you can evolve formats without breaking the UI.
+4. **Live preview pane**
+   For interactive types (Boss Battle, Diagram), split the editor horizontally: left = config, right = playable preview.
+5. **Reuse blocks**
+   Generated Dialogue lines, Cloze questions or Debate cards can all be dragged into the “Lesson Content” block list just like flashcards.
+
+Pick one or two to pilot first (e.g., *Cloze Generator* and *Dialogue Simulator* are usually quick wins), collect user feedback, then roll out the more complex game-style options.  Let me know if you’d like wireframes or starter React components for any of these!
