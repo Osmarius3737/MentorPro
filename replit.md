@@ -114,6 +114,7 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 
 ## Recent Changes
 - **June 26, 2025**: Enhanced AI lesson editor with comprehensive advanced options
+- **June 26, 2025**: Added Persian language support to all Language Learning course creator components
   - Added 10-language support (English, Spanish, French, German, Italian, Polish, Portuguese, Russian, Chinese, Japanese)
   - Implemented writing style controls (educational, conversational, academic, simple, engaging, professional)
   - Added content tone settings (neutral, friendly, formal, enthusiastic, encouraging)
