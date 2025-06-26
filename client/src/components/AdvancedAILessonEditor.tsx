@@ -243,7 +243,6 @@ export default function AdvancedAILessonEditor({
 
         setBlocks(prev => [...prev, newBlock]);
         setAiSuggestions(response.suggestions || []);
-        setPreviewContent(response.content); // Set preview content for live preview
         
         toast({
           title: "Content Generated!",
@@ -459,14 +458,6 @@ export default function AdvancedAILessonEditor({
               <Button variant="outline" onClick={() => setPreviewMode(!previewMode)}>
                 <Eye className="h-4 w-4 mr-2" />
                 {previewMode ? 'Edit' : 'Preview'}
-              </Button>
-              <Button 
-                variant="outline" 
-                onClick={() => setShowAiAssistant(!showAiAssistant)}
-                className={showAiAssistant ? 'bg-purple-100 border-purple-300' : ''}
-              >
-                <Brain className="h-4 w-4 mr-2" />
-                AI Assistant
               </Button>
               <Button onClick={handleSave} disabled={isSubmitting}>
                 <Save className="h-4 w-4 mr-2" />
@@ -861,51 +852,6 @@ export default function AdvancedAILessonEditor({
           {/* Lesson Content */}
           <div className={`${showAiAssistant ? 'col-span-8' : 'col-span-8'} space-y-6`}>
             <div className="space-y-6">
-              {/* Visual Course Map */}
-              <Card className="border border-indigo-200 bg-gradient-to-r from-indigo-50 to-purple-50">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <TrendingUp className="h-5 w-5 text-indigo-600" />
-                    Lesson Progress Map
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-center space-x-4 overflow-x-auto pb-2">
-                    {[
-                      { step: 'Setup', icon: '⚙️', status: 'completed', desc: 'Basic info' },
-                      { step: 'Content', icon: '📝', status: 'current', desc: 'Add blocks' },
-                      { step: 'Flashcards', icon: '🧠', status: blocks.some(b => b.type === 'flashcards') ? 'completed' : 'locked', desc: `${blocks.filter(b => b.type === 'flashcards').length} cards` },
-                      { step: 'Quiz', icon: '❓', status: blocks.some(b => b.type === 'quiz') ? 'completed' : 'locked', desc: `${blocks.filter(b => b.type === 'quiz').length} questions` },
-                      { step: 'Review', icon: '🔍', status: smartFeedbackMode ? 'current' : 'locked', desc: 'AI feedback' },
-                      { step: 'Publish', icon: '🚀', status: 'locked', desc: 'Go live' }
-                    ].map((item, index) => (
-                      <div key={item.step} className="flex items-center">
-                        <div className={`flex flex-col items-center min-w-[80px] ${
-                          item.status === 'completed' ? 'text-green-600' :
-                          item.status === 'current' ? 'text-blue-600' :
-                          'text-gray-400'
-                        }`}>
-                          <div className={`w-12 h-12 rounded-full flex items-center justify-center text-lg border-2 ${
-                            item.status === 'completed' ? 'bg-green-100 border-green-300' :
-                            item.status === 'current' ? 'bg-blue-100 border-blue-300 animate-pulse' :
-                            'bg-gray-100 border-gray-300'
-                          }`}>
-                            {item.icon}
-                          </div>
-                          <div className="text-xs font-medium mt-1">{item.step}</div>
-                          <div className="text-xs text-gray-500 text-center">{item.desc}</div>
-                        </div>
-                        {index < 5 && (
-                          <div className={`w-8 h-0.5 mx-2 ${
-                            item.status === 'completed' ? 'bg-green-300' : 'bg-gray-300'
-                          }`} />
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-
               {/* Basic Info */}
               <Card>
                 <CardHeader>
@@ -946,115 +892,6 @@ export default function AdvancedAILessonEditor({
                     Add Content Block
                   </Button>
                 </div>
-
-                {/* Dynamic Preview Panel */}
-                {previewContent && (
-                  <Card className="mb-6 border-blue-200 bg-blue-50">
-                    <CardHeader className="pb-3">
-                      <div className="flex items-center justify-between">
-                        <CardTitle className="text-lg flex items-center gap-2">
-                          <Eye className="h-5 w-5 text-blue-600" />
-                          Live Preview
-                        </CardTitle>
-                        <div className="flex items-center gap-1">
-                          {['preview', 'raw', 'suggestion'].map((tab) => (
-                            <Button
-                              key={tab}
-                              variant={activePreviewTab === tab ? "default" : "ghost"}
-                              size="sm"
-                              onClick={() => setActivePreviewTab(tab as any)}
-                            >
-                              {tab === 'preview' && 'Card View'}
-                              {tab === 'raw' && 'Raw Text'}
-                              {tab === 'suggestion' && 'AI Suggestion'}
-                            </Button>
-                          ))}
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      {activePreviewTab === 'preview' && (
-                        <div className="space-y-3">
-                          {selectedContentType === 'flashcards' && Array.isArray(previewContent) && (
-                            <div className="grid gap-3">
-                              {previewContent.map((card: any, index: number) => (
-                                <div key={index} className="bg-white p-4 rounded-lg border shadow-sm">
-                                  <div className="font-medium text-sm text-gray-600 mb-2">Card {index + 1}</div>
-                                  <div className="mb-3">
-                                    <div className="text-sm font-medium text-gray-700">Front:</div>
-                                    <div className="text-gray-900">{card.front}</div>
-                                  </div>
-                                  <div>
-                                    <div className="text-sm font-medium text-gray-700">Back:</div>
-                                    <div className="text-gray-900">{card.back}</div>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                          {selectedContentType === 'quiz' && Array.isArray(previewContent) && (
-                            <div className="space-y-4">
-                              {previewContent.map((question: any, index: number) => (
-                                <div key={index} className="bg-white p-4 rounded-lg border shadow-sm">
-                                  <div className="font-medium text-sm text-gray-600 mb-2">Question {index + 1}</div>
-                                  <div className="font-medium mb-3">{question.question}</div>
-                                  <div className="space-y-2">
-                                    {question.options?.map((option: string, optIndex: number) => (
-                                      <div 
-                                        key={optIndex} 
-                                        className={`p-2 rounded ${
-                                          optIndex === question.correctAnswer 
-                                            ? 'bg-green-100 border border-green-300' 
-                                            : 'bg-gray-50 border'
-                                        }`}
-                                      >
-                                        {String.fromCharCode(65 + optIndex)}. {option}
-                                      </div>
-                                    ))}
-                                  </div>
-                                  {question.explanation && (
-                                    <div className="mt-3 p-3 bg-blue-50 rounded text-sm">
-                                      <strong>Explanation:</strong> {question.explanation}
-                                    </div>
-                                  )}
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                          {selectedContentType === 'text' && (
-                            <div className="bg-white p-4 rounded-lg border shadow-sm">
-                              <div dangerouslySetInnerHTML={{ __html: previewContent }} />
-                            </div>
-                          )}
-                        </div>
-                      )}
-                      {activePreviewTab === 'raw' && (
-                        <div className="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-sm overflow-auto max-h-64">
-                          <pre>{JSON.stringify(previewContent, null, 2)}</pre>
-                        </div>
-                      )}
-                      {activePreviewTab === 'suggestion' && (
-                        <div className="space-y-3">
-                          <div className="text-sm text-gray-600">AI-powered content analysis and suggestions:</div>
-                          <div className="space-y-2">
-                            <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-sm">
-                              <Lightbulb className="h-4 w-4 text-yellow-600 inline mr-2" />
-                              Content complexity appears suitable for {aiState.difficultyLevel} level
-                            </div>
-                            <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm">
-                              <Target className="h-4 w-4 text-blue-600 inline mr-2" />
-                              Consider adding visual aids to enhance comprehension
-                            </div>
-                            <div className="p-3 bg-green-50 border border-green-200 rounded-lg text-sm">
-                              <TrendingUp className="h-4 w-4 text-green-600 inline mr-2" />
-                              Content structure follows educational best practices
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                )}
 
                 {blocks.length === 0 ? (
                   <Card className="border-dashed">
