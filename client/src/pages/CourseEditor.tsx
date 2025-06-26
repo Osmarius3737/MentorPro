@@ -261,7 +261,7 @@ const CourseEditor = () => {
     };
 
     const handleCreateLesson = () => {
-      navigate(`/courses/${courseId}/edit-lesson`);
+      navigate(`/courses/${courseId}/create-lesson`);
     };
 
     const handleSave = (savedCourse: any) => {
