@@ -50,6 +50,8 @@ import WorkingLessonEditor from "@/pages/WorkingLessonEditor";
 import AdvancedAILessonEditor from "@/components/AdvancedAILessonEditor";
 import AdvancedCourseCreator from "@/components/AdvancedCourseCreator";
 import AnalogicalLanguageLessonEditor from "@/components/AnalogicalLanguageLessonEditor";
+import LanguageThemeLessonEditor from "@/components/LanguageThemeLessonEditor";
+import SmartLessonEditor from "@/components/SmartLessonEditor";
 import AdvancedAIDemo from "@/pages/AdvancedAIDemo";
 
 import NotFound from "@/pages/not-found";
