@@ -262,7 +262,12 @@ function buildSystemPrompt(request: AdvancedAIRequest, contentType: string, para
       - Back: A comprehensive answer or definition
       - Difficulty: ${difficultyLevel} level
       ${includeExamples ? '- Include practical examples where relevant' : ''}
-      Format as JSON array with "front" and "back" properties.`;
+      
+      Return ONLY a JSON array in this exact format:
+      [
+        {"front": "Question or term", "back": "Answer or definition"},
+        {"front": "Next question", "back": "Next answer"}
+      ]`;
       break;
       
     case 'quiz':
@@ -271,11 +276,20 @@ function buildSystemPrompt(request: AdvancedAIRequest, contentType: string, para
       Each question should include:
       - Question text
       - 4 multiple choice options
-      - Correct answer index
+      - Correct answer index (0-3)
       - Explanation of why the answer is correct
       - Difficulty: ${difficultyLevel} level
       ${includeExamples ? '- Include examples in explanations where helpful' : ''}
-      Format as JSON array with question objects.`;
+      
+      Return ONLY a JSON array in this exact format:
+      [
+        {
+          "question": "Your question here?",
+          "options": ["Option A", "Option B", "Option C", "Option D"],
+          "correct": 0,
+          "explanation": "Why this answer is correct"
+        }
+      ]`;
       break;
       
     case 'code':
@@ -487,6 +501,22 @@ function processGeneratedContent(rawContent: string, contentType: string): any {
     // Try to parse as JSON first
     const jsonContent = JSON.parse(rawContent);
     console.log('Successfully parsed JSON:', jsonContent);
+    
+    // Transform the data to match expected format if needed
+    if (contentType === 'quiz' && Array.isArray(jsonContent)) {
+      const transformedQuestions = jsonContent.map((q: any) => ({
+        question: q.question,
+        options: q.options,
+        correct: q.correct_answer !== undefined ? q.correct_answer : q.correct || 0,
+        explanation: q.explanation || ''
+      }));
+      return { questions: transformedQuestions };
+    }
+    
+    if (contentType === 'flashcards' && Array.isArray(jsonContent)) {
+      return { cards: jsonContent };
+    }
+    
     return jsonContent;
   } catch (error) {
     console.log('JSON parsing failed:', error);
@@ -498,6 +528,22 @@ function processGeneratedContent(rawContent: string, contentType: string): any {
       try {
         const extractedJson = JSON.parse(jsonMatch[1]);
         console.log('Successfully extracted JSON from code block:', extractedJson);
+        
+        // Transform the data to match expected format
+        if (contentType === 'quiz' && Array.isArray(extractedJson)) {
+          const transformedQuestions = extractedJson.map((q: any) => ({
+            question: q.question,
+            options: q.options,
+            correct: q.correct_answer !== undefined ? q.correct_answer : q.correct || 0,
+            explanation: q.explanation || ''
+          }));
+          return { questions: transformedQuestions };
+        }
+        
+        if (contentType === 'flashcards' && Array.isArray(extractedJson)) {
+          return { cards: extractedJson };
+        }
+        
         return extractedJson;
       } catch (extractError) {
         console.log('Failed to parse extracted JSON:', extractError);
