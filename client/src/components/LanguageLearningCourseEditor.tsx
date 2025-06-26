@@ -692,18 +692,10 @@ export default function LanguageLearningCourseEditor({
                   <p className="text-gray-600 mb-6">
                     Create your first interactive reading lesson to get started with comprehensible input methodology.
                   </p>
-                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  <div className="flex justify-center">
                     <Button onClick={handleCreateNewLesson} className="bg-emerald-600 hover:bg-emerald-700">
                       <Plus className="w-4 h-4 mr-2" />
-                      Create Reading Lesson
-                    </Button>
-                    <Button 
-                      onClick={() => window.open(`/language-lesson-editor/${course?.id}`, '_blank')}
-                      variant="outline" 
-                      className="border-emerald-600 text-emerald-600 hover:bg-emerald-50"
-                    >
-                      <Brain className="w-4 h-4 mr-2" />
-                      Analogical Lesson Editor
+                      Create Lesson
                     </Button>
                   </div>
                 </div>

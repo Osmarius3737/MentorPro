@@ -152,6 +152,7 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
   - **Advanced AI Configuration Panel**: Created collapsible advanced options section with language selection (10 languages), creativity slider, auto-formatting toggles, and visual enhancements controls
   - **Cost Estimation Display**: Added real-time cost estimation showing AI Coins required for content generation based on selected content type and model
   - **Enhanced Content Generation**: Fixed JSON parsing issues for flashcards and quiz generation, improved prompts for better structured output, and added field mapping for compatibility
+  - **Unified Language Lesson Editor**: Merged "Create Reading Lesson" and "Analogical Lesson Editor" into one comprehensive lesson editor with categorized activities including traditional language learning tools and analogical learning structures (Language Bridge, Family Tree, Journey Map, Language Ecosystem) organized by category for improved workflow
 
 ## Changelog
 - June 26, 2025. Initial setup and advanced AI enhancements
