@@ -42,10 +42,11 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **Quality Control**: Content analysis and difficulty assessment
 
 ### Themed Learning Experiences
+- **Standard Theme**: Traditional educational format with clean, professional design
 - **Galaxy Theme**: Space exploration metaphor with missions and discoveries
 - **DNA Theme**: Molecular biology focus with lab experiments and genome analysis
 - **Pixel RPG Theme**: Gamified learning with heroes, quests, and XP rewards
-- **Standard Theme**: Traditional educational format
+- **Language Learning Theme**: Interactive language immersion with cultural context, conversation practice, and proficiency tracking
 
 ### Gamification Features
 - **Achievement System**: User accomplishments and progress badges
@@ -120,8 +121,11 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
   - Enhanced server-side prompt generation utilizing all advanced parameters
   - Added collapsible AI assistant sidebar with smart feedback mode
   - Integrated dynamic preview panel with tab switching (preview/raw/suggestion)
-  - Updated course creation route to use advanced AI editor instead of basic form
-  - Fixed HTML content rendering in rich text editor with proper Edit/Preview toggle
+  - Created dedicated AdvancedCourseCreator component separate from lesson editor
+  - Added Language Learning theme with specialized options (target language, native language, proficiency levels, focus areas)
+  - Fixed course creation routing to use proper course creator instead of lesson editor
+  - Enhanced theme selection with improved visual design and 5-theme support
+  - Added contextual AI suggestions based on selected theme
 
 ## Changelog
 - June 26, 2025. Initial setup and advanced AI enhancements
