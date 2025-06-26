@@ -126,6 +126,14 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
   - Fixed course creation routing to use proper course creator instead of lesson editor
   - Enhanced theme selection with improved visual design and 5-theme support
   - Added contextual AI suggestions based on selected theme
+  - **Expanded lesson editor with 12 new AI-powered content types:**
+    - **Active Production & Role-Play**: Dialogue Simulator, Scenario Builder, Writing Prompt Pack
+    - **Retrieval & Mastery Games**: Cloze Generator, Speed Drill, Boss Battle
+    - **Visual & Multimedia**: AI Image Flashcards, Interactive Diagram, Video Micro-Lesson
+    - **Higher-Order Thinking**: Case Study Kit, Debate Deck, Project Brief
+  - Organized content blocks by category with improved visual design and descriptions
+  - Enhanced AI pricing model to support all 16 content types with accurate token estimates
+  - Added comprehensive prompt templates for each new content type with specific formatting requirements
 
 ## Changelog
 - June 26, 2025. Initial setup and advanced AI enhancements
