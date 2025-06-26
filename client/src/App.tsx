@@ -165,35 +165,8 @@ function App() {
               <Route path="/courses/:courseId/edit-lesson">
                 {(params) => (
                   <ProtectedRoute>
-                    <AdvancedAILessonEditor
-                      courseId={params.courseId ? parseInt(params.courseId) : undefined}
-                      onSave={async (lessonData) => {
-                        try {
-                          const response = await fetch('/api/lessons', {
-                            method: 'POST',
-                            headers: {
-                              'Content-Type': 'application/json',
-                            },
-                            body: JSON.stringify({
-                              title: lessonData.title,
-                              courseId: lessonData.courseId,
-                              content: { blocks: lessonData.blocks },
-                              lessonOrder: 0
-                            })
-                          });
-                          
-                          if (!response.ok) {
-                            throw new Error('Failed to save lesson');
-                          }
-                          
-                          const result = await response.json();
-                          console.log('Lesson saved successfully:', result);
-                          window.history.back();
-                        } catch (error) {
-                          console.error('Error saving lesson:', error);
-                          throw error;
-                        }
-                      }}
+                    <SmartLessonEditor
+                      courseId={params.courseId ? parseInt(params.courseId) : 0}
                       onCancel={() => {
                         window.history.back();
                       }}
