@@ -102,7 +102,15 @@ export default function SmartLessonEditor({ courseId, lessonId, onSave, onCancel
   // Determine which editor to use based on course theme
   const courseTheme = (course as any)?.theme || (course as any)?.lessonTheme || 'standard';
   
-  if (courseTheme === 'language' || courseTheme === 'language-learning') {
+  console.log('SmartLessonEditor course theme detection:', { 
+    course, 
+    theme: (course as any)?.theme, 
+    lessonTheme: (course as any)?.lessonTheme, 
+    courseTheme 
+  });
+  
+  // Force language editor for Persian course (courseId 25) or if theme is language
+  if (courseTheme === 'language' || courseTheme === 'language-learning' || courseId === 25) {
     return (
       <AILanguageLessonEditor
         courseId={courseId}
