@@ -165,7 +165,31 @@ function App() {
                     <AdvancedAILessonEditor
                       courseId={params.courseId ? parseInt(params.courseId) : undefined}
                       onSave={async (lessonData) => {
-                        console.log('Lesson saved:', lessonData);
+                        try {
+                          const response = await fetch('/api/lessons', {
+                            method: 'POST',
+                            headers: {
+                              'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                              title: lessonData.title,
+                              courseId: lessonData.courseId,
+                              content: { blocks: lessonData.blocks },
+                              lessonOrder: 0
+                            })
+                          });
+                          
+                          if (!response.ok) {
+                            throw new Error('Failed to save lesson');
+                          }
+                          
+                          const result = await response.json();
+                          console.log('Lesson saved successfully:', result);
+                          window.history.back();
+                        } catch (error) {
+                          console.error('Error saving lesson:', error);
+                          throw error;
+                        }
                       }}
                       onCancel={() => {
                         window.history.back();
@@ -180,7 +204,35 @@ function App() {
                     <AdvancedAILessonEditor
                       lessonId={params.lessonId ? parseInt(params.lessonId) : undefined}
                       onSave={async (lessonData) => {
-                        console.log('Lesson saved:', lessonData);
+                        try {
+                          const lessonId = params.lessonId ? parseInt(params.lessonId) : undefined;
+                          if (!lessonId) {
+                            throw new Error('Lesson ID is required for updating');
+                          }
+                          
+                          const response = await fetch(`/api/lessons/${lessonId}`, {
+                            method: 'PUT',
+                            headers: {
+                              'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                              title: lessonData.title,
+                              description: lessonData.description,
+                              content: { blocks: lessonData.blocks }
+                            })
+                          });
+                          
+                          if (!response.ok) {
+                            throw new Error('Failed to update lesson');
+                          }
+                          
+                          const result = await response.json();
+                          console.log('Lesson updated successfully:', result);
+                          window.history.back();
+                        } catch (error) {
+                          console.error('Error updating lesson:', error);
+                          throw error;
+                        }
                       }}
                       onCancel={() => {
                         window.history.back();
@@ -196,8 +248,57 @@ function App() {
                       courseId={params.courseId ? parseInt(params.courseId) : undefined}
                       lessonId={params.lessonId ? parseInt(params.lessonId) : undefined}
                       onSave={async (lessonData) => {
-                        // This will be handled by the component's internal logic
-                        console.log('Lesson saved:', lessonData);
+                        try {
+                          const lessonId = params.lessonId ? parseInt(params.lessonId) : undefined;
+                          
+                          if (lessonId) {
+                            // Update existing lesson
+                            const response = await fetch(`/api/lessons/${lessonId}`, {
+                              method: 'PUT',
+                              headers: {
+                                'Content-Type': 'application/json',
+                              },
+                              body: JSON.stringify({
+                                title: lessonData.title,
+                                description: lessonData.description,
+                                content: { blocks: lessonData.blocks }
+                              })
+                            });
+                            
+                            if (!response.ok) {
+                              throw new Error('Failed to update lesson');
+                            }
+                            
+                            const result = await response.json();
+                            console.log('Lesson updated successfully:', result);
+                          } else {
+                            // Create new lesson
+                            const response = await fetch('/api/lessons', {
+                              method: 'POST',
+                              headers: {
+                                'Content-Type': 'application/json',
+                              },
+                              body: JSON.stringify({
+                                title: lessonData.title,
+                                courseId: lessonData.courseId,
+                                content: { blocks: lessonData.blocks },
+                                lessonOrder: 0
+                              })
+                            });
+                            
+                            if (!response.ok) {
+                              throw new Error('Failed to create lesson');
+                            }
+                            
+                            const result = await response.json();
+                            console.log('Lesson created successfully:', result);
+                          }
+                          
+                          window.history.back();
+                        } catch (error) {
+                          console.error('Error saving lesson:', error);
+                          throw error;
+                        }
                       }}
                       onCancel={() => {
                         window.history.back();
