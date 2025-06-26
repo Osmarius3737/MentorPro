@@ -632,10 +632,11 @@ export default function AdvancedAILessonEditor({
                         {collapsedCategories.has('core') ? '▶️' : '▼'}
                       </h4>
                     </button>
-                    <div className="grid grid-cols-4 gap-2">
-                      {CONTENT_BLOCKS.filter(block => block.category === 'core').map(block => {
-                        const IconComponent = block.icon;
-                        return (
+                    {!collapsedCategories.has('core') && (
+                      <div className="grid grid-cols-4 gap-2">
+                        {CONTENT_BLOCKS.filter(block => block.category === 'core').map(block => {
+                          const IconComponent = block.icon;
+                          return (
                           <div key={block.type} className="relative group">
                             <button
                               onClick={() => setSelectedContentType(block.type)}
@@ -673,10 +674,11 @@ export default function AdvancedAILessonEditor({
                             >
                               <Zap className="h-3 w-3" />
                             </button>
-                          </div>
-                        );
-                      })}
-                    </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
 
                   {/* Active Production & Role-Play */}

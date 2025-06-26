@@ -135,6 +135,8 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
   - Enhanced AI pricing model to support all 16 content types with accurate token estimates
   - Added comprehensive prompt templates for each new content type with specific formatting requirements
   - **United Content Block Library with AI Generator**: Created seamless workflow where users select content type directly from categorized library and immediately generate content with AI assistant - no more switching between separate tools
+  - **Enhanced Content Block Categories**: Added collapsible category headers with content counts, quick-start buttons for rapid content generation, and improved visual organization with hover effects and selection states
+  - **Practical Usability Improvements**: Added selected content type indicators, smart placeholders for each content type, and streamlined the interface to make content creation more intuitive and efficient
 
 ## Changelog
 - June 26, 2025. Initial setup and advanced AI enhancements
