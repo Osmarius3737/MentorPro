@@ -236,6 +236,10 @@ export default function AdvancedAILessonEditor({
   const [smartFeedbackMode, setSmartFeedbackMode] = useState(false);
   const [activePreviewTab, setActivePreviewTab] = useState<'preview' | 'raw' | 'suggestion'>('preview');
   const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(new Set());
+  
+  // New collapse states
+  const [isAiGeneratorCollapsed, setIsAiGeneratorCollapsed] = useState(false);
+  const [isContentLibraryCollapsed, setIsContentLibraryCollapsed] = useState(false);
 
   const [aiState, setAiState] = useState<AIGenerationState>({
     isGenerating: false,
@@ -591,103 +595,305 @@ export default function AdvancedAILessonEditor({
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-6">
-        <div className="grid grid-cols-12 gap-6">
-          {/* AI Content Generator */}
-          <div className={`${showAiAssistant ? 'col-span-8' : 'col-span-12'} transition-all duration-300`}>
-            <Card className="border border-gray-200 bg-white">
-              <CardContent className="p-4">
-                <div className="flex items-center space-x-2 mb-4">
-                  <Brain className="h-5 w-5 text-blue-600" />
-                  <span className="font-medium text-gray-900">AI Content Generator</span>
-                </div>
-                
-                {/* AI-Powered Content Block Library */}
-                <div className="mb-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <Label className="text-sm font-medium text-gray-700">AI-Powered Content Block Library</Label>
+        <div className="flex gap-6">
+          {/* AI Content Generator - Left Side (Collapsible) */}
+          <div className={`transition-all duration-300 ${isAiGeneratorCollapsed ? 'w-12' : 'w-80'} flex-shrink-0`}>
+            <Card className="border border-gray-200 bg-white h-fit">
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  {!isAiGeneratorCollapsed && (
                     <div className="flex items-center space-x-2">
-                      <Badge variant="secondary" className="bg-purple-100 text-purple-800">
-                        <Sparkles className="h-3 w-3 mr-1" />
-                        16 Types Available
-                      </Badge>
-                      {selectedContentType && (
-                        <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
-                          Selected: {CONTENT_BLOCKS.find(b => b.type === selectedContentType)?.label}
-                        </Badge>
-                      )}
+                      <Brain className="h-5 w-5 text-blue-600" />
+                      <span className="font-medium text-gray-900">AI Generator</span>
+                    </div>
+                  )}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setIsAiGeneratorCollapsed(!isAiGeneratorCollapsed)}
+                    className="p-1 h-8 w-8"
+                  >
+                    {isAiGeneratorCollapsed ? '▶️' : '◀️'}
+                  </Button>
+                </div>
+              </CardHeader>
+              {!isAiGeneratorCollapsed && (
+                <CardContent className="p-4 pt-0">
+                
+                {/* Selected Content Type Display */}
+                {selectedContentType && (
+                  <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      {(() => {
+                        const selectedBlock = CONTENT_BLOCKS.find(block => block.type === selectedContentType);
+                        if (selectedBlock) {
+                          const IconComponent = selectedBlock.icon;
+                          return (
+                            <>
+                              <div className={`w-10 h-10 rounded-lg ${selectedBlock.color} flex items-center justify-center`}>
+                                <IconComponent className="h-5 w-5 text-white" />
+                              </div>
+                              <div>
+                                <div className="font-medium text-blue-900">{selectedBlock.label}</div>
+                                <div className="text-sm text-blue-700">{selectedBlock.description || getContentTypeDescription(selectedContentType)}</div>
+                              </div>
+                            </>
+                          );
+                        }
+                        return null;
+                      })()}
                     </div>
                   </div>
+                )}
 
-                  {/* Essential Content */}
-                  <div className="mb-4">
-                    <button 
-                      onClick={() => toggleCategory('core')}
-                      className="w-full text-left mb-2 p-2 rounded-lg hover:bg-gray-50 transition-colors"
-                    >
-                      <h4 className="text-xs font-medium text-gray-500 flex items-center justify-between">
-                        <div className="flex items-center">
-                          <Target className="h-3 w-3 mr-1" />
-                          Essential Content ({CONTENT_BLOCKS.filter(b => b.category === 'core').length})
-                        </div>
-                        {collapsedCategories.has('core') ? '▶️' : '▼'}
-                      </h4>
-                    </button>
-                    {!collapsedCategories.has('core') && (
-                      <div className="grid grid-cols-4 gap-2">
-                        {CONTENT_BLOCKS.filter(block => block.category === 'core').map(block => {
-                          const IconComponent = block.icon;
-                          return (
-                          <div key={block.type} className="relative group">
-                            <button
-                              onClick={() => setSelectedContentType(block.type)}
-                              className={`w-full p-3 rounded-lg border text-left transition-all hover:scale-105 ${
-                                selectedContentType === block.type
-                                  ? 'border-blue-500 bg-blue-50 text-blue-900 shadow-md'
-                                  : 'border-gray-200 hover:border-gray-300 text-gray-700 hover:shadow-sm'
-                              }`}
-                            >
-                              <div className={`w-8 h-8 rounded-md ${block.color} flex items-center justify-center mb-2`}>
-                                <IconComponent className="h-4 w-4 text-white" />
-                              </div>
-                              <div className="font-medium text-sm">{block.label}</div>
-                            </button>
-                            
-                            {/* Quick Generate Button */}
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedContentType(block.type);
-                                // Auto-fill with demo content for quick generation
-                                const quickPrompts: Record<string, string> = {
-                                  'text': 'Introduction to machine learning basics',
-                                  'flashcards': 'Spanish vocabulary for restaurant dining',
-                                  'quiz': 'World War 2 key events and dates',
-                                  'lesson': 'Complete lesson on photosynthesis process'
-                                };
-                                const prompt = quickPrompts[block.type] || '';
-                                if (prompt) {
-                                  setAiState(prev => ({ ...prev, command: prompt }));
-                                }
-                              }}
-                              className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity bg-purple-600 hover:bg-purple-700 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs"
-                              title={`Quick start ${block.label}`}
-                            >
-                              <Zap className="h-3 w-3" />
-                            </button>
+                <div className="flex space-x-2 mb-4">
+                  <Input
+                    value={aiState.command}
+                    onChange={(e) => setAiState(prev => ({ ...prev, command: e.target.value }))}
+                    placeholder={getContentTypePlaceholder(selectedContentType)}
+                    className="flex-1"
+                  />
+                </div>
+                
+                <div className="mb-4">
+                  <Select value={aiState.selectedModel} onValueChange={(value) => 
+                    setAiState(prev => ({ ...prev, selectedModel: value }))
+                  }>
+                    <SelectTrigger className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {AI_MODELS.map(model => (
+                        <SelectItem key={model.id} value={model.id}>
+                          <div className="flex items-center space-x-2">
+                            <span>{model.icon}</span>
+                            <div>
+                              <div className="font-medium">{model.name}</div>
+                              <div className="text-xs text-gray-500">{model.description}</div>
                             </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
 
-                  {/* Active Production & Role-Play */}
-                  <div className="mb-4">
-                    <h4 className="text-xs font-medium text-gray-500 mb-2 flex items-center">
-                      <Users className="h-3 w-3 mr-1" />
-                      Active Production & Role-Play
+                {/* Generate Button */}
+                <div className="mb-4">
+                  <Button
+                    onClick={handleAICommand}
+                    disabled={!aiState.command.trim() || aiState.isGenerating}
+                    className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-3 text-base font-medium"
+                    size="lg"
+                  >
+                    {aiState.isGenerating ? (
+                      <>
+                        <div className="animate-spin h-4 w-4 mr-2 border-2 border-white border-t-transparent rounded-full"></div>
+                        Generating...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="h-4 w-4 mr-2" />
+                        Generate Content
+                      </>
+                    )}
+                  </Button>
+                </div>
+                
+                </CardContent>
+              )}
+            </Card>
+          </div>
+
+          {/* Main Lesson Content - Center */}
+          <div className="flex-1 min-w-0">
+            <Card className="border border-gray-200 bg-white">
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle>Lesson Content</CardTitle>
+                  <div className="flex items-center space-x-2">
+                    <Button variant="outline" onClick={() => setPreviewMode(!previewMode)}>
+                      <Eye className="h-4 w-4 mr-2" />
+                      {previewMode ? 'Edit' : 'Preview'}
+                    </Button>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {/* Lesson Title and Description */}
+                <div className="space-y-4 mb-6">
+                  <div>
+                    <Label htmlFor="title">Lesson Title</Label>
+                    <Input
+                      id="title"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="Enter lesson title..."
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="description">Lesson Description</Label>
+                    <Textarea
+                      id="description"
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder="Brief description of the lesson..."
+                      rows={3}
+                    />
+                  </div>
+                </div>
+
+                {/* Lesson Blocks */}
+                <div className="space-y-4">
+                  {blocks.map((block, index) => (
+                    <div key={block.id} className="border border-gray-200 rounded-lg p-4">
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center space-x-2">
+                          <Badge variant="secondary">{block.type}</Badge>
+                          {block.aiGenerated && (
+                            <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200">
+                              <Sparkles className="h-3 w-3 mr-1" />
+                              AI Generated
+                            </Badge>
+                          )}
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Button variant="ghost" size="sm" onClick={() => moveBlock(index, -1)} disabled={index === 0}>
+                            <MoveUp className="h-4 w-4" />
+                          </Button>
+                          <Button variant="ghost" size="sm" onClick={() => moveBlock(index, 1)} disabled={index === blocks.length - 1}>
+                            <MoveDown className="h-4 w-4" />
+                          </Button>
+                          <Button variant="ghost" size="sm" onClick={() => removeBlock(block.id)} className="text-red-600 hover:text-red-700">
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                      {renderBlockContent(block)}
+                    </div>
+                  ))}
+                  
+                  {blocks.length === 0 && (
+                    <div className="text-center py-12 text-gray-500">
+                      <BookOpen className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                      <p>No content blocks yet. Use the Content Library to add blocks or AI Generator to create content.</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Content Block Library - Right Side (Collapsible) */}
+          <div className={`transition-all duration-300 ${isContentLibraryCollapsed ? 'w-12' : 'w-80'} flex-shrink-0`}>
+            <Card className="border border-gray-200 bg-white h-fit">
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setIsContentLibraryCollapsed(!isContentLibraryCollapsed)}
+                    className="p-1 h-8 w-8"
+                  >
+                    {isContentLibraryCollapsed ? '◀️' : '▶️'}
+                  </Button>
+                  {!isContentLibraryCollapsed && (
+                    <div className="flex items-center space-x-2">
+                      <Palette className="h-5 w-5 text-purple-600" />
+                      <span className="font-medium text-gray-900">Content Library</span>
+                    </div>
+                  )}
+                </div>
+              </CardHeader>
+              {!isContentLibraryCollapsed && (
+                <CardContent className="p-4 pt-0">
+                
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center space-x-2">
+                    <Badge variant="secondary" className="bg-purple-100 text-purple-800">
+                      <Sparkles className="h-3 w-3 mr-1" />
+                      16 Types Available
+                    </Badge>
+                  </div>
+                  {selectedContentType && (
+                    <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+                      Selected: {CONTENT_BLOCKS.find(b => b.type === selectedContentType)?.label}
+                    </Badge>
+                  )}
+                </div>
+
+                {/* Essential Content */}
+                <div className="mb-4">
+                  <button 
+                    onClick={() => toggleCategory('core')}
+                    className="w-full text-left mb-2 p-2 rounded-lg hover:bg-gray-50 transition-colors"
+                  >
+                    <h4 className="text-xs font-medium text-gray-500 flex items-center justify-between">
+                      <div className="flex items-center">
+                        <Target className="h-3 w-3 mr-1" />
+                        Essential Content ({CONTENT_BLOCKS.filter(b => b.category === 'core').length})
+                      </div>
+                      {collapsedCategories.has('core') ? '▶️' : '▼'}
                     </h4>
-                    <div className="grid grid-cols-3 gap-2">
+                  </button>
+                  {!collapsedCategories.has('core') && (
+                    <div className="grid grid-cols-2 gap-2">
+                      {CONTENT_BLOCKS.filter(block => block.category === 'core').map(block => {
+                        const IconComponent = block.icon;
+                        return (
+                        <div key={block.type} className="relative group">
+                          <button
+                            onClick={() => setSelectedContentType(block.type)}
+                            className={`w-full p-3 rounded-lg border text-left transition-all hover:scale-105 ${
+                              selectedContentType === block.type
+                                ? 'border-blue-500 bg-blue-50 text-blue-900 shadow-md'
+                                : 'border-gray-200 hover:border-gray-300 text-gray-700 hover:shadow-sm'
+                            }`}
+                          >
+                            <div className={`w-8 h-8 rounded-md ${block.color} flex items-center justify-center mb-2`}>
+                              <IconComponent className="h-4 w-4 text-white" />
+                            </div>
+                            <div className="font-medium text-sm">{block.label}</div>
+                          </button>
+                          
+                          {/* Quick Generate Button */}
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedContentType(block.type);
+                              const prompt = getQuickStartPrompt(block.type);
+                              if (prompt) {
+                                setAiState(prev => ({ ...prev, command: prompt }));
+                              }
+                            }}
+                            className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity bg-purple-600 hover:bg-purple-700 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs"
+                            title={`Quick start ${block.label}`}
+                          >
+                            <Zap className="h-3 w-3" />
+                          </button>
+                        </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Active Production & Role-Play */}
+                <div className="mb-4">
+                  <button 
+                    onClick={() => toggleCategory('roleplay')}
+                    className="w-full text-left mb-2 p-2 rounded-lg hover:bg-gray-50 transition-colors"
+                  >
+                    <h4 className="text-xs font-medium text-gray-500 flex items-center justify-between">
+                      <div className="flex items-center">
+                        <Users className="h-3 w-3 mr-1" />
+                        Active Production & Role-Play ({CONTENT_BLOCKS.filter(b => b.category === 'roleplay').length})
+                      </div>
+                      {collapsedCategories.has('roleplay') ? '▶️' : '▼'}
+                    </h4>
+                  </button>
+                  {!collapsedCategories.has('roleplay') && (
+                    <div className="grid grid-cols-1 gap-2">
                       {CONTENT_BLOCKS.filter(block => block.category === 'roleplay').map(block => {
                         const IconComponent = block.icon;
                         return (
@@ -709,15 +915,25 @@ export default function AdvancedAILessonEditor({
                         );
                       })}
                     </div>
-                  </div>
+                  )}
+                </div>
 
-                  {/* Retrieval & Mastery Games */}
-                  <div className="mb-4">
-                    <h4 className="text-xs font-medium text-gray-500 mb-2 flex items-center">
-                      <Zap className="h-3 w-3 mr-1" />
-                      Retrieval & Mastery Games
+                {/* Retrieval & Mastery Games */}
+                <div className="mb-4">
+                  <button 
+                    onClick={() => toggleCategory('games')}
+                    className="w-full text-left mb-2 p-2 rounded-lg hover:bg-gray-50 transition-colors"
+                  >
+                    <h4 className="text-xs font-medium text-gray-500 flex items-center justify-between">
+                      <div className="flex items-center">
+                        <Zap className="h-3 w-3 mr-1" />
+                        Retrieval & Mastery Games ({CONTENT_BLOCKS.filter(b => b.category === 'games').length})
+                      </div>
+                      {collapsedCategories.has('games') ? '▶️' : '▼'}
                     </h4>
-                    <div className="grid grid-cols-3 gap-2">
+                  </button>
+                  {!collapsedCategories.has('games') && (
+                    <div className="grid grid-cols-1 gap-2">
                       {CONTENT_BLOCKS.filter(block => block.category === 'games').map(block => {
                         const IconComponent = block.icon;
                         return (
@@ -739,15 +955,25 @@ export default function AdvancedAILessonEditor({
                         );
                       })}
                     </div>
-                  </div>
+                  )}
+                </div>
 
-                  {/* Visual & Multimedia */}
-                  <div className="mb-4">
-                    <h4 className="text-xs font-medium text-gray-500 mb-2 flex items-center">
-                      <Image className="h-3 w-3 mr-1" />
-                      Visual & Multimedia
+                {/* Visual & Multimedia */}
+                <div className="mb-4">
+                  <button 
+                    onClick={() => toggleCategory('visual')}
+                    className="w-full text-left mb-2 p-2 rounded-lg hover:bg-gray-50 transition-colors"
+                  >
+                    <h4 className="text-xs font-medium text-gray-500 flex items-center justify-between">
+                      <div className="flex items-center">
+                        <Image className="h-3 w-3 mr-1" />
+                        Visual & Multimedia ({CONTENT_BLOCKS.filter(b => b.category === 'visual').length})
+                      </div>
+                      {collapsedCategories.has('visual') ? '▶️' : '▼'}
                     </h4>
-                    <div className="grid grid-cols-3 gap-2">
+                  </button>
+                  {!collapsedCategories.has('visual') && (
+                    <div className="grid grid-cols-1 gap-2">
                       {CONTENT_BLOCKS.filter(block => block.category === 'visual').map(block => {
                         const IconComponent = block.icon;
                         return (
@@ -769,6 +995,55 @@ export default function AdvancedAILessonEditor({
                         );
                       })}
                     </div>
+                  )}
+                </div>
+
+                {/* Higher-Order Thinking */}
+                <div className="mb-4">
+                  <button 
+                    onClick={() => toggleCategory('thinking')}
+                    className="w-full text-left mb-2 p-2 rounded-lg hover:bg-gray-50 transition-colors"
+                  >
+                    <h4 className="text-xs font-medium text-gray-500 flex items-center justify-between">
+                      <div className="flex items-center">
+                        <Lightbulb className="h-3 w-3 mr-1" />
+                        Higher-Order Thinking ({CONTENT_BLOCKS.filter(b => b.category === 'thinking').length})
+                      </div>
+                      {collapsedCategories.has('thinking') ? '▶️' : '▼'}
+                    </h4>
+                  </button>
+                  {!collapsedCategories.has('thinking') && (
+                    <div className="grid grid-cols-1 gap-2">
+                      {CONTENT_BLOCKS.filter(block => block.category === 'thinking').map(block => {
+                        const IconComponent = block.icon;
+                        return (
+                          <button
+                            key={block.type}
+                            onClick={() => setSelectedContentType(block.type)}
+                            className={`p-3 rounded-lg border text-left transition-all hover:scale-105 ${
+                              selectedContentType === block.type
+                                ? 'border-blue-500 bg-blue-50 text-blue-900 shadow-md'
+                                : 'border-gray-200 hover:border-gray-300 text-gray-700 hover:shadow-sm'
+                            }`}
+                          >
+                            <div className={`w-8 h-8 rounded-md ${block.color} flex items-center justify-center mb-2`}>
+                              <IconComponent className="h-4 w-4 text-white" />
+                            </div>
+                            <div className="font-medium text-sm">{block.label}</div>
+                            <div className="text-xs text-gray-500 mt-1">{block.description}</div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+                
+                </CardContent>
+              )}
+            </Card>
+          </div>
+        </div>
+      </div>
                   </div>
 
                   {/* Higher-Order Thinking */}
