@@ -252,10 +252,9 @@ const CourseEditor = () => {
     }
   }, [isCreating, currentCourse, user, navigate, toast]);
 
-  // Show themed editor if editing a course with a specific theme (excluding language which uses standard editor)
+  // Show themed editor if editing a course with a specific theme
   if (isEditing && currentCourse && currentCourse.lessonTheme && 
-      currentCourse.lessonTheme !== 'standard' && 
-      currentCourse.lessonTheme !== 'language') {
+      currentCourse.lessonTheme !== 'standard') {
     const handleEditLesson = (lessonId: number) => {
       navigate(`/courses/${courseId}/edit-lesson/${lessonId}`);
     };
