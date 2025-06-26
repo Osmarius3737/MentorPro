@@ -8,6 +8,7 @@ import DNALessonEditor from '@/components/DNALessonEditor';
 import StandardLessonEditor from '@/components/StandardLessonEditor';
 import LanguageLessonEditor from '@/components/LanguageLessonEditor';
 import EnhancedLanguageLessonEditor from '@/components/EnhancedLanguageLessonEditor';
+import SmartLessonEditor from '@/components/SmartLessonEditor';
 import { useAuth } from '@/components/AuthProvider';
 
 interface Course {
@@ -143,9 +144,6 @@ export default function CreateLesson() {
         <SmartLessonEditor
           courseId={courseId}
           lessonId={lesson?.id}
-          onSave={async (lessonData) => {
-            await handleSave(lessonData);
-          }}
           onCancel={handleCancel}
         />
       );
