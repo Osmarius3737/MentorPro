@@ -253,9 +253,20 @@ const CourseEditor = () => {
     }
   }, [isCreating, currentCourse, user, navigate, toast]);
 
+  // Debug logging
+  console.log('CourseEditor Debug:', {
+    isEditing,
+    currentCourse: currentCourse ? {
+      id: currentCourse.id,
+      title: currentCourse.title,
+      lessonTheme: currentCourse.lessonTheme
+    } : null
+  });
+
   // Show themed editor if editing a course with a specific theme
   if (isEditing && currentCourse && currentCourse.lessonTheme && 
       currentCourse.lessonTheme !== 'standard') {
+    console.log('Using themed editor for theme:', currentCourse.lessonTheme);
     const handleEditLesson = (lessonId: number) => {
       navigate(`/courses/${courseId}/edit-lesson/${lessonId}`);
     };
