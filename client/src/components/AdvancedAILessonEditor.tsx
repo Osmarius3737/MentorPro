@@ -295,6 +295,7 @@ export default function AdvancedAILessonEditor({
         body: JSON.stringify({
           command: aiState.command,
           model: aiState.selectedModel,
+          contentType: selectedContentType, // Add the selected content type
           settings: {
             creativity: aiState.creativity,
             technicalDepth: aiState.technicalDepth,
