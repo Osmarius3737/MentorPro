@@ -50,6 +50,7 @@ const supportedLanguages: LanguageConfig[] = [
   { code: 'ar', name: 'Arabic', flag: '🇸🇦', rtl: true },
   { code: 'ru', name: 'Russian', flag: '🇷🇺' },
   { code: 'hi', name: 'Hindi', flag: '🇮🇳' },
+  { code: 'fa', name: 'Persian', flag: '🇮🇷', rtl: true },
 ];
 
 const proficiencyLevels = [

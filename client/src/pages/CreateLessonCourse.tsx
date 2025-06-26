@@ -355,6 +355,7 @@ const CreateLessonCourse = () => {
                             <SelectItem value="japanese">Japanese</SelectItem>
                             <SelectItem value="korean">Korean</SelectItem>
                             <SelectItem value="chinese">Chinese</SelectItem>
+                            <SelectItem value="persian">Persian</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />

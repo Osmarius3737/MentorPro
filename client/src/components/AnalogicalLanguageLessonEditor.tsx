@@ -498,6 +498,7 @@ export default function AnalogicalLanguageLessonEditor({
                             <SelectItem value="korean">Korean</SelectItem>
                             <SelectItem value="arabic">Arabic</SelectItem>
                             <SelectItem value="russian">Russian</SelectItem>
+                            <SelectItem value="persian">Persian</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -520,6 +521,7 @@ export default function AnalogicalLanguageLessonEditor({
                             <SelectItem value="portuguese">Portuguese</SelectItem>
                             <SelectItem value="chinese">Chinese</SelectItem>
                             <SelectItem value="japanese">Japanese</SelectItem>
+                            <SelectItem value="persian">Persian</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>

@@ -78,7 +78,8 @@ const TARGET_LANGUAGES = [
   { code: 'ja', name: 'Japanese', flag: '🇯🇵' },
   { code: 'ko', name: 'Korean', flag: '🇰🇷' },
   { code: 'ar', name: 'Arabic', flag: '🇸🇦' },
-  { code: 'hi', name: 'Hindi', flag: '🇮🇳' }
+  { code: 'hi', name: 'Hindi', flag: '🇮🇳' },
+  { code: 'fa', name: 'Persian', flag: '🇮🇷' }
 ];
 
 const LANGUAGE_FOCUS_AREAS = [
