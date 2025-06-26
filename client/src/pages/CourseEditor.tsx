@@ -23,6 +23,7 @@ import PixelRPGCourseEditor from '@/components/PixelRPGCourseEditor';
 import SimpleGalaxyCourseEditor from '@/components/SimpleGalaxyCourseEditor';
 import SimpleDNACourseEditor from '@/components/SimpleDNACourseEditor';
 import LanguageCourseEditor from '@/components/LanguageCourseEditor';
+import LanguageLearningCourseEditor from '@/components/LanguageLearningCourseEditor';
 import { 
   AlertCircle, 
   Plus, 
@@ -332,11 +333,17 @@ const CourseEditor = () => {
       
       case 'language':
         return (
-          <LanguageCourseEditor
-            formData={formData}
-            setFormData={setFormData}
-            onSave={handleSaveCourse}
-            isLoading={isSaving}
+          <LanguageLearningCourseEditor
+            course={{
+              ...currentCourse,
+              estimatedTime: currentCourse.estimatedTime || '30 minutes',
+              thumbnail: currentCourse.thumbnail || ''
+            } as Course}
+            lessons={currentLessons || []}
+            onSave={handleSave}
+            onCancel={handleCancel}
+            onEditLesson={handleEditLesson}
+            onCreateLesson={handleCreateLesson}
           />
         );
     }
