@@ -138,6 +138,56 @@ function estimateContentCost(contentType: string, modelId: string) {
   };
 }
 
+// Get content type description
+function getContentTypeDescription(contentType: string): string {
+  const descriptions: Record<string, string> = {
+    'text': 'Rich text content with formatting and structure',
+    'flashcards': 'Interactive question-answer card pairs',
+    'quiz': 'Multiple choice questions with explanations',
+    'lesson': 'Complete lesson with multiple content blocks',
+    'code': 'Code examples with explanations',
+    'audio': 'Audio content or podcast scripts',
+    'dialogue-simulator': 'Interactive conversation practice scenarios',
+    'scenario-builder': 'Branching decision-based learning cases',
+    'writing-prompts': 'Creative and analytical writing exercises',
+    'cloze-generator': 'Fill-in-the-blank comprehension exercises',
+    'speed-drill': 'Rapid-fire Q&A for knowledge recall',
+    'boss-battle': 'Gamified end-of-unit assessment quiz',
+    'ai-image-flashcards': 'Visual flashcards with AI-generated images',
+    'interactive-diagram': 'Clickable diagrams with explanations',
+    'video-micro-lesson': 'Short video lesson scripts and storyboards',
+    'case-study': 'Real-world problem analysis scenarios',
+    'debate-deck': 'Structured argument sets for discussions',
+    'project-brief': 'Step-by-step mini-project instructions'
+  };
+  return descriptions[contentType] || 'Educational content block';
+}
+
+// Get content type placeholder text
+function getContentTypePlaceholder(contentType: string): string {
+  const placeholders: Record<string, string> = {
+    'text': 'Describe the topic you want to explain...',
+    'flashcards': 'Topic for flashcards (e.g., "Spanish vocabulary for travel")',
+    'quiz': 'Topic for quiz questions (e.g., "World War 2 major events")',
+    'lesson': 'Lesson topic and learning objectives...',
+    'code': 'Programming concept or language to demonstrate...',
+    'audio': 'Audio content topic or script outline...',
+    'dialogue-simulator': 'Conversation scenario topic (e.g., "Restaurant ordering in French")',
+    'scenario-builder': 'Decision-making scenario topic (e.g., "Ethical business dilemmas")',
+    'writing-prompts': 'Writing theme or subject area (e.g., "Creative writing about space exploration")',
+    'cloze-generator': 'Text passage topic for fill-in-the-blanks...',
+    'speed-drill': 'Subject for rapid-fire Q&A (e.g., "Math multiplication tables")',
+    'boss-battle': 'Unit topic for final assessment (e.g., "Ancient Roman Empire")',
+    'ai-image-flashcards': 'Visual concept topic (e.g., "Animal classification")',
+    'interactive-diagram': 'System or process to diagram (e.g., "Human digestive system")',
+    'video-micro-lesson': 'Short lesson topic (e.g., "How photosynthesis works")',
+    'case-study': 'Real-world problem area (e.g., "Environmental conservation challenges")',
+    'debate-deck': 'Debate topic (e.g., "Should AI replace human teachers?")',
+    'project-brief': 'Mini-project theme (e.g., "Design a sustainable city")'
+  };
+  return placeholders[contentType] || `Describe your ${contentType} content...`;
+}
+
 export default function AdvancedAILessonEditor({ 
   courseId, 
   lessonId, 
@@ -147,6 +197,55 @@ export default function AdvancedAILessonEditor({
 }: AdvancedAILessonEditorProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Helper functions
+  const getContentTypeDescription = (contentType: string): string => {
+    const descriptions: Record<string, string> = {
+      'text': 'Rich text content with formatting and structure',
+      'flashcards': 'Interactive question-answer card pairs',
+      'quiz': 'Multiple choice questions with explanations',
+      'lesson': 'Complete lesson with multiple content blocks',
+      'code': 'Code examples with explanations',
+      'audio': 'Audio content or podcast scripts',
+      'dialogue-simulator': 'Interactive conversation practice scenarios',
+      'scenario-builder': 'Branching decision-based learning cases',
+      'writing-prompts': 'Creative and analytical writing exercises',
+      'cloze-generator': 'Fill-in-the-blank comprehension exercises',
+      'speed-drill': 'Rapid-fire Q&A for knowledge recall',
+      'boss-battle': 'Gamified end-of-unit assessment quiz',
+      'ai-image-flashcards': 'Visual flashcards with AI-generated images',
+      'interactive-diagram': 'Clickable diagrams with explanations',
+      'video-micro-lesson': 'Short video lesson scripts and storyboards',
+      'case-study': 'Real-world problem analysis scenarios',
+      'debate-deck': 'Structured argument sets for discussions',
+      'project-brief': 'Step-by-step mini-project instructions'
+    };
+    return descriptions[contentType] || 'Educational content block';
+  };
+
+  const getContentTypePlaceholder = (contentType: string): string => {
+    const placeholders: Record<string, string> = {
+      'text': 'Describe the topic you want to explain...',
+      'flashcards': 'Topic for flashcards (e.g., "Spanish vocabulary for travel")',
+      'quiz': 'Topic for quiz questions (e.g., "World War 2 major events")',
+      'lesson': 'Lesson topic and learning objectives...',
+      'code': 'Programming concept or language to demonstrate...',
+      'audio': 'Audio content topic or script outline...',
+      'dialogue-simulator': 'Conversation scenario topic (e.g., "Restaurant ordering in French")',
+      'scenario-builder': 'Decision-making scenario topic (e.g., "Ethical business dilemmas")',
+      'writing-prompts': 'Writing theme or subject area (e.g., "Creative writing about space exploration")',
+      'cloze-generator': 'Text passage topic for fill-in-the-blanks...',
+      'speed-drill': 'Subject for rapid-fire Q&A (e.g., "Math multiplication tables")',
+      'boss-battle': 'Unit topic for final assessment (e.g., "Ancient Roman Empire")',
+      'ai-image-flashcards': 'Visual concept topic (e.g., "Animal classification")',
+      'interactive-diagram': 'System or process to diagram (e.g., "Human digestive system")',
+      'video-micro-lesson': 'Short lesson topic (e.g., "How photosynthesis works")',
+      'case-study': 'Real-world problem area (e.g., "Environmental conservation challenges")',
+      'debate-deck': 'Debate topic (e.g., "Should AI replace human teachers?")',
+      'project-brief': 'Mini-project theme (e.g., "Design a sustainable city")'
+    };
+    return placeholders[contentType] || `Describe your ${contentType} content...`;
+  };
   
   const [title, setTitle] = useState(lesson?.title || '');
   const [description, setDescription] = useState(lesson?.description || '');
@@ -513,38 +612,197 @@ export default function AdvancedAILessonEditor({
                   <span className="font-medium text-gray-900">AI Content Generator</span>
                 </div>
                 
-                {/* Content Type Selection */}
-                <div className="mb-4">
-                  <Label className="text-sm font-medium text-gray-700 mb-2 block">Content Type</Label>
-                  <div className="grid grid-cols-4 gap-2">
-                    {[
-                      { id: 'flashcards', label: 'Flashcards', icon: '🧠', desc: 'Interactive cards' },
-                      { id: 'quiz', label: 'Quiz', icon: '❓', desc: 'Multiple choice tests' },
-                      { id: 'text', label: 'Text Content', icon: '📝', desc: 'Rich text blocks' },
-                      { id: 'lesson', label: 'Full Lesson', icon: '📚', desc: 'Complete structure' }
-                    ].map(type => (
-                      <button
-                        key={type.id}
-                        onClick={() => setSelectedContentType(type.id)}
-                        className={`p-3 rounded-lg border text-left transition-colors ${
-                          selectedContentType === type.id
-                            ? 'border-blue-500 bg-blue-50 text-blue-900'
-                            : 'border-gray-200 hover:border-gray-300 text-gray-700'
-                        }`}
-                      >
-                        <div className="text-lg mb-1">{type.icon}</div>
-                        <div className="font-medium text-sm">{type.label}</div>
-                        <div className="text-xs opacity-75">{type.desc}</div>
-                      </button>
-                    ))}
+                {/* AI-Powered Content Block Library */}
+                <div className="mb-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <Label className="text-sm font-medium text-gray-700">AI-Powered Content Block Library</Label>
+                    <Badge variant="secondary" className="bg-purple-100 text-purple-800">
+                      <Sparkles className="h-3 w-3 mr-1" />
+                      16 Types Available
+                    </Badge>
+                  </div>
+
+                  {/* Essential Content */}
+                  <div className="mb-4">
+                    <h4 className="text-xs font-medium text-gray-500 mb-2 flex items-center">
+                      <Target className="h-3 w-3 mr-1" />
+                      Essential Content
+                    </h4>
+                    <div className="grid grid-cols-4 gap-2">
+                      {CONTENT_BLOCKS.filter(block => block.category === 'core').map(block => {
+                        const IconComponent = block.icon;
+                        return (
+                          <button
+                            key={block.type}
+                            onClick={() => setSelectedContentType(block.type)}
+                            className={`p-3 rounded-lg border text-left transition-all hover:scale-105 ${
+                              selectedContentType === block.type
+                                ? 'border-blue-500 bg-blue-50 text-blue-900 shadow-md'
+                                : 'border-gray-200 hover:border-gray-300 text-gray-700 hover:shadow-sm'
+                            }`}
+                          >
+                            <div className={`w-8 h-8 rounded-md ${block.color} flex items-center justify-center mb-2`}>
+                              <IconComponent className="h-4 w-4 text-white" />
+                            </div>
+                            <div className="font-medium text-sm">{block.label}</div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Active Production & Role-Play */}
+                  <div className="mb-4">
+                    <h4 className="text-xs font-medium text-gray-500 mb-2 flex items-center">
+                      <Users className="h-3 w-3 mr-1" />
+                      Active Production & Role-Play
+                    </h4>
+                    <div className="grid grid-cols-3 gap-2">
+                      {CONTENT_BLOCKS.filter(block => block.category === 'roleplay').map(block => {
+                        const IconComponent = block.icon;
+                        return (
+                          <button
+                            key={block.type}
+                            onClick={() => setSelectedContentType(block.type)}
+                            className={`p-3 rounded-lg border text-left transition-all hover:scale-105 ${
+                              selectedContentType === block.type
+                                ? 'border-blue-500 bg-blue-50 text-blue-900 shadow-md'
+                                : 'border-gray-200 hover:border-gray-300 text-gray-700 hover:shadow-sm'
+                            }`}
+                          >
+                            <div className={`w-8 h-8 rounded-md ${block.color} flex items-center justify-center mb-2`}>
+                              <IconComponent className="h-4 w-4 text-white" />
+                            </div>
+                            <div className="font-medium text-sm">{block.label}</div>
+                            <div className="text-xs text-gray-500 mt-1">{block.description}</div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Retrieval & Mastery Games */}
+                  <div className="mb-4">
+                    <h4 className="text-xs font-medium text-gray-500 mb-2 flex items-center">
+                      <Zap className="h-3 w-3 mr-1" />
+                      Retrieval & Mastery Games
+                    </h4>
+                    <div className="grid grid-cols-3 gap-2">
+                      {CONTENT_BLOCKS.filter(block => block.category === 'games').map(block => {
+                        const IconComponent = block.icon;
+                        return (
+                          <button
+                            key={block.type}
+                            onClick={() => setSelectedContentType(block.type)}
+                            className={`p-3 rounded-lg border text-left transition-all hover:scale-105 ${
+                              selectedContentType === block.type
+                                ? 'border-blue-500 bg-blue-50 text-blue-900 shadow-md'
+                                : 'border-gray-200 hover:border-gray-300 text-gray-700 hover:shadow-sm'
+                            }`}
+                          >
+                            <div className={`w-8 h-8 rounded-md ${block.color} flex items-center justify-center mb-2`}>
+                              <IconComponent className="h-4 w-4 text-white" />
+                            </div>
+                            <div className="font-medium text-sm">{block.label}</div>
+                            <div className="text-xs text-gray-500 mt-1">{block.description}</div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Visual & Multimedia */}
+                  <div className="mb-4">
+                    <h4 className="text-xs font-medium text-gray-500 mb-2 flex items-center">
+                      <Image className="h-3 w-3 mr-1" />
+                      Visual & Multimedia
+                    </h4>
+                    <div className="grid grid-cols-3 gap-2">
+                      {CONTENT_BLOCKS.filter(block => block.category === 'visual').map(block => {
+                        const IconComponent = block.icon;
+                        return (
+                          <button
+                            key={block.type}
+                            onClick={() => setSelectedContentType(block.type)}
+                            className={`p-3 rounded-lg border text-left transition-all hover:scale-105 ${
+                              selectedContentType === block.type
+                                ? 'border-blue-500 bg-blue-50 text-blue-900 shadow-md'
+                                : 'border-gray-200 hover:border-gray-300 text-gray-700 hover:shadow-sm'
+                            }`}
+                          >
+                            <div className={`w-8 h-8 rounded-md ${block.color} flex items-center justify-center mb-2`}>
+                              <IconComponent className="h-4 w-4 text-white" />
+                            </div>
+                            <div className="font-medium text-sm">{block.label}</div>
+                            <div className="text-xs text-gray-500 mt-1">{block.description}</div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Higher-Order Thinking */}
+                  <div className="mb-4">
+                    <h4 className="text-xs font-medium text-gray-500 mb-2 flex items-center">
+                      <Brain className="h-3 w-3 mr-1" />
+                      Higher-Order Thinking
+                    </h4>
+                    <div className="grid grid-cols-3 gap-2">
+                      {CONTENT_BLOCKS.filter(block => block.category === 'thinking').map(block => {
+                        const IconComponent = block.icon;
+                        return (
+                          <button
+                            key={block.type}
+                            onClick={() => setSelectedContentType(block.type)}
+                            className={`p-3 rounded-lg border text-left transition-all hover:scale-105 ${
+                              selectedContentType === block.type
+                                ? 'border-blue-500 bg-blue-50 text-blue-900 shadow-md'
+                                : 'border-gray-200 hover:border-gray-300 text-gray-700 hover:shadow-sm'
+                            }`}
+                          >
+                            <div className={`w-8 h-8 rounded-md ${block.color} flex items-center justify-center mb-2`}>
+                              <IconComponent className="h-4 w-4 text-white" />
+                            </div>
+                            <div className="font-medium text-sm">{block.label}</div>
+                            <div className="text-xs text-gray-500 mt-1">{block.description}</div>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex space-x-2">
+                {/* Selected Content Type Display */}
+                {selectedContentType && (
+                  <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      {(() => {
+                        const selectedBlock = CONTENT_BLOCKS.find(block => block.type === selectedContentType);
+                        if (selectedBlock) {
+                          const IconComponent = selectedBlock.icon;
+                          return (
+                            <>
+                              <div className={`w-10 h-10 rounded-lg ${selectedBlock.color} flex items-center justify-center`}>
+                                <IconComponent className="h-5 w-5 text-white" />
+                              </div>
+                              <div>
+                                <div className="font-medium text-blue-900">{selectedBlock.label}</div>
+                                <div className="text-sm text-blue-700">{selectedBlock.description || getContentTypeDescription(selectedContentType)}</div>
+                              </div>
+                            </>
+                          );
+                        }
+                        return null;
+                      })()}
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex space-x-2 mb-4">
                   <Input
                     value={aiState.command}
                     onChange={(e) => setAiState(prev => ({ ...prev, command: e.target.value }))}
-                    placeholder={`Describe your ${selectedContentType} content...`}
+                    placeholder={getContentTypePlaceholder(selectedContentType)}
                     className="flex-1"
                   />
                   <Select value={aiState.selectedModel} onValueChange={(value) => 
@@ -567,6 +825,28 @@ export default function AdvancedAILessonEditor({
                       ))}
                     </SelectContent>
                   </Select>
+                </div>
+
+                {/* Prominent Generate Button */}
+                <div className="mb-4">
+                  <Button
+                    onClick={handleAICommand}
+                    disabled={!aiState.command.trim() || aiState.isGenerating}
+                    className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-3 text-base font-medium"
+                    size="lg"
+                  >
+                    {aiState.isGenerating ? (
+                      <>
+                        <div className="animate-spin h-4 w-4 mr-2 border-2 border-white border-t-transparent rounded-full"></div>
+                        Generating {CONTENT_BLOCKS.find(block => block.type === selectedContentType)?.label}...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="h-4 w-4 mr-2" />
+                        Generate {CONTENT_BLOCKS.find(block => block.type === selectedContentType)?.label}
+                      </>
+                    )}
+                  </Button>
                 </div>
                 
                 {/* Cost Display */}
