@@ -138,55 +138,7 @@ function estimateContentCost(contentType: string, modelId: string) {
   };
 }
 
-// Get content type description
-function getContentTypeDescription(contentType: string): string {
-  const descriptions: Record<string, string> = {
-    'text': 'Rich text content with formatting and structure',
-    'flashcards': 'Interactive question-answer card pairs',
-    'quiz': 'Multiple choice questions with explanations',
-    'lesson': 'Complete lesson with multiple content blocks',
-    'code': 'Code examples with explanations',
-    'audio': 'Audio content or podcast scripts',
-    'dialogue-simulator': 'Interactive conversation practice scenarios',
-    'scenario-builder': 'Branching decision-based learning cases',
-    'writing-prompts': 'Creative and analytical writing exercises',
-    'cloze-generator': 'Fill-in-the-blank comprehension exercises',
-    'speed-drill': 'Rapid-fire Q&A for knowledge recall',
-    'boss-battle': 'Gamified end-of-unit assessment quiz',
-    'ai-image-flashcards': 'Visual flashcards with AI-generated images',
-    'interactive-diagram': 'Clickable diagrams with explanations',
-    'video-micro-lesson': 'Short video lesson scripts and storyboards',
-    'case-study': 'Real-world problem analysis scenarios',
-    'debate-deck': 'Structured argument sets for discussions',
-    'project-brief': 'Step-by-step mini-project instructions'
-  };
-  return descriptions[contentType] || 'Educational content block';
-}
 
-// Get content type placeholder text
-function getContentTypePlaceholder(contentType: string): string {
-  const placeholders: Record<string, string> = {
-    'text': 'Describe the topic you want to explain...',
-    'flashcards': 'Topic for flashcards (e.g., "Spanish vocabulary for travel")',
-    'quiz': 'Topic for quiz questions (e.g., "World War 2 major events")',
-    'lesson': 'Lesson topic and learning objectives...',
-    'code': 'Programming concept or language to demonstrate...',
-    'audio': 'Audio content topic or script outline...',
-    'dialogue-simulator': 'Conversation scenario topic (e.g., "Restaurant ordering in French")',
-    'scenario-builder': 'Decision-making scenario topic (e.g., "Ethical business dilemmas")',
-    'writing-prompts': 'Writing theme or subject area (e.g., "Creative writing about space exploration")',
-    'cloze-generator': 'Text passage topic for fill-in-the-blanks...',
-    'speed-drill': 'Subject for rapid-fire Q&A (e.g., "Math multiplication tables")',
-    'boss-battle': 'Unit topic for final assessment (e.g., "Ancient Roman Empire")',
-    'ai-image-flashcards': 'Visual concept topic (e.g., "Animal classification")',
-    'interactive-diagram': 'System or process to diagram (e.g., "Human digestive system")',
-    'video-micro-lesson': 'Short lesson topic (e.g., "How photosynthesis works")',
-    'case-study': 'Real-world problem area (e.g., "Environmental conservation challenges")',
-    'debate-deck': 'Debate topic (e.g., "Should AI replace human teachers?")',
-    'project-brief': 'Mini-project theme (e.g., "Design a sustainable city")'
-  };
-  return placeholders[contentType] || `Describe your ${contentType} content...`;
-}
 
 export default function AdvancedAILessonEditor({ 
   courseId, 
