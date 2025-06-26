@@ -1,0 +1,119 @@
+# MentorLMS - Educational Platform
+
+## Overview
+
+MentorLMS is a comprehensive educational platform that enables users to create, share, and learn from interactive courses. The platform features multiple themed learning experiences, AI-powered content generation, gamification elements, and a comprehensive course management system.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React with TypeScript
+- **Styling**: Tailwind CSS with shadcn/ui components
+- **State Management**: Zustand for global state, React Query for server state
+- **Routing**: Wouter for client-side routing
+- **Build Tool**: Vite for development and production builds
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js server
+- **Language**: TypeScript with ES modules
+- **Database**: PostgreSQL with Drizzle ORM
+- **Authentication**: Passport.js with local strategy and session-based auth
+- **File Uploads**: Multer for handling file uploads
+- **Payment Processing**: Stripe integration for course purchases and credits
+
+### Database Design
+- **ORM**: Drizzle ORM with PostgreSQL dialect
+- **Schema Location**: `shared/schema.ts` and `shared/schema-simple.ts`
+- **Migration Strategy**: Drizzle Kit for schema management
+- **Connection**: Environment variable-based configuration with fallback handling
+
+## Key Components
+
+### Course Management System
+- **Multi-theme Support**: Standard, Galaxy (space), DNA (molecular biology), and Pixel RPG themes
+- **Interactive Lessons**: Rich content blocks including text, quizzes, flashcards, and code
+- **Progress Tracking**: User enrollment and lesson completion tracking
+- **Course Discovery**: Hashtag-based exploration and categorization
+
+### AI Content Generation
+- **Multiple Providers**: OpenAI GPT models with Anthropic Claude fallback
+- **Content Types**: Text, quizzes, flashcards, code examples, and complete lessons
+- **Credit System**: Token-based pricing model for AI operations
+- **Quality Control**: Content analysis and difficulty assessment
+
+### Themed Learning Experiences
+- **Galaxy Theme**: Space exploration metaphor with missions and discoveries
+- **DNA Theme**: Molecular biology focus with lab experiments and genome analysis
+- **Pixel RPG Theme**: Gamified learning with heroes, quests, and XP rewards
+- **Standard Theme**: Traditional educational format
+
+### Gamification Features
+- **Achievement System**: User accomplishments and progress badges
+- **Virtual Currency**: Mentor coins for course purchases and AI credits
+- **Interactive Games**: Memory matching, drag-drop, flashcard blitz, and quiz duels
+
+## Data Flow
+
+### Course Creation Flow
+1. User creates course with basic information and theme selection
+2. Lessons are added with rich content blocks
+3. AI assistance available for content generation and enhancement
+4. Course published and becomes discoverable through hashtags
+
+### Learning Flow
+1. Users discover courses through homepage or hashtag exploration
+2. Course enrollment creates tracking record
+3. Lesson progress tracked with completion percentages
+4. Achievements unlocked based on learning milestones
+
+### AI Generation Flow
+1. User requests content generation with specific parameters
+2. Credit system validates user balance and calculates costs
+3. Content generated using OpenAI/Anthropic APIs
+4. Generated content stored and credits deducted
+5. Transaction logged for audit purposes
+
+## External Dependencies
+
+### Core Services
+- **OpenAI API**: Primary AI content generation (GPT-3.5-turbo, GPT-4-turbo, GPT-4o)
+- **Anthropic Claude**: Fallback AI service (Claude-3-7-sonnet)
+- **Stripe**: Payment processing for courses and credit purchases
+- **PostgreSQL**: Primary database (Replit PostgreSQL or Neon)
+
+### Development Tools
+- **Replit Platform**: Development and hosting environment
+- **Drizzle Kit**: Database schema management and migrations
+- **ESBuild**: Production build bundling
+
+### UI Libraries
+- **Radix UI**: Accessible component primitives
+- **Tailwind CSS**: Utility-first styling
+- **Lucide React**: Icon library
+- **React Beautiful DND**: Drag and drop functionality
+
+## Deployment Strategy
+
+### Development Environment
+- **Platform**: Replit with automatic environment setup
+- **Database**: Replit PostgreSQL with automatic connection
+- **Hot Reload**: Vite development server with HMR
+- **Port Configuration**: Server runs on port 5000
+
+### Production Deployment
+- **Build Process**: Vite frontend build + ESBuild server bundle
+- **Asset Serving**: Static file serving with Express
+- **Database**: Environment variable-based connection
+- **Process Management**: PM2 or similar for production
+
+### Environment Configuration
+- **Database**: Automatic Replit PostgreSQL or manual connection string
+- **API Keys**: OpenAI, Anthropic, and Stripe keys via environment variables
+- **Session Management**: Memory store for development, database sessions for production
+
+## Changelog
+- June 26, 2025. Initial setup
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
