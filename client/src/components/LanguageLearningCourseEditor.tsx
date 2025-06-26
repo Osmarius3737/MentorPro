@@ -246,16 +246,13 @@ export default function LanguageLearningCourseEditor({
   };
 
   const handleCreateNewLesson = () => {
-    setEditingLesson(null);
-    setLessonForm({
-      title: '',
-      lessonText: '',
-      vocabulary: [],
-      targetWords: [],
-      comprehensionQuestions: [],
-      difficulty: 'beginner'
-    });
-    setShowLessonForm(true);
+    // Route to the proper AI-powered lesson editor instead of the internal form
+    if (onCreateLesson) {
+      onCreateLesson();
+    } else {
+      // Fallback: navigate directly to the create lesson page
+      window.location.href = `/courses/${course?.id}/create-lesson`;
+    }
   };
 
   if (showLessonForm) {
