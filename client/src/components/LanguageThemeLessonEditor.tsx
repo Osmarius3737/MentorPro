@@ -134,6 +134,40 @@ const languageLearningActivities = [
     icon: Book,
     color: 'bg-indigo-50 border-indigo-200 text-indigo-800',
     difficulty: 'advanced'
+  },
+  
+  // Analogical Learning Structures
+  {
+    id: 'bridge-metaphor',
+    title: 'Language Bridge',
+    description: 'Connect native and target language through metaphorical bridges',
+    icon: Compass,
+    color: 'bg-violet-50 border-violet-200 text-violet-800',
+    difficulty: 'intermediate'
+  },
+  {
+    id: 'family-tree',
+    title: 'Language Family Tree',
+    description: 'Explore word relationships through family metaphors',
+    icon: Heart,
+    color: 'bg-pink-50 border-pink-200 text-pink-800',
+    difficulty: 'beginner'
+  },
+  {
+    id: 'journey-map',
+    title: 'Learning Journey Map',
+    description: 'Navigate language concepts as geographical exploration',
+    icon: Map,
+    color: 'bg-orange-50 border-orange-200 text-orange-800',
+    difficulty: 'all-levels'
+  },
+  {
+    id: 'ecosystem-web',
+    title: 'Language Ecosystem',
+    description: 'Understand language as interconnected living systems',
+    icon: Coffee,
+    color: 'bg-teal-50 border-teal-200 text-teal-800',
+    difficulty: 'advanced'
   }
 ];
 
@@ -458,28 +492,112 @@ export default function LanguageThemeLessonEditor({
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="p-4">
-                    <div className="space-y-2">
-                      {languageLearningActivities.map(activity => {
-                        const Icon = activity.icon;
-                        return (
-                          <button
-                            key={activity.id}
-                            onClick={() => addContentBlock(activity.id)}
-                            className={`w-full p-3 rounded-lg border text-left transition-all hover:shadow-md ${activity.color}`}
-                          >
-                            <div className="flex items-start gap-3">
-                              <Icon className="h-5 w-5 mt-0.5" />
-                              <div>
-                                <h4 className="font-medium text-sm">{activity.title}</h4>
-                                <p className="text-xs opacity-80 mt-1">{activity.description}</p>
-                                <Badge variant="secondary" className="mt-2 text-xs">
-                                  {activity.difficulty}
-                                </Badge>
-                              </div>
-                            </div>
-                          </button>
-                        );
-                      })}
+                    <div className="space-y-4">
+                      {/* Traditional Language Activities */}
+                      <div>
+                        <h5 className="text-sm font-semibold text-emerald-700 mb-2">Reading & Input</h5>
+                        <div className="space-y-2">
+                          {languageLearningActivities.filter(a => ['comprehensible-input', 'vocabulary-spotlight'].includes(a.id)).map(activity => {
+                            const Icon = activity.icon;
+                            return (
+                              <button
+                                key={activity.id}
+                                onClick={() => addContentBlock(activity.id)}
+                                className={`w-full p-3 rounded-lg border text-left transition-all hover:shadow-md ${activity.color}`}
+                              >
+                                <div className="flex items-start gap-3">
+                                  <Icon className="h-5 w-5 mt-0.5" />
+                                  <div>
+                                    <h4 className="font-medium text-sm">{activity.title}</h4>
+                                    <p className="text-xs opacity-80 mt-1">{activity.description}</p>
+                                  </div>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <Separator />
+                      
+                      {/* Audio & Speaking */}
+                      <div>
+                        <h5 className="text-sm font-semibold text-purple-700 mb-2">Audio & Speaking</h5>
+                        <div className="space-y-2">
+                          {languageLearningActivities.filter(a => ['listening-comprehension', 'conversation-practice', 'pronunciation-practice'].includes(a.id)).map(activity => {
+                            const Icon = activity.icon;
+                            return (
+                              <button
+                                key={activity.id}
+                                onClick={() => addContentBlock(activity.id)}
+                                className={`w-full p-3 rounded-lg border text-left transition-all hover:shadow-md ${activity.color}`}
+                              >
+                                <div className="flex items-start gap-3">
+                                  <Icon className="h-5 w-5 mt-0.5" />
+                                  <div>
+                                    <h4 className="font-medium text-sm">{activity.title}</h4>
+                                    <p className="text-xs opacity-80 mt-1">{activity.description}</p>
+                                  </div>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <Separator />
+                      
+                      {/* Analogical Learning */}
+                      <div>
+                        <h5 className="text-sm font-semibold text-violet-700 mb-2">🔗 Analogical Learning</h5>
+                        <div className="space-y-2">
+                          {languageLearningActivities.filter(a => ['bridge-metaphor', 'family-tree', 'journey-map', 'ecosystem-web'].includes(a.id)).map(activity => {
+                            const Icon = activity.icon;
+                            return (
+                              <button
+                                key={activity.id}
+                                onClick={() => addContentBlock(activity.id)}
+                                className={`w-full p-3 rounded-lg border text-left transition-all hover:shadow-md ${activity.color}`}
+                              >
+                                <div className="flex items-start gap-3">
+                                  <Icon className="h-5 w-5 mt-0.5" />
+                                  <div>
+                                    <h4 className="font-medium text-sm">{activity.title}</h4>
+                                    <p className="text-xs opacity-80 mt-1">{activity.description}</p>
+                                  </div>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <Separator />
+                      
+                      {/* Advanced Activities */}
+                      <div>
+                        <h5 className="text-sm font-semibold text-indigo-700 mb-2">Advanced</h5>
+                        <div className="space-y-2">
+                          {languageLearningActivities.filter(a => ['grammar-discovery', 'story-building', 'cultural-insight'].includes(a.id)).map(activity => {
+                            const Icon = activity.icon;
+                            return (
+                              <button
+                                key={activity.id}
+                                onClick={() => addContentBlock(activity.id)}
+                                className={`w-full p-3 rounded-lg border text-left transition-all hover:shadow-md ${activity.color}`}
+                              >
+                                <div className="flex items-start gap-3">
+                                  <Icon className="h-5 w-5 mt-0.5" />
+                                  <div>
+                                    <h4 className="font-medium text-sm">{activity.title}</h4>
+                                    <p className="text-xs opacity-80 mt-1">{activity.description}</p>
+                                  </div>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
