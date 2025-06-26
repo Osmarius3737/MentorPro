@@ -392,11 +392,50 @@ export default function AdvancedAILessonEditor({
       case 'text':
         return { html: '<p>Enter your text content here...</p>' };
       case 'flashcards':
-        return { cards: [{ front: '', back: '' }] };
+        return { cards: [{ front: 'Question or term', back: 'Answer or definition' }] };
       case 'quiz':
-        return { questions: [{ question: '', options: ['', '', '', ''], correct: 0 }] };
+        return { questions: [{ question: 'Enter your question', options: ['Option A', 'Option B', 'Option C', 'Option D'], correct: 0 }] };
+      case 'lesson':
+        return { title: 'New Lesson Section', content: 'Describe the main concepts and learning objectives for this section.' };
+      case 'code':
+        return { code: '// Enter your code example here\nconsole.log("Hello, World!");', language: 'javascript', explanation: 'Explain what this code does...' };
+      case 'audio':
+        return { title: 'Audio Content', script: 'Enter your audio script or podcast outline here...', duration: '5 minutes' };
+      
+      // Role-Play Category
+      case 'dialogue-simulator':
+        return { scenario: 'Conversation scenario', characters: ['Character A', 'Character B'], dialogue: [{ character: 'Character A', text: 'Hello, how can I help you?' }, { character: 'Character B', text: 'I need assistance with...' }] };
+      case 'scenario-builder':
+        return { title: 'Decision Scenario', description: 'Describe the situation...', choices: [{ text: 'Choice 1', outcome: 'Result of choice 1' }, { text: 'Choice 2', outcome: 'Result of choice 2' }] };
+      case 'writing-prompts':
+        return { prompts: ['Write about a time when...', 'Describe your ideal...', 'Explain why...'], guidelines: 'Writing guidelines and tips...', examples: 'Example responses...' };
+      
+      // Games Category
+      case 'cloze-generator':
+        return { passage: 'Enter your text with [blank] spaces for students to fill in...', blanks: ['word1', 'word2'], hints: 'Optional hints for students...' };
+      case 'speed-drill':
+        return { questions: [{ q: 'Quick question 1?', a: 'Answer 1' }, { q: 'Quick question 2?', a: 'Answer 2' }], timeLimit: 60, instructions: 'Answer as many as you can in 60 seconds!' };
+      case 'boss-battle':
+        return { title: 'Final Challenge', questions: [{ question: 'Advanced question 1', difficulty: 'hard', points: 10 }], totalPoints: 100, passThreshold: 70 };
+      
+      // Visual Category
+      case 'ai-image-flashcards':
+        return { cards: [{ term: 'Concept name', definition: 'Definition', imagePrompt: 'Description for AI image generation' }], style: 'educational' };
+      case 'interactive-diagram':
+        return { title: 'System Diagram', elements: [{ id: 1, label: 'Component 1', x: 100, y: 100 }, { id: 2, label: 'Component 2', x: 300, y: 100 }], connections: [{ from: 1, to: 2, label: 'connects to' }] };
+      case 'video-micro-lesson':
+        return { title: 'Mini Video Lesson', slides: [{ title: 'Introduction', content: 'Welcome to...', duration: 30 }, { title: 'Main Concept', content: 'The key idea is...', duration: 60 }], totalDuration: 90 };
+      
+      // Thinking Category
+      case 'case-study':
+        return { title: 'Case Study', background: 'Situation description...', data: 'Relevant information and data...', questions: ['What would you do?', 'Why is this important?', 'What are the implications?'] };
+      case 'debate-deck':
+        return { motion: 'This house believes that...', proArguments: ['Pro argument 1', 'Pro argument 2'], conArguments: ['Con argument 1', 'Con argument 2'], evidence: 'Supporting facts and statistics...' };
+      case 'project-brief':
+        return { title: 'Mini Project', objective: 'What students will create...', steps: ['Step 1: Research', 'Step 2: Plan', 'Step 3: Execute'], deliverables: 'What to submit...', rubric: 'Grading criteria...' };
+      
       default:
-        return {};
+        return { content: `New ${type} content block. Click to edit...` };
     }
   };
 
@@ -434,68 +473,220 @@ export default function AdvancedAILessonEditor({
             onChange={(html) => updateBlock(block.id, { html })}
           />
         );
+      
       case 'flashcards':
         return (
           <div className="space-y-4">
             {block.content.cards?.map((card: any, index: number) => (
               <div key={index} className="grid grid-cols-2 gap-4 p-4 border rounded">
-                <Input 
-                  placeholder="Front of card"
-                  value={card.front}
-                  onChange={(e) => {
-                    const newCards = [...block.content.cards];
-                    newCards[index].front = e.target.value;
-                    updateBlock(block.id, { cards: newCards });
-                  }}
-                />
-                <Input 
-                  placeholder="Back of card"
-                  value={card.back}
-                  onChange={(e) => {
-                    const newCards = [...block.content.cards];
-                    newCards[index].back = e.target.value;
-                    updateBlock(block.id, { cards: newCards });
-                  }}
-                />
+                <div>
+                  <Label>Front of Card</Label>
+                  <Input 
+                    placeholder="Question or term"
+                    value={card.front}
+                    onChange={(e) => {
+                      const newCards = [...block.content.cards];
+                      newCards[index].front = e.target.value;
+                      updateBlock(block.id, { cards: newCards });
+                    }}
+                  />
+                </div>
+                <div>
+                  <Label>Back of Card</Label>
+                  <Input 
+                    placeholder="Answer or definition"
+                    value={card.back}
+                    onChange={(e) => {
+                      const newCards = [...block.content.cards];
+                      newCards[index].back = e.target.value;
+                      updateBlock(block.id, { cards: newCards });
+                    }}
+                  />
+                </div>
               </div>
             ))}
+            <Button 
+              onClick={() => {
+                const newCards = [...(block.content.cards || []), { front: '', back: '' }];
+                updateBlock(block.id, { cards: newCards });
+              }}
+              variant="outline"
+              size="sm"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Add Card
+            </Button>
           </div>
         );
+      
       case 'quiz':
         return (
           <div className="space-y-4">
             {block.content.questions?.map((q: any, index: number) => (
-              <div key={index} className="border p-4 rounded">
-                <Input 
-                  placeholder="Question"
-                  value={q.question}
-                  className="mb-2"
-                  onChange={(e) => {
-                    const newQuestions = [...block.content.questions];
-                    newQuestions[index].question = e.target.value;
-                    updateBlock(block.id, { questions: newQuestions });
-                  }}
-                />
-                <div className="grid grid-cols-2 gap-2">
-                  {q.options?.map((option: string, optIndex: number) => (
-                    <Input 
-                      key={optIndex}
-                      placeholder={`Option ${optIndex + 1}`}
-                      value={option}
-                      onChange={(e) => {
-                        const newQuestions = [...block.content.questions];
-                        newQuestions[index].options[optIndex] = e.target.value;
-                        updateBlock(block.id, { questions: newQuestions });
-                      }}
-                    />
-                  ))}
+              <div key={index} className="border p-4 rounded space-y-3">
+                <div>
+                  <Label>Question</Label>
+                  <Input 
+                    placeholder="Enter your question"
+                    value={q.question}
+                    onChange={(e) => {
+                      const newQuestions = [...block.content.questions];
+                      newQuestions[index].question = e.target.value;
+                      updateBlock(block.id, { questions: newQuestions });
+                    }}
+                  />
+                </div>
+                <div>
+                  <Label>Answer Options</Label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {q.options?.map((option: string, optIndex: number) => (
+                      <Input 
+                        key={optIndex}
+                        placeholder={`Option ${optIndex + 1}`}
+                        value={option}
+                        onChange={(e) => {
+                          const newQuestions = [...block.content.questions];
+                          newQuestions[index].options[optIndex] = e.target.value;
+                          updateBlock(block.id, { questions: newQuestions });
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <Label>Correct Answer</Label>
+                  <Select 
+                    value={q.correct?.toString()} 
+                    onValueChange={(value) => {
+                      const newQuestions = [...block.content.questions];
+                      newQuestions[index].correct = parseInt(value);
+                      updateBlock(block.id, { questions: newQuestions });
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select correct option" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {q.options?.map((option: string, optIndex: number) => (
+                        <SelectItem key={optIndex} value={optIndex.toString()}>
+                          Option {optIndex + 1}: {option.substring(0, 30)}...
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
             ))}
+            <Button 
+              onClick={() => {
+                const newQuestions = [...(block.content.questions || []), { question: '', options: ['', '', '', ''], correct: 0 }];
+                updateBlock(block.id, { questions: newQuestions });
+              }}
+              variant="outline"
+              size="sm"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Add Question
+            </Button>
           </div>
         );
+      
+      case 'lesson':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label>Section Title</Label>
+              <Input 
+                placeholder="Section title"
+                value={block.content.title || ''}
+                onChange={(e) => updateBlock(block.id, { ...block.content, title: e.target.value })}
+              />
+            </div>
+            <div>
+              <Label>Content</Label>
+              <Textarea 
+                placeholder="Describe the main concepts and learning objectives..."
+                value={block.content.content || ''}
+                onChange={(e) => updateBlock(block.id, { ...block.content, content: e.target.value })}
+                rows={4}
+              />
+            </div>
+          </div>
+        );
+      
+      case 'code':
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label>Programming Language</Label>
+              <Select 
+                value={block.content.language || 'javascript'} 
+                onValueChange={(value) => updateBlock(block.id, { ...block.content, language: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="javascript">JavaScript</SelectItem>
+                  <SelectItem value="python">Python</SelectItem>
+                  <SelectItem value="java">Java</SelectItem>
+                  <SelectItem value="html">HTML</SelectItem>
+                  <SelectItem value="css">CSS</SelectItem>
+                  <SelectItem value="sql">SQL</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Code</Label>
+              <Textarea 
+                placeholder="Enter your code example..."
+                value={block.content.code || ''}
+                onChange={(e) => updateBlock(block.id, { ...block.content, code: e.target.value })}
+                rows={6}
+                className="font-mono"
+              />
+            </div>
+            <div>
+              <Label>Explanation</Label>
+              <Textarea 
+                placeholder="Explain what this code does..."
+                value={block.content.explanation || ''}
+                onChange={(e) => updateBlock(block.id, { ...block.content, explanation: e.target.value })}
+                rows={3}
+              />
+            </div>
+          </div>
+        );
+      
+      // For other content types, show a simplified editor
       default:
-        return <div>Content block type: {block.type}</div>;
+        return (
+          <div className="p-4 border border-dashed border-gray-300 rounded-lg text-center text-gray-500">
+            <div className="mb-2">
+              <strong>{CONTENT_BLOCKS.find(b => b.type === block.type)?.label || block.type}</strong>
+            </div>
+            <p className="text-sm mb-4">
+              {CONTENT_BLOCKS.find(b => b.type === block.type)?.description || 'Advanced content block'}
+            </p>
+            <Textarea 
+              placeholder={`Configure your ${block.type} content...`}
+              value={JSON.stringify(block.content, null, 2)}
+              onChange={(e) => {
+                try {
+                  const newContent = JSON.parse(e.target.value);
+                  updateBlock(block.id, newContent);
+                } catch {
+                  // Invalid JSON, ignore
+                }
+              }}
+              rows={6}
+              className="font-mono text-xs"
+            />
+            <p className="text-xs text-gray-400 mt-2">
+              Edit the JSON structure above or use AI Generator to create content
+            </p>
+          </div>
+        );
     }
   };
 
@@ -786,7 +977,11 @@ export default function AdvancedAILessonEditor({
                         return (
                         <div key={block.type} className="relative group">
                           <button
-                            onClick={() => setSelectedContentType(block.type)}
+                            onClick={() => {
+                              setSelectedContentType(block.type);
+                              // Add the content block immediately when clicked
+                              addBlock(block.type);
+                            }}
                             className={`w-full p-3 rounded-lg border text-left transition-all hover:scale-105 ${
                               selectedContentType === block.type
                                 ? 'border-blue-500 bg-blue-50 text-blue-900 shadow-md'
@@ -797,6 +992,7 @@ export default function AdvancedAILessonEditor({
                               <IconComponent className="h-4 w-4 text-white" />
                             </div>
                             <div className="font-medium text-sm">{block.label}</div>
+                            <div className="text-xs text-blue-600 mt-1">Click to add block</div>
                           </button>
                           
                           {/* Quick Generate Button */}
@@ -840,21 +1036,40 @@ export default function AdvancedAILessonEditor({
                       {CONTENT_BLOCKS.filter(block => block.category === 'roleplay').map(block => {
                         const IconComponent = block.icon;
                         return (
-                          <button
-                            key={block.type}
-                            onClick={() => setSelectedContentType(block.type)}
-                            className={`p-3 rounded-lg border text-left transition-all hover:scale-105 ${
-                              selectedContentType === block.type
-                                ? 'border-blue-500 bg-blue-50 text-blue-900 shadow-md'
-                                : 'border-gray-200 hover:border-gray-300 text-gray-700 hover:shadow-sm'
-                            }`}
-                          >
-                            <div className={`w-8 h-8 rounded-md ${block.color} flex items-center justify-center mb-2`}>
-                              <IconComponent className="h-4 w-4 text-white" />
-                            </div>
-                            <div className="font-medium text-sm">{block.label}</div>
-                            <div className="text-xs text-gray-500 mt-1">{block.description}</div>
-                          </button>
+                          <div key={block.type} className="relative group">
+                            <button
+                              onClick={() => {
+                                setSelectedContentType(block.type);
+                                addBlock(block.type);
+                              }}
+                              className={`w-full p-3 rounded-lg border text-left transition-all hover:scale-105 ${
+                                selectedContentType === block.type
+                                  ? 'border-blue-500 bg-blue-50 text-blue-900 shadow-md'
+                                  : 'border-gray-200 hover:border-gray-300 text-gray-700 hover:shadow-sm'
+                              }`}
+                            >
+                              <div className={`w-8 h-8 rounded-md ${block.color} flex items-center justify-center mb-2`}>
+                                <IconComponent className="h-4 w-4 text-white" />
+                              </div>
+                              <div className="font-medium text-sm">{block.label}</div>
+                              <div className="text-xs text-gray-500 mt-1">{block.description}</div>
+                              <div className="text-xs text-blue-600 mt-1">Click to add block</div>
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedContentType(block.type);
+                                const prompt = getQuickStartPrompt(block.type);
+                                if (prompt) {
+                                  setAiState(prev => ({ ...prev, command: prompt }));
+                                }
+                              }}
+                              className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity bg-purple-600 hover:bg-purple-700 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs"
+                              title={`Quick start ${block.label}`}
+                            >
+                              <Zap className="h-3 w-3" />
+                            </button>
+                          </div>
                         );
                       })}
                     </div>
@@ -880,21 +1095,40 @@ export default function AdvancedAILessonEditor({
                       {CONTENT_BLOCKS.filter(block => block.category === 'games').map(block => {
                         const IconComponent = block.icon;
                         return (
-                          <button
-                            key={block.type}
-                            onClick={() => setSelectedContentType(block.type)}
-                            className={`p-3 rounded-lg border text-left transition-all hover:scale-105 ${
-                              selectedContentType === block.type
-                                ? 'border-blue-500 bg-blue-50 text-blue-900 shadow-md'
-                                : 'border-gray-200 hover:border-gray-300 text-gray-700 hover:shadow-sm'
-                            }`}
-                          >
-                            <div className={`w-8 h-8 rounded-md ${block.color} flex items-center justify-center mb-2`}>
-                              <IconComponent className="h-4 w-4 text-white" />
-                            </div>
-                            <div className="font-medium text-sm">{block.label}</div>
-                            <div className="text-xs text-gray-500 mt-1">{block.description}</div>
-                          </button>
+                          <div key={block.type} className="relative group">
+                            <button
+                              onClick={() => {
+                                setSelectedContentType(block.type);
+                                addBlock(block.type);
+                              }}
+                              className={`w-full p-3 rounded-lg border text-left transition-all hover:scale-105 ${
+                                selectedContentType === block.type
+                                  ? 'border-blue-500 bg-blue-50 text-blue-900 shadow-md'
+                                  : 'border-gray-200 hover:border-gray-300 text-gray-700 hover:shadow-sm'
+                              }`}
+                            >
+                              <div className={`w-8 h-8 rounded-md ${block.color} flex items-center justify-center mb-2`}>
+                                <IconComponent className="h-4 w-4 text-white" />
+                              </div>
+                              <div className="font-medium text-sm">{block.label}</div>
+                              <div className="text-xs text-gray-500 mt-1">{block.description}</div>
+                              <div className="text-xs text-blue-600 mt-1">Click to add block</div>
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedContentType(block.type);
+                                const prompt = getQuickStartPrompt(block.type);
+                                if (prompt) {
+                                  setAiState(prev => ({ ...prev, command: prompt }));
+                                }
+                              }}
+                              className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity bg-purple-600 hover:bg-purple-700 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs"
+                              title={`Quick start ${block.label}`}
+                            >
+                              <Zap className="h-3 w-3" />
+                            </button>
+                          </div>
                         );
                       })}
                     </div>
@@ -920,21 +1154,40 @@ export default function AdvancedAILessonEditor({
                       {CONTENT_BLOCKS.filter(block => block.category === 'visual').map(block => {
                         const IconComponent = block.icon;
                         return (
-                          <button
-                            key={block.type}
-                            onClick={() => setSelectedContentType(block.type)}
-                            className={`p-3 rounded-lg border text-left transition-all hover:scale-105 ${
-                              selectedContentType === block.type
-                                ? 'border-blue-500 bg-blue-50 text-blue-900 shadow-md'
-                                : 'border-gray-200 hover:border-gray-300 text-gray-700 hover:shadow-sm'
-                            }`}
-                          >
-                            <div className={`w-8 h-8 rounded-md ${block.color} flex items-center justify-center mb-2`}>
-                              <IconComponent className="h-4 w-4 text-white" />
-                            </div>
-                            <div className="font-medium text-sm">{block.label}</div>
-                            <div className="text-xs text-gray-500 mt-1">{block.description}</div>
-                          </button>
+                          <div key={block.type} className="relative group">
+                            <button
+                              onClick={() => {
+                                setSelectedContentType(block.type);
+                                addBlock(block.type);
+                              }}
+                              className={`w-full p-3 rounded-lg border text-left transition-all hover:scale-105 ${
+                                selectedContentType === block.type
+                                  ? 'border-blue-500 bg-blue-50 text-blue-900 shadow-md'
+                                  : 'border-gray-200 hover:border-gray-300 text-gray-700 hover:shadow-sm'
+                              }`}
+                            >
+                              <div className={`w-8 h-8 rounded-md ${block.color} flex items-center justify-center mb-2`}>
+                                <IconComponent className="h-4 w-4 text-white" />
+                              </div>
+                              <div className="font-medium text-sm">{block.label}</div>
+                              <div className="text-xs text-gray-500 mt-1">{block.description}</div>
+                              <div className="text-xs text-blue-600 mt-1">Click to add block</div>
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedContentType(block.type);
+                                const prompt = getQuickStartPrompt(block.type);
+                                if (prompt) {
+                                  setAiState(prev => ({ ...prev, command: prompt }));
+                                }
+                              }}
+                              className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity bg-purple-600 hover:bg-purple-700 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs"
+                              title={`Quick start ${block.label}`}
+                            >
+                              <Zap className="h-3 w-3" />
+                            </button>
+                          </div>
                         );
                       })}
                     </div>
@@ -960,21 +1213,40 @@ export default function AdvancedAILessonEditor({
                       {CONTENT_BLOCKS.filter(block => block.category === 'thinking').map(block => {
                         const IconComponent = block.icon;
                         return (
-                          <button
-                            key={block.type}
-                            onClick={() => setSelectedContentType(block.type)}
-                            className={`p-3 rounded-lg border text-left transition-all hover:scale-105 ${
-                              selectedContentType === block.type
-                                ? 'border-blue-500 bg-blue-50 text-blue-900 shadow-md'
-                                : 'border-gray-200 hover:border-gray-300 text-gray-700 hover:shadow-sm'
-                            }`}
-                          >
-                            <div className={`w-8 h-8 rounded-md ${block.color} flex items-center justify-center mb-2`}>
-                              <IconComponent className="h-4 w-4 text-white" />
-                            </div>
-                            <div className="font-medium text-sm">{block.label}</div>
-                            <div className="text-xs text-gray-500 mt-1">{block.description}</div>
-                          </button>
+                          <div key={block.type} className="relative group">
+                            <button
+                              onClick={() => {
+                                setSelectedContentType(block.type);
+                                addBlock(block.type);
+                              }}
+                              className={`w-full p-3 rounded-lg border text-left transition-all hover:scale-105 ${
+                                selectedContentType === block.type
+                                  ? 'border-blue-500 bg-blue-50 text-blue-900 shadow-md'
+                                  : 'border-gray-200 hover:border-gray-300 text-gray-700 hover:shadow-sm'
+                              }`}
+                            >
+                              <div className={`w-8 h-8 rounded-md ${block.color} flex items-center justify-center mb-2`}>
+                                <IconComponent className="h-4 w-4 text-white" />
+                              </div>
+                              <div className="font-medium text-sm">{block.label}</div>
+                              <div className="text-xs text-gray-500 mt-1">{block.description}</div>
+                              <div className="text-xs text-blue-600 mt-1">Click to add block</div>
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedContentType(block.type);
+                                const prompt = getQuickStartPrompt(block.type);
+                                if (prompt) {
+                                  setAiState(prev => ({ ...prev, command: prompt }));
+                                }
+                              }}
+                              className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity bg-purple-600 hover:bg-purple-700 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs"
+                              title={`Quick start ${block.label}`}
+                            >
+                              <Zap className="h-3 w-3" />
+                            </button>
+                          </div>
                         );
                       })}
                     </div>
