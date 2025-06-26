@@ -36,7 +36,8 @@ const COURSE_THEMES = [
   { id: 'standard', name: 'Standard', icon: '📚', description: 'Clean, professional design' },
   { id: 'galaxy', name: 'Galaxy Explorer', icon: '🌌', description: 'Space-themed learning journey' },
   { id: 'dna', name: 'DNA Lab', icon: '🧬', description: 'Molecular biology experience' },
-  { id: 'pixel-rpg', name: 'Pixel RPG', icon: '🎮', description: 'Gamified adventure learning' }
+  { id: 'pixel-rpg', name: 'Pixel RPG', icon: '🎮', description: 'Gamified adventure learning' },
+  { id: 'language', name: 'Language Learning', icon: '🗣️', description: 'Interactive language immersion' }
 ];
 
 const COURSE_CATEGORIES = [
@@ -64,6 +65,34 @@ const LANGUAGES = [
   { code: 'ja', name: 'Japanese' }
 ];
 
+const TARGET_LANGUAGES = [
+  { code: 'en', name: 'English', flag: '🇺🇸' },
+  { code: 'es', name: 'Spanish', flag: '🇪🇸' },
+  { code: 'fr', name: 'French', flag: '🇫🇷' },
+  { code: 'de', name: 'German', flag: '🇩🇪' },
+  { code: 'it', name: 'Italian', flag: '🇮🇹' },
+  { code: 'pl', name: 'Polish', flag: '🇵🇱' },
+  { code: 'pt', name: 'Portuguese', flag: '🇵🇹' },
+  { code: 'ru', name: 'Russian', flag: '🇷🇺' },
+  { code: 'zh', name: 'Chinese', flag: '🇨🇳' },
+  { code: 'ja', name: 'Japanese', flag: '🇯🇵' },
+  { code: 'ko', name: 'Korean', flag: '🇰🇷' },
+  { code: 'ar', name: 'Arabic', flag: '🇸🇦' },
+  { code: 'hi', name: 'Hindi', flag: '🇮🇳' }
+];
+
+const LANGUAGE_FOCUS_AREAS = [
+  'Vocabulary Building',
+  'Grammar Fundamentals',
+  'Conversation Practice',
+  'Reading Comprehension',
+  'Writing Skills',
+  'Pronunciation',
+  'Business Language',
+  'Travel Phrases',
+  'Cultural Context'
+];
+
 export default function AdvancedCourseCreator({ onSave, onCancel }: AdvancedCourseCreatorProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -81,6 +110,13 @@ export default function AdvancedCourseCreator({ onSave, onCancel }: AdvancedCour
     theme: 'standard',
     isPublic: true,
     price: 0
+  });
+
+  const [languageSettings, setLanguageSettings] = useState({
+    targetLanguage: '',
+    nativeLanguage: 'en',
+    proficiencyLevel: 'beginner',
+    focusAreas: [] as string[]
   });
 
   const handleInputChange = (field: keyof CourseData, value: any) => {
@@ -108,9 +144,26 @@ export default function AdvancedCourseCreator({ onSave, onCancel }: AdvancedCour
       return;
     }
 
+    // Validate language learning specific fields
+    if (courseData.theme === 'language') {
+      if (!languageSettings.targetLanguage) {
+        toast({
+          title: "Error",
+          description: "Please select a target language for your language course",
+          variant: "destructive"
+        });
+        return;
+      }
+    }
+
     setIsSubmitting(true);
     try {
-      await onSave(courseData);
+      const courseDataToSave = {
+        ...courseData,
+        ...(courseData.theme === 'language' && { languageSettings })
+      };
+      
+      await onSave(courseDataToSave);
       toast({
         title: "Success",
         description: "Course created successfully!",
@@ -321,25 +374,151 @@ export default function AdvancedCourseCreator({ onSave, onCancel }: AdvancedCour
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
                   {COURSE_THEMES.map(theme => (
                     <button
                       key={theme.id}
                       onClick={() => handleInputChange('theme', theme.id)}
-                      className={`p-4 rounded-lg border text-center transition-all ${
+                      className={`p-6 rounded-xl border-2 text-center transition-all hover:shadow-lg ${
                         courseData.theme === theme.id
-                          ? 'border-blue-500 bg-blue-50 text-blue-900 ring-2 ring-blue-200'
-                          : 'border-gray-200 hover:border-gray-300 text-gray-700'
+                          ? 'border-blue-500 bg-blue-50 text-blue-900 shadow-lg ring-2 ring-blue-200'
+                          : 'border-gray-200 hover:border-gray-300 text-gray-700 hover:bg-gray-50'
                       }`}
                     >
-                      <div className="text-2xl mb-2">{theme.icon}</div>
-                      <div className="font-medium text-sm">{theme.name}</div>
-                      <div className="text-xs opacity-75 mt-1">{theme.description}</div>
+                      <div className="text-3xl mb-3">{theme.icon}</div>
+                      <div className="font-semibold text-sm mb-2">{theme.name}</div>
+                      <div className="text-xs text-gray-600 leading-relaxed">{theme.description}</div>
                     </button>
                   ))}
                 </div>
               </CardContent>
             </Card>
+
+            {/* Language Learning Specific Options */}
+            {courseData.theme === 'language' && (
+              <Card className="border-2 border-green-200 bg-green-50">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-green-800">
+                    <Globe className="h-5 w-5" />
+                    Language Learning Settings
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <Label>Target Language (What students will learn)</Label>
+                      <Select 
+                        value={languageSettings.targetLanguage} 
+                        onValueChange={(value) => setLanguageSettings(prev => ({ ...prev, targetLanguage: value }))}
+                      >
+                        <SelectTrigger className="mt-1">
+                          <SelectValue placeholder="Select target language" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {TARGET_LANGUAGES.map(lang => (
+                            <SelectItem key={lang.code} value={lang.code}>
+                              <div className="flex items-center gap-2">
+                                <span>{lang.flag}</span>
+                                <span>{lang.name}</span>
+                              </div>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div>
+                      <Label>Student's Native Language</Label>
+                      <Select 
+                        value={languageSettings.nativeLanguage} 
+                        onValueChange={(value) => setLanguageSettings(prev => ({ ...prev, nativeLanguage: value }))}
+                      >
+                        <SelectTrigger className="mt-1">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {TARGET_LANGUAGES.map(lang => (
+                            <SelectItem key={lang.code} value={lang.code}>
+                              <div className="flex items-center gap-2">
+                                <span>{lang.flag}</span>
+                                <span>{lang.name}</span>
+                              </div>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div>
+                      <Label>Proficiency Level</Label>
+                      <Select 
+                        value={languageSettings.proficiencyLevel} 
+                        onValueChange={(value) => setLanguageSettings(prev => ({ ...prev, proficiencyLevel: value }))}
+                      >
+                        <SelectTrigger className="mt-1">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="absolute-beginner">Absolute Beginner</SelectItem>
+                          <SelectItem value="beginner">Beginner (A1)</SelectItem>
+                          <SelectItem value="elementary">Elementary (A2)</SelectItem>
+                          <SelectItem value="intermediate">Intermediate (B1)</SelectItem>
+                          <SelectItem value="upper-intermediate">Upper Intermediate (B2)</SelectItem>
+                          <SelectItem value="advanced">Advanced (C1)</SelectItem>
+                          <SelectItem value="proficient">Proficient (C2)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div>
+                      <Label>Course Duration</Label>
+                      <Select value={courseData.estimatedDuration} onValueChange={(value) => handleInputChange('estimatedDuration', value)}>
+                        <SelectTrigger className="mt-1">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="15">15 minutes (Quick lesson)</SelectItem>
+                          <SelectItem value="30">30 minutes (Short course)</SelectItem>
+                          <SelectItem value="60">1 hour (Standard course)</SelectItem>
+                          <SelectItem value="120">2 hours (Intensive)</SelectItem>
+                          <SelectItem value="300">5 hours (Comprehensive)</SelectItem>
+                          <SelectItem value="600">10+ hours (Complete program)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label>Focus Areas (Select multiple)</Label>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-3">
+                      {LANGUAGE_FOCUS_AREAS.map(area => (
+                        <label key={area} className="flex items-center space-x-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={languageSettings.focusAreas.includes(area)}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setLanguageSettings(prev => ({ 
+                                  ...prev, 
+                                  focusAreas: [...prev.focusAreas, area] 
+                                }));
+                              } else {
+                                setLanguageSettings(prev => ({ 
+                                  ...prev, 
+                                  focusAreas: prev.focusAreas.filter(f => f !== area) 
+                                }));
+                              }
+                            }}
+                            className="rounded border-gray-300"
+                          />
+                          <span className="text-sm">{area}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
 
             {/* Hashtags */}
             <Card>
@@ -400,14 +579,33 @@ export default function AdvancedCourseCreator({ onSave, onCancel }: AdvancedCour
                   <div className="space-y-2">
                     <h4 className="font-medium text-sm text-gray-700">Smart Suggestions</h4>
                     <div className="space-y-2">
-                      <div className="p-3 bg-white rounded-lg border text-sm">
-                        <Lightbulb className="h-4 w-4 text-yellow-500 inline mr-2" />
-                        Add specific learning outcomes to your description
-                      </div>
-                      <div className="p-3 bg-white rounded-lg border text-sm">
-                        <Target className="h-4 w-4 text-blue-500 inline mr-2" />
-                        Consider adding prerequisites for better targeting
-                      </div>
+                      {courseData.theme === 'language' ? (
+                        <>
+                          <div className="p-3 bg-white rounded-lg border text-sm">
+                            <Globe className="h-4 w-4 text-green-500 inline mr-2" />
+                            Include cultural context for authentic learning
+                          </div>
+                          <div className="p-3 bg-white rounded-lg border text-sm">
+                            <Users className="h-4 w-4 text-blue-500 inline mr-2" />
+                            Add conversation practice scenarios
+                          </div>
+                          <div className="p-3 bg-white rounded-lg border text-sm">
+                            <Target className="h-4 w-4 text-purple-500 inline mr-2" />
+                            Set clear proficiency goals (A1, A2, B1, etc.)
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="p-3 bg-white rounded-lg border text-sm">
+                            <Lightbulb className="h-4 w-4 text-yellow-500 inline mr-2" />
+                            Add specific learning outcomes to your description
+                          </div>
+                          <div className="p-3 bg-white rounded-lg border text-sm">
+                            <Target className="h-4 w-4 text-blue-500 inline mr-2" />
+                            Consider adding prerequisites for better targeting
+                          </div>
+                        </>
+                      )}
                     </div>
                   </div>
 
