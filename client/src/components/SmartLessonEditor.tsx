@@ -15,6 +15,9 @@ interface SmartLessonEditorProps {
 
 export default function SmartLessonEditor({ courseId, lessonId, onSave, onCancel }: SmartLessonEditorProps) {
   const [lessonData, setLessonData] = useState<any>(null);
+  
+  // Debug logging
+  console.log('SmartLessonEditor mounted with:', { courseId, lessonId });
 
   // Fetch course data to determine theme
   const { data: course, isLoading: courseLoading } = useQuery({

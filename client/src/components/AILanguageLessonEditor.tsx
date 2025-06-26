@@ -181,6 +181,9 @@ export default function AILanguageLessonEditor({
   onCancel, 
   initialData 
 }: AILanguageLessonEditorProps) {
+  
+  // Debug logging
+  console.log('AILanguageLessonEditor mounted with:', { lessonId, courseId, initialData });
   const { toast } = useToast();
   
   // Lesson state
