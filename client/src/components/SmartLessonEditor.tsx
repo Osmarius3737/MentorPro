@@ -96,9 +96,9 @@ export default function SmartLessonEditor({ courseId, lessonId, onSave, onCancel
   }
 
   // Determine which editor to use based on course theme
-  const courseTheme = (course as any)?.theme || 'standard';
+  const courseTheme = (course as any)?.theme || (course as any)?.lessonTheme || 'standard';
   
-  if (courseTheme === 'language') {
+  if (courseTheme === 'language' || courseTheme === 'language-learning') {
     return (
       <LanguageThemeLessonEditor
         courseId={courseId}
