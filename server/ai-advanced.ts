@@ -13,21 +13,39 @@ const AI_MODELS = {
     provider: 'openai', 
     capabilities: ['text', 'code'],
     costPerToken: 0.0035,
-    mentorCoins: { flashcard: 2, quiz: 7, text: 18, lesson: 44 }
+    mentorCoins: { 
+      flashcard: 2, quiz: 7, text: 18, lesson: 44,
+      'dialogue-simulator': 25, 'scenario-builder': 35, 'writing-prompts': 30,
+      'cloze-generator': 15, 'speed-drill': 20, 'boss-battle': 40,
+      'ai-image-flashcards': 35, 'interactive-diagram': 45, 'video-micro-lesson': 50,
+      'case-study': 60, 'debate-deck': 55, 'project-brief': 65
+    }
   },
   'gpt-4-turbo': { 
     name: 'gpt-4-turbo', 
     provider: 'openai', 
     capabilities: ['text', 'code', 'analysis'],
     costPerToken: 0.04,
-    mentorCoins: { flashcard: 20, quiz: 80, text: 200, lesson: 500 }
+    mentorCoins: { 
+      flashcard: 20, quiz: 80, text: 200, lesson: 500,
+      'dialogue-simulator': 280, 'scenario-builder': 400, 'writing-prompts': 340,
+      'cloze-generator': 170, 'speed-drill': 220, 'boss-battle': 450,
+      'ai-image-flashcards': 400, 'interactive-diagram': 520, 'video-micro-lesson': 580,
+      'case-study': 680, 'debate-deck': 620, 'project-brief': 750
+    }
   },
   'gpt-4': { 
     name: 'gpt-4', 
     provider: 'openai', 
     capabilities: ['text', 'code', 'analysis'],
     costPerToken: 0.09,
-    mentorCoins: { flashcard: 45, quiz: 180, text: 450, lesson: 1125 }
+    mentorCoins: { 
+      flashcard: 45, quiz: 180, text: 450, lesson: 1125,
+      'dialogue-simulator': 630, 'scenario-builder': 900, 'writing-prompts': 765,
+      'cloze-generator': 383, 'speed-drill': 495, 'boss-battle': 1013,
+      'ai-image-flashcards': 900, 'interactive-diagram': 1170, 'video-micro-lesson': 1305,
+      'case-study': 1530, 'debate-deck': 1395, 'project-brief': 1688
+    }
   }
 };
 
@@ -276,6 +294,142 @@ function buildSystemPrompt(request: AdvancedAIRequest, contentType: string, para
       - Relationships between concepts
       - Hierarchical structure
       Format as JSON with "nodes" and "connections" arrays.`;
+      break;
+      
+    // A. Active Production & Role-Play
+    case 'dialogue-simulator':
+      basePrompt += `\n\nCreate a realistic dialogue simulation about "${parameters.subject}".
+      Include:
+      - Multi-turn conversation between 2-3 participants
+      - Natural speech patterns and realistic responses
+      - Clear roles and context setup
+      - Practice scenarios for different situations
+      - Suggested follow-up questions
+      Format as JSON with "scenario", "participants", "dialogue" array, and "practicePrompts".`;
+      break;
+      
+    case 'scenario-builder':
+      basePrompt += `\n\nCreate a branching scenario about "${parameters.subject}".
+      Include:
+      - Initial situation description
+      - 3-4 decision points with consequences
+      - Multiple pathways and outcomes
+      - Learning objectives for each path
+      - Reflection questions
+      Format as JSON with "scenario", "decisionPoints", "outcomes", and "reflections".`;
+      break;
+      
+    case 'writing-prompts':
+      basePrompt += `\n\nCreate 5-10 writing prompts about "${parameters.subject}".
+      Include:
+      - Varied prompt types (creative, analytical, descriptive)
+      - Clear instructions and word count guidelines
+      - Model answer examples for 2-3 prompts
+      - Assessment rubric suggestions
+      - Difficulty progression
+      Format as JSON with "prompts" array containing prompt, instructions, modelAnswer, and rubric.`;
+      break;
+      
+    // B. Retrieval & Mastery Games
+    case 'cloze-generator':
+      basePrompt += `\n\nCreate fill-in-the-blank passages about "${parameters.subject}".
+      Include:
+      - 2-3 text passages with strategic blanks
+      - Answer key with explanations
+      - Difficulty levels (easy, medium, hard)
+      - Context clues guidance
+      - Alternative correct answers where applicable
+      Format as JSON with "passages" array containing text, blanks, answers, and explanations.`;
+      break;
+      
+    case 'speed-drill':
+      basePrompt += `\n\nCreate a 60-second rapid-fire Q&A set about "${parameters.subject}".
+      Include:
+      - 15-20 quick-answer questions
+      - One-word or short phrase answers
+      - Mix of factual recall and quick thinking
+      - Scoring guidelines
+      - Bonus challenge questions
+      Format as JSON with "questions" array and "scoringGuide".`;
+      break;
+      
+    case 'boss-battle':
+      basePrompt += `\n\nCreate an end-of-unit "boss battle" quiz about "${parameters.subject}".
+      Include:
+      - 10-15 mixed-difficulty questions
+      - RPG-style narrative elements
+      - Health points/damage system
+      - Power-up opportunities for correct answers
+      - Epic final challenge question
+      Format as JSON with "narrative", "questions", "gameElements", and "finalChallenge".`;
+      break;
+      
+    // C. Visual & Multimedia
+    case 'ai-image-flashcards':
+      basePrompt += `\n\nCreate image-based flashcards about "${parameters.subject}".
+      Include:
+      - Detailed image descriptions for AI generation
+      - Text overlay suggestions
+      - Visual learning cues
+      - Image-to-concept connections
+      - Alternative text descriptions for accessibility
+      Format as JSON with "cards" array containing imagePrompt, overlay, concept, and altText.`;
+      break;
+      
+    case 'interactive-diagram':
+      basePrompt += `\n\nCreate an interactive diagram about "${parameters.subject}".
+      Include:
+      - SVG-compatible structure description
+      - Draggable label positions
+      - Hotspot interactions
+      - Progressive reveal animations
+      - Explanatory tooltips
+      Format as JSON with "structure", "labels", "hotspots", and "interactions".`;
+      break;
+      
+    case 'video-micro-lesson':
+      basePrompt += `\n\nCreate a 1-2 minute video lesson script about "${parameters.subject}".
+      Include:
+      - Scene-by-scene breakdown
+      - Narration script with timing
+      - Visual recommendations
+      - Slide transition cues
+      - Call-to-action elements
+      Format as JSON with "scenes" array containing narration, visuals, timing, and transitions.`;
+      break;
+      
+    // D. Higher-Order Thinking
+    case 'case-study':
+      basePrompt += `\n\nCreate a case study about "${parameters.subject}".
+      Include:
+      - Real-world scenario or problem
+      - Background context and data
+      - 5-7 guiding analysis questions
+      - Multiple perspective considerations
+      - Model discussion points
+      Format as JSON with "scenario", "background", "data", "questions", and "discussionPoints".`;
+      break;
+      
+    case 'debate-deck':
+      basePrompt += `\n\nCreate a debate deck about "${parameters.subject}".
+      Include:
+      - Clear motion/proposition statement
+      - Pro and contra argument sets
+      - Supporting evidence and statistics
+      - Rebuttal talking points
+      - Judging criteria
+      Format as JSON with "motion", "proArguments", "contraArguments", "evidence", and "criteria".`;
+      break;
+      
+    case 'project-brief':
+      basePrompt += `\n\nCreate a mini-project brief about "${parameters.subject}".
+      Include:
+      - Clear project objectives and deliverables
+      - Step-by-step process breakdown
+      - Resource requirements and tools
+      - Assessment rubric with criteria
+      - Timeline and milestones
+      Format as JSON with "objectives", "steps", "resources", "rubric", and "timeline".`;
       break;
       
     default:

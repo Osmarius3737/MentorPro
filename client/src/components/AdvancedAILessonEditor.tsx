@@ -13,7 +13,9 @@ import {
   Sparkles, Brain, Lightbulb, Code, Image, Video, FileText, 
   HelpCircle, Zap, Settings, Eye, Save, Share, ArrowLeft,
   Plus, Trash2, MoveUp, MoveDown, RotateCcw, TrendingUp,
-  Users, Clock, Target, Palette, Volume2, Play
+  Users, Clock, Target, Palette, Volume2, Play, MessageCircle,
+  Map, PenTool, Edit3, Timer, Sword, Camera, Layers, 
+  BookOpen, Scale, Briefcase
 } from 'lucide-react';
 import RichTextEditor from '@/components/RichTextEditor';
 
@@ -48,16 +50,37 @@ const AI_MODELS = [
   }
 ];
 
-// Content Block Types
+// Content Block Types - Core + 12 New AI-Powered Types
 const CONTENT_BLOCKS = [
-  { type: 'text', icon: FileText, label: 'Rich Text', color: 'bg-blue-500' },
-  { type: 'flashcards', icon: Brain, label: 'Flashcard Generator', color: 'bg-purple-500' },
-  { type: 'quiz', icon: HelpCircle, label: 'Adaptive Quiz Builder', color: 'bg-green-500' },
-  { type: 'code', icon: Code, label: 'Code Sandbox', color: 'bg-orange-500' },
-  { type: 'knowledge-graph', icon: Zap, label: 'Knowledge Graph', color: 'bg-pink-500' },
-  { type: 'image', icon: Image, label: 'AI-Generated Image', color: 'bg-indigo-500' },
-  { type: 'video', icon: Video, label: 'Video Content', color: 'bg-red-500' },
-  { type: 'audio', icon: Volume2, label: 'Audio/Podcast', color: 'bg-yellow-500' }
+  // Core Content Types
+  { type: 'text', icon: FileText, label: 'Rich Text', color: 'bg-blue-500', category: 'core' },
+  { type: 'flashcards', icon: Brain, label: 'Flashcard Generator', color: 'bg-purple-500', category: 'core' },
+  { type: 'quiz', icon: HelpCircle, label: 'Adaptive Quiz Builder', color: 'bg-green-500', category: 'core' },
+  { type: 'lesson', icon: BookOpen, label: 'Full Lesson', color: 'bg-teal-500', category: 'core' },
+  
+  // A. Active Production & Role-Play
+  { type: 'dialogue-simulator', icon: MessageCircle, label: 'Dialogue Simulator', color: 'bg-emerald-500', category: 'roleplay', description: 'Multi-turn role-play scripts' },
+  { type: 'scenario-builder', icon: Map, label: 'Scenario Builder', color: 'bg-cyan-500', category: 'roleplay', description: 'Branching choose-your-path cases' },
+  { type: 'writing-prompts', icon: PenTool, label: 'Writing Prompt Pack', color: 'bg-violet-500', category: 'roleplay', description: '5-10 calibrated prompts with model answers' },
+  
+  // B. Retrieval & Mastery Games  
+  { type: 'cloze-generator', icon: Edit3, label: 'Cloze Generator', color: 'bg-amber-500', category: 'games', description: 'Fill-in-the-blank passages' },
+  { type: 'speed-drill', icon: Timer, label: 'Speed Drill', color: 'bg-rose-500', category: 'games', description: '60-second rapid-fire Q&A sets' },
+  { type: 'boss-battle', icon: Sword, label: 'Boss Battle', color: 'bg-red-600', category: 'games', description: 'End-of-unit mixed quiz with RPG elements' },
+  
+  // C. Visual & Multimedia
+  { type: 'ai-image-flashcards', icon: Camera, label: 'AI Image Flashcards', color: 'bg-pink-500', category: 'visual', description: 'Cards with auto-generated pictures' },
+  { type: 'interactive-diagram', icon: Layers, label: 'Interactive Diagram', color: 'bg-indigo-600', category: 'visual', description: 'SVG diagram with draggable labels' },
+  { type: 'video-micro-lesson', icon: Video, label: 'Video Micro-Lesson', color: 'bg-orange-600', category: 'visual', description: '1-2 min narrated slideshow script' },
+  
+  // D. Higher-Order Thinking
+  { type: 'case-study', icon: Briefcase, label: 'Case Study Kit', color: 'bg-slate-600', category: 'thinking', description: 'Brief, data set, guiding questions' },
+  { type: 'debate-deck', icon: Scale, label: 'Debate Deck', color: 'bg-purple-600', category: 'thinking', description: 'Motion + pro/contra arguments' },
+  { type: 'project-brief', icon: Target, label: 'Project Brief', color: 'bg-green-600', category: 'thinking', description: 'Step-by-step mini-project with rubric' },
+  
+  // Additional Core Types
+  { type: 'code', icon: Code, label: 'Code Sandbox', color: 'bg-orange-500', category: 'core' },
+  { type: 'audio', icon: Volume2, label: 'Audio/Podcast', color: 'bg-yellow-500', category: 'core' }
 ];
 
 interface LessonBlock {
@@ -954,24 +977,152 @@ export default function AdvancedAILessonEditor({
               {/* Content Block Library */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Content Blocks</CardTitle>
+                  <CardTitle className="flex items-center gap-2">
+                    <Plus className="h-5 w-5" />
+                    Content Block Library
+                  </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 gap-2">
-                    {CONTENT_BLOCKS.map(block => {
-                      const IconComponent = block.icon;
-                      return (
-                        <Button
-                          key={block.type}
-                          variant="outline"
-                          className="h-auto p-3 flex flex-col items-center space-y-2"
-                          onClick={() => addContentBlock(block.type)}
-                        >
-                          <IconComponent className="h-6 w-6" />
-                          <span className="text-xs text-center">{block.label}</span>
-                        </Button>
-                      );
-                    })}
+                <CardContent className="space-y-6">
+                  {/* Core Content Types */}
+                  <div>
+                    <h4 className="font-medium text-sm text-gray-700 mb-3 flex items-center gap-2">
+                      <Sparkles className="h-4 w-4" />
+                      Essential Content
+                    </h4>
+                    <div className="grid grid-cols-2 gap-2">
+                      {CONTENT_BLOCKS.filter(block => block.category === 'core').map(block => {
+                        const IconComponent = block.icon;
+                        return (
+                          <Button
+                            key={block.type}
+                            variant="outline"
+                            className="h-auto p-3 flex flex-col items-center space-y-2 hover:shadow-md transition-all"
+                            onClick={() => addContentBlock(block.type)}
+                          >
+                            <div className={`p-2 rounded-lg ${block.color} text-white`}>
+                              <IconComponent className="h-5 w-5" />
+                            </div>
+                            <span className="text-xs text-center font-medium">{block.label}</span>
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Active Production & Role-Play */}
+                  <div>
+                    <h4 className="font-medium text-sm text-gray-700 mb-3 flex items-center gap-2">
+                      <MessageCircle className="h-4 w-4" />
+                      Active Production & Role-Play
+                    </h4>
+                    <div className="grid grid-cols-1 gap-3">
+                      {CONTENT_BLOCKS.filter(block => block.category === 'roleplay').map(block => {
+                        const IconComponent = block.icon;
+                        return (
+                          <Button
+                            key={block.type}
+                            variant="outline"
+                            className="h-auto p-3 flex items-start gap-3 text-left hover:shadow-md transition-all"
+                            onClick={() => addContentBlock(block.type)}
+                          >
+                            <div className={`p-2 rounded-lg ${block.color} text-white flex-shrink-0`}>
+                              <IconComponent className="h-4 w-4" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="font-medium text-sm">{block.label}</div>
+                              <div className="text-xs text-gray-500 mt-1">{block.description}</div>
+                            </div>
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Retrieval & Mastery Games */}
+                  <div>
+                    <h4 className="font-medium text-sm text-gray-700 mb-3 flex items-center gap-2">
+                      <Timer className="h-4 w-4" />
+                      Retrieval & Mastery Games
+                    </h4>
+                    <div className="grid grid-cols-1 gap-3">
+                      {CONTENT_BLOCKS.filter(block => block.category === 'games').map(block => {
+                        const IconComponent = block.icon;
+                        return (
+                          <Button
+                            key={block.type}
+                            variant="outline"
+                            className="h-auto p-3 flex items-start gap-3 text-left hover:shadow-md transition-all"
+                            onClick={() => addContentBlock(block.type)}
+                          >
+                            <div className={`p-2 rounded-lg ${block.color} text-white flex-shrink-0`}>
+                              <IconComponent className="h-4 w-4" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="font-medium text-sm">{block.label}</div>
+                              <div className="text-xs text-gray-500 mt-1">{block.description}</div>
+                            </div>
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Visual & Multimedia */}
+                  <div>
+                    <h4 className="font-medium text-sm text-gray-700 mb-3 flex items-center gap-2">
+                      <Camera className="h-4 w-4" />
+                      Visual & Multimedia
+                    </h4>
+                    <div className="grid grid-cols-1 gap-3">
+                      {CONTENT_BLOCKS.filter(block => block.category === 'visual').map(block => {
+                        const IconComponent = block.icon;
+                        return (
+                          <Button
+                            key={block.type}
+                            variant="outline"
+                            className="h-auto p-3 flex items-start gap-3 text-left hover:shadow-md transition-all"
+                            onClick={() => addContentBlock(block.type)}
+                          >
+                            <div className={`p-2 rounded-lg ${block.color} text-white flex-shrink-0`}>
+                              <IconComponent className="h-4 w-4" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="font-medium text-sm">{block.label}</div>
+                              <div className="text-xs text-gray-500 mt-1">{block.description}</div>
+                            </div>
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Higher-Order Thinking */}
+                  <div>
+                    <h4 className="font-medium text-sm text-gray-700 mb-3 flex items-center gap-2">
+                      <Brain className="h-4 w-4" />
+                      Higher-Order Thinking
+                    </h4>
+                    <div className="grid grid-cols-1 gap-3">
+                      {CONTENT_BLOCKS.filter(block => block.category === 'thinking').map(block => {
+                        const IconComponent = block.icon;
+                        return (
+                          <Button
+                            key={block.type}
+                            variant="outline"
+                            className="h-auto p-3 flex items-start gap-3 text-left hover:shadow-md transition-all"
+                            onClick={() => addContentBlock(block.type)}
+                          >
+                            <div className={`p-2 rounded-lg ${block.color} text-white flex-shrink-0`}>
+                              <IconComponent className="h-4 w-4" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="font-medium text-sm">{block.label}</div>
+                              <div className="text-xs text-gray-500 mt-1">{block.description}</div>
+                            </div>
+                          </Button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </CardContent>
               </Card>
