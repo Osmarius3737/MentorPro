@@ -48,6 +48,7 @@ import CreditCheckout from "@/pages/CreditCheckout";
 import CreditSystemDemo from "@/pages/CreditSystemDemo";
 import WorkingLessonEditor from "@/pages/WorkingLessonEditor";
 import AdvancedAILessonEditor from "@/components/AdvancedAILessonEditor";
+import AdvancedCourseCreator from "@/components/AdvancedCourseCreator";
 import AdvancedAIDemo from "@/pages/AdvancedAIDemo";
 
 import NotFound from "@/pages/not-found";
@@ -106,7 +107,7 @@ function App() {
               <Route path="/create-course">
                 {() => (
                   <ProtectedRoute>
-                    <AdvancedAILessonEditor
+                    <AdvancedCourseCreator
                       onSave={async (courseData) => {
                         try {
                           const response = await apiRequest('/api/courses', {
