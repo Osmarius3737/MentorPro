@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import AdvancedAILessonEditor from './AdvancedAILessonEditor';
 import LanguageThemeLessonEditor from './LanguageThemeLessonEditor';
+import AILanguageLessonEditor from './AILanguageLessonEditor';
 import { Card, CardContent } from '@/components/ui/card';
 import { Loader2 } from 'lucide-react';
 
@@ -100,7 +101,7 @@ export default function SmartLessonEditor({ courseId, lessonId, onSave, onCancel
   
   if (courseTheme === 'language' || courseTheme === 'language-learning') {
     return (
-      <LanguageThemeLessonEditor
+      <AILanguageLessonEditor
         courseId={courseId}
         lessonId={lessonId}
         onSave={handleSave}

@@ -1,0 +1,98 @@
+Świetnie — oto kilka **AI-generowanych „klocków” treści** do kursu językowego w Mentorze, które można łączyć w lekcje (jak moduły w grze lub puzzle w kursie):
+
+---
+
+### 🔤 1. **AI Fiszki ze słownictwem**
+
+**Wejście:** lista słówek, tematu lub pola semantycznego
+**Wyjście:** fiszki z:
+
+* słowem (np. po francusku)
+* tłumaczeniem
+* przykładowym zdaniem
+* wymową (TTS)
+  **Opcja:** Obraz generowany przez AI (np. „chien” → piesek)
+
+---
+
+### 🧩 2. **Mini-dialog (A-B)**
+
+**Wejście:** temat + poziom (np. „zamawianie kawy, A1”)
+**Wyjście:** prosty dialog z dymkami (np. 4–6 linijek), np.:
+
+```
+A: Bonjour ! Je voudrais un café, s’il vous plaît.
+B: Un café ? Voilà. Ce sera tout ?
+A: Oui, merci beaucoup.
+```
+
+**Opcja:** Dodaj obrazek tła lub avatary postaci.
+
+---
+
+### 🎨 3. **Komiks jako comprehensible input**
+
+**Wejście:** fraza, temat, poziom
+**Wyjście:** 3–5-panelowy komiks z ilustracjami, postaciami i prostymi wypowiedziami.
+**Tryby:**
+
+* Bez tłumaczenia (immersyjny)
+* Z podpowiedzią (hover/tap na słowo → tłumaczenie)
+
+---
+
+### 📖 4. **AI Tekst do czytania**
+
+**Wejście:** temat + poziom + długość (np. „Pogoda, A2, 100 słów”)
+**Wyjście:** krótki tekst narracyjny, dialog lub opis sytuacji
+**Opcje:**
+
+* Podświetlanie trudnych słów
+* Słowniczek pod tekstem
+* Quiz na zrozumienie tekstu
+
+---
+
+### 🧠 5. **Ćwiczenia gramatyczne (gap-fill / transformacje)**
+
+**Wejście:** reguła gramatyczna (np. passé composé), poziom
+**Wyjście:**
+
+* Wpisz brakujące słowo
+* Przekształć zdanie (np. twierdzenie → przeczenie)
+* Wybierz poprawną formę
+
+---
+
+### 🎙 6. **LangBuddy Chat (rozmowa z AI)**
+
+**Wejście:** temat i poziom dialogu
+**Wyjście:** symulacja rozmowy z AI (np. kupowanie biletu, rozmowa z kelnerem)
+**Opcje:**
+
+* Poprawianie błędów na bieżąco
+* Tłumaczenie podpowiedzi
+* Sugerowane odpowiedzi (jak w grach RPG)
+
+---
+
+### 🧪 7. **Quiz z mieszanymi pytaniami**
+
+**Wejście:** słowa/tematy z lekcji
+**Wyjście:** test sprawdzający zrozumienie, np.:
+
+* wybór obrazka
+* dopasowanie słów
+* pytania prawda/fałsz
+* uzupełnianie luk
+
+---
+
+### 🎬 8. **Video Clip z napisami**
+
+**Wejście:** temat (np. „kultura Francji”), poziom
+**Wyjście:** AI-generated video (lub stylizowany animowany klip) z napisami, pauzowaniem i słownikiem interaktywnym.
+
+---
+
+Chcesz, żebym stworzył **szablony JSON/Markdown/UI** dla tych klocków? A może chcesz wygenerować jeden pełny przykład lekcji złożonej z takich bloków?
