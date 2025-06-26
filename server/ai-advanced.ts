@@ -479,17 +479,37 @@ function getMaxTokens(outputLength: string): number {
 
 // Process and format generated content
 function processGeneratedContent(rawContent: string, contentType: string): any {
+  console.log('Processing generated content for type:', contentType);
+  console.log('Raw content length:', rawContent.length);
+  console.log('Raw content preview:', rawContent.substring(0, 200));
+  
   try {
     // Try to parse as JSON first
     const jsonContent = JSON.parse(rawContent);
+    console.log('Successfully parsed JSON:', jsonContent);
     return jsonContent;
   } catch (error) {
+    console.log('JSON parsing failed:', error);
+    console.log('Full raw content:', rawContent);
+    
+    // Try to extract JSON from markdown code blocks
+    const jsonMatch = rawContent.match(/```json\s*([\s\S]*?)\s*```/);
+    if (jsonMatch) {
+      try {
+        const extractedJson = JSON.parse(jsonMatch[1]);
+        console.log('Successfully extracted JSON from code block:', extractedJson);
+        return extractedJson;
+      } catch (extractError) {
+        console.log('Failed to parse extracted JSON:', extractError);
+      }
+    }
+    
     // If not JSON, process as text and convert markdown to HTML
     const htmlContent = convertMarkdownToHTML(rawContent);
     
     switch (contentType) {
       case 'flashcards':
-        return { cards: [{ front: 'Generated content', back: htmlContent }] };
+        return { cards: [{ front: 'Generated content (parsing failed)', back: htmlContent }] };
       case 'quiz':
         return { questions: [{ question: htmlContent, options: [], correct: 0, explanation: '' }] };
       case 'code':
