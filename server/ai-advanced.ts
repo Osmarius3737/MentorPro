@@ -52,6 +52,7 @@ const AI_MODELS = {
 interface AdvancedAIRequest {
   command: string;
   model: string;
+  contentType?: string; // Add explicit content type
   settings: {
     creativity: number;
     technicalDepth: string;
@@ -592,18 +593,38 @@ export async function handleAdvancedGeneration(req: Request, res: Response) {
       });
     }
 
-    // Parse the AI command
-    const { contentType, parameters, subject } = parseAICommand(request.command);
+    // Use explicit content type if provided, otherwise parse from command
+    let contentType: string;
+    let parameters: Record<string, any>;
+    let subject: string;
+    
+    if (request.contentType) {
+      // Use explicitly provided content type
+      contentType = request.contentType;
+      subject = request.command.trim();
+      parameters = { 
+        subject: subject,
+        quantity: request.settings.flashcardCount || request.settings.quizQuestionCount || getDefaultQuantity(contentType)
+      };
+    } else {
+      // Fallback to parsing from command
+      const parsed = parseAICommand(request.command);
+      contentType = parsed.contentType;
+      parameters = parsed.parameters;
+      subject = parsed.subject;
+    }
     
     // Debug logging
     console.log('AI Command:', request.command);
-    console.log('Parsed subject:', subject);
-    console.log('Content type:', contentType);
+    console.log('Explicit content type:', request.contentType);
+    console.log('Final content type:', contentType);
+    console.log('Subject:', subject);
     console.log('Parameters:', parameters);
     
     // Ensure subject is not undefined
     if (!subject || subject === 'undefined') {
       parameters.subject = request.command.trim();
+      subject = request.command.trim();
     }
     
     // Get model configuration
