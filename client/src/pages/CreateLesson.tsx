@@ -140,11 +140,12 @@ export default function CreateLesson() {
     
     case 'language':
       return (
-        <EnhancedLanguageLessonEditor
+        <SmartLessonEditor
           courseId={courseId}
-          lesson={lesson}
-          lessonOrder={courseLessons.length + 1}
-          onSave={handleSave}
+          lessonId={lesson?.id}
+          onSave={async (lessonData) => {
+            await handleSave(lessonData);
+          }}
           onCancel={handleCancel}
         />
       );

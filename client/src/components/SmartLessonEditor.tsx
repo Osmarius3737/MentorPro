@@ -104,7 +104,7 @@ export default function SmartLessonEditor({ courseId, lessonId, onSave, onCancel
         courseId={courseId}
         lessonId={lessonId}
         onSave={handleSave}
-        onCancel={onCancel}
+        onCancel={onCancel || (() => window.history.back())}
         initialData={lessonData}
       />
     );
@@ -116,8 +116,8 @@ export default function SmartLessonEditor({ courseId, lessonId, onSave, onCancel
       courseId={courseId}
       lessonId={lessonId}
       onSave={handleSave}
-      onCancel={onCancel}
-      initialData={lessonData}
+      onCancel={onCancel || (() => window.history.back())}
+      lesson={lessonData}
     />
   );
 }
