@@ -113,6 +113,15 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **Session Management**: Memory store for development, database sessions for production
 
 ## Recent Changes
+- **June 26, 2025**: **MAJOR REBUILD** - Created comprehensive AI-powered language lesson editor with integrated content generation
+  - Built new AILanguageLessonEditor with 8 specialized language learning content types (Vocabulary Flashcards, Mini Dialogs, Comic Strips, Reading Texts, Grammar Exercises, LangBuddy Chat, Mixed Quiz, AI Video Lessons)
+  - Implemented three-column layout: collapsible AI generator (left), lesson content (center), categorized content library (right)
+  - Added advanced language-specific AI settings: target language, proficiency levels (A1-C2), creativity controls, content customization
+  - Created backend API endpoint `/api/ai/generate-language-content` with OpenAI GPT-4o integration and structured JSON responses
+  - Updated SmartLessonEditor routing to use new AI editor for all language courses
+  - Integrated real-time cost estimation and credit system for AI content generation
+  - Added Persian language support and 12-language selection with flag indicators
+  - **Unified lesson creation workflow**: Single "Create Lesson" button now routes to powerful AI-enhanced editor instead of separate tools
 - **June 26, 2025**: Enhanced AI lesson editor with comprehensive advanced options
 - **June 26, 2025**: Added Persian language support to all Language Learning course creator components
 - **June 26, 2025**: Created theme-specific lesson editors with SmartLessonEditor automatic routing system
