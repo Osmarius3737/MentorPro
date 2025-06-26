@@ -455,6 +455,13 @@ export default function AdvancedAILessonEditor({
               </div>
             </div>
             <div className="flex space-x-2">
+              <Button 
+                variant={showAiAssistant ? "default" : "outline"}
+                onClick={() => setShowAiAssistant(!showAiAssistant)}
+              >
+                <Brain className="h-4 w-4 mr-2" />
+                AI Assistant
+              </Button>
               <Button variant="outline" onClick={() => setPreviewMode(!previewMode)}>
                 <Eye className="h-4 w-4 mr-2" />
                 {previewMode ? 'Edit' : 'Preview'}
@@ -850,7 +857,7 @@ export default function AdvancedAILessonEditor({
           )}
 
           {/* Lesson Content */}
-          <div className={`${showAiAssistant ? 'col-span-8' : 'col-span-8'} space-y-6`}>
+          <div className={`${showAiAssistant ? 'col-span-8' : 'col-span-12'}`}>
             <div className="space-y-6">
               {/* Basic Info */}
               <Card>

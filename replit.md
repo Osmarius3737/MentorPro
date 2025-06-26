@@ -111,8 +111,20 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **API Keys**: OpenAI, Anthropic, and Stripe keys via environment variables
 - **Session Management**: Memory store for development, database sessions for production
 
+## Recent Changes
+- **June 26, 2025**: Enhanced AI lesson editor with comprehensive advanced options
+  - Added 10-language support (English, Spanish, French, German, Italian, Polish, Portuguese, Russian, Chinese, Japanese)
+  - Implemented writing style controls (educational, conversational, academic, simple, engaging, professional)
+  - Added content tone settings (neutral, friendly, formal, enthusiastic, encouraging)
+  - Created content-specific controls (flashcard count 3-20, quiz question count 3-15)
+  - Enhanced server-side prompt generation utilizing all advanced parameters
+  - Added collapsible AI assistant sidebar with smart feedback mode
+  - Integrated dynamic preview panel with tab switching (preview/raw/suggestion)
+  - Updated course creation route to use advanced AI editor instead of basic form
+  - Fixed HTML content rendering in rich text editor with proper Edit/Preview toggle
+
 ## Changelog
-- June 26, 2025. Initial setup
+- June 26, 2025. Initial setup and advanced AI enhancements
 
 ## User Preferences
 
