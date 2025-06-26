@@ -813,6 +813,286 @@ export default function AdvancedAILessonEditor({
                     </Select>
                   </div>
 
+                  {/* Content-Specific Options */}
+                  <div className="mb-4 space-y-3">
+                    <Label className="text-sm font-medium text-gray-700">Content Options</Label>
+                    
+                    {selectedContentType === 'flashcards' && (
+                      <div className="space-y-3">
+                        <div>
+                          <Label className="text-xs text-gray-600">Number of Flashcards</Label>
+                          <Select 
+                            value={aiState.flashcardCount.toString()} 
+                            onValueChange={(value) => setAiState(prev => ({ ...prev, flashcardCount: parseInt(value) }))}
+                          >
+                            <SelectTrigger className="h-8">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {[3, 5, 8, 10, 15, 20].map(count => (
+                                <SelectItem key={count} value={count.toString()}>{count} cards</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label className="text-xs text-gray-600">Difficulty Level</Label>
+                          <Select 
+                            value={aiState.difficultyLevel} 
+                            onValueChange={(value) => setAiState(prev => ({ ...prev, difficultyLevel: value }))}
+                          >
+                            <SelectTrigger className="h-8">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="beginner">Beginner</SelectItem>
+                              <SelectItem value="intermediate">Intermediate</SelectItem>
+                              <SelectItem value="advanced">Advanced</SelectItem>
+                              <SelectItem value="mixed">Mixed Levels</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    )}
+
+                    {selectedContentType === 'quiz' && (
+                      <div className="space-y-3">
+                        <div>
+                          <Label className="text-xs text-gray-600">Number of Questions</Label>
+                          <Select 
+                            value={aiState.quizQuestionCount.toString()} 
+                            onValueChange={(value) => setAiState(prev => ({ ...prev, quizQuestionCount: parseInt(value) }))}
+                          >
+                            <SelectTrigger className="h-8">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {[3, 5, 8, 10, 12, 15].map(count => (
+                                <SelectItem key={count} value={count.toString()}>{count} questions</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label className="text-xs text-gray-600">Question Difficulty</Label>
+                          <Select 
+                            value={aiState.difficultyLevel} 
+                            onValueChange={(value) => setAiState(prev => ({ ...prev, difficultyLevel: value }))}
+                          >
+                            <SelectTrigger className="h-8">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="beginner">Easy Questions</SelectItem>
+                              <SelectItem value="intermediate">Medium Questions</SelectItem>
+                              <SelectItem value="advanced">Hard Questions</SelectItem>
+                              <SelectItem value="mixed">Mixed Difficulty</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    )}
+
+                    {selectedContentType === 'text' && (
+                      <div className="space-y-3">
+                        <div>
+                          <Label className="text-xs text-gray-600">Text Length</Label>
+                          <Select 
+                            value={aiState.textBlockLength} 
+                            onValueChange={(value) => setAiState(prev => ({ ...prev, textBlockLength: value }))}
+                          >
+                            <SelectTrigger className="h-8">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="sentence">Brief (1-2 sentences)</SelectItem>
+                              <SelectItem value="paragraph">Paragraph</SelectItem>
+                              <SelectItem value="section">Full Section</SelectItem>
+                              <SelectItem value="comprehensive">Comprehensive</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label className="text-xs text-gray-600">Writing Style</Label>
+                          <Select 
+                            value={aiState.writingStyle} 
+                            onValueChange={(value) => setAiState(prev => ({ ...prev, writingStyle: value }))}
+                          >
+                            <SelectTrigger className="h-8">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="educational">Educational</SelectItem>
+                              <SelectItem value="conversational">Conversational</SelectItem>
+                              <SelectItem value="academic">Academic</SelectItem>
+                              <SelectItem value="simple">Simple & Clear</SelectItem>
+                              <SelectItem value="engaging">Engaging</SelectItem>
+                              <SelectItem value="professional">Professional</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    )}
+
+                    {(selectedContentType === 'lesson' || selectedContentType === 'code') && (
+                      <div className="space-y-3">
+                        <div>
+                          <Label className="text-xs text-gray-600">Content Depth</Label>
+                          <Select 
+                            value={aiState.technicalDepth} 
+                            onValueChange={(value) => setAiState(prev => ({ ...prev, technicalDepth: value }))}
+                          >
+                            <SelectTrigger className="h-8">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="beginner">Beginner Level</SelectItem>
+                              <SelectItem value="intermediate">Intermediate</SelectItem>
+                              <SelectItem value="advanced">Advanced</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label className="text-xs text-gray-600">Include Examples</Label>
+                          <Select 
+                            value={aiState.includeExamples.toString()} 
+                            onValueChange={(value) => setAiState(prev => ({ ...prev, includeExamples: value === 'true' }))}
+                          >
+                            <SelectTrigger className="h-8">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="true">Yes, include examples</SelectItem>
+                              <SelectItem value="false">No examples</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Advanced content types */}
+                    {['dialogue-simulator', 'scenario-builder', 'writing-prompts', 'cloze-generator', 'speed-drill', 'boss-battle', 'ai-image-flashcards', 'interactive-diagram', 'video-micro-lesson', 'case-study', 'debate-deck', 'project-brief'].includes(selectedContentType) && (
+                      <div className="space-y-3">
+                        <div>
+                          <Label className="text-xs text-gray-600">Complexity Level</Label>
+                          <Select 
+                            value={aiState.difficultyLevel} 
+                            onValueChange={(value) => setAiState(prev => ({ ...prev, difficultyLevel: value }))}
+                          >
+                            <SelectTrigger className="h-8">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="beginner">Basic</SelectItem>
+                              <SelectItem value="intermediate">Intermediate</SelectItem>
+                              <SelectItem value="advanced">Advanced</SelectItem>
+                              <SelectItem value="mixed">Progressive</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label className="text-xs text-gray-600">Content Tone</Label>
+                          <Select 
+                            value={aiState.contentTone} 
+                            onValueChange={(value) => setAiState(prev => ({ ...prev, contentTone: value }))}
+                          >
+                            <SelectTrigger className="h-8">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="neutral">Neutral</SelectItem>
+                              <SelectItem value="friendly">Friendly</SelectItem>
+                              <SelectItem value="formal">Formal</SelectItem>
+                              <SelectItem value="enthusiastic">Enthusiastic</SelectItem>
+                              <SelectItem value="encouraging">Encouraging</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Advanced Options Toggle */}
+                  <div className="mb-4">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setAiState(prev => ({ ...prev, showAdvancedOptions: !prev.showAdvancedOptions }))}
+                      className="w-full text-xs"
+                    >
+                      <Settings className="h-3 w-3 mr-2" />
+                      {aiState.showAdvancedOptions ? 'Hide Advanced Options' : 'Show Advanced Options'}
+                    </Button>
+                  </div>
+
+                  {/* Advanced Options */}
+                  {aiState.showAdvancedOptions && (
+                    <div className="mb-4 space-y-3 p-3 bg-gray-50 rounded-lg border">
+                      <div>
+                        <Label className="text-xs text-gray-600">Language</Label>
+                        <Select 
+                          value={aiState.contentLanguage} 
+                          onValueChange={(value) => setAiState(prev => ({ ...prev, contentLanguage: value }))}
+                        >
+                          <SelectTrigger className="h-8">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="en">English</SelectItem>
+                            <SelectItem value="es">Spanish</SelectItem>
+                            <SelectItem value="fr">French</SelectItem>
+                            <SelectItem value="de">German</SelectItem>
+                            <SelectItem value="it">Italian</SelectItem>
+                            <SelectItem value="pl">Polish</SelectItem>
+                            <SelectItem value="pt">Portuguese</SelectItem>
+                            <SelectItem value="ru">Russian</SelectItem>
+                            <SelectItem value="zh">Chinese</SelectItem>
+                            <SelectItem value="ja">Japanese</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      
+                      <div>
+                        <Label className="text-xs text-gray-600">Creativity Level</Label>
+                        <div className="flex items-center space-x-2">
+                          <span className="text-xs text-gray-500">Structured</span>
+                          <input
+                            type="range"
+                            min="0"
+                            max="100"
+                            value={aiState.creativity}
+                            onChange={(e) => setAiState(prev => ({ ...prev, creativity: parseInt(e.target.value) }))}
+                            className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+                          />
+                          <span className="text-xs text-gray-500">Creative</span>
+                        </div>
+                        <div className="text-xs text-center text-gray-400 mt-1">{aiState.creativity}%</div>
+                      </div>
+
+                      <div className="flex items-center space-x-2">
+                        <input
+                          type="checkbox"
+                          id="autoFormat"
+                          checked={aiState.autoFormat}
+                          onChange={(e) => setAiState(prev => ({ ...prev, autoFormat: e.target.checked }))}
+                          className="rounded"
+                        />
+                        <Label htmlFor="autoFormat" className="text-xs text-gray-600">Auto-format content</Label>
+                      </div>
+
+                      <div className="flex items-center space-x-2">
+                        <input
+                          type="checkbox"
+                          id="addEmojiVisuals"
+                          checked={aiState.addEmojiVisuals}
+                          onChange={(e) => setAiState(prev => ({ ...prev, addEmojiVisuals: e.target.checked }))}
+                          className="rounded"
+                        />
+                        <Label htmlFor="addEmojiVisuals" className="text-xs text-gray-600">Add emoji visuals</Label>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Generate Button */}
                   <div className="mb-4">
                     <Button
@@ -834,6 +1114,13 @@ export default function AdvancedAILessonEditor({
                       )}
                     </Button>
                   </div>
+
+                  {/* Cost Estimate */}
+                  {selectedContentType && (
+                    <div className="text-xs text-gray-500 text-center mb-2">
+                      Est. cost: {estimateContentCost(selectedContentType, aiState.selectedModel).aiCoins} AI Coins
+                    </div>
+                  )}
                   
                 </CardContent>
               )}
