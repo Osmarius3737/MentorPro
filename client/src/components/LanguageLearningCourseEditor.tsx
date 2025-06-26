@@ -668,10 +668,20 @@ export default function LanguageLearningCourseEditor({
                   <BookOpen className="w-5 h-5" />
                   Reading Lessons
                 </CardTitle>
-                <Button onClick={handleCreateNewLesson} className="bg-emerald-600 hover:bg-emerald-700">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Create Reading Lesson
-                </Button>
+                <div className="flex gap-2">
+                  <Button onClick={handleCreateNewLesson} className="bg-emerald-600 hover:bg-emerald-700">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Create Reading Lesson
+                  </Button>
+                  <Button 
+                    onClick={() => window.open(`/language-lesson-editor/${course?.id}`, '_blank')}
+                    variant="outline" 
+                    className="border-emerald-600 text-emerald-600 hover:bg-emerald-50"
+                  >
+                    <Brain className="w-4 h-4 mr-2" />
+                    Analogical Lesson Editor
+                  </Button>
+                </div>
               </div>
             </CardHeader>
             <CardContent>
