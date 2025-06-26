@@ -29,13 +29,19 @@ interface Lesson {
 }
 
 export default function CreateLesson() {
-  const [matchRoute, params] = useRoute('/courses/:courseId/edit-lesson/:lessonId?');
+  const [editRoute, editParams] = useRoute('/courses/:courseId/edit-lesson/:lessonId?');
+  const [createRoute, createParams] = useRoute('/courses/:courseId/create-lesson');
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { isAuthenticated } = useAuth();
 
+  // Support both edit and create routes
+  const matchRoute = editRoute || createRoute;
+  const params = editParams || createParams;
   const courseId = matchRoute ? parseInt(params.courseId) : null;
-  const lessonId = matchRoute && params.lessonId ? parseInt(params.lessonId) : null;
+  const lessonId = editRoute && editParams?.lessonId ? parseInt(editParams.lessonId) : null;
+  
+  console.log('CreateLesson mounted with:', { editRoute, createRoute, courseId, lessonId });
 
   // Fetch course to determine theme
   const { data: course, isLoading: courseLoading } = useQuery<Course>({
