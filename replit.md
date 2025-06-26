@@ -137,6 +137,9 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
   - **United Content Block Library with AI Generator**: Created seamless workflow where users select content type directly from categorized library and immediately generate content with AI assistant - no more switching between separate tools
   - **Enhanced Content Block Categories**: Added collapsible category headers with content counts, quick-start buttons for rapid content generation, and improved visual organization with hover effects and selection states
   - **Practical Usability Improvements**: Added selected content type indicators, smart placeholders for each content type, and streamlined the interface to make content creation more intuitive and efficient
+  - **Three-Column Layout Implementation**: Restructured lesson editor with collapsible AI generator on left, main lesson content in center, and content block library on right for optimal workflow organization
+  - **Collapsible Panel System**: Added collapse/expand functionality for both AI generator and content library panels with smooth transitions and intuitive controls to maximize screen real estate
+  - **Enhanced Space Management**: Implemented flexible layout system where panels can be collapsed to narrow widths (12px) while maintaining full functionality when expanded, improving usability on different screen sizes
 
 ## Changelog
 - June 26, 2025. Initial setup and advanced AI enhancements
