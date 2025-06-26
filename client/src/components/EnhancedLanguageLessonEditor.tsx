@@ -1005,6 +1005,7 @@ const EnhancedLanguageLessonEditor = ({ courseId, lesson, lessonOrder, onSave, o
                         <SelectItem value="German">German</SelectItem>
                         <SelectItem value="Italian">Italian</SelectItem>
                         <SelectItem value="Portuguese">Portuguese</SelectItem>
+                        <SelectItem value="Persian">Persian</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
