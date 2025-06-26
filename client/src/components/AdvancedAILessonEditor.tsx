@@ -133,6 +133,10 @@ export default function AdvancedAILessonEditor({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [aiSuggestions, setAiSuggestions] = useState<string[]>([]);
   const [showAiDialog, setShowAiDialog] = useState(false);
+  const [showAiAssistant, setShowAiAssistant] = useState(false);
+  const [previewContent, setPreviewContent] = useState<any>(null);
+  const [smartFeedbackMode, setSmartFeedbackMode] = useState(false);
+  const [activePreviewTab, setActivePreviewTab] = useState<'preview' | 'raw' | 'suggestion'>('preview');
 
   const [aiState, setAiState] = useState<AIGenerationState>({
     isGenerating: false,
@@ -471,7 +475,7 @@ export default function AdvancedAILessonEditor({
       <div className="max-w-7xl mx-auto px-4 py-6">
         <div className="grid grid-cols-12 gap-6">
           {/* AI Content Generator */}
-          <div className="col-span-12">
+          <div className={`${showAiAssistant ? 'col-span-8' : 'col-span-12'} transition-all duration-300`}>
             <Card className="border border-gray-200 bg-white">
               <CardContent className="p-4">
                 <div className="flex items-center space-x-2 mb-4">
@@ -772,8 +776,81 @@ export default function AdvancedAILessonEditor({
             </Card>
           </div>
 
+          {/* AI Assistant Sidebar */}
+          {showAiAssistant && (
+            <div className="col-span-4">
+              <Card className="border border-purple-200 bg-gradient-to-br from-purple-50 to-indigo-50">
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <Brain className="h-5 w-5 text-purple-600" />
+                      AI Assistant
+                    </CardTitle>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setShowAiAssistant(false)}
+                      className="h-8 w-8 p-0"
+                    >
+                      ×
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {/* Smart Feedback Toggle */}
+                  <div className="flex items-center justify-between p-3 bg-white rounded-lg border">
+                    <span className="text-sm font-medium">Smart Review</span>
+                    <Button
+                      variant={smartFeedbackMode ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setSmartFeedbackMode(!smartFeedbackMode)}
+                    >
+                      {smartFeedbackMode ? "ON" : "OFF"}
+                    </Button>
+                  </div>
+
+                  {/* AI Suggestions */}
+                  <div className="space-y-2">
+                    <h4 className="font-medium text-sm text-gray-700">Suggestions</h4>
+                    {aiSuggestions.length > 0 ? (
+                      <div className="space-y-2">
+                        {aiSuggestions.map((suggestion, index) => (
+                          <div key={index} className="p-3 bg-white rounded-lg border text-sm">
+                            <Lightbulb className="h-4 w-4 text-yellow-500 inline mr-2" />
+                            {suggestion}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-gray-500 italic">Generate content to see AI suggestions</p>
+                    )}
+                  </div>
+
+                  {/* Quick Actions */}
+                  <div className="space-y-2">
+                    <h4 className="font-medium text-sm text-gray-700">Quick Actions</h4>
+                    <div className="grid grid-cols-1 gap-2">
+                      <Button variant="outline" size="sm" className="justify-start">
+                        <Target className="h-4 w-4 mr-2" />
+                        Auto-generate Quiz
+                      </Button>
+                      <Button variant="outline" size="sm" className="justify-start">
+                        <Palette className="h-4 w-4 mr-2" />
+                        Suggest Visuals
+                      </Button>
+                      <Button variant="outline" size="sm" className="justify-start">
+                        <Users className="h-4 w-4 mr-2" />
+                        Translate Content
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
           {/* Lesson Content */}
-          <div className="col-span-8">
+          <div className={`${showAiAssistant ? 'col-span-8' : 'col-span-8'} space-y-6`}>
             <div className="space-y-6">
               {/* Basic Info */}
               <Card>
