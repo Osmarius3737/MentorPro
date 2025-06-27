@@ -425,18 +425,37 @@ export class SimpleDbStorage {
     }
   }
 
-  async createLesson(lessonData: InsertLesson): Promise<Lesson> {
+  async createLesson(lessonData: any): Promise<Lesson> {
     try {
       console.log('Creating lesson with data:', lessonData);
       
-      // Ensure order is set - if not provided, get the next order number for this course
-      if (lessonData.order === null || lessonData.order === undefined) {
-        const existingLessons = await db.select().from(lessons).where(eq(lessons.courseId, lessonData.courseId));
-        const maxOrder = existingLessons.length > 0 ? Math.max(...existingLessons.map(l => l.order)) : -1;
-        lessonData.order = maxOrder + 1;
+      // Transform blocks data to content format if needed
+      let contentData = lessonData.content;
+      if (lessonData.blocks && Array.isArray(lessonData.blocks)) {
+        // Convert blocks array to content format expected by database
+        contentData = {
+          blocks: lessonData.blocks,
+          metadata: lessonData.metadata || {}
+        };
       }
       
-      const result = await db.insert(lessons).values(lessonData).returning();
+      // Prepare lesson data for database insertion
+      const dbLessonData = {
+        title: lessonData.title,
+        courseId: lessonData.courseId,
+        content: contentData,
+        order: lessonData.order
+      };
+      
+      // Ensure order is set - if not provided, get the next order number for this course
+      if (dbLessonData.order === null || dbLessonData.order === undefined) {
+        const existingLessons = await db.select().from(lessons).where(eq(lessons.courseId, dbLessonData.courseId));
+        const maxOrder = existingLessons.length > 0 ? Math.max(...existingLessons.map(l => l.order)) : -1;
+        dbLessonData.order = maxOrder + 1;
+      }
+      
+      console.log('Transformed lesson data for DB:', dbLessonData);
+      const result = await db.insert(lessons).values(dbLessonData).returning();
       console.log('Lesson created successfully:', result[0]);
       return result[0];
     } catch (error) {
