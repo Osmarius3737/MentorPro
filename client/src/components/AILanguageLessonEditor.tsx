@@ -40,6 +40,8 @@ import {
   Compass,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   Wand2,
   FileText,
   Image,
@@ -413,17 +415,23 @@ export default function AILanguageLessonEditor({
           </div>
 
           {/* Three-column layout */}
-          <div className="grid grid-cols-12 gap-6">
+          <div className="flex gap-6">
             {/* Left Panel - AI Generator */}
-            <div className={`${showAIPanel ? 'col-span-3' : ''} transition-all duration-300`}>
+            <div className={`${showAIPanel ? 'w-80' : 'w-12'} transition-all duration-300 flex-shrink-0`}>
               <Collapsible open={showAIPanel} onOpenChange={setShowAIPanel}>
                 <CollapsibleTrigger asChild>
-                  <Button variant="outline" className="w-full justify-between mb-4">
-                    <div className="flex items-center gap-2">
+                  <Button variant="outline" className={`${showAIPanel ? 'w-full' : 'w-12 h-12'} justify-between mb-4`}>
+                    {showAIPanel ? (
+                      <>
+                        <div className="flex items-center gap-2">
+                          <Wand2 className="w-4 h-4" />
+                          AI Generator
+                        </div>
+                        <ChevronLeft className="w-4 h-4" />
+                      </>
+                    ) : (
                       <Wand2 className="w-4 h-4" />
-                      AI Content Generator
-                    </div>
-                    {showAIPanel ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                    )}
                   </Button>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
@@ -593,7 +601,7 @@ export default function AILanguageLessonEditor({
             </div>
 
             {/* Center Panel - Lesson Content */}
-            <div className={`${showAIPanel && showContentLibrary ? 'col-span-6' : showAIPanel || showContentLibrary ? 'col-span-9' : 'col-span-12'} transition-all duration-300`}>
+            <div className="flex-1 min-w-0">
               <Card>
                 <CardHeader>
                   <div className="space-y-4">
@@ -687,15 +695,21 @@ export default function AILanguageLessonEditor({
             </div>
 
             {/* Right Panel - Content Library */}
-            <div className={`${showContentLibrary ? 'col-span-3' : ''} transition-all duration-300`}>
+            <div className={`${showContentLibrary ? 'w-80' : 'w-12'} transition-all duration-300 flex-shrink-0`}>
               <Collapsible open={showContentLibrary} onOpenChange={setShowContentLibrary}>
                 <CollapsibleTrigger asChild>
-                  <Button variant="outline" className="w-full justify-between mb-4">
-                    <div className="flex items-center gap-2">
+                  <Button variant="outline" className={`${showContentLibrary ? 'w-full' : 'w-12 h-12'} justify-between mb-4`}>
+                    {showContentLibrary ? (
+                      <>
+                        <div className="flex items-center gap-2">
+                          <Puzzle className="w-4 h-4" />
+                          Content Library
+                        </div>
+                        <ChevronRight className="w-4 h-4" />
+                      </>
+                    ) : (
                       <Puzzle className="w-4 h-4" />
-                      Content Library
-                    </div>
-                    {showContentLibrary ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                    )}
                   </Button>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
