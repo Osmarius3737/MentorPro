@@ -113,6 +113,10 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **Session Management**: Memory store for development, database sessions for production
 
 ## Recent Changes
+- **June 27, 2025**: Created unique language learning themed visual design for course and lesson editors
+- **June 27, 2025**: Implemented cultural immersion theme with warm color gradients (rose, orange, amber) for language learning courses
+- **June 27, 2025**: Enhanced LanguageLearningCourseEditor with beautiful themed interface featuring cultural elements, learning journey cards, and immersive lesson management
+- **June 27, 2025**: Updated AnalogicalLanguageLessonEditor with matching themed header and design consistency
 - **June 26, 2025**: Enhanced AI lesson editor with comprehensive advanced options
 - **June 26, 2025**: Added Persian language support to all Language Learning course creator components
   - Added 10-language support (English, Spanish, French, German, Italian, Polish, Portuguese, Russian, Chinese, Japanese)
