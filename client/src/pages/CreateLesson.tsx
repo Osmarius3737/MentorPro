@@ -8,7 +8,6 @@ import DNALessonEditor from '@/components/DNALessonEditor';
 import StandardLessonEditor from '@/components/StandardLessonEditor';
 import LanguageLessonEditor from '@/components/LanguageLessonEditor';
 import EnhancedLanguageLessonEditor from '@/components/EnhancedLanguageLessonEditor';
-import SmartLessonEditor from '@/components/SmartLessonEditor';
 import { useAuth } from '@/components/AuthProvider';
 
 interface Course {
@@ -29,19 +28,13 @@ interface Lesson {
 }
 
 export default function CreateLesson() {
-  const [editRoute, editParams] = useRoute('/courses/:courseId/edit-lesson/:lessonId?');
-  const [createRoute, createParams] = useRoute('/courses/:courseId/create-lesson');
+  const [matchRoute, params] = useRoute('/courses/:courseId/edit-lesson/:lessonId?');
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { isAuthenticated } = useAuth();
 
-  // Support both edit and create routes
-  const matchRoute = editRoute || createRoute;
-  const params = editParams || createParams;
   const courseId = matchRoute ? parseInt(params.courseId) : null;
-  const lessonId = editRoute && editParams?.lessonId ? parseInt(editParams.lessonId) : null;
-  
-  console.log('CreateLesson mounted with:', { editRoute, createRoute, courseId, lessonId });
+  const lessonId = matchRoute && params.lessonId ? parseInt(params.lessonId) : null;
 
   // Fetch course to determine theme
   const { data: course, isLoading: courseLoading } = useQuery<Course>({
@@ -147,9 +140,11 @@ export default function CreateLesson() {
     
     case 'language':
       return (
-        <SmartLessonEditor
+        <EnhancedLanguageLessonEditor
           courseId={courseId}
-          lessonId={lesson?.id}
+          lesson={lesson}
+          lessonOrder={courseLessons.length + 1}
+          onSave={handleSave}
           onCancel={handleCancel}
         />
       );

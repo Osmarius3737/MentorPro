@@ -246,13 +246,16 @@ export default function LanguageLearningCourseEditor({
   };
 
   const handleCreateNewLesson = () => {
-    // Route to the proper AI-powered lesson editor instead of the internal form
-    if (onCreateLesson) {
-      onCreateLesson();
-    } else {
-      // Fallback: navigate directly to the create lesson page
-      window.location.href = `/courses/${course?.id}/create-lesson`;
-    }
+    setEditingLesson(null);
+    setLessonForm({
+      title: '',
+      lessonText: '',
+      vocabulary: [],
+      targetWords: [],
+      comprehensionQuestions: [],
+      difficulty: 'beginner'
+    });
+    setShowLessonForm(true);
   };
 
   if (showLessonForm) {
@@ -668,7 +671,15 @@ export default function LanguageLearningCourseEditor({
                 <div className="flex gap-2">
                   <Button onClick={handleCreateNewLesson} className="bg-emerald-600 hover:bg-emerald-700">
                     <Plus className="w-4 h-4 mr-2" />
-                    Create Lesson
+                    Create Reading Lesson
+                  </Button>
+                  <Button 
+                    onClick={() => window.open(`/language-lesson-editor/${course?.id}`, '_blank')}
+                    variant="outline" 
+                    className="border-emerald-600 text-emerald-600 hover:bg-emerald-50"
+                  >
+                    <Brain className="w-4 h-4 mr-2" />
+                    Analogical Lesson Editor
                   </Button>
                 </div>
               </div>
@@ -681,10 +692,18 @@ export default function LanguageLearningCourseEditor({
                   <p className="text-gray-600 mb-6">
                     Create your first interactive reading lesson to get started with comprehensible input methodology.
                   </p>
-                  <div className="flex justify-center">
+                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
                     <Button onClick={handleCreateNewLesson} className="bg-emerald-600 hover:bg-emerald-700">
                       <Plus className="w-4 h-4 mr-2" />
-                      Create Lesson
+                      Create Reading Lesson
+                    </Button>
+                    <Button 
+                      onClick={() => window.open(`/language-lesson-editor/${course?.id}`, '_blank')}
+                      variant="outline" 
+                      className="border-emerald-600 text-emerald-600 hover:bg-emerald-50"
+                    >
+                      <Brain className="w-4 h-4 mr-2" />
+                      Analogical Lesson Editor
                     </Button>
                   </div>
                 </div>
@@ -714,7 +733,18 @@ export default function LanguageLearningCourseEditor({
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => onEditLesson(lesson.id)}
+                              onClick={() => {
+                                setEditingLesson(lesson);
+                                setLessonForm({
+                                  title: lesson.title,
+                                  lessonText: lesson.content?.lessonText || '',
+                                  vocabulary: lesson.content?.vocabulary || [],
+                                  targetWords: lesson.content?.targetWords || [],
+                                  comprehensionQuestions: lesson.content?.comprehensionQuestions || [],
+                                  difficulty: lesson.content?.difficulty || 'beginner'
+                                });
+                                setShowLessonForm(true);
+                              }}
                             >
                               <Edit className="w-4 h-4" />
                             </Button>
