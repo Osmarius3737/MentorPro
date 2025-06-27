@@ -113,9 +113,6 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **Session Management**: Memory store for development, database sessions for production
 
 ## Recent Changes
-- **June 27, 2025**: **Fixed Lesson Editing Compatibility** - Resolved AdvancedLessonEditor TypeError when editing AI-generated lessons by adding content extraction logic for blocks-based lesson format
-- **June 27, 2025**: **Enhanced Visual Learning Content** - Added AI Comic Strip Generator (65 coins) and AI Video Lesson Generator (85 coins) with advanced controls for panels, art styles, duration, and subtitle generation
-- **June 27, 2025**: **Fixed Database Lesson Saving** - Resolved "null content" database error by transforming blocks data to proper content field format in createLesson method
 - **June 26, 2025**: **MAJOR REBUILD** - Created comprehensive AI-powered language lesson editor with integrated content generation
   - Built new AILanguageLessonEditor with 8 specialized language learning content types (Vocabulary Flashcards, Mini Dialogs, Comic Strips, Reading Texts, Grammar Exercises, LangBuddy Chat, Mixed Quiz, AI Video Lessons)
   - Implemented three-column layout: collapsible AI generator (left), lesson content (center), categorized content library (right)
