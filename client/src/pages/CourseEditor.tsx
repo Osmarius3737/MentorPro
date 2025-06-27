@@ -255,16 +255,15 @@ const CourseEditor = () => {
 
   // Debug logging for theme detection
   useEffect(() => {
-    console.log('CourseEditor Debug:', {
+    console.log('🚀 CourseEditor Debug Full State:', {
       isEditing,
-      currentCourse: currentCourse ? {
-        id: currentCourse.id,
-        title: currentCourse.title,
-        lessonTheme: currentCourse.lessonTheme
-      } : null,
-      hasLessonTheme: currentCourse?.lessonTheme,
-      themeNotStandard: currentCourse?.lessonTheme !== 'standard',
-      willShowThemedEditor: isEditing && currentCourse && currentCourse.lessonTheme && currentCourse.lessonTheme !== 'standard'
+      courseId,
+      currentCourse,
+      hasCurrentCourse: !!currentCourse,
+      lessonTheme: currentCourse?.lessonTheme,
+      themeType: typeof currentCourse?.lessonTheme,
+      isLanguageLearning: currentCourse?.lessonTheme === 'language-learning',
+      shouldShowThemed: isEditing && currentCourse && currentCourse.lessonTheme && currentCourse.lessonTheme !== 'standard'
     });
     
     // Alert for visual confirmation
@@ -272,7 +271,7 @@ const CourseEditor = () => {
       console.log('🎯 SHOULD SHOW LANGUAGE LEARNING EDITOR!', currentCourse.lessonTheme);
       alert('Debug: Should show language learning editor! Theme: ' + currentCourse.lessonTheme);
     }
-  }, [isEditing, currentCourse]);
+  }, [isEditing, currentCourse, courseId]);
 
   // Show themed editor if editing a course with a specific theme
   if (isEditing && currentCourse && currentCourse.lessonTheme && 
