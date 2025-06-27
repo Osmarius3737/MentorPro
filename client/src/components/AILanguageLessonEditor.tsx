@@ -717,7 +717,7 @@ export default function AILanguageLessonEditor({
                     <CardHeader className="pb-4">
                       <CardTitle className="text-lg">Language Content Types</CardTitle>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="max-h-[600px] overflow-y-auto">
                       <div className="space-y-4">
                         {Object.entries(groupedContentTypes).map(([category, types]) => (
                           <div key={category}>
@@ -738,12 +738,12 @@ export default function AILanguageLessonEditor({
                                     <div className="text-emerald-600 mt-1 flex-shrink-0">
                                       {type.icon}
                                     </div>
-                                    <div className="flex-1 text-left min-w-0">
-                                      <div className="font-medium text-sm truncate">{type.title}</div>
-                                      <div className="text-xs text-gray-600 mt-1 leading-relaxed">
+                                    <div className="flex-1 text-left min-w-0 overflow-hidden">
+                                      <div className="font-medium text-sm mb-1">{type.title}</div>
+                                      <div className="text-xs text-gray-600 leading-relaxed break-words">
                                         {type.description}
                                       </div>
-                                      <div className="text-xs text-emerald-600 mt-1 font-medium">
+                                      <div className="text-xs text-emerald-600 mt-2 font-medium">
                                         {type.estimatedCost} AI Coins
                                       </div>
                                     </div>
