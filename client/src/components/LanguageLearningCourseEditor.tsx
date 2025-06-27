@@ -714,18 +714,7 @@ export default function LanguageLearningCourseEditor({
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => {
-                                setEditingLesson(lesson);
-                                setLessonForm({
-                                  title: lesson.title,
-                                  lessonText: lesson.content?.lessonText || '',
-                                  vocabulary: lesson.content?.vocabulary || [],
-                                  targetWords: lesson.content?.targetWords || [],
-                                  comprehensionQuestions: lesson.content?.comprehensionQuestions || [],
-                                  difficulty: lesson.content?.difficulty || 'beginner'
-                                });
-                                setShowLessonForm(true);
-                              }}
+                              onClick={() => onEditLesson(lesson.id)}
                             >
                               <Edit className="w-4 h-4" />
                             </Button>
