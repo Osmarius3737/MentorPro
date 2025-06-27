@@ -771,6 +771,76 @@ export async function registerSimpleRoutes(app: Express) {
           }`;
           break;
           
+        case 'comic-strip':
+          systemPrompt = `You are a creative comic strip artist and language educator. Create an engaging comic strip for ${targetLang} language learning at ${proficiency} level.`;
+          userPrompt = `Create a ${contentSettings.panelCount || 4}-panel comic strip about "${prompt}" in ${targetLang}.
+          Art style: ${contentSettings.artStyle || 'modern'}
+          
+          Return JSON with this structure:
+          {
+            "title": "Comic: [Title]",
+            "panels": [
+              {
+                "panelNumber": 1,
+                "sceneDescription": "visual description for AI image generation",
+                "characters": ["character descriptions"],
+                "dialogue": [
+                  {
+                    "character": "character name",
+                    "text": "what they say in ${targetLang}",
+                    "translation": "English translation"
+                  }
+                ],
+                "narratorText": "optional narrator text"
+              }
+            ],
+            "vocabularyHighlights": [
+              {
+                "word": "word in ${targetLang}",
+                "translation": "English translation",
+                "context": "how it's used in the comic"
+              }
+            ]
+          }`;
+          break;
+          
+        case 'video-lesson':
+          systemPrompt = `You are a video content creator and language educator. Create a script for an AI-generated language learning video for ${targetLang} at ${proficiency} level.`;
+          userPrompt = `Create a ${contentSettings.videoDuration || 90}-second video lesson script about "${prompt}" in ${targetLang}.
+          Video style: ${contentSettings.videoStyle || 'avatar'}
+          Include subtitles: ${contentSettings.includeSubtitles !== false}
+          
+          Return JSON with this structure:
+          {
+            "title": "Video: [Title]",
+            "duration": ${contentSettings.videoDuration || 90},
+            "scenes": [
+              {
+                "timestamp": "00:00-00:15",
+                "visualDescription": "what the AI should generate visually",
+                "narration": "what the narrator says in ${targetLang}",
+                "subtitles": "subtitle text if enabled",
+                "onScreenText": "any text overlays"
+              }
+            ],
+            "vocabulary": [
+              {
+                "word": "key word in ${targetLang}",
+                "translation": "English translation",
+                "timestamp": "when it appears"
+              }
+            ],
+            "interactiveCheckpoints": [
+              {
+                "timestamp": "00:30",
+                "question": "comprehension question",
+                "options": ["A", "B", "C"],
+                "correctAnswer": "A"
+              }
+            ]
+          }`;
+          break;
+          
         default:
           return res.status(400).json({ 
             success: false, 
