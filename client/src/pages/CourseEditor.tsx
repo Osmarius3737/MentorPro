@@ -269,7 +269,13 @@ const CourseEditor = () => {
     // Alert for visual confirmation
     if (isEditing && currentCourse && currentCourse.lessonTheme === 'language-learning') {
       console.log('🎯 SHOULD SHOW LANGUAGE LEARNING EDITOR!', currentCourse.lessonTheme);
-      alert('Debug: Should show language learning editor! Theme: ' + currentCourse.lessonTheme);
+      alert('SUCCESS! Language themed editor should appear now! Theme: ' + currentCourse.lessonTheme);
+    }
+    
+    // Alert if themed editor conditions aren't met
+    if (isEditing && currentCourse && currentCourse.lessonTheme !== 'language-learning') {
+      console.log('❌ Not language-learning theme:', currentCourse.lessonTheme);
+      alert('Wrong course! This course has theme: ' + currentCourse.lessonTheme + '. Look for "Persian Language Learning Course" instead.');
     }
   }, [isEditing, currentCourse, courseId]);
 
