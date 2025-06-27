@@ -298,6 +298,7 @@ const CourseEditor = () => {
       navigate('/courses');
     };
 
+    console.log('🎯 SWITCH STATEMENT - Theme:', currentCourse.lessonTheme, 'Type:', typeof currentCourse.lessonTheme);
     switch (currentCourse.lessonTheme) {
       case 'pixel-rpg':
         return (
@@ -364,16 +365,6 @@ const CourseEditor = () => {
             onCancel={handleCancel}
             onEditLesson={handleEditLesson}
             onCreateLesson={handleCreateLesson}
-          />
-        );
-      
-      case 'language':
-        return (
-          <LanguageCourseEditor
-            formData={formData}
-            setFormData={setFormData}
-            onSave={handleSaveCourse}
-            isLoading={isSaving}
           />
         );
     }
