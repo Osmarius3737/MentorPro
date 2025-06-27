@@ -394,30 +394,49 @@ export default function AnalogicalLanguageLessonEditor({
   };
 
   return (
-    <div className="max-w-6xl mx-auto p-6 bg-gradient-to-br from-blue-50 to-purple-50 min-h-screen">
-      <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-        {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-6">
+    <div className="min-h-screen bg-gradient-to-br from-rose-50 via-orange-50 to-amber-50">
+      {/* Cultural Themed Header */}
+      <div className="bg-gradient-to-r from-purple-600 via-pink-600 to-rose-600 text-white">
+        <div className="container mx-auto px-6 py-8">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Globe className="h-8 w-8" />
+            <div className="flex items-center gap-6">
+              <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
+                <Brain className="h-8 w-8" />
+              </div>
               <div>
-                <h1 className="text-2xl font-bold">Analogical Language Lesson Editor</h1>
-                <p className="text-blue-100">Create immersive language lessons through metaphors and analogies</p>
+                <h1 className="text-3xl font-bold mb-2">Analogical Language Studio</h1>
+                <p className="text-purple-100 flex items-center gap-2">
+                  <Lightbulb className="w-4 h-4" />
+                  Create immersive lessons through powerful metaphors and cultural analogies
+                </p>
+                <div className="flex items-center gap-4 mt-3 text-purple-200 text-sm">
+                  <span className="flex items-center gap-1">
+                    <MessageCircle className="w-3 h-3" />
+                    Interactive Learning
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Users className="w-3 h-3" />
+                    Cultural Context
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Target className="w-3 h-3" />
+                    Metaphor-Based
+                  </span>
+                </div>
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-3">
               <Button
                 variant="outline"
                 onClick={onCancel}
-                className="bg-white/10 border-white/20 text-white hover:bg-white/20"
+                className="bg-white/20 border-white/30 text-white hover:bg-white/30 px-6"
               >
                 Cancel
               </Button>
               <Button
                 onClick={handleSave}
                 disabled={isSubmitting}
-                className="bg-white text-blue-600 hover:bg-gray-100"
+                className="bg-white text-purple-600 hover:bg-purple-50 px-6 font-semibold shadow-lg"
               >
                 <Save className="h-4 w-4 mr-2" />
                 {isSubmitting ? 'Saving...' : 'Save Lesson'}
@@ -425,8 +444,11 @@ export default function AnalogicalLanguageLessonEditor({
             </div>
           </div>
         </div>
-
-        <div className="p-6">
+      </div>
+      
+      <div className="container mx-auto px-6 py-8">
+        <div className="max-w-6xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+          <div className="p-6">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="structure">Lesson Structure</TabsTrigger>
@@ -719,6 +741,7 @@ export default function AnalogicalLanguageLessonEditor({
               </Card>
             </TabsContent>
           </Tabs>
+          </div>
         </div>
       </div>
     </div>
