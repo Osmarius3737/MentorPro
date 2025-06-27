@@ -72,7 +72,7 @@ interface LessonForm {
   difficulty: 'beginner' | 'intermediate' | 'advanced';
 }
 
-export default function LanguageLearningCourseEditor({
+function LanguageLearningCourseEditor({
   course,
   lessons,
   onSave,
@@ -935,3 +935,5 @@ export default function LanguageLearningCourseEditor({
     </div>
   );
 }
+
+export default LanguageLearningCourseEditor;
