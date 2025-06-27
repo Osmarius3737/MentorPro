@@ -50,8 +50,44 @@ export default function AdvancedLessonEditor({
   onSave,
   onCancel
 }: AdvancedLessonEditorProps) {
+  
+  // Helper function to extract text content from lesson object
+  const extractTextFromLesson = (lesson: any): string => {
+    if (!lesson || !lesson.content) return '';
+    
+    // If content is already a string, return it
+    if (typeof lesson.content === 'string') {
+      return lesson.content;
+    }
+    
+    // If content has blocks (AI-generated lessons), extract text from blocks
+    if (lesson.content.blocks && Array.isArray(lesson.content.blocks)) {
+      return lesson.content.blocks
+        .map((block: any) => {
+          if (block.type === 'comic-strip' && block.content.panels) {
+            return block.content.panels
+              .map((panel: any) => 
+                panel.dialogue?.map((d: any) => d.text).join(' ') || ''
+              ).join(' ');
+          }
+          if (block.type === 'video-lesson' && block.content.scenes) {
+            return block.content.scenes
+              .map((scene: any) => scene.narration || '').join(' ');
+          }
+          if (block.content && typeof block.content === 'object') {
+            return JSON.stringify(block.content).replace(/[{}",]/g, ' ');
+          }
+          return block.content || '';
+        })
+        .join('\n\n');
+    }
+    
+    // Fallback: stringify the content
+    return JSON.stringify(lesson.content).replace(/[{}",]/g, ' ');
+  };
+
   const [lessonTitle, setLessonTitle] = useState(lesson?.title || '');
-  const [lessonContent, setLessonContent] = useState(lesson?.content || '');
+  const [lessonContent, setLessonContent] = useState(extractTextFromLesson(lesson));
   const [isSaving, setIsSaving] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiPrompt, setAiPrompt] = useState('');
@@ -412,15 +448,15 @@ export default function AdvancedLessonEditor({
               <CardContent className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span>Words:</span>
-                  <span>{lessonContent.split(/\s+/).filter((word: string) => word.length > 0).length}</span>
+                  <span>{typeof lessonContent === 'string' ? lessonContent.split(/\s+/).filter((word: string) => word.length > 0).length : 0}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span>Characters:</span>
-                  <span>{lessonContent.length}</span>
+                  <span>{typeof lessonContent === 'string' ? lessonContent.length : 0}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span>Est. Reading:</span>
-                  <span>{Math.ceil(lessonContent.split(/\s+/).length / 200)} min</span>
+                  <span>{typeof lessonContent === 'string' ? Math.ceil(lessonContent.split(/\s+/).length / 200) : 0} min</span>
                 </div>
               </CardContent>
             </Card>
