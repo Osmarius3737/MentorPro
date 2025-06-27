@@ -27,7 +27,6 @@ import GalaxySpaceExperiments from "@/pages/GalaxySpaceExperiments";
 import PixelRPGCoursePreview from "@/pages/PixelRPGCoursePreview";
 import PixelRPGLessonView from "@/pages/PixelRPGLessonView";
 import SimplifiedCourseEditor from "@/pages/SimplifiedCourseEditor";
-import CourseEditor from "@/pages/CourseEditor";
 import LessonViewPage from "@/pages/LessonViewPage";
 import ModernLessonView from "@/pages/ModernLessonView";
 import LessonEditor from "@/pages/NewLessonEditor";
@@ -51,8 +50,6 @@ import WorkingLessonEditor from "@/pages/WorkingLessonEditor";
 import AdvancedAILessonEditor from "@/components/AdvancedAILessonEditor";
 import AdvancedCourseCreator from "@/components/AdvancedCourseCreator";
 import AnalogicalLanguageLessonEditor from "@/components/AnalogicalLanguageLessonEditor";
-import LanguageThemeLessonEditor from "@/components/LanguageThemeLessonEditor";
-import SmartLessonEditor from "@/components/SmartLessonEditor";
 import AdvancedAIDemo from "@/pages/AdvancedAIDemo";
 
 import NotFound from "@/pages/not-found";
@@ -145,7 +142,7 @@ function App() {
               <Route path="/courses/:id/edit">
                 {({ id }) => (
                   <ProtectedRoute>
-                    <CourseEditor />
+                    <SimplifiedCourseEditor />
                   </ProtectedRoute>
                 )}
               </Route>
@@ -166,8 +163,35 @@ function App() {
               <Route path="/courses/:courseId/edit-lesson">
                 {(params) => (
                   <ProtectedRoute>
-                    <SmartLessonEditor
-                      courseId={params.courseId ? parseInt(params.courseId) : 0}
+                    <AdvancedAILessonEditor
+                      courseId={params.courseId ? parseInt(params.courseId) : undefined}
+                      onSave={async (lessonData) => {
+                        try {
+                          const response = await fetch('/api/lessons', {
+                            method: 'POST',
+                            headers: {
+                              'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                              title: lessonData.title,
+                              courseId: lessonData.courseId,
+                              content: { blocks: lessonData.blocks },
+                              lessonOrder: 0
+                            })
+                          });
+                          
+                          if (!response.ok) {
+                            throw new Error('Failed to save lesson');
+                          }
+                          
+                          const result = await response.json();
+                          console.log('Lesson saved successfully:', result);
+                          window.history.back();
+                        } catch (error) {
+                          console.error('Error saving lesson:', error);
+                          throw error;
+                        }
+                      }}
                       onCancel={() => {
                         window.history.back();
                       }}
@@ -285,13 +309,6 @@ function App() {
                 )}
               </Route>
               <Route path="/lesson-editor/:courseId/:lessonId?">
-                {(params) => (
-                  <ProtectedRoute>
-                    <CreateLesson />
-                  </ProtectedRoute>
-                )}
-              </Route>
-              <Route path="/courses/:courseId/create-lesson">
                 {(params) => (
                   <ProtectedRoute>
                     <CreateLesson />
