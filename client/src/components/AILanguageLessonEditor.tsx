@@ -40,8 +40,6 @@ import {
   Compass,
   ChevronDown,
   ChevronUp,
-  ChevronLeft,
-  ChevronRight,
   Wand2,
   FileText,
   Image,
@@ -104,11 +102,11 @@ const LANGUAGE_CONTENT_TYPES = [
   },
   {
     id: 'comic-strip',
-    title: 'AI Comic Strip Generator',
-    description: 'Generate 3-5 panel comic with consistent characters, speech bubbles, and interactive vocabulary overlays',
+    title: 'AI Comic Strip',
+    description: 'Generate 3-5 panel comic with illustrations and comprehensible input',
     icon: <Image className="w-5 h-5" />,
     category: 'Visual Learning',
-    estimatedCost: 65
+    estimatedCost: 35
   },
   {
     id: 'reading-text',
@@ -144,11 +142,11 @@ const LANGUAGE_CONTENT_TYPES = [
   },
   {
     id: 'video-lesson',
-    title: 'AI Video Lesson Generator',
-    description: 'Cinematic language lesson with AI avatars, auto-subtitles, and interactive checkpoints',
+    title: 'AI Video Lesson',
+    description: 'Animated video with subtitles and interactive vocabulary',
     icon: <PlayCircle className="w-5 h-5" />,
     category: 'Visual Learning',
-    estimatedCost: 85
+    estimatedCost: 45
   }
 ];
 
@@ -219,12 +217,7 @@ export default function AILanguageLessonEditor({
     dialogLength: 6,
     textLength: 150,
     exerciseCount: 8,
-    quizQuestions: 5,
-    panelCount: 4,
-    artStyle: 'modern',
-    videoDuration: 90,
-    videoStyle: 'avatar',
-    includeSubtitles: true
+    quizQuestions: 5
   });
 
   useEffect(() => {
@@ -420,23 +413,17 @@ export default function AILanguageLessonEditor({
           </div>
 
           {/* Three-column layout */}
-          <div className="flex gap-6">
+          <div className="grid grid-cols-12 gap-6">
             {/* Left Panel - AI Generator */}
-            <div className={`${showAIPanel ? 'w-80' : 'w-12'} transition-all duration-300 flex-shrink-0`}>
+            <div className={`${showAIPanel ? 'col-span-3' : ''} transition-all duration-300`}>
               <Collapsible open={showAIPanel} onOpenChange={setShowAIPanel}>
                 <CollapsibleTrigger asChild>
-                  <Button variant="outline" className={`${showAIPanel ? 'w-full' : 'w-12 h-12'} justify-between mb-4`}>
-                    {showAIPanel ? (
-                      <>
-                        <div className="flex items-center gap-2">
-                          <Wand2 className="w-4 h-4" />
-                          AI Generator
-                        </div>
-                        <ChevronLeft className="w-4 h-4" />
-                      </>
-                    ) : (
+                  <Button variant="outline" className="w-full justify-between mb-4">
+                    <div className="flex items-center gap-2">
                       <Wand2 className="w-4 h-4" />
-                    )}
+                      AI Content Generator
+                    </div>
+                    {showAIPanel ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                   </Button>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
@@ -519,93 +506,6 @@ export default function AILanguageLessonEditor({
                                 step={1}
                                 className="mt-2"
                               />
-                            </div>
-                          )}
-                          {selectedContentType === 'comic-strip' && (
-                            <div className="space-y-3">
-                              <div>
-                                <Label className="text-xs">Number of panels: {contentSpecificSettings.panelCount || 4}</Label>
-                                <Slider
-                                  value={[contentSpecificSettings.panelCount || 4]}
-                                  onValueChange={(value) => setContentSpecificSettings({
-                                    ...contentSpecificSettings,
-                                    panelCount: value[0]
-                                  })}
-                                  min={3}
-                                  max={6}
-                                  step={1}
-                                  className="mt-2"
-                                />
-                              </div>
-                              <div>
-                                <Label className="text-xs">Art style</Label>
-                                <Select 
-                                  value={contentSpecificSettings.artStyle || 'modern'}
-                                  onValueChange={(value) => setContentSpecificSettings({
-                                    ...contentSpecificSettings,
-                                    artStyle: value
-                                  })}
-                                >
-                                  <SelectTrigger className="mt-1">
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="modern">Modern & Clean</SelectItem>
-                                    <SelectItem value="cartoon">Cartoon Style</SelectItem>
-                                    <SelectItem value="manga">Manga/Anime</SelectItem>
-                                    <SelectItem value="realistic">Realistic</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                            </div>
-                          )}
-                          {selectedContentType === 'video-lesson' && (
-                            <div className="space-y-3">
-                              <div>
-                                <Label className="text-xs">Video duration: {contentSpecificSettings.videoDuration || 90} seconds</Label>
-                                <Slider
-                                  value={[contentSpecificSettings.videoDuration || 90]}
-                                  onValueChange={(value) => setContentSpecificSettings({
-                                    ...contentSpecificSettings,
-                                    videoDuration: value[0]
-                                  })}
-                                  min={30}
-                                  max={180}
-                                  step={15}
-                                  className="mt-2"
-                                />
-                              </div>
-                              <div>
-                                <Label className="text-xs">Video style</Label>
-                                <Select 
-                                  value={contentSpecificSettings.videoStyle || 'avatar'}
-                                  onValueChange={(value) => setContentSpecificSettings({
-                                    ...contentSpecificSettings,
-                                    videoStyle: value
-                                  })}
-                                >
-                                  <SelectTrigger className="mt-1">
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="avatar">AI Avatar Teacher</SelectItem>
-                                    <SelectItem value="animated">Animated Scenes</SelectItem>
-                                    <SelectItem value="cinematic">Cinematic B-Roll</SelectItem>
-                                    <SelectItem value="whiteboard">Whiteboard Style</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                              <div className="flex items-center space-x-2">
-                                <Switch 
-                                  id="subtitles"
-                                  checked={contentSpecificSettings.includeSubtitles !== false}
-                                  onCheckedChange={(checked) => setContentSpecificSettings({
-                                    ...contentSpecificSettings,
-                                    includeSubtitles: checked
-                                  })}
-                                />
-                                <Label htmlFor="subtitles" className="text-xs">Auto-generate subtitles</Label>
-                              </div>
                             </div>
                           )}
                         </div>
@@ -693,7 +593,7 @@ export default function AILanguageLessonEditor({
             </div>
 
             {/* Center Panel - Lesson Content */}
-            <div className="flex-1 min-w-0">
+            <div className={`${showAIPanel && showContentLibrary ? 'col-span-6' : showAIPanel || showContentLibrary ? 'col-span-9' : 'col-span-12'} transition-all duration-300`}>
               <Card>
                 <CardHeader>
                   <div className="space-y-4">
@@ -787,21 +687,15 @@ export default function AILanguageLessonEditor({
             </div>
 
             {/* Right Panel - Content Library */}
-            <div className={`${showContentLibrary ? 'w-96' : 'w-12'} transition-all duration-300 flex-shrink-0`}>
+            <div className={`${showContentLibrary ? 'col-span-3' : ''} transition-all duration-300`}>
               <Collapsible open={showContentLibrary} onOpenChange={setShowContentLibrary}>
                 <CollapsibleTrigger asChild>
-                  <Button variant="outline" className={`${showContentLibrary ? 'w-full' : 'w-12 h-12'} justify-between mb-4`}>
-                    {showContentLibrary ? (
-                      <>
-                        <div className="flex items-center gap-2">
-                          <Puzzle className="w-4 h-4" />
-                          Content Library
-                        </div>
-                        <ChevronRight className="w-4 h-4" />
-                      </>
-                    ) : (
+                  <Button variant="outline" className="w-full justify-between mb-4">
+                    <div className="flex items-center gap-2">
                       <Puzzle className="w-4 h-4" />
-                    )}
+                      Content Library
+                    </div>
+                    {showContentLibrary ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                   </Button>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
@@ -809,7 +703,7 @@ export default function AILanguageLessonEditor({
                     <CardHeader className="pb-4">
                       <CardTitle className="text-lg">Language Content Types</CardTitle>
                     </CardHeader>
-                    <CardContent className="max-h-[600px] overflow-y-auto">
+                    <CardContent>
                       <div className="space-y-4">
                         {Object.entries(groupedContentTypes).map(([category, types]) => (
                           <div key={category}>
@@ -826,16 +720,16 @@ export default function AILanguageLessonEditor({
                                   }`}
                                   onClick={() => setSelectedContentType(type.id)}
                                 >
-                                  <div className="flex items-start gap-3 w-full">
-                                    <div className="text-emerald-600 mt-1 flex-shrink-0">
+                                  <div className="flex items-start gap-3">
+                                    <div className="text-emerald-600 mt-1">
                                       {type.icon}
                                     </div>
-                                    <div className="flex-1 text-left min-w-0 overflow-hidden">
-                                      <div className="font-medium text-sm mb-1">{type.title}</div>
-                                      <div className="text-xs text-gray-600 leading-relaxed break-words">
+                                    <div className="flex-1 text-left">
+                                      <div className="font-medium text-sm">{type.title}</div>
+                                      <div className="text-xs text-gray-600 mt-1">
                                         {type.description}
                                       </div>
-                                      <div className="text-xs text-emerald-600 mt-2 font-medium">
+                                      <div className="text-xs text-emerald-600 mt-1">
                                         {type.estimatedCost} AI Coins
                                       </div>
                                     </div>
