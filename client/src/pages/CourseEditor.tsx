@@ -270,6 +270,7 @@ const CourseEditor = () => {
     // Alert for visual confirmation
     if (isEditing && currentCourse && currentCourse.lessonTheme === 'language-learning') {
       console.log('🎯 SHOULD SHOW LANGUAGE LEARNING EDITOR!', currentCourse.lessonTheme);
+      alert('Debug: Should show language learning editor! Theme: ' + currentCourse.lessonTheme);
     }
   }, [isEditing, currentCourse]);
 
@@ -354,6 +355,7 @@ const CourseEditor = () => {
       
       case 'language':
       case 'language-learning':
+        console.log('🔥 Rendering LanguageLearningCourseEditor for theme:', currentCourse.lessonTheme);
         return (
           <LanguageLearningCourseEditor
             course={currentCourse}
