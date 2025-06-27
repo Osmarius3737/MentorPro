@@ -254,20 +254,29 @@ const CourseEditor = () => {
   }, [isCreating, currentCourse, user, navigate, toast]);
 
   // Debug logging for theme detection
-  console.log('CourseEditor Debug:', {
-    isEditing,
-    currentCourse: currentCourse ? {
-      id: currentCourse.id,
-      title: currentCourse.title,
-      lessonTheme: currentCourse.lessonTheme
-    } : null,
-    hasLessonTheme: currentCourse?.lessonTheme,
-    themeNotStandard: currentCourse?.lessonTheme !== 'standard'
-  });
+  useEffect(() => {
+    console.log('CourseEditor Debug:', {
+      isEditing,
+      currentCourse: currentCourse ? {
+        id: currentCourse.id,
+        title: currentCourse.title,
+        lessonTheme: currentCourse.lessonTheme
+      } : null,
+      hasLessonTheme: currentCourse?.lessonTheme,
+      themeNotStandard: currentCourse?.lessonTheme !== 'standard',
+      willShowThemedEditor: isEditing && currentCourse && currentCourse.lessonTheme && currentCourse.lessonTheme !== 'standard'
+    });
+    
+    // Alert for visual confirmation
+    if (isEditing && currentCourse && currentCourse.lessonTheme === 'language-learning') {
+      console.log('🎯 SHOULD SHOW LANGUAGE LEARNING EDITOR!', currentCourse.lessonTheme);
+    }
+  }, [isEditing, currentCourse]);
 
   // Show themed editor if editing a course with a specific theme
   if (isEditing && currentCourse && currentCourse.lessonTheme && 
       currentCourse.lessonTheme !== 'standard') {
+    console.log('🔥 Showing themed editor for theme:', currentCourse.lessonTheme);
     const handleEditLesson = (lessonId: number) => {
       navigate(`/courses/${courseId}/edit-lesson/${lessonId}`);
     };
