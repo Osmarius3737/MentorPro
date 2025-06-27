@@ -23,7 +23,7 @@ import PixelRPGCourseEditor from '@/components/PixelRPGCourseEditor';
 import SimpleGalaxyCourseEditor from '@/components/SimpleGalaxyCourseEditor';
 import SimpleDNACourseEditor from '@/components/SimpleDNACourseEditor';
 import LanguageCourseEditor from '@/components/LanguageCourseEditor';
-import LanguageLearningCourseEditor from '@/components/LanguageLearningCourseEditor';
+import LanguageThemeCourseEditor from '@/components/LanguageThemeCourseEditor';
 import { 
   AlertCircle, 
   Plus, 
@@ -355,9 +355,9 @@ const CourseEditor = () => {
       
       case 'language':
       case 'language-learning':
-        console.log('🔥 Rendering LanguageLearningCourseEditor for theme:', currentCourse.lessonTheme);
+        console.log('🔥 Rendering LanguageThemeCourseEditor for theme:', currentCourse.lessonTheme);
         return (
-          <LanguageLearningCourseEditor
+          <LanguageThemeCourseEditor
             course={currentCourse}
             lessons={currentLessons || []}
             onSave={handleSave}
