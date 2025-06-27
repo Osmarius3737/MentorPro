@@ -104,11 +104,11 @@ const LANGUAGE_CONTENT_TYPES = [
   },
   {
     id: 'comic-strip',
-    title: 'AI Comic Strip',
-    description: 'Generate 3-5 panel comic with illustrations and comprehensible input',
+    title: 'AI Comic Strip Generator',
+    description: 'Generate 3-5 panel comic with consistent characters, speech bubbles, and interactive vocabulary overlays',
     icon: <Image className="w-5 h-5" />,
     category: 'Visual Learning',
-    estimatedCost: 35
+    estimatedCost: 65
   },
   {
     id: 'reading-text',
@@ -144,11 +144,11 @@ const LANGUAGE_CONTENT_TYPES = [
   },
   {
     id: 'video-lesson',
-    title: 'AI Video Lesson',
-    description: 'Animated video with subtitles and interactive vocabulary',
+    title: 'AI Video Lesson Generator',
+    description: 'Cinematic language lesson with AI avatars, auto-subtitles, and interactive checkpoints',
     icon: <PlayCircle className="w-5 h-5" />,
     category: 'Visual Learning',
-    estimatedCost: 45
+    estimatedCost: 85
   }
 ];
 
@@ -514,6 +514,93 @@ export default function AILanguageLessonEditor({
                                 step={1}
                                 className="mt-2"
                               />
+                            </div>
+                          )}
+                          {selectedContentType === 'comic-strip' && (
+                            <div className="space-y-3">
+                              <div>
+                                <Label className="text-xs">Number of panels: {contentSpecificSettings.panelCount || 4}</Label>
+                                <Slider
+                                  value={[contentSpecificSettings.panelCount || 4]}
+                                  onValueChange={(value) => setContentSpecificSettings({
+                                    ...contentSpecificSettings,
+                                    panelCount: value[0]
+                                  })}
+                                  min={3}
+                                  max={6}
+                                  step={1}
+                                  className="mt-2"
+                                />
+                              </div>
+                              <div>
+                                <Label className="text-xs">Art style</Label>
+                                <Select 
+                                  value={contentSpecificSettings.artStyle || 'modern'}
+                                  onValueChange={(value) => setContentSpecificSettings({
+                                    ...contentSpecificSettings,
+                                    artStyle: value
+                                  })}
+                                >
+                                  <SelectTrigger className="mt-1">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="modern">Modern & Clean</SelectItem>
+                                    <SelectItem value="cartoon">Cartoon Style</SelectItem>
+                                    <SelectItem value="manga">Manga/Anime</SelectItem>
+                                    <SelectItem value="realistic">Realistic</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                            </div>
+                          )}
+                          {selectedContentType === 'video-lesson' && (
+                            <div className="space-y-3">
+                              <div>
+                                <Label className="text-xs">Video duration: {contentSpecificSettings.videoDuration || 90} seconds</Label>
+                                <Slider
+                                  value={[contentSpecificSettings.videoDuration || 90]}
+                                  onValueChange={(value) => setContentSpecificSettings({
+                                    ...contentSpecificSettings,
+                                    videoDuration: value[0]
+                                  })}
+                                  min={30}
+                                  max={180}
+                                  step={15}
+                                  className="mt-2"
+                                />
+                              </div>
+                              <div>
+                                <Label className="text-xs">Video style</Label>
+                                <Select 
+                                  value={contentSpecificSettings.videoStyle || 'avatar'}
+                                  onValueChange={(value) => setContentSpecificSettings({
+                                    ...contentSpecificSettings,
+                                    videoStyle: value
+                                  })}
+                                >
+                                  <SelectTrigger className="mt-1">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="avatar">AI Avatar Teacher</SelectItem>
+                                    <SelectItem value="animated">Animated Scenes</SelectItem>
+                                    <SelectItem value="cinematic">Cinematic B-Roll</SelectItem>
+                                    <SelectItem value="whiteboard">Whiteboard Style</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                              <div className="flex items-center space-x-2">
+                                <Switch 
+                                  id="subtitles"
+                                  checked={contentSpecificSettings.includeSubtitles !== false}
+                                  onCheckedChange={(checked) => setContentSpecificSettings({
+                                    ...contentSpecificSettings,
+                                    includeSubtitles: checked
+                                  })}
+                                />
+                                <Label htmlFor="subtitles" className="text-xs">Auto-generate subtitles</Label>
+                              </div>
                             </div>
                           )}
                         </div>
