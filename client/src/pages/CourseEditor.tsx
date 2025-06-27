@@ -23,6 +23,7 @@ import PixelRPGCourseEditor from '@/components/PixelRPGCourseEditor';
 import SimpleGalaxyCourseEditor from '@/components/SimpleGalaxyCourseEditor';
 import SimpleDNACourseEditor from '@/components/SimpleDNACourseEditor';
 import LanguageCourseEditor from '@/components/LanguageCourseEditor';
+import LanguageLearningCourseEditor from '@/components/LanguageLearningCourseEditor';
 import { 
   AlertCircle, 
   Plus, 
@@ -252,10 +253,9 @@ const CourseEditor = () => {
     }
   }, [isCreating, currentCourse, user, navigate, toast]);
 
-  // Show themed editor if editing a course with a specific theme (excluding language which uses standard editor)
+  // Show themed editor if editing a course with a specific theme
   if (isEditing && currentCourse && currentCourse.lessonTheme && 
-      currentCourse.lessonTheme !== 'standard' && 
-      currentCourse.lessonTheme !== 'language') {
+      currentCourse.lessonTheme !== 'standard') {
     const handleEditLesson = (lessonId: number) => {
       navigate(`/courses/${courseId}/edit-lesson/${lessonId}`);
     };
@@ -328,6 +328,19 @@ const CourseEditor = () => {
             onEditLesson={handleEditLesson}
             onCreateLesson={handleCreateLesson}
             onDelete={handleDelete}
+          />
+        );
+      
+      case 'language':
+      case 'language-learning':
+        return (
+          <LanguageLearningCourseEditor
+            course={currentCourse}
+            lessons={currentLessons || []}
+            onSave={handleSave}
+            onCancel={handleCancel}
+            onEditLesson={handleEditLesson}
+            onCreateLesson={handleCreateLesson}
           />
         );
       
