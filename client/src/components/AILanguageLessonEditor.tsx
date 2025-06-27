@@ -695,7 +695,7 @@ export default function AILanguageLessonEditor({
             </div>
 
             {/* Right Panel - Content Library */}
-            <div className={`${showContentLibrary ? 'w-80' : 'w-12'} transition-all duration-300 flex-shrink-0`}>
+            <div className={`${showContentLibrary ? 'w-96' : 'w-12'} transition-all duration-300 flex-shrink-0`}>
               <Collapsible open={showContentLibrary} onOpenChange={setShowContentLibrary}>
                 <CollapsibleTrigger asChild>
                   <Button variant="outline" className={`${showContentLibrary ? 'w-full' : 'w-12 h-12'} justify-between mb-4`}>
@@ -734,16 +734,16 @@ export default function AILanguageLessonEditor({
                                   }`}
                                   onClick={() => setSelectedContentType(type.id)}
                                 >
-                                  <div className="flex items-start gap-3">
-                                    <div className="text-emerald-600 mt-1">
+                                  <div className="flex items-start gap-3 w-full">
+                                    <div className="text-emerald-600 mt-1 flex-shrink-0">
                                       {type.icon}
                                     </div>
-                                    <div className="flex-1 text-left">
-                                      <div className="font-medium text-sm">{type.title}</div>
-                                      <div className="text-xs text-gray-600 mt-1">
+                                    <div className="flex-1 text-left min-w-0">
+                                      <div className="font-medium text-sm truncate">{type.title}</div>
+                                      <div className="text-xs text-gray-600 mt-1 leading-relaxed">
                                         {type.description}
                                       </div>
-                                      <div className="text-xs text-emerald-600 mt-1">
+                                      <div className="text-xs text-emerald-600 mt-1 font-medium">
                                         {type.estimatedCost} AI Coins
                                       </div>
                                     </div>
