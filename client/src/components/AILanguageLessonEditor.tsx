@@ -219,7 +219,12 @@ export default function AILanguageLessonEditor({
     dialogLength: 6,
     textLength: 150,
     exerciseCount: 8,
-    quizQuestions: 5
+    quizQuestions: 5,
+    panelCount: 4,
+    artStyle: 'modern',
+    videoDuration: 90,
+    videoStyle: 'avatar',
+    includeSubtitles: true
   });
 
   useEffect(() => {
