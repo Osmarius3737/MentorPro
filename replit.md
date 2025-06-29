@@ -136,6 +136,10 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **June 29, 2025**: Enhanced server-side AI generation to support language-specific prompts and content creation
 - **June 29, 2025**: Made Input Blocks fully functional with proper UI components for Video CI, Story Reader, Podcast CI, and Picture Talk
 - **June 29, 2025**: Added comprehensible input-focused interfaces for all Input Block types with appropriate controls and placeholders
+- **June 29, 2025**: Added Comic Strip content block to Input Blocks with interactive panel-based interface
+- **June 29, 2025**: Implemented comic creation tools with 4-panel grid layout, style selection (cartoon, manga, realistic, minimalist), and theme options
+- **June 29, 2025**: Added comic preview functionality showing visual storytelling format with speech bubbles and sequential narrative
+- **June 29, 2025**: Enhanced Content Library with Comic Strip option featuring purple theme colors and Layers icon for visual consistency
 - **June 29, 2025**: Removed Character Monologue block and added Text Content and File Upload blocks to Input Blocks
 - **June 29, 2025**: Added functionality for text content creation with editable textarea in lesson content area
 - **June 29, 2025**: Implemented file upload block supporting PDF, DOC, TXT and other document formats

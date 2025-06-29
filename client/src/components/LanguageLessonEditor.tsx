@@ -34,7 +34,8 @@ import {
   Sparkles,
   Upload,
   Trash2,
-  X
+  X,
+  Layers
 } from 'lucide-react';
 
 interface ContentBlock {
@@ -100,6 +101,14 @@ const CONTENT_BLOCKS = [
     description: 'Upload PDF files and documents',
     icon: Upload,
     color: 'bg-cyan-600',
+    category: 'Input Blocks'
+  },
+  {
+    id: 'comic-strip',
+    title: 'Comic Strip',
+    description: 'Interactive comic for storytelling',
+    icon: Layers,
+    color: 'bg-purple-500',
     category: 'Input Blocks'
   },
   // Practice Blocks - Input-to-Output Transition
@@ -838,8 +847,140 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                       </div>
                     )}
 
+                    {/* Comic Strip Block */}
+                    {block.type === 'comic-strip' && (
+                      <div className="space-y-4">
+                        <div className="border border-purple-200 rounded-lg p-4 bg-purple-50">
+                          <Layers className="w-6 h-6 text-purple-600 mb-3" />
+                          <div className="space-y-4">
+                            {/* Comic Panels */}
+                            <div>
+                              <label className="text-sm font-medium text-purple-700 mb-2 block">Comic Panels</label>
+                              <div className="grid grid-cols-2 gap-3">
+                                {/* Panel 1 */}
+                                <div className="border-2 border-dashed border-purple-300 rounded-lg p-4 bg-white">
+                                  <div className="text-center mb-2">
+                                    <span className="text-xs font-medium text-purple-600">Panel 1</span>
+                                  </div>
+                                  <div className="border border-gray-200 rounded h-24 mb-2 bg-gray-50 flex items-center justify-center">
+                                    <Upload className="w-6 h-6 text-gray-400" />
+                                  </div>
+                                  <Textarea 
+                                    placeholder="Dialogue or narration..."
+                                    className="text-xs min-h-[40px]"
+                                  />
+                                </div>
+                                
+                                {/* Panel 2 */}
+                                <div className="border-2 border-dashed border-purple-300 rounded-lg p-4 bg-white">
+                                  <div className="text-center mb-2">
+                                    <span className="text-xs font-medium text-purple-600">Panel 2</span>
+                                  </div>
+                                  <div className="border border-gray-200 rounded h-24 mb-2 bg-gray-50 flex items-center justify-center">
+                                    <Upload className="w-6 h-6 text-gray-400" />
+                                  </div>
+                                  <Textarea 
+                                    placeholder="Dialogue or narration..."
+                                    className="text-xs min-h-[40px]"
+                                  />
+                                </div>
+                                
+                                {/* Panel 3 */}
+                                <div className="border-2 border-dashed border-purple-300 rounded-lg p-4 bg-white">
+                                  <div className="text-center mb-2">
+                                    <span className="text-xs font-medium text-purple-600">Panel 3</span>
+                                  </div>
+                                  <div className="border border-gray-200 rounded h-24 mb-2 bg-gray-50 flex items-center justify-center">
+                                    <Upload className="w-6 h-6 text-gray-400" />
+                                  </div>
+                                  <Textarea 
+                                    placeholder="Dialogue or narration..."
+                                    className="text-xs min-h-[40px]"
+                                  />
+                                </div>
+                                
+                                {/* Panel 4 */}
+                                <div className="border-2 border-dashed border-purple-300 rounded-lg p-4 bg-white">
+                                  <div className="text-center mb-2">
+                                    <span className="text-xs font-medium text-purple-600">Panel 4</span>
+                                  </div>
+                                  <div className="border border-gray-200 rounded h-24 mb-2 bg-gray-50 flex items-center justify-center">
+                                    <Upload className="w-6 h-6 text-gray-400" />
+                                  </div>
+                                  <Textarea 
+                                    placeholder="Dialogue or narration..."
+                                    className="text-xs min-h-[40px]"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                            
+                            {/* Comic Settings */}
+                            <div className="grid grid-cols-3 gap-3">
+                              <div>
+                                <label className="text-sm font-medium text-gray-600">Style</label>
+                                <Select>
+                                  <SelectTrigger className="h-8">
+                                    <SelectValue placeholder="Comic style" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="cartoon">Cartoon</SelectItem>
+                                    <SelectItem value="manga">Manga</SelectItem>
+                                    <SelectItem value="realistic">Realistic</SelectItem>
+                                    <SelectItem value="minimalist">Minimalist</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                              <div>
+                                <label className="text-sm font-medium text-gray-600">Layout</label>
+                                <Select>
+                                  <SelectTrigger className="h-8">
+                                    <SelectValue placeholder="Panel layout" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="2x2">2x2 Grid</SelectItem>
+                                    <SelectItem value="1x4">4 Horizontal</SelectItem>
+                                    <SelectItem value="4x1">4 Vertical</SelectItem>
+                                    <SelectItem value="custom">Custom</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                              <div>
+                                <label className="text-sm font-medium text-gray-600">Theme</label>
+                                <Select>
+                                  <SelectTrigger className="h-8">
+                                    <SelectValue placeholder="Color theme" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="colorful">Colorful</SelectItem>
+                                    <SelectItem value="monochrome">Monochrome</SelectItem>
+                                    <SelectItem value="sepia">Sepia</SelectItem>
+                                    <SelectItem value="neon">Neon</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                            </div>
+                            
+                            {/* Add Panel Button */}
+                            <Button variant="outline" size="sm" className="w-full text-purple-600 border-purple-300 hover:bg-purple-50">
+                              <PlusCircle className="w-4 h-4 mr-2" />
+                              Add Panel
+                            </Button>
+                          </div>
+                        </div>
+                        
+                        {/* Comic Features */}
+                        <div className="flex items-center space-x-4 text-sm text-gray-600">
+                          <span>🎨 Visual storytelling</span>
+                          <span>💬 Speech bubbles</span>
+                          <span>📖 Sequential narrative</span>
+                          <span>🎭 Character dialogue</span>
+                        </div>
+                      </div>
+                    )}
+
                     {/* Fallback for other content types */}
-                    {!['text-content', 'flashcards', 'adaptive-quiz', 'file-upload', 'video-ci', 'story-reader', 'podcast-ci', 'picture-talk'].includes(block.type) && (
+                    {!['text-content', 'flashcards', 'adaptive-quiz', 'file-upload', 'video-ci', 'story-reader', 'podcast-ci', 'picture-talk', 'comic-strip'].includes(block.type) && (
                       <div className="p-3 bg-gray-50 rounded border border-gray-200">
                         <p className="text-sm text-gray-600">
                           {typeof block.content === 'string' ? block.content : 'Content will be displayed here'}
@@ -1057,6 +1198,55 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                             )}
                           </div>
                         ))}
+                      </div>
+                    )}
+                    
+                    {block.type === 'comic-strip' && (
+                      <div className="border border-purple-200 rounded-lg p-4 bg-purple-50">
+                        <div className="flex items-center mb-4">
+                          <Layers className="w-6 h-6 text-purple-600 mr-2" />
+                          <h4 className="font-medium text-purple-900">Interactive Comic Strip</h4>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3 bg-white p-4 rounded">
+                          {/* Preview of comic panels */}
+                          <div className="border border-purple-200 rounded p-3 text-center">
+                            <div className="w-full h-16 bg-gray-100 rounded mb-2 flex items-center justify-center">
+                              <span className="text-xs text-gray-500">Panel 1</span>
+                            </div>
+                            <div className="text-xs text-gray-600 bg-gray-50 rounded p-1">
+                              "Panel dialogue will appear here..."
+                            </div>
+                          </div>
+                          <div className="border border-purple-200 rounded p-3 text-center">
+                            <div className="w-full h-16 bg-gray-100 rounded mb-2 flex items-center justify-center">
+                              <span className="text-xs text-gray-500">Panel 2</span>
+                            </div>
+                            <div className="text-xs text-gray-600 bg-gray-50 rounded p-1">
+                              "Panel dialogue will appear here..."
+                            </div>
+                          </div>
+                          <div className="border border-purple-200 rounded p-3 text-center">
+                            <div className="w-full h-16 bg-gray-100 rounded mb-2 flex items-center justify-center">
+                              <span className="text-xs text-gray-500">Panel 3</span>
+                            </div>
+                            <div className="text-xs text-gray-600 bg-gray-50 rounded p-1">
+                              "Panel dialogue will appear here..."
+                            </div>
+                          </div>
+                          <div className="border border-purple-200 rounded p-3 text-center">
+                            <div className="w-full h-16 bg-gray-100 rounded mb-2 flex items-center justify-center">
+                              <span className="text-xs text-gray-500">Panel 4</span>
+                            </div>
+                            <div className="text-xs text-gray-600 bg-gray-50 rounded p-1">
+                              "Panel dialogue will appear here..."
+                            </div>
+                          </div>
+                        </div>
+                        <div className="mt-3 flex items-center justify-center space-x-4 text-sm text-purple-600">
+                          <span>🎨 Visual storytelling</span>
+                          <span>💬 Interactive dialogue</span>
+                          <span>📖 Sequential learning</span>
+                        </div>
                       </div>
                     )}
                   </div>
