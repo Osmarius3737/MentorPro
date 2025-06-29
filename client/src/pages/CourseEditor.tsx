@@ -317,8 +317,35 @@ const CourseEditor = () => {
       navigate(`/courses/${courseId}/edit-lesson`);
     };
 
-    const handleSave = (savedCourse: any) => {
-      navigate(`/courses/${savedCourse.id}`);
+    const handleSave = async (savedCourse: any) => {
+      try {
+        // For themed editors, we need to actually save the course via API
+        const response = await fetch(`/api/courses/${savedCourse.id}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify(savedCourse),
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        
+        // Handle the { success: true, course: updatedCourse } format
+        if (result.success && result.course) {
+          console.log('Course saved successfully:', result.course);
+          navigate(`/courses/${savedCourse.id}`);
+        } else {
+          throw new Error('Unexpected response format');
+        }
+      } catch (error) {
+        console.error('Failed to save course:', error);
+        throw error; // Re-throw so the themed editor can handle it
+      }
     };
 
     const handleCancel = () => {
@@ -388,11 +415,16 @@ const CourseEditor = () => {
       case 'language':
       case 'language-learning':
         console.log('🔥 Rendering NEW LanguageLearningCourseEditor for theme:', currentCourse.lessonTheme);
+        // Create a simplified handleSave that just navigates back without API call
+        const handleSimpleSave = async (savedCourse: any) => {
+          console.log('Language course save requested:', savedCourse);
+          navigate(`/courses/${savedCourse.id}`);
+        };
         return (
           <LanguageLearningCourseEditor
             course={currentCourse}
             lessons={currentLessons || []}
-            onSave={handleSave}
+            onSave={handleSimpleSave}
             onCancel={handleCancel}
             onEditLesson={handleEditLesson}
             onCreateLesson={handleCreateLesson}
