@@ -807,6 +807,93 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Preview Modal */}
+      <Dialog open={showPreview} onOpenChange={setShowPreview}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Lesson Preview</DialogTitle>
+            <DialogDescription>
+              Preview of your lesson content as students will see it
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-6 p-4">
+            <div className="border-b pb-4">
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">{lessonData.title || 'Untitled Lesson'}</h1>
+              <p className="text-gray-600">{lessonData.description || 'No description provided'}</p>
+            </div>
+            
+            {lessonData.blocks.length === 0 ? (
+              <div className="text-center py-8 text-gray-500">
+                No content blocks added yet
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {lessonData.blocks.map((block: ContentBlock, index: number) => (
+                  <div key={block.id} className="border rounded-lg p-6 bg-white">
+                    <div className="flex items-center space-x-3 mb-4">
+                      <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
+                        <span className="text-white text-sm font-medium">{index + 1}</span>
+                      </div>
+                      <h3 className="text-lg font-semibold text-gray-900">{block.title}</h3>
+                    </div>
+                    
+                    {block.type === 'text-content' && (
+                      <div className="prose prose-sm max-w-none">
+                        <p className="text-gray-700 whitespace-pre-wrap">{block.content || 'No content provided'}</p>
+                      </div>
+                    )}
+                    
+                    {block.type === 'flashcards' && Array.isArray(block.content) && (
+                      <div className="grid gap-4 md:grid-cols-2">
+                        {block.content.map((card: any, idx: number) => (
+                          <div key={idx} className="border border-gray-200 rounded-lg overflow-hidden">
+                            <div className="bg-emerald-50 p-4 border-b">
+                              <h4 className="font-medium text-emerald-900">Question {idx + 1}</h4>
+                              <p className="text-emerald-800">{card.front || card.question}</p>
+                            </div>
+                            <div className="p-4">
+                              <p className="text-gray-700">{card.back || card.answer}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    
+                    {block.type === 'adaptive-quiz' && Array.isArray(block.content) && (
+                      <div className="space-y-4">
+                        {block.content.map((question: any, idx: number) => (
+                          <div key={idx} className="border border-gray-200 rounded-lg p-4">
+                            <h4 className="font-medium text-gray-900 mb-3">Question {idx + 1}: {question.question}</h4>
+                            {question.options && (
+                              <div className="space-y-2">
+                                {question.options.map((option: string, optIdx: number) => (
+                                  <div key={optIdx} className="flex items-center space-x-2">
+                                    <div className="w-6 h-6 border border-gray-300 rounded flex items-center justify-center text-sm">
+                                      {String.fromCharCode(65 + optIdx)}
+                                    </div>
+                                    <span className="text-gray-700">{option}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                            {question.correct_answer && (
+                              <div className="mt-3 p-2 bg-green-50 rounded border border-green-200">
+                                <span className="text-sm text-green-800">Correct answer: {question.correct_answer}</span>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
