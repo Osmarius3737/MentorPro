@@ -433,22 +433,13 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
                     <BookOpen className="h-5 w-5" />
                     <span>Learning Journey</span>
                   </CardTitle>
-                  <div className="flex gap-2">
-                    <Button
-                      onClick={handleCreateLanguageLesson}
-                      className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-lg border-0 font-semibold px-6"
-                    >
-                      <Languages className="h-4 w-4 mr-2" />
-                      New Language Lesson
-                    </Button>
-                    <Button
-                      onClick={handleCreateLanguageLesson}
-                      className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white"
-                    >
-                      <Plus className="h-4 w-4 mr-2" />
-                      Create Language Lesson
-                    </Button>
-                  </div>
+                  <Button
+                    onClick={handleCreateLanguageLesson}
+                    className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-lg border-0 font-semibold px-6"
+                  >
+                    <Languages className="h-4 w-4 mr-2" />
+                    New Language Lesson
+                  </Button>
                 </div>
               </CardHeader>
               <CardContent className="p-6">
@@ -488,22 +479,13 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
                     <Languages className="h-16 w-16 text-emerald-400 mx-auto mb-4" />
                     <h3 className="text-xl font-bold text-teal-800 mb-2">Ready to Create Your First Language Lesson?</h3>
                     <p className="text-teal-600 mb-6">Start building your immersive language learning journey</p>
-                    <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                      <Button
-                        onClick={handleCreateLanguageLesson}
-                        className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-xl border-0 font-bold px-8 py-3 text-base"
-                      >
-                        <Languages className="h-5 w-5 mr-2" />
-                        Launch Language Studio
-                      </Button>
-                      <Button
-                        onClick={handleCreateLanguageLesson}
-                        className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-semibold px-6 py-3"
-                      >
-                        <Plus className="h-4 w-4 mr-2" />
-                        Create First Lesson
-                      </Button>
-                    </div>
+                    <Button
+                      onClick={handleCreateLanguageLesson}
+                      className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-xl border-0 font-bold px-8 py-3 text-base"
+                    >
+                      <Languages className="h-5 w-5 mr-2" />
+                      Launch Language Studio
+                    </Button>
                   </div>
                 )}
               </CardContent>
