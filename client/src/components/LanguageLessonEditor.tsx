@@ -1,6 +1,5 @@
-import { useState, useEffect } from 'react';
-import { useToast } from '@/hooks/use-toast';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import React, { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -8,1034 +7,548 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
-import { Separator } from '@/components/ui/separator';
 import { 
-  Languages, 
-  Volume2, 
-  Book, 
-  MessageSquare, 
-  Headphones,
-  Eye,
-  Target,
-  Plus,
-  X,
+  ArrowLeft, 
+  Save, 
+  Eye, 
+  Settings,
+  Languages,
+  Sparkles,
   Play,
-  Save,
-  ArrowLeft,
+  BookOpen,
+  MessageCircle,
+  Headphones,
+  Video,
   FileText,
   Mic,
-  Globe,
+  Image,
+  Gamepad2,
+  Target,
   Users,
-  Sparkles,
-  RefreshCw,
-  Wand2,
-  Download
+  Volume2,
+  Palette,
+  Plus,
+  Shuffle,
+  Zap,
+  Globe
 } from 'lucide-react';
-import { apiRequest } from '@/lib/queryClient';
+import { useToast } from '@/hooks/use-toast';
 
 interface LanguageLessonEditorProps {
   courseId: number;
+  lessonId?: number;
   lesson?: any;
-  lessonOrder: number;
-  onSave: (lesson: any) => void;
+  onSave: (lessonData: any) => void;
   onCancel: () => void;
 }
 
-interface LanguageBlock {
+interface ContentBlock {
   id: string;
-  type: 'text' | 'vocabulary' | 'dialogue' | 'audio' | 'comprehension' | 'grammar' | 'cultural-note';
+  type: string;
+  title: string;
   content: any;
-  order: number;
+  theme?: string;
 }
 
-interface VocabularyItem {
-  word: string;
-  translation: string;
-  pronunciation?: string;
-  audioUrl?: string;
-  example?: string;
-  difficulty: 'beginner' | 'intermediate' | 'advanced';
-}
+const THEMES = [
+  { id: 'japanese', name: 'Japanese Culture', color: 'from-red-500 to-pink-500', avatar: '🏯', music: 'traditional' },
+  { id: 'french', name: 'French Elegance', color: 'from-blue-500 to-purple-500', avatar: '🥐', music: 'classical' },
+  { id: 'spanish', name: 'Spanish Fiesta', color: 'from-orange-500 to-red-500', avatar: '💃', music: 'flamenco' },
+  { id: 'german', name: 'German Precision', color: 'from-gray-600 to-blue-600', avatar: '🏰', music: 'orchestral' },
+  { id: 'italian', name: 'Italian Romance', color: 'from-green-500 to-red-500', avatar: '🍝', music: 'opera' },
+  { id: 'chinese', name: 'Chinese Harmony', color: 'from-red-600 to-yellow-500', avatar: '🐉', music: 'traditional' },
+  { id: 'persian', name: 'Persian Poetry', color: 'from-teal-500 to-cyan-500', avatar: '📜', music: 'traditional' },
+];
 
-interface DialogueItem {
-  speaker: string;
-  text: string;
-  translation?: string;
-  audioUrl?: string;
-}
+const AI_PRESETS = [
+  { id: 'mini-story', name: 'Mini Story', icon: '📖', description: 'Short comprehensible narrative' },
+  { id: 'dialogue', name: 'Dialogue', icon: '💬', description: 'Conversational exchange' },
+  { id: 'podcast', name: 'Podcast', icon: '🎧', description: 'Audio listening content' },
+  { id: 'video-ci', name: 'Video CI', icon: '🎥', description: 'Video with subtitles' },
+];
 
-const LanguageLessonEditor = ({ courseId, lesson, lessonOrder, onSave, onCancel }: LanguageLessonEditorProps) => {
+const CONTENT_BLOCKS = {
+  input: [
+    { type: 'video-ci', title: 'Video CI', icon: Video, description: 'Video with comprehensible subtitles' },
+    { type: 'story-reader', title: 'Story Reader', icon: BookOpen, description: 'Interactive story with vocabulary' },
+    { type: 'podcast-ci', title: 'Podcast CI', icon: Headphones, description: 'Audio content with transcript' },
+    { type: 'picture-talk', title: 'Picture Talk', icon: Image, description: 'Image-based conversation starter' },
+  ],
+  practice: [
+    { type: 'quiz', title: 'Quiz', icon: Target, description: 'Interactive comprehension quiz' },
+    { type: 'flashcards', title: 'Flashcards', icon: Zap, description: 'Spaced repetition cards' },
+    { type: 'shadowing', title: 'Shadowing', icon: Mic, description: 'Audio mimicking exercise' },
+    { type: 'dictation', title: 'Dictation', icon: FileText, description: 'Listen and write exercise' },
+  ],
+  culture: [
+    { type: 'trivia', title: 'Cultural Trivia', icon: Globe, description: 'Culture-based questions' },
+    { type: 'roleplay', title: 'Role-play NPCs', icon: Users, description: 'Interactive character dialogues' },
+    { type: 'hotspots', title: 'Image Hotspots', icon: Image, description: 'Interactive cultural images' },
+  ],
+  game: [
+    { type: 'boss-fight', title: 'Boss Fight', icon: Gamepad2, description: 'Gamified challenge' },
+    { type: 'xp-quest', title: 'XP Quest', icon: Target, description: 'Achievement-based task' },
+    { type: 'cutscene', title: 'Cut-scene', icon: Play, description: 'Narrative story segment' },
+  ],
+};
+
+const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+
+const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
+  courseId,
+  lessonId,
+  lesson,
+  onSave,
+  onCancel
+}) => {
   const { toast } = useToast();
-  const [title, setTitle] = useState(lesson?.title || '');
-  const [blocks, setBlocks] = useState<LanguageBlock[]>(lesson?.content?.blocks || []);
-  const [activeTab, setActiveTab] = useState('content');
-  const [isLoading, setIsLoading] = useState(false);
   
-  // Language learning specific settings
-  const [lessonType, setLessonType] = useState<string>('comprehensible-input');
-  const [difficulty, setDifficulty] = useState<string>('beginner');
-  const [skillFocus, setSkillFocus] = useState<string[]>(['reading']);
-  const [vocabularyTheme, setVocabularyTheme] = useState<string>('');
-  const [includeAudio, setIncludeAudio] = useState(true);
-  const [culturalContext, setCulturalContext] = useState(false);
+  // Core lesson state
+  const [lessonData, setLessonData] = useState({
+    title: lesson?.title || '',
+    description: lesson?.description || '',
+    blocks: lesson?.blocks || [],
+  });
+
+  // Theme and settings state
+  const [activeTheme, setActiveTheme] = useState('persian');
+  const [cefrLevel, setCefrLevel] = useState('B1');
+  const [wordLimit, setWordLimit] = useState([100]);
+  const [audioSpeed, setAudioSpeed] = useState([1.0]);
+  const [autoSuggestions, setAutoSuggestions] = useState(true);
+
+  // AI Generator state
+  const [selectedPreset, setSelectedPreset] = useState('');
+  const [aiTopic, setAiTopic] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
-  const [showAIPanel, setShowAIPanel] = useState(false);
 
-  const lessonTypes = [
-    { value: 'comprehensible-input', label: 'Comprehensible Input', description: 'Focus on understanding meaningful content' },
-    { value: 'vocabulary-building', label: 'Vocabulary Building', description: 'Learn new words and phrases' },
-    { value: 'dialogue-practice', label: 'Dialogue Practice', description: 'Conversational practice' },
-    { value: 'grammar-focus', label: 'Grammar Focus', description: 'Specific grammar structures' },
-    { value: 'culture-immersion', label: 'Culture Immersion', description: 'Cultural context and understanding' }
-  ];
+  // Editor state
+  const [viewMode, setViewMode] = useState<'build' | 'preview'>('build');
+  const [activeTab, setActiveTab] = useState('input');
 
-  const skillOptions = ['reading', 'listening', 'speaking', 'writing', 'vocabulary', 'pronunciation', 'grammar'];
+  const selectedTheme = THEMES.find(t => t.id === activeTheme) || THEMES[0];
 
-  const addBlock = (type: LanguageBlock['type']) => {
-    const newBlock: LanguageBlock = {
-      id: `block-${Date.now()}`,
-      type,
-      content: getDefaultContentForType(type),
-      order: blocks.length
-    };
-    setBlocks([...blocks, newBlock]);
-  };
-
-
-
-  const getDefaultContentForType = (type: LanguageBlock['type']) => {
-    switch (type) {
-      case 'text':
-        return { text: '', translation: '', notes: '' };
-      case 'vocabulary':
-        return { items: [] as VocabularyItem[] };
-      case 'dialogue':
-        return { 
-          title: '',
-          speakers: [] as DialogueItem[],
-          context: ''
-        };
-      case 'audio':
-        return { 
-          audioUrl: '',
-          transcript: '',
-          translation: '',
-          instructions: 'Listen to the audio and answer the questions.'
-        };
-      case 'comprehension':
-        return {
-          text: '',
-          questions: [],
-          instructions: 'Read the text and answer the comprehension questions.'
-        };
-      case 'grammar':
-        return {
-          rule: '',
-          examples: [],
-          exercises: []
-        };
-      case 'cultural-note':
-        return {
-          title: '',
-          content: '',
-          context: '',
-          comparison: ''
-        };
-      default:
-        return {};
-    }
-  };
-
-  const updateBlock = (blockId: string, content: any) => {
-    setBlocks(blocks.map(block => 
-      block.id === blockId ? { ...block, content } : block
-    ));
-  };
-
-  const removeBlock = (blockId: string) => {
-    setBlocks(blocks.filter(block => block.id !== blockId));
-  };
-
-  const moveBlock = (blockId: string, direction: 'up' | 'down') => {
-    const blockIndex = blocks.findIndex(block => block.id === blockId);
-    if (blockIndex === -1) return;
-
-    const newBlocks = [...blocks];
-    const targetIndex = direction === 'up' ? blockIndex - 1 : blockIndex + 1;
-    
-    if (targetIndex >= 0 && targetIndex < blocks.length) {
-      [newBlocks[blockIndex], newBlocks[targetIndex]] = [newBlocks[targetIndex], newBlocks[blockIndex]];
-      setBlocks(newBlocks);
-    }
-  };
-
-  const handleSave = async () => {
-    if (!title.trim()) {
+  const handleGenerateContent = async () => {
+    if (!selectedPreset || !aiTopic) {
       toast({
-        title: "Validation Error",
-        description: "Please enter a lesson title.",
+        title: "Missing Information",
+        description: "Please select a preset and enter a topic",
         variant: "destructive",
       });
       return;
     }
 
-    setIsLoading(true);
-    try {
-      const lessonData = {
-        title,
-        courseId,
-        content: {
-          blocks: blocks.map((block, index) => ({ ...block, order: index })),
-          settings: {
-            lessonType,
-            difficulty,
-            skillFocus,
-            vocabularyTheme,
-            includeAudio,
-            culturalContext
-          }
-        },
-        lessonOrder,
-        type: 'language-learning'
-      };
-
-      if (lesson?.id) {
-        const response = await apiRequest('PUT', `/api/lessons/${lesson.id}`, lessonData);
-        if (!response.ok) {
-          throw new Error('Failed to update lesson');
-        }
-      } else {
-        const response = await apiRequest('POST', '/api/lessons', lessonData);
-        if (!response.ok) {
-          throw new Error('Failed to create lesson');
-        }
-      }
-
-      toast({
-        title: "Success",
-        description: `Lesson ${lesson?.id ? 'updated' : 'created'} successfully.`,
-      });
-
-      onSave(lessonData);
-    } catch (error) {
-      console.error('Error saving lesson:', error);
-      toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : "Failed to save lesson.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const toggleSkillFocus = (skill: string) => {
-    setSkillFocus(prev => 
-      prev.includes(skill) 
-        ? prev.filter(s => s !== skill)
-        : [...prev, skill]
-    );
-  };
-
-  // Generate AI content for specific content types
-  const generateAIContent = async (contentType: string, prompt: string) => {
     setIsGenerating(true);
+    
     try {
-      const response = await fetch('/api/ai/generate-language-content', {
+      const response = await fetch('/api/ai/generate-lesson-content', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          contentType,
-          prompt,
-          lessonType,
-          difficulty,
-          skillFocus,
-          vocabularyTheme,
-          targetLanguage: 'spanish', // This should come from course settings
-          nativeLanguage: 'english'
-        })
+          preset: selectedPreset,
+          topic: aiTopic,
+          cefrLevel,
+          wordLimit: wordLimit[0],
+          theme: activeTheme,
+        }),
       });
 
       if (!response.ok) {
         throw new Error('Failed to generate content');
       }
 
-      const data = await response.json();
-      return data.content;
+      const generatedContent = await response.json();
+      
+      const newBlock: ContentBlock = {
+        id: `block-${Date.now()}`,
+        type: selectedPreset,
+        title: generatedContent.title || aiTopic,
+        content: generatedContent,
+        theme: activeTheme,
+      };
+
+      setLessonData(prev => ({
+        ...prev,
+        blocks: [...prev.blocks, newBlock]
+      }));
+
+      toast({
+        title: "Content Generated",
+        description: `${selectedPreset} content created successfully!`,
+      });
+
+      // Clear form
+      setSelectedPreset('');
+      setAiTopic('');
+
     } catch (error) {
+      console.error('Error generating content:', error);
       toast({
         title: "Generation Failed",
-        description: error instanceof Error ? error.message : "Failed to generate content",
+        description: "Failed to generate content. Please try again.",
         variant: "destructive",
       });
-      return null;
     } finally {
       setIsGenerating(false);
     }
   };
 
-  const generateVocabulary = async (theme: string, count: number = 10) => {
-    const prompt = `Generate ${count} vocabulary words for the theme "${theme}" at ${difficulty} level`;
-    const content = await generateAIContent('vocabulary', prompt);
-    
-    if (content) {
-      const vocabularyBlock: LanguageBlock = {
-        id: `block-${Date.now()}`,
-        type: 'vocabulary',
-        content: { items: content },
-        order: blocks.length
-      };
-      setBlocks([...blocks, vocabularyBlock]);
-    }
+  const handleAddBlock = (blockType: string) => {
+    const newBlock: ContentBlock = {
+      id: `block-${Date.now()}`,
+      type: blockType,
+      title: `New ${blockType}`,
+      content: {},
+      theme: activeTheme,
+    };
+
+    setLessonData(prev => ({
+      ...prev,
+      blocks: [...prev.blocks, newBlock]
+    }));
   };
 
-  const generateDialogue = async (situation: string) => {
-    const prompt = `Create a dialogue for the situation: "${situation}" at ${difficulty} level`;
-    const content = await generateAIContent('dialogue', prompt);
-    
-    if (content) {
-      const dialogueBlock: LanguageBlock = {
-        id: `block-${Date.now()}`,
-        type: 'dialogue',
-        content,
-        order: blocks.length
-      };
-      setBlocks([...blocks, dialogueBlock]);
-    }
+  const handleSaveLesson = () => {
+    const completeLesson = {
+      ...lessonData,
+      courseId,
+      theme: activeTheme,
+      settings: {
+        cefrLevel,
+        wordLimit: wordLimit[0],
+        audioSpeed: audioSpeed[0],
+        autoSuggestions,
+      },
+    };
+
+    onSave(completeLesson);
   };
 
-  const generateComprehensionText = async (topic: string) => {
-    const prompt = `Create a comprehensible input text about "${topic}" for ${difficulty} level learners`;
-    const content = await generateAIContent('comprehension', prompt);
+  const handleSurpriseMe = () => {
+    const topics = [
+      'Traditional festivals and celebrations',
+      'Daily life in the city',
+      'Family dinner conversations',
+      'Shopping at local markets',
+      'Historical landmarks',
+      'Modern technology usage',
+      'Weather and seasons',
+      'Food and cooking traditions'
+    ];
     
-    if (content) {
-      const comprehensionBlock: LanguageBlock = {
-        id: `block-${Date.now()}`,
-        type: 'comprehension',
-        content,
-        order: blocks.length
-      };
-      setBlocks([...blocks, comprehensionBlock]);
-    }
-  };
-
-  const enhanceExistingBlock = async (blockId: string) => {
-    const block = blocks.find(b => b.id === blockId);
-    if (!block) return;
-
-    const prompt = `Enhance this ${block.type} content: ${JSON.stringify(block.content)}`;
-    const enhancedContent = await generateAIContent('enhance', prompt);
+    const randomTopic = topics[Math.floor(Math.random() * topics.length)];
+    const randomPreset = AI_PRESETS[Math.floor(Math.random() * AI_PRESETS.length)];
     
-    if (enhancedContent) {
-      updateBlock(blockId, enhancedContent);
-    }
-  };
-
-  const renderBlockEditor = (block: LanguageBlock) => {
-    switch (block.type) {
-      case 'text':
-        return (
-          <div className="space-y-4">
-            <div>
-              <Label>Text Content</Label>
-              <div className="flex gap-2 mb-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => generateAIContent('text', `Generate a reading text for ${difficulty} level language learners`)}
-                  disabled={isGenerating}
-                >
-                  <Wand2 className="w-4 h-4 mr-1" />
-                  Generate Reading Text
-                </Button>
-              </div>
-              <Textarea
-                value={block.content.text || ''}
-                onChange={(e) => updateBlock(block.id, { ...block.content, text: e.target.value })}
-                placeholder="Enter the text content for this lesson..."
-                className="min-h-[120px]"
-              />
-            </div>
-            <div>
-              <Label>Translation (Optional)</Label>
-              <Textarea
-                value={block.content.translation || ''}
-                onChange={(e) => updateBlock(block.id, { ...block.content, translation: e.target.value })}
-                placeholder="Provide translation if needed..."
-                className="min-h-[80px]"
-              />
-            </div>
-            <div>
-              <Label>Teaching Notes</Label>
-              <Textarea
-                value={block.content.notes || ''}
-                onChange={(e) => updateBlock(block.id, { ...block.content, notes: e.target.value })}
-                placeholder="Add notes about grammar, vocabulary, or cultural context..."
-                className="min-h-[60px]"
-              />
-            </div>
-          </div>
-        );
-
-      case 'vocabulary':
-        return (
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <Label>Vocabulary Items</Label>
-              <div className="flex gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => generateAIContent('vocabulary', `Generate vocabulary words for ${vocabularyTheme} theme at ${difficulty} level`)}
-                  disabled={isGenerating}
-                >
-                  <Wand2 className="w-4 h-4 mr-1" />
-                  Generate Vocabulary
-                </Button>
-                <Button 
-                  size="sm" 
-                  onClick={() => {
-                    const newItem: VocabularyItem = {
-                      word: '',
-                      translation: '',
-                      difficulty: 'beginner'
-                    };
-                    updateBlock(block.id, {
-                      ...block.content,
-                      items: [...(block.content.items || []), newItem]
-                    });
-                  }}
-                >
-                  <Plus className="h-4 w-4 mr-1" />
-                  Add Word
-                </Button>
-              </div>
-            </div>
-            
-            <div className="space-y-3">
-              {(block.content.items || []).map((item: VocabularyItem, index: number) => (
-                <Card key={index} className="p-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div>
-                      <Label className="text-xs">Word/Phrase</Label>
-                      <Input
-                        value={item.word}
-                        onChange={(e) => {
-                          const newItems = [...block.content.items];
-                          newItems[index] = { ...item, word: e.target.value };
-                          updateBlock(block.id, { ...block.content, items: newItems });
-                        }}
-                        placeholder="Enter word or phrase..."
-                      />
-                    </div>
-                    <div>
-                      <Label className="text-xs">Translation</Label>
-                      <Input
-                        value={item.translation}
-                        onChange={(e) => {
-                          const newItems = [...block.content.items];
-                          newItems[index] = { ...item, translation: e.target.value };
-                          updateBlock(block.id, { ...block.content, items: newItems });
-                        }}
-                        placeholder="Translation..."
-                      />
-                    </div>
-                    <div>
-                      <Label className="text-xs">Example Sentence</Label>
-                      <Input
-                        value={item.example || ''}
-                        onChange={(e) => {
-                          const newItems = [...block.content.items];
-                          newItems[index] = { ...item, example: e.target.value };
-                          updateBlock(block.id, { ...block.content, items: newItems });
-                        }}
-                        placeholder="Example usage..."
-                      />
-                    </div>
-                    <div className="flex items-end gap-2">
-                      <div className="flex-1">
-                        <Label className="text-xs">Difficulty</Label>
-                        <Select
-                          value={item.difficulty}
-                          onValueChange={(value) => {
-                            const newItems = [...block.content.items];
-                            newItems[index] = { ...item, difficulty: value as any };
-                            updateBlock(block.id, { ...block.content, items: newItems });
-                          }}
-                        >
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="beginner">Beginner</SelectItem>
-                            <SelectItem value="intermediate">Intermediate</SelectItem>
-                            <SelectItem value="advanced">Advanced</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => {
-                          const newItems = block.content.items.filter((_: any, i: number) => i !== index);
-                          updateBlock(block.id, { ...block.content, items: newItems });
-                        }}
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </div>
-        );
-
-      case 'dialogue':
-        return (
-          <div className="space-y-4">
-            <div>
-              <Label>Dialogue Title</Label>
-              <Input
-                value={block.content.title || ''}
-                onChange={(e) => updateBlock(block.id, { ...block.content, title: e.target.value })}
-                placeholder="e.g., At the Restaurant, Meeting a Friend..."
-              />
-            </div>
-            
-            <div>
-              <Label>Context</Label>
-              <Textarea
-                value={block.content.context || ''}
-                onChange={(e) => updateBlock(block.id, { ...block.content, context: e.target.value })}
-                placeholder="Describe the situation and context for this dialogue..."
-                className="min-h-[60px]"
-              />
-            </div>
-
-            <div className="flex justify-between items-center">
-              <Label>Dialogue Lines</Label>
-              <div className="flex gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => generateAIContent('dialogue', `Create a realistic dialogue for ${difficulty} level learners in a ${block.content.context || 'everyday situation'}`)}
-                  disabled={isGenerating}
-                >
-                  <Wand2 className="w-4 h-4 mr-1" />
-                  Generate Dialogue
-                </Button>
-                <Button 
-                  size="sm" 
-                  onClick={() => {
-                    const newLine: DialogueItem = { speaker: '', text: '' };
-                    updateBlock(block.id, {
-                      ...block.content,
-                      speakers: [...(block.content.speakers || []), newLine]
-                    });
-                  }}
-                >
-                  <Plus className="h-4 w-4 mr-1" />
-                  Add Line
-                </Button>
-              </div>
-            </div>
-            
-            <div className="space-y-3">
-              {(block.content.speakers || []).map((line: DialogueItem, index: number) => (
-                <Card key={index} className="p-3">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div>
-                      <Label className="text-xs">Speaker</Label>
-                      <Input
-                        value={line.speaker}
-                        onChange={(e) => {
-                          const newSpeakers = [...block.content.speakers];
-                          newSpeakers[index] = { ...line, speaker: e.target.value };
-                          updateBlock(block.id, { ...block.content, speakers: newSpeakers });
-                        }}
-                        placeholder="Speaker name..."
-                      />
-                    </div>
-                    <div>
-                      <Label className="text-xs">Text</Label>
-                      <Input
-                        value={line.text}
-                        onChange={(e) => {
-                          const newSpeakers = [...block.content.speakers];
-                          newSpeakers[index] = { ...line, text: e.target.value };
-                          updateBlock(block.id, { ...block.content, speakers: newSpeakers });
-                        }}
-                        placeholder="What they say..."
-                      />
-                    </div>
-                    <div className="flex items-end gap-2">
-                      <div className="flex-1">
-                        <Label className="text-xs">Translation</Label>
-                        <Input
-                          value={line.translation || ''}
-                          onChange={(e) => {
-                            const newSpeakers = [...block.content.speakers];
-                            newSpeakers[index] = { ...line, translation: e.target.value };
-                            updateBlock(block.id, { ...block.content, speakers: newSpeakers });
-                          }}
-                          placeholder="Translation..."
-                        />
-                      </div>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => {
-                          const newSpeakers = block.content.speakers.filter((_: any, i: number) => i !== index);
-                          updateBlock(block.id, { ...block.content, speakers: newSpeakers });
-                        }}
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </div>
-        );
-
-      case 'comprehension':
-        return (
-          <div className="space-y-4">
-            <div>
-              <Label>Reading Text</Label>
-              <Textarea
-                value={block.content.text || ''}
-                onChange={(e) => updateBlock(block.id, { ...block.content, text: e.target.value })}
-                placeholder="Enter the text for students to read..."
-                className="min-h-[120px]"
-              />
-            </div>
-            
-            <div>
-              <Label>Instructions</Label>
-              <Input
-                value={block.content.instructions || ''}
-                onChange={(e) => updateBlock(block.id, { ...block.content, instructions: e.target.value })}
-                placeholder="Instructions for the comprehension activity..."
-              />
-            </div>
-
-            <div className="flex justify-between items-center">
-              <Label>Comprehension Questions</Label>
-              <div className="flex gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => generateAIContent('comprehension', `Generate comprehension questions for the reading text at ${difficulty} level`)}
-                  disabled={isGenerating}
-                >
-                  <Wand2 className="w-4 h-4 mr-1" />
-                  Generate Questions
-                </Button>
-                <Button 
-                  size="sm" 
-                  onClick={() => {
-                    const newQuestion = { question: '', options: [], answer: '' };
-                    updateBlock(block.id, {
-                      ...block.content,
-                      questions: [...(block.content.questions || []), newQuestion]
-                    });
-                  }}
-                >
-                  <Plus className="h-4 w-4 mr-1" />
-                  Add Question
-                </Button>
-              </div>
-            </div>
-            
-            {/* Question editing interface would go here */}
-          </div>
-        );
-
-      default:
-        return (
-          <div className="p-4 text-center text-muted-foreground">
-            Block editor for {block.type} not implemented yet.
-          </div>
-        );
-    }
+    setAiTopic(randomTopic);
+    setSelectedPreset(randomPreset.id);
+    
+    toast({
+      title: "Surprise Topic Generated!",
+      description: `${randomPreset.name}: ${randomTopic}`,
+    });
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 to-blue-50">
-      <div className="container mx-auto px-6 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-emerald-100">
-                <Languages className="h-6 w-6 text-emerald-600" />
+    <div className={`min-h-screen bg-gradient-to-br ${selectedTheme.color} p-4`}>
+      {/* Header */}
+      <div className="bg-white/90 backdrop-blur-md rounded-lg shadow-lg mb-4 p-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-4">
+            <Button variant="ghost" onClick={onCancel} className="text-white">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back
+            </Button>
+            <div className="flex items-center space-x-3">
+              <Languages className="h-6 w-6 text-white" />
+              <div>
+                <h1 className="text-xl font-bold text-white">Analogical Language Studio</h1>
+                <p className="text-white/80 text-sm">Immersive Content Creation</p>
+              </div>
+            </div>
+          </div>
+          
+          <div className="flex items-center space-x-2">
+            <Button
+              variant={viewMode === 'build' ? 'default' : 'ghost'}
+              onClick={() => setViewMode('build')}
+              className="text-white"
+            >
+              <Settings className="h-4 w-4 mr-2" />
+              Build
+            </Button>
+            <Button
+              variant={viewMode === 'preview' ? 'default' : 'ghost'}
+              onClick={() => setViewMode('preview')}
+              className="text-white"
+            >
+              <Eye className="h-4 w-4 mr-2" />
+              Preview
+            </Button>
+            <Button onClick={handleSaveLesson} className="bg-white text-gray-800 hover:bg-white/90">
+              <Save className="h-4 w-4 mr-2" />
+              Save Lesson
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main 3-Column Layout */}
+      <div className="grid grid-cols-[300px_1fr_300px] gap-4 h-[calc(100vh-120px)]">
+        
+        {/* Left Column - Theme & Settings Panel */}
+        <Card className="bg-white/90 backdrop-blur-md shadow-lg overflow-hidden">
+          <CardHeader className="bg-white/50">
+            <CardTitle className="flex items-center space-x-2">
+              <Palette className="h-5 w-5" />
+              <span>Theme & Settings</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-4 space-y-6 overflow-y-auto">
+            
+            {/* Theme Picker */}
+            <div>
+              <Label className="text-sm font-medium mb-3 block">Visual Theme</Label>
+              <div className="grid grid-cols-2 gap-2">
+                {THEMES.map((theme) => (
+                  <Button
+                    key={theme.id}
+                    variant={activeTheme === theme.id ? 'default' : 'outline'}
+                    onClick={() => setActiveTheme(theme.id)}
+                    className="h-auto p-2 flex flex-col items-center space-y-1"
+                  >
+                    <span className="text-lg">{theme.avatar}</span>
+                    <span className="text-xs">{theme.name}</span>
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            {/* CI Settings */}
+            <div className="space-y-4">
+              <Label className="text-sm font-medium">Comprehensible Input Settings</Label>
+              
+              <div>
+                <Label className="text-xs text-gray-600 mb-2 block">CEFR Level</Label>
+                <Select value={cefrLevel} onValueChange={setCefrLevel}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CEFR_LEVELS.map(level => (
+                      <SelectItem key={level} value={level}>{level}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-xs text-gray-600 mb-2 block">Word Limit: {wordLimit[0]}</Label>
+                <Slider
+                  value={wordLimit}
+                  onValueChange={setWordLimit}
+                  max={500}
+                  min={20}
+                  step={10}
+                />
+              </div>
+
+              <div>
+                <Label className="text-xs text-gray-600 mb-2 block">Audio Speed: {audioSpeed[0]}x</Label>
+                <Slider
+                  value={audioSpeed}
+                  onValueChange={setAudioSpeed}
+                  max={2.0}
+                  min={0.5}
+                  step={0.1}
+                />
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <Switch
+                  checked={autoSuggestions}
+                  onCheckedChange={setAutoSuggestions}
+                />
+                <Label className="text-xs">Auto-suggestions</Label>
+              </div>
+            </div>
+
+            {/* AI Generator Presets */}
+            <div className="space-y-3">
+              <Label className="text-sm font-medium">AI Generator</Label>
+              
+              <Select value={selectedPreset} onValueChange={setSelectedPreset}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Choose preset..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {AI_PRESETS.map(preset => (
+                    <SelectItem key={preset.id} value={preset.id}>
+                      {preset.icon} {preset.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Textarea
+                placeholder="Enter topic or theme..."
+                value={aiTopic}
+                onChange={(e) => setAiTopic(e.target.value)}
+                rows={3}
+              />
+
+              <div className="flex gap-2">
+                <Button
+                  onClick={handleGenerateContent}
+                  disabled={isGenerating}
+                  className="flex-1"
+                >
+                  <Sparkles className="h-4 w-4 mr-2" />
+                  {isGenerating ? 'Generating...' : 'Generate'}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={handleSurpriseMe}
+                  className="flex-shrink-0"
+                >
+                  <Shuffle className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+
+          </CardContent>
+        </Card>
+
+        {/* Center Column - Lesson Canvas */}
+        <Card className="bg-white/90 backdrop-blur-md shadow-lg overflow-hidden">
+          <CardHeader className="bg-white/50">
+            <div className="flex items-center justify-between">
+              <CardTitle className="flex items-center space-x-2">
+                <BookOpen className="h-5 w-5" />
+                <span>Lesson Canvas</span>
+              </CardTitle>
+              <Badge variant="secondary">{lessonData.blocks.length} blocks</Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="p-4 overflow-y-auto">
+            
+            {/* Lesson Metadata */}
+            <div className="space-y-3 mb-6">
+              <div>
+                <Label className="text-sm font-medium">Lesson Title</Label>
+                <Input
+                  value={lessonData.title}
+                  onChange={(e) => setLessonData(prev => ({...prev, title: e.target.value}))}
+                  placeholder="Enter lesson title..."
+                  className="mt-1"
+                />
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-emerald-900">
-                  {lesson?.id ? 'Edit Language Lesson' : 'Create Language Lesson'}
-                </h1>
-                <p className="text-emerald-700">Design an engaging language learning experience</p>
+                <Label className="text-sm font-medium">Description</Label>
+                <Textarea
+                  value={lessonData.description}
+                  onChange={(e) => setLessonData(prev => ({...prev, description: e.target.value}))}
+                  placeholder="Describe this lesson..."
+                  rows={2}
+                  className="mt-1"
+                />
               </div>
             </div>
-            
-            <div className="flex gap-3">
-              <Button variant="outline" onClick={onCancel}>
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Cancel
-              </Button>
-              <Button 
-                onClick={handleSave} 
-                disabled={isLoading || !title.trim()}
-                className="bg-emerald-600 hover:bg-emerald-700"
-              >
-                {isLoading ? (
-                  <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                    Saving...
-                  </>
-                ) : (
-                  <>
-                    <Save className="h-4 w-4 mr-2" />
-                    Save Lesson
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
-        </div>
 
-        {/* Main Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Main Editor */}
-          <div className="lg:col-span-3">
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle>Lesson Content</CardTitle>
-                    <CardDescription>Build your language lesson with specialized blocks</CardDescription>
+            {/* Content Blocks */}
+            {viewMode === 'build' ? (
+              <div className="space-y-3">
+                {lessonData.blocks.length === 0 ? (
+                  <div className="text-center py-12 text-gray-500">
+                    <BookOpen className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                    <p className="text-lg font-medium mb-2">No content blocks yet</p>
+                    <p className="text-sm">Use the AI generator or drag blocks from the library</p>
                   </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <Tabs value={activeTab} onValueChange={setActiveTab}>
-                  <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="content">Content Blocks</TabsTrigger>
-                    <TabsTrigger value="settings">Lesson Settings</TabsTrigger>
-                  </TabsList>
-
-                  <TabsContent value="content" className="space-y-6">
-                    {/* Lesson Title */}
-                    <div>
-                      <Label htmlFor="title">Lesson Title *</Label>
-                      <Input
-                        id="title"
-                        value={title}
-                        onChange={(e) => setTitle(e.target.value)}
-                        placeholder="Enter lesson title..."
-                        className="mt-1"
-                      />
-                    </div>
-
-                    {/* Block Management */}
-                    <div>
-                      <div className="flex justify-between items-center mb-4">
-                        <Label>Content Blocks</Label>
-                        <div className="flex gap-2 flex-wrap">
-                          <Button size="sm" onClick={() => addBlock('text')} variant="outline">
-                            <FileText className="h-4 w-4 mr-1" />
-                            Text
-                          </Button>
-                          <Button size="sm" onClick={() => addBlock('vocabulary')} variant="outline">
-                            <Book className="h-4 w-4 mr-1" />
-                            Vocabulary
-                          </Button>
-                          <Button size="sm" onClick={() => addBlock('dialogue')} variant="outline">
-                            <MessageSquare className="h-4 w-4 mr-1" />
-                            Dialogue
-                          </Button>
-                          <Button size="sm" onClick={() => addBlock('audio')} variant="outline">
-                            <Headphones className="h-4 w-4 mr-1" />
-                            Audio
-                          </Button>
-                          <Button size="sm" onClick={() => addBlock('comprehension')} variant="outline">
-                            <Target className="h-4 w-4 mr-1" />
-                            Comprehension
-                          </Button>
-                          <Button 
-                            size="sm" 
-                            onClick={() => setShowAIPanel(!showAIPanel)} 
-                            variant={showAIPanel ? "default" : "outline"}
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white"
-                          >
-                            <Sparkles className="h-4 w-4 mr-1" />
-                            AI Generate
-                          </Button>
-                        </div>
-                      </div>
-
-                      {/* AI Generation Panel */}
-                      {showAIPanel && (
-                        <Card className="border-emerald-200 bg-emerald-50 mb-4">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-emerald-900 flex items-center gap-2">
-                              <Sparkles className="h-5 w-5" />
-                              AI Content Generator
-                            </CardTitle>
-                            <CardDescription className="text-emerald-700">
-                              Generate language learning content automatically
-                            </CardDescription>
-                          </CardHeader>
-                          <CardContent>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                              <Button
-                                onClick={() => {
-                                  const theme = vocabularyTheme || 'daily life';
-                                  generateVocabulary(theme, 8);
-                                }}
-                                disabled={isGenerating}
-                                variant="outline"
-                                className="h-auto p-4 flex flex-col items-start"
-                              >
-                                <div className="flex items-center gap-2 mb-2">
-                                  <Book className="h-5 w-5" />
-                                  <span className="font-medium">Vocabulary List</span>
-                                </div>
-                                <span className="text-sm text-muted-foreground text-left">
-                                  Generate vocabulary for current theme
-                                </span>
-                              </Button>
-
-                              <Button
-                                onClick={() => {
-                                  const situation = 'at a restaurant';
-                                  generateDialogue(situation);
-                                }}
-                                disabled={isGenerating}
-                                variant="outline"
-                                className="h-auto p-4 flex flex-col items-start"
-                              >
-                                <div className="flex items-center gap-2 mb-2">
-                                  <MessageSquare className="h-5 w-5" />
-                                  <span className="font-medium">Dialogue</span>
-                                </div>
-                                <span className="text-sm text-muted-foreground text-left">
-                                  Create conversational practice
-                                </span>
-                              </Button>
-
-                              <Button
-                                onClick={() => {
-                                  const topic = vocabularyTheme || 'everyday activities';
-                                  generateComprehensionText(topic);
-                                }}
-                                disabled={isGenerating}
-                                variant="outline"
-                                className="h-auto p-4 flex flex-col items-start"
-                              >
-                                <div className="flex items-center gap-2 mb-2">
-                                  <Target className="h-5 w-5" />
-                                  <span className="font-medium">Reading Text</span>
-                                </div>
-                                <span className="text-sm text-muted-foreground text-left">
-                                  Generate comprehensible input
-                                </span>
-                              </Button>
+                ) : (
+                  lessonData.blocks.map((block: ContentBlock, index: number) => (
+                    <Card key={block.id} className="border-2 border-dashed border-gray-200 hover:border-gray-300 transition-colors">
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-3">
+                            <div className={`p-2 rounded-lg bg-gradient-to-r ${selectedTheme.color} text-white`}>
+                              <BookOpen className="h-4 w-4" />
                             </div>
-
-                            {isGenerating && (
-                              <div className="flex items-center justify-center py-4 mt-4 border-t border-emerald-200">
-                                <RefreshCw className="h-4 w-4 animate-spin mr-2" />
-                                <span className="text-emerald-700">Generating content...</span>
-                              </div>
-                            )}
-                          </CardContent>
-                        </Card>
-                      )}
-
-                      {/* Render Blocks */}
-                      <div className="space-y-4">
-                        {blocks.map((block, index) => (
-                          <Card key={block.id} className="border-emerald-200">
-                            <CardHeader className="pb-3">
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                  <Badge variant="secondary" className="capitalize">
-                                    {block.type.replace('-', ' ')}
-                                  </Badge>
-                                  <span className="text-sm text-muted-foreground">Block {index + 1}</span>
-                                </div>
-                                <div className="flex gap-2">
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => moveBlock(block.id, 'up')}
-                                    disabled={index === 0}
-                                  >
-                                    ↑
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => moveBlock(block.id, 'down')}
-                                    disabled={index === blocks.length - 1}
-                                  >
-                                    ↓
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="destructive"
-                                    onClick={() => removeBlock(block.id)}
-                                  >
-                                    <X className="h-4 w-4" />
-                                  </Button>
-                                </div>
-                              </div>
-                            </CardHeader>
-                            <CardContent>
-                              {renderBlockEditor(block)}
-                            </CardContent>
-                          </Card>
-                        ))}
-
-                        {blocks.length === 0 && (
-                          <div className="text-center py-12 text-muted-foreground">
-                            <Languages className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                            <p>No content blocks added yet.</p>
-                            <p className="text-sm">Add blocks above to start building your lesson.</p>
+                            <div>
+                              <h4 className="font-medium">{block.title}</h4>
+                              <p className="text-xs text-gray-500">{block.type}</p>
+                            </div>
                           </div>
-                        )}
-                      </div>
-                    </div>
-                  </TabsContent>
-
-                  <TabsContent value="settings" className="space-y-6">
-                    {/* Lesson Type */}
-                    <div>
-                      <Label>Lesson Type</Label>
-                      <Select value={lessonType} onValueChange={setLessonType}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {lessonTypes.map((type) => (
-                            <SelectItem key={type.value} value={type.value}>
-                              <div className="flex flex-col">
-                                <span>{type.label}</span>
-                                <span className="text-xs text-muted-foreground">{type.description}</span>
-                              </div>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    {/* Difficulty Level */}
-                    <div>
-                      <Label>Difficulty Level</Label>
-                      <Select value={difficulty} onValueChange={setDifficulty}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="beginner">Beginner (A1-A2)</SelectItem>
-                          <SelectItem value="intermediate">Intermediate (B1-B2)</SelectItem>
-                          <SelectItem value="advanced">Advanced (C1-C2)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    {/* Skill Focus */}
-                    <div>
-                      <Label>Skills Focus</Label>
-                      <div className="grid grid-cols-2 gap-2 mt-2">
-                        {skillOptions.map((skill) => (
-                          <div
-                            key={skill}
-                            onClick={() => toggleSkillFocus(skill)}
-                            className={`p-3 rounded-lg border cursor-pointer transition-all capitalize ${
-                              skillFocus.includes(skill)
-                                ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                                : 'border-border hover:border-emerald-300'
-                            }`}
-                          >
-                            {skill}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Additional Options */}
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <Label>Include Audio Support</Label>
-                          <p className="text-sm text-muted-foreground">Add pronunciation guides and listening exercises</p>
+                          <Badge variant="outline">{index + 1}</Badge>
                         </div>
-                        <Switch checked={includeAudio} onCheckedChange={setIncludeAudio} />
-                      </div>
-
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <Label>Cultural Context</Label>
-                          <p className="text-sm text-muted-foreground">Include cultural notes and comparisons</p>
-                        </div>
-                        <Switch checked={culturalContext} onCheckedChange={setCulturalContext} />
-                      </div>
+                      </CardContent>
+                    </Card>
+                  ))
+                )}
+              </div>
+            ) : (
+              <div className={`p-6 rounded-lg bg-gradient-to-br ${selectedTheme.color} text-white`}>
+                <h3 className="text-xl font-bold mb-4">Preview Mode</h3>
+                <p className="mb-4">Theme: {selectedTheme.name} {selectedTheme.avatar}</p>
+                <div className="space-y-4">
+                  {lessonData.blocks.map((block: ContentBlock, index: number) => (
+                    <div key={block.id} className="bg-white/20 backdrop-blur-md rounded-lg p-4">
+                      <h4 className="font-semibold">{block.title}</h4>
+                      <p className="text-sm opacity-90">{block.type}</p>
                     </div>
-                  </TabsContent>
-                </Tabs>
-              </CardContent>
-            </Card>
-          </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
-          {/* Sidebar */}
-          <div className="space-y-4">
-            {/* Lesson Info */}
-            <Card className="border-emerald-200">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm">Lesson Overview</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex items-center gap-2 text-sm">
-                  <Target className="h-4 w-4 text-emerald-600" />
-                  <span>Order: {lessonOrder}</span>
-                </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <Book className="h-4 w-4 text-emerald-600" />
-                  <span>{blocks.length} content blocks</span>
-                </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <Users className="h-4 w-4 text-emerald-600" />
-                  <span className="capitalize">{difficulty} level</span>
-                </div>
-              </CardContent>
-            </Card>
+          </CardContent>
+        </Card>
 
-            {/* Quick Actions */}
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm">Quick Actions</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <Button variant="outline" size="sm" className="w-full">
-                  <Eye className="h-4 w-4 mr-2" />
-                  Preview Lesson
-                </Button>
-                <Button variant="outline" size="sm" className="w-full">
-                  <Globe className="h-4 w-4 mr-2" />
-                  Generate Content
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
+        {/* Right Column - Content Library v2 */}
+        <Card className="bg-white/90 backdrop-blur-md shadow-lg overflow-hidden">
+          <CardHeader className="bg-white/50">
+            <CardTitle className="flex items-center space-x-2">
+              <Plus className="h-5 w-5" />
+              <span>Content Library</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-2 overflow-y-auto">
+            
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
+              <TabsList className="grid w-full grid-cols-2 mb-4">
+                <TabsTrigger value="input" className="text-xs">Input</TabsTrigger>
+                <TabsTrigger value="practice" className="text-xs">Practice</TabsTrigger>
+              </TabsList>
+              <TabsList className="grid w-full grid-cols-2 mb-4">
+                <TabsTrigger value="culture" className="text-xs">Culture</TabsTrigger>
+                <TabsTrigger value="game" className="text-xs">Game</TabsTrigger>
+              </TabsList>
+
+              {Object.entries(CONTENT_BLOCKS).map(([category, blocks]) => (
+                <TabsContent key={category} value={category} className="space-y-2">
+                  {blocks.map((block) => (
+                    <Button
+                      key={block.type}
+                      variant="outline"
+                      onClick={() => handleAddBlock(block.type)}
+                      className="w-full justify-start h-auto p-3 flex flex-col items-start space-y-1"
+                    >
+                      <div className="flex items-center space-x-2 w-full">
+                        <block.icon className="h-4 w-4" />
+                        <span className="font-medium text-sm">{block.title}</span>
+                      </div>
+                      <p className="text-xs text-gray-500 text-left">{block.description}</p>
+                    </Button>
+                  ))}
+                </TabsContent>
+              ))}
+            </Tabs>
+
+          </CardContent>
+        </Card>
+
       </div>
     </div>
   );

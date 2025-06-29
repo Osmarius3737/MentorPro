@@ -1,0 +1,105 @@
+Sure! Here's the revised English version of the **Language Course Theme – Lesson Editor Redesign**, **with point 2 and 7 removed**, as requested:
+
+---
+
+## 🌍 Language Course Theme – Lesson Editor Redesign (Immersive Input + Culture + AI)
+
+This is a complete redesign plan for your Lesson Editor to fully support immersive, theme-based language lessons with comprehensible input and cultural storytelling.
+
+---
+
+## 1. 🧱 Layout Overview – 3‑Column Structure
+
+| Column     | Current                      | Redesigned (Language Theme)                                                                                                                                                                                                         |
+| ---------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Left**   | Static AI Generator          | **Theme & Settings Panel**<br>• 🎨 Theme Picker (background + avatar + audio)<br>• ⚙️ Global CI Settings (level, word limit, audio speed)<br>• 🤖 AI Generator Presets: <br> – Mini Story  – Dialogue  – Podcast  – Video           |
+| **Center** | Empty lesson + manual blocks | **Lesson Canvas**<br>Drag‑and‑drop **CI Blocks**:<br>• 🎥 Video w/ subtitles<br>• 📜 Story Reader<br>• 👂 Listening Quiz<br>• 💬 Role-play Dialogue<br>• 🃏 Flashcards<br>Each block adopts the active theme (color, font, avatar). |
+| **Right**  | Generic Content Library      | **Content Library v2** with tabs:<br>1. *Input Blocks*<br>2. *Practice Blocks*<br>3. *Culture Blocks*<br>4. *Gamified Elements* (quests, boss fights, etc.)                                                                         |
+
+---
+
+## 3. 🤖 AI Input Generator with Presets
+
+The AI Generator becomes smarter, with **ready-to-use presets** for structured comprehensible input:
+
+| Field          | Description                                                                                                                 |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **Preset**     | Choose from: *Mini Story*, *Dialogue*, *Podcast*, *Video CI*                                                                |
+| **Topic**      | Type in topic manually (or paste a list)                                                                                    |
+| **CEFR Level** | Adjustable from A1 to C2                                                                                                    |
+| **Word Limit** | Limit number of unique words (e.g. ≤ 50)                                                                                    |
+| **Generate**   | Instantly drops a CI Block into the canvas with:<br>– Vocabulary list<br>– Suggested practice<br>– Culture expansion option |
+
+🌀 Bonus: *“Surprise me”* button for random culture-driven prompt.
+
+---
+
+## 4. 🎛 Canvas – Block Builder + Preview
+
+Canvas now has 2 modes:
+
+* **Build Mode** – drag, drop, reorder blocks. Each is a card with icon, word count, and type.
+* **Preview Mode** – inline rendering with theme applied (fonts, avatars, background, music).
+
+💡 Smart features:
+
+* **Auto Suggestions**: When adding CI input, auto‑suggest quizzes, flashcards, role-plays.
+* **Dependency Flow**: visually links blocks if e.g., a Quiz is based on a Story block.
+
+---
+
+## 5. 📚 Content Library v2 (Right Column)
+
+Tabbed content menu for better organization:
+
+| Tab          | Block Types                                      | Purpose                                     |
+| ------------ | ------------------------------------------------ | ------------------------------------------- |
+| **Input**    | Video CI, Story Reader, Podcast CI, Picture Talk | Entry points with immersive input           |
+| **Practice** | Quiz, Flashcards, Shadowing, Dictation           | Practice tools linked to CI                 |
+| **Culture**  | Short Trivia, Role-play NPCs, Image Hotspots     | Connects language with cultural context     |
+| **Game**     | Boss Fight, XP Quest, Cut-scenes                 | Adds gamification via Course Hero narrative |
+
+---
+
+## 6. 🧠 Lesson Creation UX Flow
+
+1. **Select a Theme** → theme applied globally (style, avatar, music).
+2. **Generate CI Input** via AI or drag in your media (video, text).
+3. **Auto Suggestions** appear (e.g. flashcards or quizzes).
+4. **Build Practice Path** using drag‑and‑drop.
+5. **Preview Lesson** with full theme immersion.
+6. **Publish** to make it part of an Immersion Path (tracks total exposure hours).
+
+---
+
+## 8. 🧩 Technology Stack (Example: React + Tailwind)
+
+```tsx
+export default function LessonEditor() {
+  const [theme, setTheme] = useState("japanese");
+
+  return (
+    <div className="grid grid-cols-[300px_1fr_300px] h-screen">
+      <ThemePanel theme={theme} onChange={setTheme} />
+      <Canvas theme={theme} />
+      <ContentLibrary theme={theme} />
+    </div>
+  );
+}
+```
+
+* `ThemePanel` sets global styles with `theme-${name}` classes.
+* `Canvas` builds lesson blocks with contextual theming.
+* `ContentLibrary` has block templates and tabs (input, practice, culture, game).
+
+---
+
+### ✅ What’s next?
+
+Let me know if you'd like:
+
+* A working **React prototype**
+* A **Figma mockup**
+* A full **schema design** (MongoDB or SQL) for lesson blocks, XP, and user progress.
+
+Would you like me to start with code, mockup, or data model?
