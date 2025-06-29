@@ -649,7 +649,7 @@ export async function registerSimpleRoutes(app: Express) {
   // Language lesson content generation
   apiRouter.post("/ai/generate-lesson-content", async (req: Request, res: Response) => {
     try {
-      const { preset, topic, difficulty, count, type } = req.body;
+      const { preset, topic, difficulty, count, type, language } = req.body;
       
       if (!topic) {
         return res.status(400).json({ success: false, error: 'Topic is required' });
@@ -665,9 +665,10 @@ export async function registerSimpleRoutes(app: Express) {
 
       if (type === 'flashcards' || preset === 'flashcard') {
         // Generate flashcards
-        const flashcardPrompt = `Create ${count || 5} educational flashcards about "${topic}" at ${difficulty || 'intermediate'} level. 
+        const flashcardPrompt = `Create ${count || 5} educational flashcards about "${topic}" at ${difficulty || 'intermediate'} level${language ? ` in ${language}` : ''}. 
         Format as a JSON array with objects containing "front" (question) and "back" (answer) properties.
         Make the flashcards engaging and educational for language learning.
+        ${language && language !== 'english' ? `Focus on ${language} language content and vocabulary.` : ''}
         
         Example format:
         [
@@ -695,8 +696,9 @@ export async function registerSimpleRoutes(app: Express) {
 
       } else if (type === 'adaptive-quiz' || preset === 'quiz') {
         // Generate quiz questions
-        const quizPrompt = `Create ${count || 5} multiple choice quiz questions about "${topic}" at ${difficulty || 'intermediate'} level.
+        const quizPrompt = `Create ${count || 5} multiple choice quiz questions about "${topic}" at ${difficulty || 'intermediate'} level${language ? ` in ${language}` : ''}.
         Format as a JSON array with objects containing "question", "options" (array of 4 choices), and "correct_answer" properties.
+        ${language && language !== 'english' ? `Generate questions and answers in ${language}.` : ''}
         
         Example format:
         [
@@ -727,9 +729,10 @@ export async function registerSimpleRoutes(app: Express) {
 
       } else if (type === 'text-content' || preset === 'text') {
         // Generate text content
-        const textPrompt = `Create educational text content about "${topic}" at ${difficulty || 'intermediate'} level.
+        const textPrompt = `Create educational text content about "${topic}" at ${difficulty || 'intermediate'} level${language ? ` in ${language}` : ''}.
         Write 2-3 paragraphs that are informative, engaging, and suitable for language learning.
-        Focus on clear, accessible language with proper grammar and structure.`;
+        Focus on clear, accessible language with proper grammar and structure.
+        ${language && language !== 'english' ? `Write the entire content in ${language} language.` : ''}`;
 
         const completion = await openai.chat.completions.create({
           model: "gpt-4o",
