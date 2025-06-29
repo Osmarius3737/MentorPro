@@ -131,6 +131,21 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **June 29, 2025**: Updated content block selection states to use emerald theme colors for consistency
 - **June 29, 2025**: Maintained professional 3-column layout while adapting to language learning context
 - **June 29, 2025**: Aligned with CI (Comprehensible Input) methodology for language acquisition
+- **June 29, 2025**: Added delete functionality for content blocks with trash icon in lesson content area
+- **June 29, 2025**: Implemented language selection for AI-generated content (12 languages: English, Spanish, French, German, Italian, Portuguese, Polish, Russian, Chinese, Japanese, Korean, Arabic)
+- **June 29, 2025**: Enhanced server-side AI generation to support language-specific prompts and content creation
+- **June 29, 2025**: Made Input Blocks fully functional with proper UI components for Video CI, Story Reader, Podcast CI, and Picture Talk
+- **June 29, 2025**: Added comprehensible input-focused interfaces for all Input Block types with appropriate controls and placeholders
+- **June 29, 2025**: Removed Character Monologue block and added Text Content and File Upload blocks to Input Blocks
+- **June 29, 2025**: Added functionality for text content creation with editable textarea in lesson content area
+- **June 29, 2025**: Implemented file upload block supporting PDF, DOC, TXT and other document formats
+- **June 29, 2025**: Made content blocks clickable to add them directly to the lesson with visual feedback
+- **June 29, 2025**: Enhanced lesson content area to display added blocks with numbered sequence and edit controls
+- **June 29, 2025**: Updated Input Blocks (6): Video CI, Story Reader, Podcast CI, Picture Talk, Text Content, File Upload
+- **June 29, 2025**: Applied emerald/teal/cyan color scheme throughout AI Generator and Content Library panels
+- **June 29, 2025**: Updated content block selection states to use emerald theme colors for consistency
+- **June 29, 2025**: Maintained professional 3-column layout while adapting to language learning context
+- **June 29, 2025**: Aligned with CI (Comprehensible Input) methodology for language acquisition
 - **June 27, 2025**: Changed language learning theme colors from rose/orange/amber to green/teal/cyan gradients
 - **June 27, 2025**: Updated Persian course to use 'language-learning' theme with beautiful green cultural interface
 - **June 27, 2025**: Added LanguageLearningCourseEditor to CourseEditor.tsx theme switching logic
