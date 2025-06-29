@@ -282,7 +282,14 @@ const CourseEditor = () => {
   // Show themed editor if editing a course with a specific theme
   if (isEditing && currentCourse && currentCourse.lessonTheme && 
       currentCourse.lessonTheme !== 'standard') {
-    console.log('🔥 Showing themed editor for theme:', currentCourse.lessonTheme);
+    console.log('🔥 THEMED EDITOR CONDITIONS MET! Showing themed editor for theme:', currentCourse.lessonTheme);
+    console.log('🔥 DETAILED CONDITIONS:', {
+      isEditing,
+      hasCurrentCourse: !!currentCourse,
+      hasLessonTheme: !!currentCourse.lessonTheme,
+      lessonTheme: currentCourse.lessonTheme,
+      isNotStandard: currentCourse.lessonTheme !== 'standard'
+    });
     const handleEditLesson = (lessonId: number) => {
       navigate(`/courses/${courseId}/edit-lesson/${lessonId}`);
     };
