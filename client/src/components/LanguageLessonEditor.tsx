@@ -30,7 +30,8 @@ import {
   Users,
   Target,
   PlusCircle,
-  Sparkles
+  Sparkles,
+  Upload
 } from 'lucide-react';
 
 interface ContentBlock {
@@ -83,11 +84,19 @@ const CONTENT_BLOCKS = [
     category: 'Input Blocks'
   },
   {
-    id: 'character-monologue',
-    title: 'Character Monologue',
-    description: 'Avatar narrates story or scene',
-    icon: Users,
+    id: 'text-content',
+    title: 'Text Content',
+    description: 'Add normal text content',
+    icon: FileText,
     color: 'bg-teal-600',
+    category: 'Input Blocks'
+  },
+  {
+    id: 'file-upload',
+    title: 'File Upload',
+    description: 'Upload PDF files and documents',
+    icon: Upload,
+    color: 'bg-cyan-600',
     category: 'Input Blocks'
   },
   // Practice Blocks - Input-to-Output Transition
@@ -226,6 +235,27 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
       ...lessonData,
       courseId,
       id: lessonId
+    });
+  };
+
+  const handleAddContentBlock = (blockType: string) => {
+    const newBlock = {
+      id: `block-${Date.now()}`,
+      type: blockType,
+      title: `New ${CONTENT_BLOCKS.find(b => b.id === blockType)?.title || 'Block'}`,
+      content: blockType === 'text-content' ? '' : blockType === 'file-upload' ? null : {}
+    };
+
+    setLessonData(prev => ({
+      ...prev,
+      blocks: [...prev.blocks, newBlock]
+    }));
+
+    setSelectedContentType(blockType);
+    
+    toast({
+      title: "Block Added",
+      description: `${newBlock.title} has been added to your lesson`,
     });
   };
 
