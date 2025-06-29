@@ -193,10 +193,10 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   const { toast } = useToast();
 
   const handleGenerateContent = async () => {
-    if (!aiTopic.trim()) {
+    if (!aiTopic.trim() || !selectedContentType) {
       toast({
-        title: "Topic Required",
-        description: "Please enter a topic for content generation",
+        title: "Missing Information",
+        description: "Please select a content type and enter a topic",
         variant: "destructive"
       });
       return;
@@ -207,7 +207,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          preset: selectedGenerator,
+          preset: selectedContentType,
           topic: aiTopic,
           numberOfCards,
           difficultyLevel
@@ -215,10 +215,24 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
       });
 
       if (response.ok) {
-        const content = await response.json();
+        const generatedContent = await response.json();
+        
+        // Automatically add generated content as a new block
+        const newBlock = {
+          id: `generated-${Date.now()}`,
+          type: selectedContentType,
+          title: `Generated ${CONTENT_BLOCKS.find((b: any) => b.id === selectedContentType)?.title}`,
+          content: generatedContent.data || generatedContent
+        };
+
+        setLessonData(prev => ({
+          ...prev,
+          blocks: [...prev.blocks, newBlock]
+        }));
+
         toast({
           title: "Content Generated",
-          description: `Successfully generated ${selectedGenerator} content`,
+          description: `Successfully generated and added ${CONTENT_BLOCKS.find((b: any) => b.id === selectedContentType)?.title} to lesson`,
         });
       }
     } catch (error) {
@@ -397,26 +411,29 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
               </div>
 
               {/* Content Options */}
-              <div className="space-y-4">
-                <div>
-                  <label className="text-sm font-medium text-gray-700 mb-2 block">
-                    Number of Flashcards
-                  </label>
-                  <Select value={numberOfCards} onValueChange={setNumberOfCards}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="3">3 cards</SelectItem>
-                      <SelectItem value="5">5 cards</SelectItem>
-                      <SelectItem value="10">10 cards</SelectItem>
-                      <SelectItem value="15">15 cards</SelectItem>
-                      <SelectItem value="20">20 cards</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+              {selectedContentType && (
+                <div className="space-y-4">
+                  {(selectedContentType === 'flashcards' || selectedContentType === 'adaptive-quiz') && (
+                    <div>
+                      <label className="text-sm font-medium text-gray-700 mb-2 block">
+                        {selectedContentType === 'flashcards' ? 'Number of Flashcards' : 'Number of Questions'}
+                      </label>
+                      <Select value={numberOfCards} onValueChange={setNumberOfCards}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="3">3 {selectedContentType === 'flashcards' ? 'cards' : 'questions'}</SelectItem>
+                          <SelectItem value="5">5 {selectedContentType === 'flashcards' ? 'cards' : 'questions'}</SelectItem>
+                          <SelectItem value="10">10 {selectedContentType === 'flashcards' ? 'cards' : 'questions'}</SelectItem>
+                          <SelectItem value="15">15 {selectedContentType === 'flashcards' ? 'cards' : 'questions'}</SelectItem>
+                          <SelectItem value="20">20 {selectedContentType === 'flashcards' ? 'cards' : 'questions'}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
 
-                <div>
+                  <div>
                   <label className="text-sm font-medium text-gray-700 mb-2 block">
                     Difficulty Level
                   </label>
@@ -433,29 +450,41 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                   </Select>
                 </div>
 
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowAdvancedOptions(!showAdvancedOptions)}
-                  className="w-full justify-center"
-                >
-                  <Settings className="w-4 h-4 mr-2" />
-                  Show Advanced Options
-                </Button>
-              </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowAdvancedOptions(!showAdvancedOptions)}
+                    className="w-full justify-center"
+                  >
+                    <Settings className="w-4 h-4 mr-2" />
+                    Show Advanced Options
+                  </Button>
+                </div>
+              )}
 
               {/* Generate Button */}
-              <Button
-                onClick={handleGenerateContent}
-                className="w-full mt-6 bg-emerald-600 hover:bg-emerald-700 text-white"
-              >
-                <Wand2 className="w-4 h-4 mr-2" />
-                Generate Content
-              </Button>
+              {selectedContentType && (
+                <>
+                  <Button
+                    onClick={handleGenerateContent}
+                    className="w-full mt-6 bg-emerald-600 hover:bg-emerald-700 text-white"
+                    disabled={!aiTopic.trim() || !selectedContentType}
+                  >
+                    <Wand2 className="w-4 h-4 mr-2" />
+                    Generate {CONTENT_BLOCKS.find((b: any) => b.id === selectedContentType)?.title}
+                  </Button>
+                  
+                  <div className="text-center mt-2">
+                    <span className="text-xs text-gray-500">Est. cost: 3.5 AI Coins</span>
+                  </div>
+                </>
+              )}
               
-              <div className="text-center mt-2">
-                <span className="text-xs text-gray-500">Est. cost: 3.5 AI Coins</span>
-              </div>
+              {!selectedContentType && (
+                <div className="text-center mt-6 p-4 bg-gray-50 rounded-lg">
+                  <p className="text-sm text-gray-600">Select a content type above to get started</p>
+                </div>
+              )}
             </div>
           </div>
         </div>
