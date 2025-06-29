@@ -113,16 +113,16 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **Session Management**: Memory store for development, database sessions for production
 
 ## Recent Changes
-- **June 29, 2025**: Rebuilt language lesson editor to match professional reference design exactly
-- **June 29, 2025**: Implemented clean 3-column layout: AI Generator (left), Lesson Content (center), Content Library (right)
-- **June 29, 2025**: Created professional interface with white backgrounds, gray borders, and indigo accent colors
-- **June 29, 2025**: Added Flashcard Generator as primary AI tool with topic input, card count, and difficulty controls
-- **June 29, 2025**: Built Content Library with collapsible categories: Essential Content (6 blocks) and Active Production & Role-Play (1 block)
-- **June 29, 2025**: Implemented proper header with Back, Preview, Save, and Publish buttons matching reference design
-- **June 29, 2025**: Added content blocks: Rich Text, Flashcard Generator, Adaptive Quiz Builder, Full Lesson, Code Sandbox, Audio/Podcast, Dialogue Simulator
-- **June 29, 2025**: Created empty state with book icon and descriptive text for lesson content area
-- **June 29, 2025**: Added AI cost estimation display showing "Est. cost: 3.5 AI Coins"
-- **June 29, 2025**: Integrated clean, professional styling throughout matching the provided reference screenshot
+- **June 29, 2025**: Updated language lesson editor with language learning theme colors (emerald/teal/cyan instead of indigo)
+- **June 29, 2025**: Implemented comprehensive Input Blocks and Practice Blocks categories for language learning
+- **June 29, 2025**: Added 10 new language-specific content blocks based on Comprehensible Input methodology
+- **June 29, 2025**: Created Input Blocks (5): Video CI, Story Reader, Podcast CI, Picture Talk, Character Monologue
+- **June 29, 2025**: Added Practice Blocks (5): Flashcards, Adaptive Quiz, Shadowing Practice, Dictation, Rephrase Builder
+- **June 29, 2025**: Applied emerald/teal/cyan color scheme throughout AI Generator and Content Library panels
+- **June 29, 2025**: Updated content block selection states to use emerald theme colors for consistency
+- **June 29, 2025**: Maintained professional 3-column layout while adapting to language learning context
+- **June 29, 2025**: Aligned with CI (Comprehensible Input) methodology for language acquisition
+- **June 29, 2025**: Enhanced content library organization with Input-to-Output transition flow
 - **June 27, 2025**: Changed language learning theme colors from rose/orange/amber to green/teal/cyan gradients
 - **June 27, 2025**: Updated Persian course to use 'language-learning' theme with beautiful green cultural interface
 - **June 27, 2025**: Added LanguageLearningCourseEditor to CourseEditor.tsx theme switching logic
