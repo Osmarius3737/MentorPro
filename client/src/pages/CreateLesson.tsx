@@ -8,6 +8,7 @@ import DNALessonEditor from '@/components/DNALessonEditor';
 import StandardLessonEditor from '@/components/StandardLessonEditor';
 import LanguageLessonEditor from '@/components/LanguageLessonEditor';
 import EnhancedLanguageLessonEditor from '@/components/EnhancedLanguageLessonEditor';
+import AnalogicalLanguageLessonEditor from '@/components/AnalogicalLanguageLessonEditor';
 import { useAuth } from '@/components/AuthProvider';
 
 interface Course {
@@ -144,6 +145,17 @@ export default function CreateLesson() {
           courseId={courseId}
           lesson={lesson}
           lessonOrder={courseLessons.length + 1}
+          onSave={handleSave}
+          onCancel={handleCancel}
+        />
+      );
+    
+    case 'language-learning':
+      return (
+        <AnalogicalLanguageLessonEditor
+          courseId={courseId}
+          lessonId={lessonId}
+          lesson={lesson}
           onSave={handleSave}
           onCancel={handleCancel}
         />
