@@ -646,5 +646,26 @@ export async function registerSimpleRoutes(app: Express) {
   apiRouter.post("/ai/advanced-generate", handleAdvancedAI);
   apiRouter.post("/ai/analyze-content", analyzeContentQuality);
 
+  // Language lesson content generation
+  apiRouter.post("/ai/generate-lesson-content", async (req: Request, res: Response) => {
+    try {
+      const { preset, topic, cefrLevel, wordLimit, theme } = req.body;
+      
+      // Mock response for now - in production this would use OpenAI
+      const content = {
+        title: `${preset}: ${topic}`,
+        content: `Generated ${preset} content about ${topic} at ${cefrLevel} level with max ${wordLimit} words in ${theme} theme.`,
+        vocabulary: [`word1`, `word2`, `word3`],
+        exercises: [`exercise1`, `exercise2`],
+        theme: theme,
+      };
+      
+      res.json(content);
+    } catch (error) {
+      console.error('AI generation error:', error);
+      res.status(500).json({ success: false, error: 'Failed to generate content' });
+    }
+  });
+
   app.use("/api", apiRouter);
 }

@@ -20,7 +20,7 @@ import {
   MessageCircle
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import AnalogicalLanguageLessonEditor from './AnalogicalLanguageLessonEditor';
+import LanguageLessonEditor from './LanguageLessonEditor';
 
 interface LanguageLearningCourseEditorProps {
   course: any;
@@ -227,7 +227,7 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
   // Show lesson editor if requested
   if (showLessonEditor) {
     return (
-      <AnalogicalLanguageLessonEditor
+      <LanguageLessonEditor
         courseId={course.id}
         lessonId={editingLesson?.id}
         lesson={editingLesson}

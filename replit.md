@@ -113,11 +113,16 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **Session Management**: Memory store for development, database sessions for production
 
 ## Recent Changes
-- **June 29, 2025**: Created multiple new language lesson creation buttons with direct themed editor integration
-- **June 29, 2025**: Added "New Language Lesson", "Launch Language Studio", and enhanced "Create First Lesson" buttons
-- **June 29, 2025**: Implemented direct state management for lesson editor without routing conflicts
-- **June 29, 2025**: Updated all lesson creation buttons to use emerald-to-teal gradient styling
-- **June 29, 2025**: Fixed lesson editor integration by bypassing general CreateLesson routing
+- **June 29, 2025**: Completely rebuilt language lesson editor from zero following comprehensive redesign specification
+- **June 29, 2025**: Implemented 3-column layout: Theme & Settings Panel, Lesson Canvas, Content Library v2
+- **June 29, 2025**: Added comprehensive theme system with 7 language cultures (Japanese, French, Spanish, German, Italian, Chinese, Persian)
+- **June 29, 2025**: Created AI Generator with presets: Mini Story, Dialogue, Podcast, Video CI with CEFR level controls
+- **June 29, 2025**: Implemented content block system: Input, Practice, Culture, Game categories with 16 different block types
+- **June 29, 2025**: Added comprehensible input settings: word limits, audio speed, auto-suggestions
+- **June 29, 2025**: Created build/preview modes with theme-specific styling and "Surprise Me" random topic generator
+- **June 29, 2025**: Integrated new LanguageLessonEditor into LanguageLearningCourseEditor replacing old component
+- **June 29, 2025**: Added API endpoint for AI lesson content generation with mock responses
+- **June 29, 2025**: Simplified to 2 lesson creation buttons: "New Language Lesson" and "Launch Language Studio"
 - **June 27, 2025**: Changed language learning theme colors from rose/orange/amber to green/teal/cyan gradients
 - **June 27, 2025**: Updated Persian course to use 'language-learning' theme with beautiful green cultural interface
 - **June 27, 2025**: Added LanguageLearningCourseEditor to CourseEditor.tsx theme switching logic
