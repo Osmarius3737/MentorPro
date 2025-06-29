@@ -151,9 +151,9 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rose-50 via-orange-50 to-amber-50">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-teal-50 to-cyan-50">
       {/* Header with Cultural Design */}
-      <div className="bg-gradient-to-r from-rose-500 via-orange-500 to-amber-500 text-white shadow-lg">
+      <div className="bg-gradient-to-r from-green-500 via-teal-500 to-cyan-500 text-white shadow-lg">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
@@ -172,7 +172,7 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
                 </div>
                 <div>
                   <h1 className="text-2xl font-bold">Language Learning Studio</h1>
-                  <p className="text-rose-100 text-sm">Cultural Immersion Course Editor</p>
+                  <p className="text-green-100 text-sm">Cultural Immersion Course Editor</p>
                 </div>
               </div>
             </div>
@@ -180,7 +180,7 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
               <Badge variant="secondary" className="bg-white/20 text-white border-white/30">
                 Theme: Language Learning
               </Badge>
-              <div className="flex items-center space-x-2 text-sm text-rose-100">
+              <div className="flex items-center space-x-2 text-sm text-green-100">
                 <BookOpen className="h-4 w-4" />
                 <span>{lessons?.length || 0} Lessons</span>
               </div>
@@ -192,21 +192,21 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
       <div className="max-w-7xl mx-auto px-4 py-8">
         <Tabs defaultValue="details" className="w-full">
           <TabsList className="grid w-full grid-cols-3 mb-8 bg-white/60 backdrop-blur-sm">
-            <TabsTrigger value="details" className="data-[state=active]:bg-rose-500 data-[state=active]:text-white">
+            <TabsTrigger value="details" className="data-[state=active]:bg-green-500 data-[state=active]:text-white">
               Course Details
             </TabsTrigger>
-            <TabsTrigger value="lessons" className="data-[state=active]:bg-orange-500 data-[state=active]:text-white">
+            <TabsTrigger value="lessons" className="data-[state=active]:bg-teal-500 data-[state=active]:text-white">
               Lessons
             </TabsTrigger>
-            <TabsTrigger value="settings" className="data-[state=active]:bg-amber-500 data-[state=active]:text-white">
+            <TabsTrigger value="settings" className="data-[state=active]:bg-cyan-500 data-[state=active]:text-white">
               Settings
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="details" className="space-y-6">
-            <Card className="bg-white/80 backdrop-blur-sm border-rose-200 shadow-lg">
-              <CardHeader className="bg-gradient-to-r from-rose-500/10 via-orange-500/10 to-amber-500/10">
-                <CardTitle className="flex items-center space-x-2 text-rose-800">
+            <Card className="bg-white/80 backdrop-blur-sm border-green-200 shadow-lg">
+              <CardHeader className="bg-gradient-to-r from-green-500/10 via-teal-500/10 to-cyan-500/10">
+                <CardTitle className="flex items-center space-x-2 text-green-800">
                   <Globe className="h-5 w-5" />
                   <span>Course Information</span>
                 </CardTitle>
@@ -214,14 +214,14 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
               <CardContent className="p-6 space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label htmlFor="title" className="text-rose-700 font-medium">Course Title *</Label>
+                    <Label htmlFor="title" className="text-green-700 font-medium">Course Title *</Label>
                     <Input
                       id="title"
                       name="title"
                       value={formData.title}
                       onChange={handleInputChange}
                       placeholder="e.g., Advanced Spanish Conversation"
-                      className="border-rose-200 focus:border-rose-500 focus:ring-rose-500"
+                      className="border-green-200 focus:border-green-500 focus:ring-green-500"
                     />
                   </div>
                   <div className="space-y-2">
