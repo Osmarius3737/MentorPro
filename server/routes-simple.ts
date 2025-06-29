@@ -14,7 +14,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2024-06-20",
+  apiVersion: "2025-05-28.basil",
 });
 
 const upload = multer({ dest: 'uploads/' });
@@ -649,18 +649,109 @@ export async function registerSimpleRoutes(app: Express) {
   // Language lesson content generation
   apiRouter.post("/ai/generate-lesson-content", async (req: Request, res: Response) => {
     try {
-      const { preset, topic, cefrLevel, wordLimit, theme } = req.body;
+      const { preset, topic, difficulty, count, type } = req.body;
       
-      // Mock response for now - in production this would use OpenAI
-      const content = {
-        title: `${preset}: ${topic}`,
-        content: `Generated ${preset} content about ${topic} at ${cefrLevel} level with max ${wordLimit} words in ${theme} theme.`,
-        vocabulary: [`word1`, `word2`, `word3`],
-        exercises: [`exercise1`, `exercise2`],
-        theme: theme,
-      };
+      if (!topic) {
+        return res.status(400).json({ success: false, error: 'Topic is required' });
+      }
+
+      // Check if OpenAI API key is available
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(500).json({ success: false, error: 'OpenAI API key not configured' });
+      }
+
+      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+      let result = {};
+
+      if (type === 'flashcards' || preset === 'flashcard') {
+        // Generate flashcards
+        const flashcardPrompt = `Create ${count || 5} educational flashcards about "${topic}" at ${difficulty || 'intermediate'} level. 
+        Format as a JSON array with objects containing "front" (question) and "back" (answer) properties.
+        Make the flashcards engaging and educational for language learning.
+        
+        Example format:
+        [
+          {"front": "What is the capital of France?", "back": "Paris"},
+          {"front": "How do you say 'hello' in Spanish?", "back": "Hola"}
+        ]`;
+
+        const completion = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            { role: "system", content: "You are an expert language education content creator. Create high-quality flashcards that help students learn effectively." },
+            { role: "user", content: flashcardPrompt }
+          ],
+          max_tokens: 1000,
+          temperature: 0.7
+        });
+
+        try {
+          const flashcards = JSON.parse(completion.choices[0].message.content || '[]');
+          result = { flashcards };
+        } catch (parseError) {
+          console.error('Failed to parse flashcards JSON:', parseError);
+          result = { flashcards: [] };
+        }
+
+      } else if (type === 'adaptive-quiz' || preset === 'quiz') {
+        // Generate quiz questions
+        const quizPrompt = `Create ${count || 5} multiple choice quiz questions about "${topic}" at ${difficulty || 'intermediate'} level.
+        Format as a JSON array with objects containing "question", "options" (array of 4 choices), and "correct_answer" properties.
+        
+        Example format:
+        [
+          {
+            "question": "What is the largest planet in our solar system?",
+            "options": ["Earth", "Jupiter", "Saturn", "Mars"],
+            "correct_answer": "Jupiter"
+          }
+        ]`;
+
+        const completion = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            { role: "system", content: "You are an expert quiz creator for language learning. Create challenging but fair questions." },
+            { role: "user", content: quizPrompt }
+          ],
+          max_tokens: 1000,
+          temperature: 0.7
+        });
+
+        try {
+          const quiz = JSON.parse(completion.choices[0].message.content || '[]');
+          result = { quiz };
+        } catch (parseError) {
+          console.error('Failed to parse quiz JSON:', parseError);
+          result = { quiz: [] };
+        }
+
+      } else if (type === 'text-content' || preset === 'text') {
+        // Generate text content
+        const textPrompt = `Create educational text content about "${topic}" at ${difficulty || 'intermediate'} level.
+        Write 2-3 paragraphs that are informative, engaging, and suitable for language learning.
+        Focus on clear, accessible language with proper grammar and structure.`;
+
+        const completion = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            { role: "system", content: "You are an expert educational content writer specializing in language learning materials." },
+            { role: "user", content: textPrompt }
+          ],
+          max_tokens: 800,
+          temperature: 0.7
+        });
+
+        result = { text: completion.choices[0].message.content || '' };
+
+      } else {
+        // Fallback: generate basic content
+        result = {
+          title: `${preset || type}: ${topic}`,
+          content: `Generated content about ${topic} at ${difficulty || 'intermediate'} level.`,
+        };
+      }
       
-      res.json(content);
+      res.json(result);
     } catch (error) {
       console.error('AI generation error:', error);
       res.status(500).json({ success: false, error: 'Failed to generate content' });

@@ -113,6 +113,10 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **Session Management**: Memory store for development, database sessions for production
 
 ## Recent Changes
+- **June 29, 2025**: Implemented working AI generators for flashcards, quizzes, and text content with OpenAI GPT-4o integration
+- **June 29, 2025**: Added functional preview modal for lesson content with proper formatting for different content types
+- **June 29, 2025**: Enhanced lesson content area to properly display flashcards, quiz questions, and text with visual previews
+- **June 29, 2025**: Created loading states and error handling for AI content generation with visual feedback
 - **June 29, 2025**: Added content type selector to AI Generator allowing users to choose from all Input and Practice Blocks
 - **June 29, 2025**: Updated AI Generator interface to dynamically adapt based on selected content type
 - **June 29, 2025**: Enhanced content generation workflow to automatically add generated content as lesson blocks
