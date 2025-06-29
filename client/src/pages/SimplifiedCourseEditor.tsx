@@ -32,6 +32,7 @@ import { useAuth } from '@/components/AuthProvider';
 import useCourseStore from '@/store/useCourseStore';
 import { Lesson, Course } from '@/types';
 import { useQuery } from '@tanstack/react-query';
+import LanguageLearningCourseEditor from '@/components/LanguageLearningCourseEditor';
 
 interface LessonItemProps {
   lesson: Lesson;
@@ -417,6 +418,39 @@ const SimplifiedCourseEditor = () => {
           <Loader2 className="h-8 w-8 animate-spin" />
         </div>
       </div>
+    );
+  }
+
+  // Check if this is a language-themed course and render the themed editor
+  if (isEditing && currentCourse && currentCourse.lessonTheme === 'language-learning') {
+    console.log('🌍 Rendering LanguageLearningCourseEditor for:', currentCourse.title);
+    
+    const handleLanguageSave = async (savedCourse: any) => {
+      console.log('Language course save requested:', savedCourse);
+      navigate(`/courses/${savedCourse.id}`);
+    };
+
+    const handleLanguageCancel = () => {
+      navigate(`/courses/${courseId}`);
+    };
+
+    const handleLanguageEditLesson = (lessonId: number) => {
+      navigate(`/courses/${courseId}/edit-lesson/${lessonId}`);
+    };
+
+    const handleLanguageCreateLesson = () => {
+      navigate(`/courses/${courseId}/edit-lesson`);
+    };
+
+    return (
+      <LanguageLearningCourseEditor
+        course={currentCourse}
+        lessons={currentLessons || []}
+        onSave={handleLanguageSave}
+        onCancel={handleLanguageCancel}
+        onEditLesson={handleLanguageEditLesson}
+        onCreateLesson={handleLanguageCreateLesson}
+      />
     );
   }
 
