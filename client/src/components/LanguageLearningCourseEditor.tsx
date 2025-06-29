@@ -406,35 +406,35 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
           </TabsContent>
 
           <TabsContent value="settings" className="space-y-6">
-            <Card className="bg-white/80 backdrop-blur-sm border-amber-200 shadow-lg">
-              <CardHeader className="bg-gradient-to-r from-amber-500/10 via-rose-500/10 to-orange-500/10">
-                <CardTitle className="flex items-center space-x-2 text-amber-800">
+            <Card className="bg-white/80 backdrop-blur-sm border-cyan-200 shadow-lg">
+              <CardHeader className="bg-gradient-to-r from-cyan-500/10 via-green-500/10 to-teal-500/10">
+                <CardTitle className="flex items-center space-x-2 text-cyan-800">
                   <Languages className="h-5 w-5" />
                   <span>Language Learning Features</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-6">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="p-4 bg-gradient-to-br from-rose-50 to-orange-50 rounded-lg border border-rose-200">
+                  <div className="p-4 bg-gradient-to-br from-green-50 to-teal-50 rounded-lg border border-green-200">
                     <div className="flex items-center space-x-3 mb-2">
-                      <Heart className="h-5 w-5 text-rose-500" />
-                      <span className="font-medium text-rose-800">Cultural Focus</span>
+                      <Heart className="h-5 w-5 text-green-500" />
+                      <span className="font-medium text-green-800">Cultural Focus</span>
                     </div>
-                    <p className="text-sm text-rose-600">Immersive cultural learning experience</p>
+                    <p className="text-sm text-green-600">Immersive cultural learning experience</p>
                   </div>
-                  <div className="p-4 bg-gradient-to-br from-orange-50 to-amber-50 rounded-lg border border-orange-200">
+                  <div className="p-4 bg-gradient-to-br from-teal-50 to-cyan-50 rounded-lg border border-teal-200">
                     <div className="flex items-center space-x-3 mb-2">
-                      <MessageCircle className="h-5 w-5 text-orange-500" />
-                      <span className="font-medium text-orange-800">Conversation</span>
+                      <MessageCircle className="h-5 w-5 text-teal-500" />
+                      <span className="font-medium text-teal-800">Conversation</span>
                     </div>
-                    <p className="text-sm text-orange-600">Interactive dialogue practice</p>
+                    <p className="text-sm text-teal-600">Interactive dialogue practice</p>
                   </div>
-                  <div className="p-4 bg-gradient-to-br from-amber-50 to-rose-50 rounded-lg border border-amber-200">
+                  <div className="p-4 bg-gradient-to-br from-cyan-50 to-green-50 rounded-lg border border-cyan-200">
                     <div className="flex items-center space-x-3 mb-2">
-                      <Award className="h-5 w-5 text-amber-500" />
-                      <span className="font-medium text-amber-800">Progress Tracking</span>
+                      <Award className="h-5 w-5 text-cyan-500" />
+                      <span className="font-medium text-cyan-800">Progress Tracking</span>
                     </div>
-                    <p className="text-sm text-amber-600">Milestone-based advancement</p>
+                    <p className="text-sm text-cyan-600">Milestone-based advancement</p>
                   </div>
                 </div>
               </CardContent>
