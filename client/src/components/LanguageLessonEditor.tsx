@@ -32,7 +32,9 @@ import {
   Target,
   PlusCircle,
   Sparkles,
-  Upload
+  Upload,
+  Trash2,
+  X
 } from 'lucide-react';
 
 interface ContentBlock {
@@ -192,8 +194,22 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   });
   const [showPreview, setShowPreview] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [selectedLanguage, setSelectedLanguage] = useState('english');
 
   const { toast } = useToast();
+
+  // Delete content block function
+  const handleDeleteBlock = (blockId: string) => {
+    setLessonData(prev => ({
+      ...prev,
+      blocks: prev.blocks.filter((block: ContentBlock) => block.id !== blockId)
+    }));
+    
+    toast({
+      title: "Block Deleted",
+      description: "Content block has been removed from your lesson",
+    });
+  };
 
   const handleGenerateContent = async () => {
     if (!aiTopic.trim() || !selectedContentType) {
@@ -212,7 +228,8 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
       let requestData: any = {
         topic: aiTopic,
         difficulty: difficultyLevel,
-        type: selectedContentType
+        type: selectedContentType,
+        language: selectedLanguage
       };
 
       // Add specific parameters based on content type
