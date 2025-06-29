@@ -289,8 +289,16 @@ const CourseEditor = () => {
       title: currentCourse.title,
       lessonTheme: currentCourse.lessonTheme
     } : null,
-    shouldShowThemed: isEditing && currentCourse && currentCourse.lessonTheme && currentCourse.lessonTheme !== 'standard'
+    shouldShowThemed: isEditing && currentCourse && currentCourse.lessonTheme && currentCourse.lessonTheme !== 'standard',
+    courseQuery: courseQuery.data,
+    lessonsQuery: lessonsQuery.data
   });
+
+  // EXTRA DEBUG: Alert when language course is detected
+  if (isEditing && currentCourse && currentCourse.lessonTheme === 'language-learning') {
+    console.log('🚨 LANGUAGE LEARNING COURSE DETECTED!', currentCourse);
+    alert('🌍 LANGUAGE LEARNING COURSE DETECTED! Theme: ' + currentCourse.lessonTheme + ' - Title: ' + currentCourse.title);
+  }
 
   // Show themed editor if editing a course with a specific theme
   if (isEditing && currentCourse && currentCourse.lessonTheme && 
