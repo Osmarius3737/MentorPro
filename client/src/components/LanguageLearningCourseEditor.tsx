@@ -225,20 +225,20 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="estimatedTime" className="text-orange-700 font-medium">Duration</Label>
+                    <Label htmlFor="estimatedTime" className="text-teal-700 font-medium">Duration</Label>
                     <Input
                       id="estimatedTime"
                       name="estimatedTime"
                       value={formData.estimatedTime}
                       onChange={handleInputChange}
                       placeholder="e.g., 4 weeks"
-                      className="border-orange-200 focus:border-orange-500 focus:ring-orange-500"
+                      className="border-teal-200 focus:border-teal-500 focus:ring-teal-500"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="description" className="text-amber-700 font-medium">Course Description *</Label>
+                  <Label htmlFor="description" className="text-cyan-700 font-medium">Course Description *</Label>
                   <Textarea
                     id="description"
                     name="description"
@@ -246,18 +246,18 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
                     onChange={handleInputChange}
                     rows={4}
                     placeholder="Describe your language learning journey, cultural context, and learning objectives..."
-                    className="border-amber-200 focus:border-amber-500 focus:ring-amber-500"
+                    className="border-cyan-200 focus:border-cyan-500 focus:ring-cyan-500"
                   />
                 </div>
 
                 <div className="space-y-4">
-                  <Label className="text-rose-700 font-medium">Language Tags</Label>
+                  <Label className="text-green-700 font-medium">Language Tags</Label>
                   <div className="flex flex-wrap gap-2 mb-3">
                     {formData.hashtags.map((tag: string, index: number) => (
                       <Badge
                         key={index}
                         variant="secondary"
-                        className="bg-gradient-to-r from-rose-500 to-orange-500 text-white hover:from-rose-600 hover:to-orange-600 cursor-pointer"
+                        className="bg-gradient-to-r from-green-500 to-teal-500 text-white hover:from-green-600 hover:to-teal-600 cursor-pointer"
                         onClick={() => handleRemoveHashtag(tag)}
                       >
                         {tag} ×
@@ -269,12 +269,12 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
                       value={newHashtag}
                       onChange={(e) => setNewHashtag(e.target.value)}
                       placeholder="Add language tag (e.g., spanish, beginner, culture)"
-                      className="border-rose-200 focus:border-rose-500"
+                      className="border-green-200 focus:border-green-500"
                       onKeyPress={(e) => e.key === 'Enter' && handleAddHashtag()}
                     />
                     <Button
                       onClick={handleAddHashtag}
-                      className="bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600"
+                      className="bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600"
                     >
                       Add
                     </Button>
@@ -283,7 +283,7 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label htmlFor="price" className="text-rose-700 font-medium">Price (USD)</Label>
+                    <Label htmlFor="price" className="text-green-700 font-medium">Price (USD)</Label>
                     <Input
                       id="price"
                       name="price"
@@ -291,18 +291,18 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
                       value={formData.price}
                       onChange={handleInputChange}
                       placeholder="0"
-                      className="border-rose-200 focus:border-rose-500"
+                      className="border-green-200 focus:border-green-500"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="thumbnail" className="text-orange-700 font-medium">Course Image URL</Label>
+                    <Label htmlFor="thumbnail" className="text-teal-700 font-medium">Course Image URL</Label>
                     <Input
                       id="thumbnail"
                       name="thumbnail"
                       value={formData.thumbnail}
                       onChange={handleInputChange}
                       placeholder="https://example.com/image.jpg"
-                      className="border-orange-200 focus:border-orange-500"
+                      className="border-teal-200 focus:border-teal-500"
                     />
                   </div>
                 </div>
@@ -314,7 +314,7 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
               <div className="flex space-x-3">
                 <Button
                   onClick={handleSave}
-                  className="bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white"
+                  className="bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white"
                 >
                   <Save className="h-4 w-4 mr-2" />
                   Save Course
@@ -322,7 +322,7 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
                 <Button
                   onClick={handlePublish}
                   disabled={isPublishing}
-                  className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white"
+                  className="bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-600 hover:to-teal-600 text-white"
                 >
                   <Sparkles className="h-4 w-4 mr-2" />
                   {isPublishing ? 'Publishing...' : 'Publish Course'}
@@ -331,7 +331,7 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
               <Button
                 variant="outline"
                 onClick={onCancel}
-                className="border-rose-300 text-rose-700 hover:bg-rose-50"
+                className="border-green-300 text-green-700 hover:bg-green-50"
               >
                 Cancel
               </Button>
@@ -339,16 +339,16 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
           </TabsContent>
 
           <TabsContent value="lessons" className="space-y-6">
-            <Card className="bg-white/80 backdrop-blur-sm border-orange-200 shadow-lg">
-              <CardHeader className="bg-gradient-to-r from-orange-500/10 via-amber-500/10 to-rose-500/10">
+            <Card className="bg-white/80 backdrop-blur-sm border-teal-200 shadow-lg">
+              <CardHeader className="bg-gradient-to-r from-teal-500/10 via-cyan-500/10 to-green-500/10">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="flex items-center space-x-2 text-orange-800">
+                  <CardTitle className="flex items-center space-x-2 text-teal-800">
                     <BookOpen className="h-5 w-5" />
                     <span>Learning Journey</span>
                   </CardTitle>
                   <Button
                     onClick={onCreateLesson}
-                    className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white"
+                    className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white"
                   >
                     <Plus className="h-4 w-4 mr-2" />
                     Create Lesson
@@ -361,15 +361,15 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
                     {lessons.map((lesson: any, index: number) => (
                       <div
                         key={lesson.id}
-                        className="flex items-center justify-between p-4 bg-gradient-to-r from-orange-50 to-amber-50 rounded-lg border border-orange-200 hover:shadow-md transition-shadow"
+                        className="flex items-center justify-between p-4 bg-gradient-to-r from-teal-50 to-cyan-50 rounded-lg border border-teal-200 hover:shadow-md transition-shadow"
                       >
                         <div className="flex items-center space-x-4">
-                          <div className="w-8 h-8 bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                          <div className="w-8 h-8 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
                             {index + 1}
                           </div>
                           <div>
-                            <h3 className="font-medium text-orange-900">{lesson.title}</h3>
-                            <p className="text-sm text-orange-600">
+                            <h3 className="font-medium text-teal-900">{lesson.title}</h3>
+                            <p className="text-sm text-teal-600">
                               {lesson.contentBlocks?.length || 0} content blocks
                             </p>
                           </div>
@@ -379,7 +379,7 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
                             variant="ghost"
                             size="sm"
                             onClick={() => onEditLesson(lesson.id)}
-                            className="text-orange-600 hover:text-orange-800 hover:bg-orange-100"
+                            className="text-teal-600 hover:text-teal-800 hover:bg-teal-100"
                           >
                             <Edit className="h-4 w-4" />
                           </Button>
@@ -389,12 +389,12 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
                   </div>
                 ) : (
                   <div className="text-center py-12">
-                    <BookOpen className="h-12 w-12 text-orange-300 mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-orange-800 mb-2">No lessons yet</h3>
-                    <p className="text-orange-600 mb-4">Start building your language learning journey</p>
+                    <BookOpen className="h-12 w-12 text-teal-300 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-teal-800 mb-2">No lessons yet</h3>
+                    <p className="text-teal-600 mb-4">Start building your language learning journey</p>
                     <Button
                       onClick={onCreateLesson}
-                      className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white"
+                      className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white"
                     >
                       <Plus className="h-4 w-4 mr-2" />
                       Create First Lesson
