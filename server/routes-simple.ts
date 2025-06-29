@@ -750,6 +750,8 @@ export async function registerSimpleRoutes(app: Express) {
         // Generate comic strip with ChatGPT scenario + DALL-E images
         const comicPrompt = `Create a ${comicLayout === '2x2' ? '4' : comicLayout === '3-panel' ? '3' : '6'}-panel comic strip scenario about "${topic}" at ${difficulty || 'intermediate'} level${language ? ` in ${language}` : ''}.
         
+        IMPORTANT: Return ONLY valid JSON, no markdown formatting or code blocks.
+        
         Return a JSON object with:
         1. "scenario": Brief story description
         2. "panels": Array of panel objects with "description" (visual scene) and "dialogue" (character speech)
@@ -775,15 +777,33 @@ export async function registerSimpleRoutes(app: Express) {
         const scenarioCompletion = await openai.chat.completions.create({
           model: "gpt-4o",
           messages: [
-            { role: "system", content: "You are an expert educational comic writer. Create engaging, educational comic scenarios that help students learn through visual storytelling." },
+            { role: "system", content: "You are an expert educational comic writer. Create engaging, educational comic scenarios that help students learn through visual storytelling. Always return valid JSON format." },
             { role: "user", content: comicPrompt }
           ],
           max_tokens: 1000,
-          temperature: 0.7
+          temperature: 0.7,
+          response_format: { type: "json_object" }
         });
 
         try {
-          const comicScenario = JSON.parse(scenarioCompletion.choices[0].message.content || '{}');
+          let responseContent = scenarioCompletion.choices[0].message.content || '{}';
+          
+          // Remove any markdown formatting that might interfere with JSON parsing
+          responseContent = responseContent
+            .replace(/```json\s*/g, '')
+            .replace(/```\s*/g, '')
+            .replace(/^[\s\n]*/, '')
+            .replace(/[\s\n]*$/, '')
+            .trim();
+          
+          // Find JSON object in the response
+          const jsonMatch = responseContent.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            responseContent = jsonMatch[0];
+          }
+          
+          console.log('Cleaned comic JSON:', responseContent);
+          const comicScenario = JSON.parse(responseContent);
           
           // Generate images for each panel using DALL-E
           const panelsWithImages = [];
