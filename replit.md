@@ -113,13 +113,17 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **Session Management**: Memory store for development, database sessions for production
 
 ## Recent Changes
-- **June 27, 2025**: Fixed language learning theme display in course editor by adding support for both 'language' and 'language-learning' themes
-- **June 27, 2025**: Updated Persian course to use 'language-learning' theme to show beautiful cultural interface
+- **June 29, 2025**: Created multiple new language lesson creation buttons with direct themed editor integration
+- **June 29, 2025**: Added "New Language Lesson", "Launch Language Studio", and enhanced "Create First Lesson" buttons
+- **June 29, 2025**: Implemented direct state management for lesson editor without routing conflicts
+- **June 29, 2025**: Updated all lesson creation buttons to use emerald-to-teal gradient styling
+- **June 29, 2025**: Fixed lesson editor integration by bypassing general CreateLesson routing
+- **June 27, 2025**: Changed language learning theme colors from rose/orange/amber to green/teal/cyan gradients
+- **June 27, 2025**: Updated Persian course to use 'language-learning' theme with beautiful green cultural interface
 - **June 27, 2025**: Added LanguageLearningCourseEditor to CourseEditor.tsx theme switching logic
 - **June 27, 2025**: Created unique language learning themed visual design for course and lesson editors
-- **June 27, 2025**: Implemented cultural immersion theme with warm color gradients (rose, orange, amber) for language learning courses
-- **June 27, 2025**: Enhanced LanguageLearningCourseEditor with beautiful themed interface featuring cultural elements, learning journey cards, and immersive lesson management
-- **June 27, 2025**: Updated AnalogicalLanguageLessonEditor with matching themed header and design consistency
+- **June 27, 2025**: Enhanced LanguageLearningCourseEditor with green-themed interface featuring cultural elements
+- **June 27, 2025**: Updated AnalogicalLanguageLessonEditor with matching green themed header and design consistency
 - **June 26, 2025**: Enhanced AI lesson editor with comprehensive advanced options
 - **June 26, 2025**: Added Persian language support to all Language Learning course creator components
   - Added 10-language support (English, Spanish, French, German, Italian, Polish, Portuguese, Russian, Chinese, Japanese)
