@@ -394,9 +394,9 @@ export default function AnalogicalLanguageLessonEditor({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rose-50 via-orange-50 to-amber-50">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-teal-50 to-cyan-50">
       {/* Cultural Themed Header */}
-      <div className="bg-gradient-to-r from-purple-600 via-pink-600 to-rose-600 text-white">
+      <div className="bg-gradient-to-r from-green-600 via-teal-600 to-cyan-600 text-white">
         <div className="container mx-auto px-6 py-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-6">
@@ -405,11 +405,11 @@ export default function AnalogicalLanguageLessonEditor({
               </div>
               <div>
                 <h1 className="text-3xl font-bold mb-2">Analogical Language Studio</h1>
-                <p className="text-purple-100 flex items-center gap-2">
+                <p className="text-green-100 flex items-center gap-2">
                   <Lightbulb className="w-4 h-4" />
                   Create immersive lessons through powerful metaphors and cultural analogies
                 </p>
-                <div className="flex items-center gap-4 mt-3 text-purple-200 text-sm">
+                <div className="flex items-center gap-4 mt-3 text-green-200 text-sm">
                   <span className="flex items-center gap-1">
                     <MessageCircle className="w-3 h-3" />
                     Interactive Learning
@@ -436,7 +436,7 @@ export default function AnalogicalLanguageLessonEditor({
               <Button
                 onClick={handleSave}
                 disabled={isSubmitting}
-                className="bg-white text-purple-600 hover:bg-purple-50 px-6 font-semibold shadow-lg"
+                className="bg-white text-green-600 hover:bg-green-50 px-6 font-semibold shadow-lg"
               >
                 <Save className="h-4 w-4 mr-2" />
                 {isSubmitting ? 'Saving...' : 'Save Lesson'}
