@@ -20,6 +20,7 @@ import {
   MessageCircle
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import AnalogicalLanguageLessonEditor from './AnalogicalLanguageLessonEditor';
 
 interface LanguageLearningCourseEditorProps {
   course: any;
@@ -41,6 +42,10 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
   onDelete
 }) => {
   const { toast } = useToast();
+  
+  // State for showing lesson editor
+  const [showLessonEditor, setShowLessonEditor] = useState(false);
+  const [editingLesson, setEditingLesson] = useState<any>(null);
   
   // Initialize with course data, ensuring safe access
   const [formData, setFormData] = useState({
@@ -149,6 +154,88 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
       setIsPublishing(false);
     }
   };
+
+  // Handler for creating a new lesson
+  const handleCreateLanguageLesson = () => {
+    console.log('🌍 Opening Language Learning Lesson Editor');
+    toast({
+      title: "Language Learning Studio",
+      description: "Opening themed lesson editor...",
+      variant: "default",
+    });
+    setEditingLesson(null);
+    setShowLessonEditor(true);
+  };
+
+  // Handler for editing an existing lesson
+  const handleEditLanguageLesson = (lesson: any) => {
+    console.log('🌍 Editing Language Learning Lesson:', lesson.title);
+    setEditingLesson(lesson);
+    setShowLessonEditor(true);
+  };
+
+  // Handler for saving lesson
+  const handleSaveLesson = async (lessonData: any) => {
+    try {
+      // Create the lesson via API
+      const response = await fetch('/api/lessons', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...lessonData,
+          courseId: course.id,
+          lessonOrder: lessons.length,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to save lesson');
+      }
+
+      const savedLesson = await response.json();
+      
+      toast({
+        title: "Lesson Saved",
+        description: `"${lessonData.title}" has been saved successfully!`,
+      });
+
+      // Close lesson editor and refresh
+      setShowLessonEditor(false);
+      setEditingLesson(null);
+      
+      // Optionally refresh lessons or call parent refresh
+      window.location.reload();
+      
+    } catch (error) {
+      console.error('Error saving lesson:', error);
+      toast({
+        title: "Error",
+        description: "Failed to save lesson. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Handler for canceling lesson creation
+  const handleCancelLesson = () => {
+    setShowLessonEditor(false);
+    setEditingLesson(null);
+  };
+
+  // Show lesson editor if requested
+  if (showLessonEditor) {
+    return (
+      <AnalogicalLanguageLessonEditor
+        courseId={course.id}
+        lessonId={editingLesson?.id}
+        lesson={editingLesson}
+        onSave={handleSaveLesson}
+        onCancel={handleCancelLesson}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-teal-50 to-cyan-50">
@@ -347,11 +434,11 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
                     <span>Learning Journey</span>
                   </CardTitle>
                   <Button
-                    onClick={onCreateLesson}
+                    onClick={handleCreateLanguageLesson}
                     className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white"
                   >
                     <Plus className="h-4 w-4 mr-2" />
-                    Create Lesson
+                    Create Language Lesson
                   </Button>
                 </div>
               </CardHeader>
@@ -378,7 +465,7 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => onEditLesson(lesson.id)}
+                            onClick={() => handleEditLanguageLesson(lesson)}
                             className="text-teal-600 hover:text-teal-800 hover:bg-teal-100"
                           >
                             <Edit className="h-4 w-4" />
