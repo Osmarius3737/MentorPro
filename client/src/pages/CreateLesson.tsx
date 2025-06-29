@@ -160,7 +160,6 @@ export default function CreateLesson() {
     
     case 'language-learning':
       console.log('🌍 Loading AnalogicalLanguageLessonEditor for language-learning theme!');
-      alert('SUCCESS! Loading themed language lesson editor for: ' + course.title);
       return (
         <AnalogicalLanguageLessonEditor
           courseId={courseId}
