@@ -113,16 +113,16 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **Session Management**: Memory store for development, database sessions for production
 
 ## Recent Changes
-- **June 29, 2025**: Updated language lesson editor with language learning theme colors (emerald/teal/cyan instead of indigo)
-- **June 29, 2025**: Implemented comprehensive Input Blocks and Practice Blocks categories for language learning
-- **June 29, 2025**: Added 10 new language-specific content blocks based on Comprehensible Input methodology
-- **June 29, 2025**: Created Input Blocks (5): Video CI, Story Reader, Podcast CI, Picture Talk, Character Monologue
-- **June 29, 2025**: Added Practice Blocks (5): Flashcards, Adaptive Quiz, Shadowing Practice, Dictation, Rephrase Builder
+- **June 29, 2025**: Removed Character Monologue block and added Text Content and File Upload blocks to Input Blocks
+- **June 29, 2025**: Added functionality for text content creation with editable textarea in lesson content area
+- **June 29, 2025**: Implemented file upload block supporting PDF, DOC, TXT and other document formats
+- **June 29, 2025**: Made content blocks clickable to add them directly to the lesson with visual feedback
+- **June 29, 2025**: Enhanced lesson content area to display added blocks with numbered sequence and edit controls
+- **June 29, 2025**: Updated Input Blocks (6): Video CI, Story Reader, Podcast CI, Picture Talk, Text Content, File Upload
 - **June 29, 2025**: Applied emerald/teal/cyan color scheme throughout AI Generator and Content Library panels
 - **June 29, 2025**: Updated content block selection states to use emerald theme colors for consistency
 - **June 29, 2025**: Maintained professional 3-column layout while adapting to language learning context
 - **June 29, 2025**: Aligned with CI (Comprehensible Input) methodology for language acquisition
-- **June 29, 2025**: Enhanced content library organization with Input-to-Output transition flow
 - **June 27, 2025**: Changed language learning theme colors from rose/orange/amber to green/teal/cyan gradients
 - **June 27, 2025**: Updated Persian course to use 'language-learning' theme with beautiful green cultural interface
 - **June 27, 2025**: Added LanguageLearningCourseEditor to CourseEditor.tsx theme switching logic

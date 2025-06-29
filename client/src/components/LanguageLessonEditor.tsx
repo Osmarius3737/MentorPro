@@ -454,13 +454,59 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
             </div>
 
             {/* Content Blocks Area */}
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-12 text-center">
-              <BookOpen className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No content blocks yet.</h3>
-              <p className="text-gray-500 mb-4">
-                Use the Content Library to add blocks or AI Generator to create content.
-              </p>
-            </div>
+            {lessonData.blocks.length === 0 ? (
+              <div className="border-2 border-dashed border-gray-300 rounded-lg p-12 text-center">
+                <BookOpen className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No content blocks yet.</h3>
+                <p className="text-gray-500 mb-4">
+                  Use the Content Library to add blocks or AI Generator to create content.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {lessonData.blocks.map((block: ContentBlock, index: number) => (
+                  <div key={block.id} className="border border-gray-200 rounded-lg p-4 bg-white">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
+                          <span className="text-white text-sm font-medium">{index + 1}</span>
+                        </div>
+                        <div>
+                          <h4 className="font-medium text-gray-900">{block.title}</h4>
+                          <p className="text-sm text-gray-500">{block.type}</p>
+                        </div>
+                      </div>
+                      <Button variant="ghost" size="sm" className="text-gray-400 hover:text-gray-600">
+                        <Settings className="w-4 h-4" />
+                      </Button>
+                    </div>
+                    
+                    {block.type === 'text-content' && (
+                      <Textarea 
+                        placeholder="Enter your text content here..."
+                        className="min-h-[100px]"
+                        value={block.content || ''}
+                        onChange={(e) => {
+                          const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
+                            b.id === block.id ? { ...b, content: e.target.value } : b
+                          );
+                          setLessonData({ ...lessonData, blocks: updatedBlocks });
+                        }}
+                      />
+                    )}
+                    
+                    {block.type === 'file-upload' && (
+                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                        <Upload className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                        <p className="text-sm text-gray-600 mb-2">Drop files here or click to upload</p>
+                        <p className="text-xs text-gray-500">Supports PDF, DOC, TXT and other documents</p>
+                        <input type="file" className="hidden" accept=".pdf,.doc,.docx,.txt" />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -517,7 +563,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                             ? 'border-emerald-200 bg-emerald-50' 
                             : 'border-gray-200 hover:border-gray-300 bg-white'
                         }`}
-                        onClick={() => setSelectedContentType(block.id)}
+                        onClick={() => handleAddContentBlock(block.id)}
                       >
                         <div className="flex items-start space-x-3">
                           <div className={`p-2 rounded-lg ${block.color}`}>
@@ -570,7 +616,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                             ? 'border-emerald-200 bg-emerald-50' 
                             : 'border-gray-200 hover:border-gray-300 bg-white'
                         }`}
-                        onClick={() => setSelectedContentType(block.id)}
+                        onClick={() => handleAddContentBlock(block.id)}
                       >
                         <div className="flex items-start space-x-3">
                           <div className={`p-2 rounded-lg ${block.color}`}>
