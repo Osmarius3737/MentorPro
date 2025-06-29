@@ -104,6 +104,14 @@ export default function CreateLesson() {
   }
 
   // Determine which editor to use based on course theme
+  console.log('🎯 CreateLesson Debug:', {
+    courseId,
+    courseTitle: course.title,
+    lessonTheme: course.lessonTheme,
+    themeType: typeof course.lessonTheme,
+    isLanguageLearning: course.lessonTheme === 'language-learning'
+  });
+  
   switch (course.lessonTheme) {
     case 'pixel-rpg':
     case 'pixelrpg':
@@ -151,12 +159,20 @@ export default function CreateLesson() {
       );
     
     case 'language-learning':
+      console.log('🌍 Loading AnalogicalLanguageLessonEditor for language-learning theme!');
+      alert('SUCCESS! Loading themed language lesson editor for: ' + course.title);
       return (
         <AnalogicalLanguageLessonEditor
           courseId={courseId}
-          lessonId={lessonId}
+          lessonId={lessonId || undefined}
           lesson={lesson}
-          onSave={handleSave}
+          onSave={async (lessonData) => {
+            try {
+              await handleSave(lessonData);
+            } catch (error) {
+              console.error('Error saving lesson:', error);
+            }
+          }}
           onCancel={handleCancel}
         />
       );
