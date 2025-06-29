@@ -504,6 +504,31 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                   </Select>
                 </div>
 
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-2 block">
+                      Language
+                    </label>
+                    <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="english">English</SelectItem>
+                        <SelectItem value="spanish">Spanish</SelectItem>
+                        <SelectItem value="french">French</SelectItem>
+                        <SelectItem value="german">German</SelectItem>
+                        <SelectItem value="italian">Italian</SelectItem>
+                        <SelectItem value="portuguese">Portuguese</SelectItem>
+                        <SelectItem value="polish">Polish</SelectItem>
+                        <SelectItem value="russian">Russian</SelectItem>
+                        <SelectItem value="chinese">Chinese</SelectItem>
+                        <SelectItem value="japanese">Japanese</SelectItem>
+                        <SelectItem value="korean">Korean</SelectItem>
+                        <SelectItem value="arabic">Arabic</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
                   <Button
                     variant="outline"
                     size="sm"
@@ -619,9 +644,19 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                           <p className="text-sm text-gray-500">{block.type}</p>
                         </div>
                       </div>
-                      <Button variant="ghost" size="sm" className="text-gray-400 hover:text-gray-600">
-                        <Settings className="w-4 h-4" />
-                      </Button>
+                      <div className="flex items-center space-x-1">
+                        <Button variant="ghost" size="sm" className="text-gray-400 hover:text-gray-600">
+                          <Settings className="w-4 h-4" />
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="text-gray-400 hover:text-red-600"
+                          onClick={() => handleDeleteBlock(block.id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
                     </div>
                     
                     {block.type === 'text-content' && (
@@ -683,8 +718,128 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                       </div>
                     )}
                     
+                    {/* Video CI Block */}
+                    {block.type === 'video-ci' && (
+                      <div className="space-y-3">
+                        <div className="border-2 border-dashed border-emerald-300 rounded-lg p-6 text-center bg-emerald-50">
+                          <Video className="w-8 h-8 text-emerald-600 mx-auto mb-2" />
+                          <p className="text-sm text-emerald-700 mb-2">Upload or embed video for comprehensible input</p>
+                          <Input placeholder="Video URL or upload video file" className="mt-2" />
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">Subtitles/Transcript</label>
+                          <Textarea 
+                            placeholder="Add subtitles or transcript for comprehensible input..."
+                            className="min-h-[80px]"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Story Reader Block */}
+                    {block.type === 'story-reader' && (
+                      <div className="space-y-3">
+                        <div className="border border-teal-200 rounded-lg p-4 bg-teal-50">
+                          <BookOpen className="w-6 h-6 text-teal-600 mb-2" />
+                          <label className="text-sm font-medium text-teal-700 mb-2 block">Graded Reading Text</label>
+                          <Textarea 
+                            placeholder="Enter story or reading text at appropriate level for comprehensible input..."
+                            className="min-h-[120px] bg-white"
+                            value={block.content || ''}
+                            onChange={(e) => {
+                              const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
+                                b.id === block.id ? { ...b, content: e.target.value } : b
+                              );
+                              setLessonData({ ...lessonData, blocks: updatedBlocks });
+                            }}
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <label className="text-sm font-medium text-gray-600">Reading Level</label>
+                            <Select>
+                              <SelectTrigger className="h-8">
+                                <SelectValue placeholder="Select level" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="beginner">Beginner</SelectItem>
+                                <SelectItem value="intermediate">Intermediate</SelectItem>
+                                <SelectItem value="advanced">Advanced</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div>
+                            <label className="text-sm font-medium text-gray-600">Word Count</label>
+                            <Input placeholder="e.g. 200" className="h-8" />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Podcast CI Block */}
+                    {block.type === 'podcast-ci' && (
+                      <div className="space-y-3">
+                        <div className="border border-cyan-200 rounded-lg p-4 bg-cyan-50">
+                          <Music className="w-6 h-6 text-cyan-600 mb-2" />
+                          <div className="space-y-3">
+                            <div>
+                              <label className="text-sm font-medium text-cyan-700 mb-2 block">Audio File or URL</label>
+                              <Input placeholder="Upload audio file or paste podcast URL" />
+                            </div>
+                            <div>
+                              <label className="text-sm font-medium text-cyan-700 mb-2 block">Synchronized Transcript</label>
+                              <Textarea 
+                                placeholder="Add transcript with timestamps for comprehensible input..."
+                                className="min-h-[100px] bg-white"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center space-x-4 text-sm text-gray-600">
+                          <span>🎧 Duration: 3:45</span>
+                          <span>📝 Transcript sync</span>
+                          <span>⚡ Auto-generated captions</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Picture Talk Block */}
+                    {block.type === 'picture-talk' && (
+                      <div className="space-y-3">
+                        <div className="border border-green-200 rounded-lg p-4 bg-green-50">
+                          <FileText className="w-6 h-6 text-green-600 mb-2" />
+                          <div className="space-y-3">
+                            <div className="border-2 border-dashed border-green-300 rounded-lg p-4 text-center bg-white">
+                              <Upload className="w-6 h-6 text-green-500 mx-auto mb-2" />
+                              <p className="text-sm text-green-700">Upload image for Picture Talk activity</p>
+                              <input type="file" accept="image/*" className="hidden" />
+                            </div>
+                            <div>
+                              <label className="text-sm font-medium text-green-700 mb-2 block">Guided Narrative Script</label>
+                              <Textarea 
+                                placeholder="Write guided narrative that describes the image for comprehensible input..."
+                                className="min-h-[100px] bg-white"
+                                value={block.content || ''}
+                                onChange={(e) => {
+                                  const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
+                                    b.id === block.id ? { ...b, content: e.target.value } : b
+                                  );
+                                  setLessonData({ ...lessonData, blocks: updatedBlocks });
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center space-x-4 text-sm text-gray-600">
+                          <span>🖼️ Visual support</span>
+                          <span>🗣️ Oral narrative</span>
+                          <span>💭 Comprehensible input</span>
+                        </div>
+                      </div>
+                    )}
+
                     {/* Fallback for other content types */}
-                    {!['text-content', 'flashcards', 'adaptive-quiz', 'file-upload'].includes(block.type) && (
+                    {!['text-content', 'flashcards', 'adaptive-quiz', 'file-upload', 'video-ci', 'story-reader', 'podcast-ci', 'picture-talk'].includes(block.type) && (
                       <div className="p-3 bg-gray-50 rounded border border-gray-200">
                         <p className="text-sm text-gray-600">
                           {typeof block.content === 'string' ? block.content : 'Content will be displayed here'}
