@@ -936,67 +936,119 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                         <div className="border border-purple-200 rounded-lg p-4 bg-purple-50">
                           <Layers className="w-6 h-6 text-purple-600 mb-3" />
                           <div className="space-y-4">
-                            {/* Comic Panels */}
-                            <div>
-                              <label className="text-sm font-medium text-purple-700 mb-2 block">Comic Panels</label>
-                              <div className="grid grid-cols-2 gap-3">
-                                {/* Panel 1 */}
-                                <div className="border-2 border-dashed border-purple-300 rounded-lg p-4 bg-white">
-                                  <div className="text-center mb-2">
-                                    <span className="text-xs font-medium text-purple-600">Panel 1</span>
+                            {/* Generated Comic Display */}
+                            {block.content?.panels?.length > 0 ? (
+                              <div>
+                                <div className="flex items-center justify-between mb-3">
+                                  <label className="text-sm font-medium text-purple-700">Generated Comic Strip</label>
+                                  <div className="flex items-center space-x-2 text-xs text-purple-600">
+                                    <span>Style: {block.content.style}</span>
+                                    <span>•</span>
+                                    <span>Layout: {block.content.layout}</span>
+                                    <span>•</span>
+                                    <span>Theme: {block.content.theme}</span>
                                   </div>
-                                  <div className="border border-gray-200 rounded h-24 mb-2 bg-gray-50 flex items-center justify-center">
-                                    <Upload className="w-6 h-6 text-gray-400" />
-                                  </div>
-                                  <Textarea 
-                                    placeholder="Dialogue or narration..."
-                                    className="text-xs min-h-[40px]"
-                                  />
                                 </div>
                                 
-                                {/* Panel 2 */}
-                                <div className="border-2 border-dashed border-purple-300 rounded-lg p-4 bg-white">
-                                  <div className="text-center mb-2">
-                                    <span className="text-xs font-medium text-purple-600">Panel 2</span>
+                                {block.content.scenario && (
+                                  <div className="mb-4 p-3 bg-white rounded border border-purple-200">
+                                    <p className="text-sm text-gray-700 italic">"{block.content.scenario}"</p>
                                   </div>
-                                  <div className="border border-gray-200 rounded h-24 mb-2 bg-gray-50 flex items-center justify-center">
-                                    <Upload className="w-6 h-6 text-gray-400" />
-                                  </div>
-                                  <Textarea 
-                                    placeholder="Dialogue or narration..."
-                                    className="text-xs min-h-[40px]"
-                                  />
-                                </div>
+                                )}
                                 
-                                {/* Panel 3 */}
-                                <div className="border-2 border-dashed border-purple-300 rounded-lg p-4 bg-white">
-                                  <div className="text-center mb-2">
-                                    <span className="text-xs font-medium text-purple-600">Panel 3</span>
-                                  </div>
-                                  <div className="border border-gray-200 rounded h-24 mb-2 bg-gray-50 flex items-center justify-center">
-                                    <Upload className="w-6 h-6 text-gray-400" />
-                                  </div>
-                                  <Textarea 
-                                    placeholder="Dialogue or narration..."
-                                    className="text-xs min-h-[40px]"
-                                  />
-                                </div>
-                                
-                                {/* Panel 4 */}
-                                <div className="border-2 border-dashed border-purple-300 rounded-lg p-4 bg-white">
-                                  <div className="text-center mb-2">
-                                    <span className="text-xs font-medium text-purple-600">Panel 4</span>
-                                  </div>
-                                  <div className="border border-gray-200 rounded h-24 mb-2 bg-gray-50 flex items-center justify-center">
-                                    <Upload className="w-6 h-6 text-gray-400" />
-                                  </div>
-                                  <Textarea 
-                                    placeholder="Dialogue or narration..."
-                                    className="text-xs min-h-[40px]"
-                                  />
+                                <div className="grid grid-cols-2 gap-3">
+                                  {block.content.panels.map((panel: any, idx: number) => (
+                                    <div key={idx} className="border border-purple-300 rounded-lg p-3 bg-white">
+                                      <div className="text-center mb-2">
+                                        <span className="text-xs font-medium text-purple-600">Panel {panel.panelNumber}</span>
+                                      </div>
+                                      
+                                      {/* Generated Image */}
+                                      <div className="border border-gray-200 rounded h-32 mb-2 bg-gray-50 overflow-hidden">
+                                        {panel.imageUrl ? (
+                                          <img 
+                                            src={panel.imageUrl} 
+                                            alt={panel.description}
+                                            className="w-full h-full object-cover"
+                                          />
+                                        ) : (
+                                          <div className="w-full h-full flex items-center justify-center">
+                                            <span className="text-xs text-gray-400">Generating image...</span>
+                                          </div>
+                                        )}
+                                      </div>
+                                      
+                                      {/* Dialogue */}
+                                      <div className="bg-yellow-50 border border-yellow-200 rounded p-2">
+                                        <p className="text-xs text-gray-800">{panel.dialogue}</p>
+                                      </div>
+                                    </div>
+                                  ))}
                                 </div>
                               </div>
-                            </div>
+                            ) : (
+                              /* Empty Comic Template */
+                              <div>
+                                <label className="text-sm font-medium text-purple-700 mb-2 block">Comic Panels</label>
+                                <div className="grid grid-cols-2 gap-3">
+                                  {/* Panel 1 */}
+                                  <div className="border-2 border-dashed border-purple-300 rounded-lg p-4 bg-white">
+                                    <div className="text-center mb-2">
+                                      <span className="text-xs font-medium text-purple-600">Panel 1</span>
+                                    </div>
+                                    <div className="border border-gray-200 rounded h-24 mb-2 bg-gray-50 flex items-center justify-center">
+                                      <Upload className="w-6 h-6 text-gray-400" />
+                                    </div>
+                                    <Textarea 
+                                      placeholder="Dialogue or narration..."
+                                      className="text-xs min-h-[40px]"
+                                    />
+                                  </div>
+                                  
+                                  {/* Panel 2 */}
+                                  <div className="border-2 border-dashed border-purple-300 rounded-lg p-4 bg-white">
+                                    <div className="text-center mb-2">
+                                      <span className="text-xs font-medium text-purple-600">Panel 2</span>
+                                    </div>
+                                    <div className="border border-gray-200 rounded h-24 mb-2 bg-gray-50 flex items-center justify-center">
+                                      <Upload className="w-6 h-6 text-gray-400" />
+                                    </div>
+                                    <Textarea 
+                                      placeholder="Dialogue or narration..."
+                                      className="text-xs min-h-[40px]"
+                                    />
+                                  </div>
+                                  
+                                  {/* Panel 3 */}
+                                  <div className="border-2 border-dashed border-purple-300 rounded-lg p-4 bg-white">
+                                    <div className="text-center mb-2">
+                                      <span className="text-xs font-medium text-purple-600">Panel 3</span>
+                                    </div>
+                                    <div className="border border-gray-200 rounded h-24 mb-2 bg-gray-50 flex items-center justify-center">
+                                      <Upload className="w-6 h-6 text-gray-400" />
+                                    </div>
+                                    <Textarea 
+                                      placeholder="Dialogue or narration..."
+                                      className="text-xs min-h-[40px]"
+                                    />
+                                  </div>
+                                  
+                                  {/* Panel 4 */}
+                                  <div className="border-2 border-dashed border-purple-300 rounded-lg p-4 bg-white">
+                                    <div className="text-center mb-2">
+                                      <span className="text-xs font-medium text-purple-600">Panel 4</span>
+                                    </div>
+                                    <div className="border border-gray-200 rounded h-24 mb-2 bg-gray-50 flex items-center justify-center">
+                                      <Upload className="w-6 h-6 text-gray-400" />
+                                    </div>
+                                    <Textarea 
+                                      placeholder="Dialogue or narration..."
+                                      className="text-xs min-h-[40px]"
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            )}
                             
                             {/* Comic Settings */}
                             <div className="grid grid-cols-3 gap-3">
@@ -1290,46 +1342,89 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                           <Layers className="w-6 h-6 text-purple-600 mr-2" />
                           <h4 className="font-medium text-purple-900">Interactive Comic Strip</h4>
                         </div>
-                        <div className="grid grid-cols-2 gap-3 bg-white p-4 rounded">
-                          {/* Preview of comic panels */}
-                          <div className="border border-purple-200 rounded p-3 text-center">
-                            <div className="w-full h-16 bg-gray-100 rounded mb-2 flex items-center justify-center">
-                              <span className="text-xs text-gray-500">Panel 1</span>
+                        
+                        {/* Show generated comic if available */}
+                        {block.content?.panels?.length > 0 ? (
+                          <div>
+                            {block.content.scenario && (
+                              <div className="mb-4 p-3 bg-white rounded border border-purple-200">
+                                <p className="text-sm text-gray-700 italic">"{block.content.scenario}"</p>
+                              </div>
+                            )}
+                            
+                            <div className="grid grid-cols-2 gap-3 bg-white p-4 rounded">
+                              {block.content.panels.map((panel: any, idx: number) => (
+                                <div key={idx} className="border border-purple-200 rounded p-3">
+                                  <div className="text-center mb-2">
+                                    <span className="text-xs font-medium text-purple-600">Panel {panel.panelNumber}</span>
+                                  </div>
+                                  
+                                  {/* Generated Image */}
+                                  <div className="w-full h-24 bg-gray-100 rounded mb-2 overflow-hidden">
+                                    {panel.imageUrl ? (
+                                      <img 
+                                        src={panel.imageUrl} 
+                                        alt={panel.description}
+                                        className="w-full h-full object-cover"
+                                      />
+                                    ) : (
+                                      <div className="w-full h-full flex items-center justify-center">
+                                        <span className="text-xs text-gray-500">AI Generated Image</span>
+                                      </div>
+                                    )}
+                                  </div>
+                                  
+                                  {/* Dialogue */}
+                                  <div className="text-xs text-gray-600 bg-yellow-50 border border-yellow-200 rounded p-2">
+                                    "{panel.dialogue}"
+                                  </div>
+                                </div>
+                              ))}
                             </div>
-                            <div className="text-xs text-gray-600 bg-gray-50 rounded p-1">
-                              "Panel dialogue will appear here..."
+                            
+                            <div className="mt-3 flex items-center justify-center space-x-4 text-sm text-purple-600">
+                              <span>🎨 AI Generated Art</span>
+                              <span>💬 Story Dialogue</span>
+                              <span>📖 Educational Content</span>
                             </div>
                           </div>
-                          <div className="border border-purple-200 rounded p-3 text-center">
-                            <div className="w-full h-16 bg-gray-100 rounded mb-2 flex items-center justify-center">
-                              <span className="text-xs text-gray-500">Panel 2</span>
+                        ) : (
+                          /* Empty state */
+                          <div className="grid grid-cols-2 gap-3 bg-white p-4 rounded">
+                            <div className="border border-purple-200 rounded p-3 text-center">
+                              <div className="w-full h-16 bg-gray-100 rounded mb-2 flex items-center justify-center">
+                                <span className="text-xs text-gray-500">Panel 1</span>
+                              </div>
+                              <div className="text-xs text-gray-600 bg-gray-50 rounded p-1">
+                                "Panel dialogue will appear here..."
+                              </div>
                             </div>
-                            <div className="text-xs text-gray-600 bg-gray-50 rounded p-1">
-                              "Panel dialogue will appear here..."
+                            <div className="border border-purple-200 rounded p-3 text-center">
+                              <div className="w-full h-16 bg-gray-100 rounded mb-2 flex items-center justify-center">
+                                <span className="text-xs text-gray-500">Panel 2</span>
+                              </div>
+                              <div className="text-xs text-gray-600 bg-gray-50 rounded p-1">
+                                "Panel dialogue will appear here..."
+                              </div>
+                            </div>
+                            <div className="border border-purple-200 rounded p-3 text-center">
+                              <div className="w-full h-16 bg-gray-100 rounded mb-2 flex items-center justify-center">
+                                <span className="text-xs text-gray-500">Panel 3</span>
+                              </div>
+                              <div className="text-xs text-gray-600 bg-gray-50 rounded p-1">
+                                "Panel dialogue will appear here..."
+                              </div>
+                            </div>
+                            <div className="border border-purple-200 rounded p-3 text-center">
+                              <div className="w-full h-16 bg-gray-100 rounded mb-2 flex items-center justify-center">
+                                <span className="text-xs text-gray-500">Panel 4</span>
+                              </div>
+                              <div className="text-xs text-gray-600 bg-gray-50 rounded p-1">
+                                "Panel dialogue will appear here..."
+                              </div>
                             </div>
                           </div>
-                          <div className="border border-purple-200 rounded p-3 text-center">
-                            <div className="w-full h-16 bg-gray-100 rounded mb-2 flex items-center justify-center">
-                              <span className="text-xs text-gray-500">Panel 3</span>
-                            </div>
-                            <div className="text-xs text-gray-600 bg-gray-50 rounded p-1">
-                              "Panel dialogue will appear here..."
-                            </div>
-                          </div>
-                          <div className="border border-purple-200 rounded p-3 text-center">
-                            <div className="w-full h-16 bg-gray-100 rounded mb-2 flex items-center justify-center">
-                              <span className="text-xs text-gray-500">Panel 4</span>
-                            </div>
-                            <div className="text-xs text-gray-600 bg-gray-50 rounded p-1">
-                              "Panel dialogue will appear here..."
-                            </div>
-                          </div>
-                        </div>
-                        <div className="mt-3 flex items-center justify-center space-x-4 text-sm text-purple-600">
-                          <span>🎨 Visual storytelling</span>
-                          <span>💬 Interactive dialogue</span>
-                          <span>📖 Sequential learning</span>
-                        </div>
+                        )}
                       </div>
                     )}
                   </div>
