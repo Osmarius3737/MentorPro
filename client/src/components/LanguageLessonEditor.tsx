@@ -587,8 +587,8 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
         </div>
 
         {/* Middle Panel - Lesson Content */}
-        <div className="flex-1 bg-white">
-          <div className="p-6 border-b border-gray-100">
+        <div className="flex-1 bg-white flex flex-col">
+          <div className="p-6 border-b border-gray-100 flex-shrink-0">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-semibold text-gray-900">Lesson Content</h2>
               <Button 
@@ -603,7 +603,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
             </div>
           </div>
 
-          <div className="p-6">
+          <div className="p-6 flex-1 overflow-y-auto">
             {/* Lesson Title */}
             <div className="mb-6">
               <label className="text-sm font-medium text-gray-700 mb-2 block">
