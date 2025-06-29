@@ -204,6 +204,9 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   const [showPreview, setShowPreview] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('english');
+  const [comicStyle, setComicStyle] = useState('cartoon');
+  const [comicLayout, setComicLayout] = useState('2x2');
+  const [comicTheme, setComicTheme] = useState('colorful');
 
   const { toast } = useToast();
 
@@ -241,6 +244,13 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
         language: selectedLanguage
       };
 
+      // Add comic-specific parameters
+      if (selectedContentType === 'comic-strip') {
+        requestData.comicStyle = comicStyle;
+        requestData.comicLayout = comicLayout;
+        requestData.comicTheme = comicTheme;
+      }
+
       // Add specific parameters based on content type
       if (selectedContentType === 'flashcards') {
         requestData.count = parseInt(numberOfCards);
@@ -270,6 +280,14 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
           generatedContent = result.quiz;
         } else if (selectedContentType === 'text-content' && result.text) {
           generatedContent = result.text;
+        } else if (selectedContentType === 'comic-strip') {
+          generatedContent = {
+            scenario: result.scenario || '',
+            panels: result.panels || [],
+            style: result.style || comicStyle,
+            layout: result.layout || comicLayout,
+            theme: result.theme || comicTheme
+          };
         } else {
           generatedContent = result.data || result.content || result;
         }
@@ -537,6 +555,71 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                       </SelectContent>
                     </Select>
                   </div>
+
+                  {/* Comic-specific options */}
+                  {selectedContentType === 'comic-strip' && (
+                    <div className="space-y-4 mt-4 p-4 bg-purple-50 rounded-lg border border-purple-200">
+                      <h4 className="text-sm font-medium text-purple-800">Comic Settings</h4>
+                      
+                      <div className="grid grid-cols-1 gap-3">
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Art Style
+                          </label>
+                          <Select value={comicStyle} onValueChange={setComicStyle}>
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="cartoon">Cartoon</SelectItem>
+                              <SelectItem value="manga">Manga</SelectItem>
+                              <SelectItem value="realistic">Realistic</SelectItem>
+                              <SelectItem value="minimalist">Minimalist</SelectItem>
+                              <SelectItem value="pixel-art">Pixel Art</SelectItem>
+                              <SelectItem value="watercolor">Watercolor</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Panel Layout
+                          </label>
+                          <Select value={comicLayout} onValueChange={setComicLayout}>
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="2x2">2x2 Grid</SelectItem>
+                              <SelectItem value="1x4">4 Horizontal</SelectItem>
+                              <SelectItem value="4x1">4 Vertical</SelectItem>
+                              <SelectItem value="3-panel">3 Panel Story</SelectItem>
+                              <SelectItem value="6-panel">6 Panel Story</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Color Theme
+                          </label>
+                          <Select value={comicTheme} onValueChange={setComicTheme}>
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="colorful">Colorful</SelectItem>
+                              <SelectItem value="monochrome">Monochrome</SelectItem>
+                              <SelectItem value="sepia">Sepia</SelectItem>
+                              <SelectItem value="neon">Neon</SelectItem>
+                              <SelectItem value="pastel">Pastel</SelectItem>
+                              <SelectItem value="dark">Dark Theme</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   <Button
                     variant="outline"

@@ -649,7 +649,7 @@ export async function registerSimpleRoutes(app: Express) {
   // Language lesson content generation
   apiRouter.post("/ai/generate-lesson-content", async (req: Request, res: Response) => {
     try {
-      const { preset, topic, difficulty, count, type, language } = req.body;
+      const { preset, topic, difficulty, count, type, language, comicStyle, comicLayout, comicTheme } = req.body;
       
       if (!topic) {
         return res.status(400).json({ success: false, error: 'Topic is required' });
@@ -745,6 +745,93 @@ export async function registerSimpleRoutes(app: Express) {
         });
 
         result = { text: completion.choices[0].message.content || '' };
+
+      } else if (type === 'comic-strip' || preset === 'comic') {
+        // Generate comic strip with ChatGPT scenario + DALL-E images
+        const comicPrompt = `Create a ${comicLayout === '2x2' ? '4' : comicLayout === '3-panel' ? '3' : '6'}-panel comic strip scenario about "${topic}" at ${difficulty || 'intermediate'} level${language ? ` in ${language}` : ''}.
+        
+        Return a JSON object with:
+        1. "scenario": Brief story description
+        2. "panels": Array of panel objects with "description" (visual scene) and "dialogue" (character speech)
+        
+        Style: ${comicStyle || 'cartoon'}
+        Theme: ${comicTheme || 'colorful'}
+        
+        Example format:
+        {
+          "scenario": "A student learning about photosynthesis in a garden",
+          "panels": [
+            {
+              "description": "A curious student standing in a sunny garden with green plants",
+              "dialogue": "I wonder how plants make their own food?"
+            },
+            {
+              "description": "Close-up of a leaf with sunlight rays and water droplets",
+              "dialogue": "Plants use sunlight, water, and carbon dioxide!"
+            }
+          ]
+        }`;
+
+        const scenarioCompletion = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            { role: "system", content: "You are an expert educational comic writer. Create engaging, educational comic scenarios that help students learn through visual storytelling." },
+            { role: "user", content: comicPrompt }
+          ],
+          max_tokens: 1000,
+          temperature: 0.7
+        });
+
+        try {
+          const comicScenario = JSON.parse(scenarioCompletion.choices[0].message.content || '{}');
+          
+          // Generate images for each panel using DALL-E
+          const panelsWithImages = [];
+          
+          for (let i = 0; i < comicScenario.panels?.length; i++) {
+            const panel = comicScenario.panels[i];
+            
+            try {
+              const imagePrompt = `${comicStyle} style comic panel: ${panel.description}. ${comicTheme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality`;
+              
+              const imageResponse = await openai.images.generate({
+                model: "dall-e-3",
+                prompt: imagePrompt,
+                n: 1,
+                size: "1024x1024",
+                quality: "standard"
+              });
+
+              panelsWithImages.push({
+                ...panel,
+                imageUrl: imageResponse.data?.[0]?.url || null,
+                panelNumber: i + 1
+              });
+            } catch (imageError) {
+              console.error(`Failed to generate image for panel ${i + 1}:`, imageError);
+              panelsWithImages.push({
+                ...panel,
+                imageUrl: null,
+                panelNumber: i + 1
+              });
+            }
+          }
+
+          result = {
+            scenario: comicScenario.scenario,
+            panels: panelsWithImages,
+            style: comicStyle,
+            layout: comicLayout,
+            theme: comicTheme
+          };
+        } catch (parseError) {
+          console.error('Failed to parse comic scenario JSON:', parseError);
+          result = { 
+            scenario: "Comic generation failed",
+            panels: [],
+            error: "Failed to generate comic scenario"
+          };
+        }
 
       } else {
         // Fallback: generate basic content
