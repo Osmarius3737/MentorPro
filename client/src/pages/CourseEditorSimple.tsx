@@ -31,9 +31,9 @@ const CourseEditorSimple = () => {
     isEditing,
     courseId,
     currentCourse: currentCourse ? {
-      id: currentCourse.id,
-      title: currentCourse.title,
-      lessonTheme: currentCourse.lessonTheme
+      id: (currentCourse as any).id,
+      title: (currentCourse as any).title,
+      lessonTheme: (currentCourse as any).lessonTheme
     } : null,
     isLoading: courseQuery.isLoading,
     isError: courseQuery.isError
@@ -62,9 +62,10 @@ const CourseEditorSimple = () => {
 
   // If we have course data and it's a language learning theme, show the themed editor
   if (isEditing && currentCourse) {
-    console.log('🎯 Course theme detected:', currentCourse.lessonTheme);
+    const course = currentCourse as any;
+    console.log('🎯 Course theme detected:', course.lessonTheme);
     
-    if (currentCourse.lessonTheme === 'language-learning' || currentCourse.lessonTheme === 'language') {
+    if (course.lessonTheme === 'language-learning' || course.lessonTheme === 'language') {
       console.log('🔥 SHOWING LANGUAGE LEARNING THEMED EDITOR!');
       alert('🌍 LANGUAGE LEARNING THEME DETECTED! Loading themed editor...');
       
@@ -92,8 +93,8 @@ const CourseEditorSimple = () => {
 
       return (
         <LanguageLearningCourseEditor
-          course={currentCourse}
-          lessons={currentLessons}
+          course={course}
+          lessons={currentLessons as any[]}
           onSave={handleSave}
           onCancel={handleCancel}
           onEditLesson={handleEditLesson}
@@ -110,7 +111,7 @@ const CourseEditorSimple = () => {
       <div className="text-center">
         <h1 className="text-2xl font-bold mb-4">Course Editor</h1>
         <p className="text-gray-600 mb-4">
-          Course ID: {courseId} | Theme: {currentCourse?.lessonTheme || 'unknown'}
+          Course ID: {courseId} | Theme: {(currentCourse as any)?.lessonTheme || 'unknown'}
         </p>
         <p className="text-gray-500">This course type is not yet supported by the themed editor.</p>
       </div>
