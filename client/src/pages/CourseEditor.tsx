@@ -152,20 +152,25 @@ const CourseEditor = () => {
   const { toast } = useToast();
   const { user, isAuthenticated } = useAuth();
 
-  const { 
-    currentCourse, 
-    currentLessons, 
-    fetchCourseWithDetails, 
-    fetchLessonsForCourse,
-    isLoading,
-    error
-  } = useCourseStore();
+  // Use React Query for better error handling instead of Zustand store
+  const courseQuery = useQuery({
+    queryKey: [`/api/courses/${courseId}`],
+    enabled: isEditing && !!courseId && isAuthenticated
+  });
+
+  const lessonsQuery = useQuery({
+    queryKey: [`/api/courses/${courseId}/lessons`],
+    enabled: isEditing && !!courseId && isAuthenticated
+  });
 
   // Load categories dynamically from the API
   const { data: categories } = useQuery({
     queryKey: ['/api/categories'],
     enabled: isAuthenticated
   });
+
+  const currentCourse = courseQuery.data;
+  const currentLessons = lessonsQuery.data;
 
   const [isCreating, setIsCreating] = useState(!courseId);
   const [isSaving, setIsSaving] = useState(false);
@@ -188,14 +193,6 @@ const CourseEditor = () => {
 
   // Lessons state
   const [lessons, setLessons] = useState<Lesson[]>([]);
-
-  useEffect(() => {
-    // If editing an existing course, load its data
-    if (isEditing && courseId) {
-      fetchCourseWithDetails(courseId);
-      fetchLessonsForCourse(courseId);
-    }
-  }, [isEditing, courseId, fetchCourseWithDetails, fetchLessonsForCourse]);
 
   useEffect(() => {
     // Populate form with current course data if available
