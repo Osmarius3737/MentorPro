@@ -5,25 +5,17 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   ArrowLeft, 
   Plus, 
   Save, 
-  Eye, 
   Globe, 
   BookOpen, 
-  Target,
   Edit,
-  Trash2,
   Languages,
   Sparkles,
   Heart,
-  Star,
-  Clock,
-  Users,
   Award,
   MessageCircle
 } from 'lucide-react';
@@ -32,7 +24,7 @@ import { useToast } from '@/hooks/use-toast';
 interface LanguageLearningCourseEditorProps {
   course: any;
   lessons: any[];
-  onSave: (course: any) => void;
+  onSave: (course: any) => Promise<void>;
   onCancel: () => void;
   onEditLesson: (lessonId: number) => void;
   onCreateLesson: () => void;
@@ -50,11 +42,11 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
 }) => {
   const { toast } = useToast();
   
-  // Initialize with course data
+  // Initialize with course data, ensuring safe access
   const [formData, setFormData] = useState({
     title: course?.title || '',
     description: course?.description || '',
-    hashtags: course?.hashtags || [],
+    hashtags: Array.isArray(course?.hashtags) ? course.hashtags : [],
     price: course?.price?.toString() || '0',
     estimatedTime: course?.estimatedTime || '30 minutes',
     thumbnail: course?.thumbnail || '',
@@ -98,7 +90,7 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
   const handleRemoveHashtag = (tagToRemove: string) => {
     setFormData(prev => ({
       ...prev,
-      hashtags: prev.hashtags.filter(tag => tag !== tagToRemove)
+      hashtags: prev.hashtags.filter((tag: string) => tag !== tagToRemove)
     }));
   };
 
@@ -119,6 +111,7 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
         description: "Your language learning course has been updated.",
       });
     } catch (error) {
+      console.error('Save error:', error);
       toast({
         title: "Save failed",
         description: "Please try again.",
@@ -146,6 +139,7 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
         description: "Your language course is now live and discoverable.",
       });
     } catch (error) {
+      console.error('Publish error:', error);
       toast({
         title: "Publishing failed",
         description: "Please try again.",
@@ -259,7 +253,7 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
                 <div className="space-y-4">
                   <Label className="text-rose-700 font-medium">Language Tags</Label>
                   <div className="flex flex-wrap gap-2 mb-3">
-                    {formData.hashtags.map((tag, index) => (
+                    {formData.hashtags.map((tag: string, index: number) => (
                       <Badge
                         key={index}
                         variant="secondary"
@@ -364,7 +358,7 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
               <CardContent className="p-6">
                 {lessons && lessons.length > 0 ? (
                   <div className="space-y-4">
-                    {lessons.map((lesson, index) => (
+                    {lessons.map((lesson: any, index: number) => (
                       <div
                         key={lesson.id}
                         className="flex items-center justify-between p-4 bg-gradient-to-r from-orange-50 to-amber-50 rounded-lg border border-orange-200 hover:shadow-md transition-shadow"
@@ -415,58 +409,32 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
             <Card className="bg-white/80 backdrop-blur-sm border-amber-200 shadow-lg">
               <CardHeader className="bg-gradient-to-r from-amber-500/10 via-rose-500/10 to-orange-500/10">
                 <CardTitle className="flex items-center space-x-2 text-amber-800">
-                  <Target className="h-5 w-5" />
-                  <span>Course Settings</span>
+                  <Languages className="h-5 w-5" />
+                  <span>Language Learning Features</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-6">
-                <div className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="p-4 bg-gradient-to-br from-rose-50 to-orange-50 rounded-lg border border-rose-200">
-                      <div className="flex items-center space-x-3 mb-2">
-                        <Heart className="h-5 w-5 text-rose-500" />
-                        <span className="font-medium text-rose-800">Cultural Focus</span>
-                      </div>
-                      <p className="text-sm text-rose-600">Immersive cultural learning experience</p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="p-4 bg-gradient-to-br from-rose-50 to-orange-50 rounded-lg border border-rose-200">
+                    <div className="flex items-center space-x-3 mb-2">
+                      <Heart className="h-5 w-5 text-rose-500" />
+                      <span className="font-medium text-rose-800">Cultural Focus</span>
                     </div>
-                    <div className="p-4 bg-gradient-to-br from-orange-50 to-amber-50 rounded-lg border border-orange-200">
-                      <div className="flex items-center space-x-3 mb-2">
-                        <MessageCircle className="h-5 w-5 text-orange-500" />
-                        <span className="font-medium text-orange-800">Conversation</span>
-                      </div>
-                      <p className="text-sm text-orange-600">Interactive dialogue practice</p>
-                    </div>
-                    <div className="p-4 bg-gradient-to-br from-amber-50 to-rose-50 rounded-lg border border-amber-200">
-                      <div className="flex items-center space-x-3 mb-2">
-                        <Award className="h-5 w-5 text-amber-500" />
-                        <span className="font-medium text-amber-800">Progress Tracking</span>
-                      </div>
-                      <p className="text-sm text-amber-600">Milestone-based advancement</p>
-                    </div>
+                    <p className="text-sm text-rose-600">Immersive cultural learning experience</p>
                   </div>
-                  
-                  <Separator className="bg-gradient-to-r from-rose-200 via-orange-200 to-amber-200" />
-                  
-                  <div className="space-y-4">
-                    <h3 className="font-medium text-amber-800">Language Learning Features</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-2 h-2 bg-rose-400 rounded-full"></div>
-                        <span className="text-sm text-gray-700">Cultural immersion content</span>
-                      </div>
-                      <div className="flex items-center space-x-3">
-                        <div className="w-2 h-2 bg-orange-400 rounded-full"></div>
-                        <span className="text-sm text-gray-700">Interactive dialogues</span>
-                      </div>
-                      <div className="flex items-center space-x-3">
-                        <div className="w-2 h-2 bg-amber-400 rounded-full"></div>
-                        <span className="text-sm text-gray-700">Pronunciation practice</span>
-                      </div>
-                      <div className="flex items-center space-x-3">
-                        <div className="w-2 h-2 bg-rose-400 rounded-full"></div>
-                        <span className="text-sm text-gray-700">Grammar in context</span>
-                      </div>
+                  <div className="p-4 bg-gradient-to-br from-orange-50 to-amber-50 rounded-lg border border-orange-200">
+                    <div className="flex items-center space-x-3 mb-2">
+                      <MessageCircle className="h-5 w-5 text-orange-500" />
+                      <span className="font-medium text-orange-800">Conversation</span>
                     </div>
+                    <p className="text-sm text-orange-600">Interactive dialogue practice</p>
+                  </div>
+                  <div className="p-4 bg-gradient-to-br from-amber-50 to-rose-50 rounded-lg border border-amber-200">
+                    <div className="flex items-center space-x-3 mb-2">
+                      <Award className="h-5 w-5 text-amber-500" />
+                      <span className="font-medium text-amber-800">Progress Tracking</span>
+                    </div>
+                    <p className="text-sm text-amber-600">Milestone-based advancement</p>
                   </div>
                 </div>
               </CardContent>

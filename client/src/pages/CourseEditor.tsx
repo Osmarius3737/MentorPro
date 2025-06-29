@@ -289,9 +289,7 @@ const CourseEditor = () => {
       title: currentCourse.title,
       lessonTheme: currentCourse.lessonTheme
     } : null,
-    shouldShowThemed: isEditing && currentCourse && currentCourse.lessonTheme && currentCourse.lessonTheme !== 'standard',
-    courseQuery: courseQuery.data,
-    lessonsQuery: lessonsQuery.data
+    shouldShowThemed: isEditing && currentCourse && currentCourse.lessonTheme && currentCourse.lessonTheme !== 'standard'
   });
 
   // EXTRA DEBUG: Alert when language course is detected
