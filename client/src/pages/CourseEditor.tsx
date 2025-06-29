@@ -279,6 +279,18 @@ const CourseEditor = () => {
     }
   }, [isEditing, currentCourse, courseId]);
 
+  // CRITICAL DEBUG: Log every render to track what's happening
+  console.log('🔍 CourseEditor RENDER:', {
+    isEditing,
+    courseId,
+    currentCourse: currentCourse ? {
+      id: currentCourse.id,
+      title: currentCourse.title,
+      lessonTheme: currentCourse.lessonTheme
+    } : null,
+    shouldShowThemed: isEditing && currentCourse && currentCourse.lessonTheme && currentCourse.lessonTheme !== 'standard'
+  });
+
   // Show themed editor if editing a course with a specific theme
   if (isEditing && currentCourse && currentCourse.lessonTheme && 
       currentCourse.lessonTheme !== 'standard') {
@@ -369,15 +381,24 @@ const CourseEditor = () => {
       case 'language':
       case 'language-learning':
         console.log('🔥 Rendering LanguageThemeCourseEditor for theme:', currentCourse.lessonTheme);
+        alert('🎉 LANGUAGE THEMED EDITOR IS LOADING! Theme: ' + currentCourse.lessonTheme);
         return (
-          <LanguageThemeCourseEditor
-            course={currentCourse}
-            lessons={currentLessons || []}
-            onSave={handleSave}
-            onCancel={handleCancel}
-            onEditLesson={handleEditLesson}
-            onCreateLesson={handleCreateLesson}
-          />
+          <div style={{ backgroundColor: '#fef3c7', padding: '20px', border: '3px solid #f59e0b' }}>
+            <h1 style={{ color: '#dc2626', fontSize: '24px', marginBottom: '16px' }}>
+              🌍 LANGUAGE LEARNING THEMED EDITOR ACTIVE! 🌍
+            </h1>
+            <p style={{ color: '#7c2d12', fontSize: '16px', marginBottom: '16px' }}>
+              Theme: {currentCourse.lessonTheme} | Course: {currentCourse.title}
+            </p>
+            <LanguageThemeCourseEditor
+              course={currentCourse}
+              lessons={currentLessons || []}
+              onSave={handleSave}
+              onCancel={handleCancel}
+              onEditLesson={handleEditLesson}
+              onCreateLesson={handleCreateLesson}
+            />
+          </div>
         );
     }
   }
