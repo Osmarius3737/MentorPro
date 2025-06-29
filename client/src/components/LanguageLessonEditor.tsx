@@ -6,6 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { 
   ArrowLeft, 
@@ -189,6 +190,8 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
     'Input Blocks': true,
     'Practice Blocks': false
   });
+  const [showPreview, setShowPreview] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
 
   const { toast } = useToast();
 
@@ -202,27 +205,55 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
       return;
     }
 
+    setIsGenerating(true);
+
     try {
-      const response = await fetch('/api/ai/generate-lesson-content', {
+      let endpoint = '/api/ai/generate-lesson-content';
+      let requestData: any = {
+        topic: aiTopic,
+        difficulty: difficultyLevel,
+        type: selectedContentType
+      };
+
+      // Add specific parameters based on content type
+      if (selectedContentType === 'flashcards') {
+        requestData.count = parseInt(numberOfCards);
+        requestData.preset = 'flashcard';
+      } else if (selectedContentType === 'adaptive-quiz') {
+        requestData.count = parseInt(numberOfCards);
+        requestData.preset = 'quiz';
+      } else if (selectedContentType === 'text-content') {
+        requestData.preset = 'text';
+        requestData.length = 'medium';
+      }
+
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          preset: selectedContentType,
-          topic: aiTopic,
-          numberOfCards,
-          difficultyLevel
-        })
+        body: JSON.stringify(requestData)
       });
 
       if (response.ok) {
-        const generatedContent = await response.json();
+        const result = await response.json();
+        let generatedContent;
+
+        // Handle different response formats
+        if (selectedContentType === 'flashcards' && result.flashcards) {
+          generatedContent = result.flashcards;
+        } else if (selectedContentType === 'adaptive-quiz' && result.quiz) {
+          generatedContent = result.quiz;
+        } else if (selectedContentType === 'text-content' && result.text) {
+          generatedContent = result.text;
+        } else {
+          generatedContent = result.data || result.content || result;
+        }
         
         // Automatically add generated content as a new block
         const newBlock = {
           id: `generated-${Date.now()}`,
           type: selectedContentType,
           title: `Generated ${CONTENT_BLOCKS.find((b: any) => b.id === selectedContentType)?.title}`,
-          content: generatedContent.data || generatedContent
+          content: generatedContent
         };
 
         setLessonData(prev => ({
@@ -234,13 +265,19 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
           title: "Content Generated",
           description: `Successfully generated and added ${CONTENT_BLOCKS.find((b: any) => b.id === selectedContentType)?.title} to lesson`,
         });
+      } else {
+        const error = await response.json();
+        throw new Error(error.message || 'Generation failed');
       }
-    } catch (error) {
+    } catch (error: any) {
+      console.error('Generation error:', error);
       toast({
         title: "Generation Failed",
-        description: "Failed to generate content. Please try again.",
+        description: error.message || "Failed to generate content. Please try again.",
         variant: "destructive"
       });
+    } finally {
+      setIsGenerating(false);
     }
   };
 
@@ -468,10 +505,19 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                   <Button
                     onClick={handleGenerateContent}
                     className="w-full mt-6 bg-emerald-600 hover:bg-emerald-700 text-white"
-                    disabled={!aiTopic.trim() || !selectedContentType}
+                    disabled={!aiTopic.trim() || !selectedContentType || isGenerating}
                   >
-                    <Wand2 className="w-4 h-4 mr-2" />
-                    Generate {CONTENT_BLOCKS.find((b: any) => b.id === selectedContentType)?.title}
+                    {isGenerating ? (
+                      <>
+                        <div className="w-4 h-4 mr-2 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        Generating...
+                      </>
+                    ) : (
+                      <>
+                        <Wand2 className="w-4 h-4 mr-2" />
+                        Generate {CONTENT_BLOCKS.find((b: any) => b.id === selectedContentType)?.title}
+                      </>
+                    )}
                   </Button>
                   
                   <div className="text-center mt-2">
@@ -494,7 +540,12 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
           <div className="p-6 border-b border-gray-100">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-semibold text-gray-900">Lesson Content</h2>
-              <Button variant="outline" size="sm" className="text-gray-600">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="text-gray-600"
+                onClick={() => setShowPreview(true)}
+              >
                 <Eye className="w-4 h-4 mr-1" />
                 Preview
               </Button>
@@ -570,12 +621,57 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                       />
                     )}
                     
+                    {block.type === 'flashcards' && Array.isArray(block.content) && (
+                      <div className="space-y-3">
+                        <p className="text-sm text-gray-600">{block.content.length} flashcards generated</p>
+                        {block.content.slice(0, 2).map((card: any, idx: number) => (
+                          <div key={idx} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
+                            <div className="text-sm font-medium text-gray-900">{card.front || card.question}</div>
+                            <div className="text-sm text-gray-600 mt-1">{card.back || card.answer}</div>
+                          </div>
+                        ))}
+                        {block.content.length > 2 && (
+                          <p className="text-xs text-gray-500">...and {block.content.length - 2} more</p>
+                        )}
+                      </div>
+                    )}
+                    
+                    {block.type === 'adaptive-quiz' && Array.isArray(block.content) && (
+                      <div className="space-y-3">
+                        <p className="text-sm text-gray-600">{block.content.length} quiz questions generated</p>
+                        {block.content.slice(0, 2).map((question: any, idx: number) => (
+                          <div key={idx} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
+                            <div className="text-sm font-medium text-gray-900">{question.question}</div>
+                            {question.options && (
+                              <div className="mt-2 space-y-1">
+                                {question.options.slice(0, 2).map((option: string, optIdx: number) => (
+                                  <div key={optIdx} className="text-xs text-gray-600">• {option}</div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                        {block.content.length > 2 && (
+                          <p className="text-xs text-gray-500">...and {block.content.length - 2} more</p>
+                        )}
+                      </div>
+                    )}
+                    
                     {block.type === 'file-upload' && (
                       <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
                         <Upload className="w-8 h-8 text-gray-400 mx-auto mb-2" />
                         <p className="text-sm text-gray-600 mb-2">Drop files here or click to upload</p>
                         <p className="text-xs text-gray-500">Supports PDF, DOC, TXT and other documents</p>
                         <input type="file" className="hidden" accept=".pdf,.doc,.docx,.txt" />
+                      </div>
+                    )}
+                    
+                    {/* Fallback for other content types */}
+                    {!['text-content', 'flashcards', 'adaptive-quiz', 'file-upload'].includes(block.type) && (
+                      <div className="p-3 bg-gray-50 rounded border border-gray-200">
+                        <p className="text-sm text-gray-600">
+                          {typeof block.content === 'string' ? block.content : 'Content will be displayed here'}
+                        </p>
                       </div>
                     )}
                   </div>
