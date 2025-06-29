@@ -24,6 +24,7 @@ import SimpleGalaxyCourseEditor from '@/components/SimpleGalaxyCourseEditor';
 import SimpleDNACourseEditor from '@/components/SimpleDNACourseEditor';
 import LanguageCourseEditor from '@/components/LanguageCourseEditor';
 import LanguageThemeCourseEditor from '@/components/LanguageThemeCourseEditor';
+import LanguageLearningCourseEditor from '@/components/LanguageLearningCourseEditor';
 import { 
   AlertCircle, 
   Plus, 
@@ -380,25 +381,17 @@ const CourseEditor = () => {
       
       case 'language':
       case 'language-learning':
-        console.log('🔥 Rendering LanguageThemeCourseEditor for theme:', currentCourse.lessonTheme);
-        alert('🎉 LANGUAGE THEMED EDITOR IS LOADING! Theme: ' + currentCourse.lessonTheme);
+        console.log('🔥 Rendering NEW LanguageLearningCourseEditor for theme:', currentCourse.lessonTheme);
         return (
-          <div style={{ backgroundColor: '#fef3c7', padding: '20px', border: '3px solid #f59e0b' }}>
-            <h1 style={{ color: '#dc2626', fontSize: '24px', marginBottom: '16px' }}>
-              🌍 LANGUAGE LEARNING THEMED EDITOR ACTIVE! 🌍
-            </h1>
-            <p style={{ color: '#7c2d12', fontSize: '16px', marginBottom: '16px' }}>
-              Theme: {currentCourse.lessonTheme} | Course: {currentCourse.title}
-            </p>
-            <LanguageThemeCourseEditor
-              course={currentCourse}
-              lessons={currentLessons || []}
-              onSave={handleSave}
-              onCancel={handleCancel}
-              onEditLesson={handleEditLesson}
-              onCreateLesson={handleCreateLesson}
-            />
-          </div>
+          <LanguageLearningCourseEditor
+            course={currentCourse}
+            lessons={currentLessons || []}
+            onSave={handleSave}
+            onCancel={handleCancel}
+            onEditLesson={handleEditLesson}
+            onCreateLesson={handleCreateLesson}
+            onDelete={handleDelete}
+          />
         );
     }
   }
