@@ -49,61 +49,87 @@ interface LanguageLessonEditorProps {
 }
 
 const CONTENT_BLOCKS = [
+  // Input Blocks - Comprehensible Input Core
   {
-    id: 'rich-text',
-    title: 'Rich Text',
-    description: 'Add formatted text content',
-    icon: FileText,
-    color: 'bg-blue-500',
-    category: 'Essential Content'
+    id: 'video-ci',
+    title: 'Video CI',
+    description: 'Short video with subtitles',
+    icon: Video,
+    color: 'bg-emerald-500',
+    category: 'Input Blocks'
   },
   {
-    id: 'flashcard-generator',
-    title: 'Flashcard Generator',
-    description: 'Create interactive flashcards',
+    id: 'story-reader',
+    title: 'Story Reader', 
+    description: 'Graded text in CI format',
+    icon: BookOpen,
+    color: 'bg-teal-500',
+    category: 'Input Blocks'
+  },
+  {
+    id: 'podcast-ci',
+    title: 'Podcast CI',
+    description: 'Audio with synced transcript',
+    icon: Music,
+    color: 'bg-cyan-500',
+    category: 'Input Blocks'
+  },
+  {
+    id: 'picture-talk',
+    title: 'Picture Talk',
+    description: 'Image with guided narrative',
+    icon: FileText,
+    color: 'bg-green-500',
+    category: 'Input Blocks'
+  },
+  {
+    id: 'character-monologue',
+    title: 'Character Monologue',
+    description: 'Avatar narrates story or scene',
+    icon: Users,
+    color: 'bg-teal-600',
+    category: 'Input Blocks'
+  },
+  // Practice Blocks - Input-to-Output Transition
+  {
+    id: 'flashcards',
+    title: 'Flashcards',
+    description: 'Bilingual card pairs with SRS',
     icon: Zap,
-    color: 'bg-purple-500',
-    category: 'Essential Content'
+    color: 'bg-emerald-600',
+    category: 'Practice Blocks'
   },
   {
     id: 'adaptive-quiz',
-    title: 'Adaptive Quiz Builder',
-    description: 'Build adaptive quizzes',
+    title: 'Adaptive Quiz',
+    description: 'Smart quiz adjusting difficulty',
     icon: Brain,
-    color: 'bg-green-500',
-    category: 'Essential Content'
+    color: 'bg-cyan-600',
+    category: 'Practice Blocks'
   },
   {
-    id: 'full-lesson',
-    title: 'Full Lesson',
-    description: 'Complete lesson structure',
-    icon: BookOpen,
-    color: 'bg-teal-500',
-    category: 'Essential Content'
-  },
-  {
-    id: 'code-sandbox',
-    title: 'Code Sandbox',
-    description: 'Interactive coding environment',
-    icon: Settings,
-    color: 'bg-orange-500',
-    category: 'Essential Content'
-  },
-  {
-    id: 'audio-podcast',
-    title: 'Audio/Podcast',
-    description: 'Audio content and podcasts',
-    icon: Music,
-    color: 'bg-yellow-500',
-    category: 'Essential Content'
-  },
-  {
-    id: 'dialogue-simulator',
-    title: 'Dialogue Simulator',
-    description: 'Practice conversations',
+    id: 'shadowing-practice',
+    title: 'Shadowing Practice',
+    description: 'Repeat phrases after native audio',
     icon: MessageCircle,
-    color: 'bg-pink-500',
-    category: 'Active Production & Role-Play'
+    color: 'bg-green-600',
+    category: 'Practice Blocks'
+  },
+  {
+    id: 'dictation', 
+    title: 'Dictation',
+    description: 'Type what you hear from audio',
+    icon: Type,
+    color: 'bg-teal-700',
+    category: 'Practice Blocks'
+  },
+  {
+    id: 'rephrase-builder',
+    title: 'Rephrase Builder',
+    description: 'Paraphrase using taught structures',
+    icon: Settings,
+    color: 'bg-emerald-700',
+    category: 'Practice Blocks'
   }
 ];
 
@@ -151,8 +177,8 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   const [showAdvancedOptions, setShowAdvancedOptions] = useState(false);
   const [selectedContentType, setSelectedContentType] = useState('');
   const [showLibraryCategories, setShowLibraryCategories] = useState({
-    'Essential Content': true,
-    'Active Production & Role-Play': false
+    'Input Blocks': true,
+    'Practice Blocks': false
   });
 
   const { toast } = useToast();
@@ -255,7 +281,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
         <div className="w-80 bg-white border-r border-gray-200 flex flex-col">
           <div className="p-4 border-b border-gray-100">
             <div className="flex items-center space-x-2 mb-3">
-              <Bot className="w-5 h-5 text-indigo-600" />
+              <Bot className="w-5 h-5 text-emerald-600" />
               <h2 className="text-lg font-semibold text-gray-900">AI Generator</h2>
               <ChevronDown className="w-4 h-4 text-gray-400" />
             </div>
@@ -264,12 +290,12 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
           <div className="flex-1 overflow-y-auto">
             {/* Generator Selection */}
             <div className="p-4">
-              <div className="bg-indigo-50 rounded-lg p-4 mb-4">
+              <div className="bg-emerald-50 rounded-lg p-4 mb-4">
                 <div className="flex items-center space-x-2 mb-2">
-                  <Sparkles className="w-4 h-4 text-indigo-600" />
-                  <h3 className="font-semibold text-indigo-900">Flashcard Generator</h3>
+                  <Sparkles className="w-4 h-4 text-emerald-600" />
+                  <h3 className="font-semibold text-emerald-900">Flashcard Generator</h3>
                 </div>
-                <p className="text-sm text-indigo-700">Interactive question-answer card pairs</p>
+                <p className="text-sm text-emerald-700">Interactive question-answer card pairs</p>
               </div>
 
               {/* Topic Input */}
@@ -345,7 +371,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
               {/* Generate Button */}
               <Button
                 onClick={handleGenerateContent}
-                className="w-full mt-6 bg-indigo-600 hover:bg-indigo-700 text-white"
+                className="w-full mt-6 bg-emerald-600 hover:bg-emerald-700 text-white"
               >
                 <Wand2 className="w-4 h-4 mr-2" />
                 Generate Content
@@ -413,7 +439,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
           <div className="p-4 border-b border-gray-100">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center space-x-2">
-                <Target className="w-5 h-5 text-indigo-600" />
+                <Target className="w-5 h-5 text-emerald-600" />
                 <h2 className="text-lg font-semibold text-gray-900">Content Library</h2>
               </div>
               <ChevronDown className="w-4 h-4 text-gray-400" />
@@ -424,22 +450,22 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
           </div>
 
           <div className="flex-1 overflow-y-auto">
-            {/* Essential Content Category */}
+            {/* Input Blocks Category */}
             <div className="p-4">
               <div className="mb-4">
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => toggleCategory('Essential Content')}
+                  onClick={() => toggleCategory('Input Blocks')}
                   className="w-full justify-between p-2 h-auto"
                 >
                   <div className="flex items-center space-x-2">
-                    <span className="font-medium text-gray-700">Essential Content</span>
+                    <span className="font-medium text-gray-700">Input Blocks</span>
                     <Badge variant="secondary" className="text-xs">
-                      {getBlocksByCategory('Essential Content').length}
+                      {getBlocksByCategory('Input Blocks').length}
                     </Badge>
                   </div>
-                  {showLibraryCategories['Essential Content'] ? (
+                  {showLibraryCategories['Input Blocks'] ? (
                     <ChevronUp className="w-4 h-4" />
                   ) : (
                     <ChevronDown className="w-4 h-4" />
@@ -447,9 +473,9 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                 </Button>
               </div>
 
-              {showLibraryCategories['Essential Content'] && (
+              {showLibraryCategories['Input Blocks'] && (
                 <div className="space-y-3 mb-6">
-                  {getBlocksByCategory('Essential Content').map((block) => {
+                  {getBlocksByCategory('Input Blocks').map((block) => {
                     const IconComponent = block.icon;
                     const isSelected = selectedContentType === block.id;
                     
@@ -458,7 +484,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                         key={block.id}
                         className={`p-3 rounded-lg border cursor-pointer transition-all ${
                           isSelected 
-                            ? 'border-indigo-200 bg-indigo-50' 
+                            ? 'border-emerald-200 bg-emerald-50' 
                             : 'border-gray-200 hover:border-gray-300 bg-white'
                         }`}
                         onClick={() => setSelectedContentType(block.id)}
@@ -478,19 +504,21 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                 </div>
               )}
 
-              {/* Active Production Category */}
+              {/* Practice Blocks Category */}
               <div className="mb-4">
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => toggleCategory('Active Production & Role-Play')}
+                  onClick={() => toggleCategory('Practice Blocks')}
                   className="w-full justify-between p-2 h-auto"
                 >
                   <div className="flex items-center space-x-2">
-                    <span className="font-medium text-gray-700">Active Production & Role-Play</span>
-                    <Badge variant="secondary" className="text-xs">3</Badge>
+                    <span className="font-medium text-gray-700">Practice Blocks</span>
+                    <Badge variant="secondary" className="text-xs">
+                      {getBlocksByCategory('Practice Blocks').length}
+                    </Badge>
                   </div>
-                  {showLibraryCategories['Active Production & Role-Play'] ? (
+                  {showLibraryCategories['Practice Blocks'] ? (
                     <ChevronUp className="w-4 h-4" />
                   ) : (
                     <ChevronDown className="w-4 h-4" />
@@ -498,9 +526,9 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                 </Button>
               </div>
 
-              {showLibraryCategories['Active Production & Role-Play'] && (
+              {showLibraryCategories['Practice Blocks'] && (
                 <div className="space-y-3">
-                  {getBlocksByCategory('Active Production & Role-Play').map((block) => {
+                  {getBlocksByCategory('Practice Blocks').map((block) => {
                     const IconComponent = block.icon;
                     const isSelected = selectedContentType === block.id;
                     
@@ -509,7 +537,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                         key={block.id}
                         className={`p-3 rounded-lg border cursor-pointer transition-all ${
                           isSelected 
-                            ? 'border-indigo-200 bg-indigo-50' 
+                            ? 'border-emerald-200 bg-emerald-50' 
                             : 'border-gray-200 hover:border-gray-300 bg-white'
                         }`}
                         onClick={() => setSelectedContentType(block.id)}

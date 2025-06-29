@@ -1,0 +1,33 @@
+Jasne! Oto zaktualizowany opis **Content Blocks** w Twoim edytorze lekcji w temacie kursu językowego — **z usuniętymi kategoriami 3 (Culture Blocks)** i 4 (Gamified Blocks)\*\*. Pozostały tylko te kluczowe dla nauki języka poprzez zrozumiały input i aktywną praktykę:
+
+---
+
+## 🧩 **1. Input Blocks** — *Comprehensible Input Core*
+
+Bloki dostarczające treści językowych w przystępnej, kontekstowej formie. To fundament lekcji opartych na metodzie CI (comprehensible input).
+
+| Block                      | Description                                       | Features                                                       |
+| -------------------------- | ------------------------------------------------- | -------------------------------------------------------------- |
+| 🎥 **Video CI**            | Short video (real or AI-generated) with subtitles | Subtitles toggle, word highlighting, playback speed            |
+| 📖 **Story Reader**        | Graded text or mini-narrative in CI format        | Glossary on click, CEFR tag, inline audio                      |
+| 🎧 **Podcast CI**          | Audio-based input with synced transcript          | Transcript syncing, speed control, word lookup                 |
+| 🖼 **Picture Talk**        | Static image with guided narrative or input       | Hotspots with phrases, AI voice overlay                        |
+| 🧙 **Character Monologue** | Avatar narrates story or scene                    | Includes gestures, emotional tone, built-in vocabulary preview |
+
+---
+
+## 🧠 **2. Practice Blocks** — *Input-to-Output Transition*
+
+Te bloki pozwalają uczniowi ćwiczyć materiał z Input Blocks — w bezpieczny i wspierający sposób.
+
+| Block                     | Description                                               | Features                                              |
+| ------------------------- | --------------------------------------------------------- | ----------------------------------------------------- |
+| 🃏 **Flashcards**         | Bilingual card pairs with SRS engine                      | Flip to reveal, pronounce on click, spaced repetition |
+| ❓ **Adaptive Quiz**       | Smart quiz adjusting difficulty based on learner progress | Context-based, includes hint mode                     |
+| 🗣 **Shadowing Practice** | Repeat phrases after native audio to improve fluency      | Live voice match, intonation graph                    |
+| ✍️ **Dictation**          | Type what you hear from short audio                       | Auto-correction, hint toggle                          |
+| 🔁 **Rephrase Builder**   | Paraphrase using taught structures                        | Smart syntax feedback, retry option                   |
+
+---
+
+Jeśli chcesz, mogę przerobić powyższe bloki na wizualne karty, dodać ikonki do Twojej aplikacji lub przygotować ich wersję w kodzie (np. w Tailwind/React). Daj znać!
