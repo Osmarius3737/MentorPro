@@ -27,7 +27,6 @@ import GalaxySpaceExperiments from "@/pages/GalaxySpaceExperiments";
 import PixelRPGCoursePreview from "@/pages/PixelRPGCoursePreview";
 import PixelRPGLessonView from "@/pages/PixelRPGLessonView";
 import SimplifiedCourseEditor from "@/pages/SimplifiedCourseEditor";
-import CourseEditorSimple from "@/pages/CourseEditorSimple";
 import LessonViewPage from "@/pages/LessonViewPage";
 import ModernLessonView from "@/pages/ModernLessonView";
 import LessonEditor from "@/pages/NewLessonEditor";
@@ -143,7 +142,7 @@ function App() {
               <Route path="/courses/:id/edit">
                 {({ id }) => (
                   <ProtectedRoute>
-                    <CourseEditorSimple />
+                    <SimplifiedCourseEditor />
                   </ProtectedRoute>
                 )}
               </Route>
