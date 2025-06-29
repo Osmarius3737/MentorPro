@@ -320,26 +320,72 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
           <div className="flex-1 overflow-y-auto">
             {/* Generator Selection */}
             <div className="p-4">
-              <div className="bg-emerald-50 rounded-lg p-4 mb-4">
-                <div className="flex items-center space-x-2 mb-2">
-                  <Sparkles className="w-4 h-4 text-emerald-600" />
-                  <h3 className="font-semibold text-emerald-900">Flashcard Generator</h3>
-                </div>
-                <p className="text-sm text-emerald-700">Interactive question-answer card pairs</p>
+              {/* Content Type Selector */}
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Content Type
+                </label>
+                <Select value={selectedContentType} onValueChange={setSelectedContentType}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Choose content type to generate" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <div className="px-2 py-1 text-xs font-medium text-gray-500 uppercase tracking-wide">
+                      Input Blocks
+                    </div>
+                    {getBlocksByCategory('Input Blocks').map((block) => (
+                      <SelectItem key={block.id} value={block.id}>
+                        <div className="flex items-center space-x-2">
+                          <div className={`w-3 h-3 rounded ${block.color}`}></div>
+                          <span>{block.title}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                    <div className="px-2 py-1 text-xs font-medium text-gray-500 uppercase tracking-wide mt-2">
+                      Practice Blocks
+                    </div>
+                    {getBlocksByCategory('Practice Blocks').map((block) => (
+                      <SelectItem key={block.id} value={block.id}>
+                        <div className="flex items-center space-x-2">
+                          <div className={`w-3 h-3 rounded ${block.color}`}></div>
+                          <span>{block.title}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
+              
+              {selectedContentType && (
+                <div className="mb-4 p-3 bg-emerald-50 rounded-lg border border-emerald-200">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <div className="w-4 h-4 bg-emerald-500 rounded flex items-center justify-center">
+                      <span className="text-white text-xs">✓</span>
+                    </div>
+                    <span className="text-sm font-medium text-emerald-800">
+                      Selected: {CONTENT_BLOCKS.find((b: any) => b.id === selectedContentType)?.title}
+                    </span>
+                  </div>
+                  <p className="text-xs text-emerald-700">
+                    {CONTENT_BLOCKS.find((b: any) => b.id === selectedContentType)?.description}
+                  </p>
+                </div>
+              )}
 
               {/* Topic Input */}
-              <div className="mb-4">
-                <label className="text-sm font-medium text-gray-700 mb-2 block">
-                  Topic for flashcards (e.g., "Spanish vocabulary")
-                </label>
-                <Input
-                  placeholder="Enter topic..."
-                  value={aiTopic}
-                  onChange={(e) => setAiTopic(e.target.value)}
-                  className="w-full"
-                />
-              </div>
+              {selectedContentType && (
+                <div className="mb-4">
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">
+                    Topic for {CONTENT_BLOCKS.find((b: any) => b.id === selectedContentType)?.title.toLowerCase()}
+                  </label>
+                  <Input
+                    placeholder="Enter topic..."
+                    value={aiTopic}
+                    onChange={(e) => setAiTopic(e.target.value)}
+                    className="w-full"
+                  />
+                </div>
+              )}
 
               {/* Model Selection */}
               <div className="mb-4">
