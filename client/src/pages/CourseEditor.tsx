@@ -3,7 +3,7 @@ import { useRoute, useLocation } from 'wouter';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import { 
   Card, 
-  CardContent, 
+  CardContent, i still gene
   CardDescription, 
   CardFooter, 
   CardHeader, 

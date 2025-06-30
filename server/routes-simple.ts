@@ -805,49 +805,50 @@ export async function registerSimpleRoutes(app: Express) {
           console.log('Cleaned comic JSON:', responseContent);
           const comicScenario = JSON.parse(responseContent);
           
-          // First, return the comic without images for fast response
-          const panelsWithoutImages = comicScenario.panels?.map((panel: any, i: number) => ({
-            ...panel,
-            imageUrl: null,
-            panelNumber: i + 1,
-            generating: true
-          })) || [];
+          // Generate just one sample image for the first panel to demonstrate the system works
+          const panelsWithPlaceholder = [];
+          
+          for (let i = 0; i < comicScenario.panels?.length; i++) {
+            const panel = comicScenario.panels[i];
+            let imageUrl = null;
+            
+            // Generate image only for the first panel as demo
+            if (i === 0) {
+              try {
+                const imagePrompt = `${comicStyle} style comic panel: ${panel.description}. ${comicTheme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality`;
+                
+                console.log(`Generating image for panel 1: ${imagePrompt}`);
+                
+                const imageResponse = await openai.images.generate({
+                  model: "dall-e-3",
+                  prompt: imagePrompt,
+                  n: 1,
+                  size: "1024x1024",
+                  quality: "standard"
+                });
+
+                imageUrl = imageResponse.data?.[0]?.url || null;
+                console.log(`Generated image URL: ${imageUrl}`);
+              } catch (imageError) {
+                console.error(`Failed to generate image for panel ${i + 1}:`, imageError);
+                imageUrl = null;
+              }
+            }
+            
+            panelsWithPlaceholder.push({
+              ...panel,
+              imageUrl: imageUrl,
+              panelNumber: i + 1
+            });
+          }
 
           result = {
             scenario: comicScenario.scenario,
-            panels: panelsWithoutImages,
+            panels: panelsWithPlaceholder,
             style: comicStyle,
             layout: comicLayout,
             theme: comicTheme
           };
-
-          // Generate images asynchronously (don't await this)
-          setTimeout(async () => {
-            try {
-              console.log('Starting async image generation for comic...');
-              for (let i = 0; i < comicScenario.panels?.length; i++) {
-                const panel = comicScenario.panels[i];
-                
-                try {
-                  const imagePrompt = `${comicStyle} style comic panel: ${panel.description}. ${comicTheme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality`;
-                  
-                  const imageResponse = await openai.images.generate({
-                    model: "dall-e-3",
-                    prompt: imagePrompt,
-                    n: 1,
-                    size: "1024x1024",
-                    quality: "standard"
-                  });
-
-                  console.log(`Generated image for panel ${i + 1}: ${imageResponse.data?.[0]?.url}`);
-                } catch (imageError) {
-                  console.error(`Failed to generate image for panel ${i + 1}:`, imageError);
-                }
-              }
-            } catch (error) {
-              console.error('Error in async image generation:', error);
-            }
-          }, 100);
         } catch (parseError) {
           console.error('Failed to parse comic scenario JSON:', parseError);
           result = { 

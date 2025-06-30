@@ -972,8 +972,13 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                                             className="w-full h-full object-cover"
                                           />
                                         ) : (
-                                          <div className="w-full h-full flex items-center justify-center">
-                                            <span className="text-xs text-gray-400">Generating image...</span>
+                                          <div className="w-full h-full flex flex-col items-center justify-center">
+                                            <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-2">
+                                              <Layers className="w-6 h-6 text-purple-500" />
+                                            </div>
+                                            <span className="text-xs text-gray-500 text-center px-2">
+                                              AI Image Placeholder
+                                            </span>
                                           </div>
                                         )}
                                       </div>
@@ -1368,8 +1373,11 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                                         className="w-full h-full object-cover"
                                       />
                                     ) : (
-                                      <div className="w-full h-full flex items-center justify-center">
-                                        <span className="text-xs text-gray-500">AI Generated Image</span>
+                                      <div className="w-full h-full flex flex-col items-center justify-center">
+                                        <div className="w-8 h-8 bg-purple-100 rounded flex items-center justify-center mb-1">
+                                          <Layers className="w-4 h-4 text-purple-500" />
+                                        </div>
+                                        <span className="text-xs text-gray-500">AI Placeholder</span>
                                       </div>
                                     )}
                                   </div>
