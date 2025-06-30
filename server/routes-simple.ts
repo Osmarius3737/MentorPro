@@ -128,8 +128,10 @@ export async function registerSimpleRoutes(app: Express) {
   apiRouter.post("/lessons", async (req: Request, res: Response) => {
     try {
       const lessonData = req.body;
+      console.log('Creating lesson with data:', JSON.stringify(lessonData, null, 2));
       const lesson = await storage.createLesson(lessonData);
-      res.json({ success: true, lesson });
+      console.log('Lesson created successfully:', lesson);
+      res.json(lesson);
     } catch (error) {
       console.error('Create lesson error:', error);
       res.status(500).json({ success: false, error: 'Failed to create lesson' });

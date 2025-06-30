@@ -176,7 +176,7 @@ function App() {
                               title: lessonData.title,
                               courseId: lessonData.courseId,
                               content: { blocks: lessonData.blocks },
-                              lessonOrder: 0
+                              order: 0
                             })
                           });
                           
@@ -283,7 +283,7 @@ function App() {
                                 title: lessonData.title,
                                 courseId: lessonData.courseId,
                                 content: { blocks: lessonData.blocks },
-                                lessonOrder: 0
+                                order: 0
                               })
                             });
                             
@@ -363,7 +363,7 @@ function App() {
                                   blocks: lessonData.blocks,
                                   metadata: lessonData.metadata 
                                 },
-                                lessonOrder: 0
+                                order: 0
                               })
                             });
                             
