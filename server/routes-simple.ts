@@ -805,37 +805,34 @@ export async function registerSimpleRoutes(app: Express) {
           console.log('Cleaned comic JSON:', responseContent);
           const comicScenario = JSON.parse(responseContent);
           
-          // Generate just one sample image for the first panel to demonstrate the system works
-          const panelsWithPlaceholder = [];
+          // Generate images for all comic panels
+          const panelsWithImages = [];
           
           for (let i = 0; i < comicScenario.panels?.length; i++) {
             const panel = comicScenario.panels[i];
             let imageUrl = null;
             
-            // Generate image only for the first panel as demo
-            if (i === 0) {
-              try {
-                const imagePrompt = `${comicStyle} style comic panel: ${panel.description}. ${comicTheme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality`;
-                
-                console.log(`Generating image for panel 1: ${imagePrompt}`);
-                
-                const imageResponse = await openai.images.generate({
-                  model: "dall-e-3",
-                  prompt: imagePrompt,
-                  n: 1,
-                  size: "1024x1024",
-                  quality: "standard"
-                });
+            try {
+              const imagePrompt = `${comicStyle} style comic panel: ${panel.description}. ${comicTheme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality`;
+              
+              console.log(`Generating image for panel ${i + 1}: ${imagePrompt}`);
+              
+              const imageResponse = await openai.images.generate({
+                model: "dall-e-3",
+                prompt: imagePrompt,
+                n: 1,
+                size: "1024x1024",
+                quality: "standard"
+              });
 
-                imageUrl = imageResponse.data?.[0]?.url || null;
-                console.log(`Generated image URL: ${imageUrl}`);
-              } catch (imageError) {
-                console.error(`Failed to generate image for panel ${i + 1}:`, imageError);
-                imageUrl = null;
-              }
+              imageUrl = imageResponse.data?.[0]?.url || null;
+              console.log(`Generated image URL for panel ${i + 1}: ${imageUrl}`);
+            } catch (imageError) {
+              console.error(`Failed to generate image for panel ${i + 1}:`, imageError);
+              imageUrl = null;
             }
             
-            panelsWithPlaceholder.push({
+            panelsWithImages.push({
               ...panel,
               imageUrl: imageUrl,
               panelNumber: i + 1
@@ -844,7 +841,7 @@ export async function registerSimpleRoutes(app: Express) {
 
           result = {
             scenario: comicScenario.scenario,
-            panels: panelsWithPlaceholder,
+            panels: panelsWithImages,
             style: comicStyle,
             layout: comicLayout,
             theme: comicTheme
