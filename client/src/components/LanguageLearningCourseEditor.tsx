@@ -17,7 +17,8 @@ import {
   Sparkles,
   Heart,
   Award,
-  MessageCircle
+  MessageCircle,
+  Trash2
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import LanguageLessonEditor from './LanguageLessonEditor';
@@ -174,6 +175,38 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
     setShowLessonEditor(true);
   };
 
+  // Handler for deleting a lesson
+  const handleDeleteLesson = async (lessonId: number) => {
+    if (!confirm('Are you sure you want to delete this lesson? This action cannot be undone.')) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/lessons/${lessonId}`, {
+        method: 'DELETE',
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to delete lesson');
+      }
+
+      toast({
+        title: "Lesson Deleted",
+        description: "The lesson has been removed successfully.",
+      });
+
+      // Refresh the page to update the lessons list
+      window.location.reload();
+    } catch (error: any) {
+      console.error('Error deleting lesson:', error);
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete lesson",
+        variant: "destructive",
+      });
+    }
+  };
+
   // Handler for saving lesson
   const handleSaveLesson = async (lessonData: any) => {
     try {
@@ -209,8 +242,10 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
       setShowLessonEditor(false);
       setEditingLesson(null);
       
-      // Optionally refresh lessons or call parent refresh
-      window.location.reload();
+      // Wait a bit and refresh to ensure lesson is saved
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
       
     } catch (error: any) {
       console.error('Error saving lesson:', error);
@@ -463,7 +498,7 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
                           <div>
                             <h3 className="font-medium text-teal-900">{lesson.title}</h3>
                             <p className="text-sm text-teal-600">
-                              {lesson.contentBlocks?.length || 0} content blocks
+                              {lesson.content?.blocks?.length || 0} content blocks
                             </p>
                           </div>
                         </div>
@@ -475,6 +510,14 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
                             className="text-teal-600 hover:text-teal-800 hover:bg-teal-100"
                           >
                             <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDeleteLesson(lesson.id)}
+                            className="text-red-500 hover:text-red-700 hover:bg-red-100"
+                          >
+                            <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
                       </div>
