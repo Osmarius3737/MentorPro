@@ -129,12 +129,24 @@ export async function registerSimpleRoutes(app: Express) {
     try {
       const lessonData = req.body;
       console.log('Creating lesson with data:', JSON.stringify(lessonData, null, 2));
+      
+      // Validate required fields
+      if (!lessonData.title) {
+        return res.status(400).json({ error: 'Title is required' });
+      }
+      if (!lessonData.courseId) {
+        return res.status(400).json({ error: 'Course ID is required' });
+      }
+      if (!lessonData.content) {
+        return res.status(400).json({ error: 'Content is required' });
+      }
+      
       const lesson = await storage.createLesson(lessonData);
       console.log('Lesson created successfully:', lesson);
       res.json(lesson);
     } catch (error) {
       console.error('Create lesson error:', error);
-      res.status(500).json({ success: false, error: 'Failed to create lesson' });
+      res.status(500).json({ error: 'Failed to create lesson', details: error.message });
     }
   });
 
