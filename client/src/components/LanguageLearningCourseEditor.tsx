@@ -184,7 +184,9 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          ...lessonData,
+          title: lessonData.title,
+          description: lessonData.description,
+          content: { blocks: lessonData.blocks },
           courseId: course.id,
           order: lessons.length,
         }),
