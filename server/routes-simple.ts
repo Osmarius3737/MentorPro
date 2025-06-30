@@ -144,9 +144,9 @@ export async function registerSimpleRoutes(app: Express) {
       const lesson = await storage.createLesson(lessonData);
       console.log('Lesson created successfully:', lesson);
       res.json(lesson);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Create lesson error:', error);
-      res.status(500).json({ error: 'Failed to create lesson', details: error.message });
+      res.status(500).json({ error: 'Failed to create lesson', details: error?.message || 'Unknown error' });
     }
   });
 
