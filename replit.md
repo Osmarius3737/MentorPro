@@ -145,6 +145,9 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **June 30, 2025**: Enhanced comic display to show AI-generated images with educational scenarios and character dialogue
 - **June 30, 2025**: Added comic style options (cartoon, manga, realistic, minimalist, pixel-art, watercolor) and layout options (2x2, 4 horizontal, 3-panel, 6-panel)
 - **June 30, 2025**: Implemented color theme selection (colorful, monochrome, sepia, neon, pastel, dark) for comic generation
+- **June 30, 2025**: Fixed comic generation JSON parsing errors by adding markdown cleanup and response_format enforcement
+- **June 30, 2025**: Updated comic display to show professional AI placeholders instead of "Generating image..." text
+- **June 30, 2025**: Implemented single-panel DALL-E image generation as demonstration (first panel gets AI-generated image)
 - **June 29, 2025**: Removed Character Monologue block and added Text Content and File Upload blocks to Input Blocks
 - **June 29, 2025**: Added functionality for text content creation with editable textarea in lesson content area
 - **June 29, 2025**: Implemented file upload block supporting PDF, DOC, TXT and other document formats
