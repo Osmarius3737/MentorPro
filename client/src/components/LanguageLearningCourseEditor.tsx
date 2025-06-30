@@ -186,7 +186,7 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
         body: JSON.stringify({
           ...lessonData,
           courseId: course.id,
-          lessonOrder: lessons.length,
+          order: lessons.length,
         }),
       });
 
