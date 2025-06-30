@@ -6,6 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Checkbox } from '@/components/ui/checkbox';
 import { 
   ArrowLeft, 
   Plus, 
@@ -61,6 +62,8 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
 
   const [newHashtag, setNewHashtag] = useState('');
   const [isPublishing, setIsPublishing] = useState(false);
+  const [selectedLessons, setSelectedLessons] = useState<number[]>([]);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     console.log('🌍 Language Learning Course Editor initialized with:', {
@@ -175,7 +178,25 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
     setShowLessonEditor(true);
   };
 
-  // Handler for deleting a lesson
+  // Handler for selecting/deselecting lessons
+  const handleSelectLesson = (lessonId: number) => {
+    setSelectedLessons(prev => 
+      prev.includes(lessonId) 
+        ? prev.filter(id => id !== lessonId)
+        : [...prev, lessonId]
+    );
+  };
+
+  // Handler for selecting all lessons
+  const handleSelectAll = () => {
+    if (selectedLessons.length === lessons.length) {
+      setSelectedLessons([]);
+    } else {
+      setSelectedLessons(lessons.map((lesson: any) => lesson.id));
+    }
+  };
+
+  // Handler for deleting a single lesson
   const handleDeleteLesson = async (lessonId: number) => {
     if (!confirm('Are you sure you want to delete this lesson? This action cannot be undone.')) {
       return;
@@ -204,6 +225,61 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
         description: error.message || "Failed to delete lesson",
         variant: "destructive",
       });
+    }
+  };
+
+  // Handler for bulk deleting selected lessons
+  const handleBulkDelete = async () => {
+    if (selectedLessons.length === 0) {
+      toast({
+        title: "No Lessons Selected",
+        description: "Please select lessons to delete.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const confirmMessage = `Are you sure you want to delete ${selectedLessons.length} lesson${selectedLessons.length > 1 ? 's' : ''}? This action cannot be undone.`;
+    if (!confirm(confirmMessage)) {
+      return;
+    }
+
+    setIsDeleting(true);
+    try {
+      // Delete lessons in parallel
+      const deletePromises = selectedLessons.map(lessonId => 
+        fetch(`/api/lessons/${lessonId}`, { method: 'DELETE' })
+      );
+
+      const responses = await Promise.all(deletePromises);
+      
+      // Check if all deletions were successful
+      const failedDeletions = responses.filter(response => !response.ok);
+      
+      if (failedDeletions.length > 0) {
+        throw new Error(`Failed to delete ${failedDeletions.length} lesson(s)`);
+      }
+
+      toast({
+        title: "Lessons Deleted",
+        description: `Successfully deleted ${selectedLessons.length} lesson${selectedLessons.length > 1 ? 's' : ''}.`,
+      });
+
+      // Clear selection and refresh
+      setSelectedLessons([]);
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+
+    } catch (error: any) {
+      console.error('Error bulk deleting lessons:', error);
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete some lessons",
+        variant: "destructive",
+      });
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -473,14 +549,45 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
                   <CardTitle className="flex items-center space-x-2 text-teal-800">
                     <BookOpen className="h-5 w-5" />
                     <span>Learning Journey</span>
+                    {lessons && lessons.length > 0 && (
+                      <Badge variant="secondary" className="ml-2 bg-teal-100 text-teal-700">
+                        {selectedLessons.length} of {lessons.length} selected
+                      </Badge>
+                    )}
                   </CardTitle>
-                  <Button
-                    onClick={handleCreateLanguageLesson}
-                    className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-lg border-0 font-semibold px-6"
-                  >
-                    <Languages className="h-4 w-4 mr-2" />
-                    New Language Lesson
-                  </Button>
+                  <div className="flex items-center space-x-2">
+                    {lessons && lessons.length > 0 && (
+                      <>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={handleSelectAll}
+                          className="border-teal-300 text-teal-700 hover:bg-teal-50"
+                        >
+                          {selectedLessons.length === lessons.length ? 'Deselect All' : 'Select All'}
+                        </Button>
+                        {selectedLessons.length > 0 && (
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={handleBulkDelete}
+                            disabled={isDeleting}
+                            className="bg-red-500 hover:bg-red-600"
+                          >
+                            <Trash2 className="h-4 w-4 mr-2" />
+                            {isDeleting ? 'Deleting...' : `Delete Selected (${selectedLessons.length})`}
+                          </Button>
+                        )}
+                      </>
+                    )}
+                    <Button
+                      onClick={handleCreateLanguageLesson}
+                      className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-lg border-0 font-semibold px-6"
+                    >
+                      <Languages className="h-4 w-4 mr-2" />
+                      New Language Lesson
+                    </Button>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent className="p-6">
@@ -489,9 +596,18 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
                     {lessons.map((lesson: any, index: number) => (
                       <div
                         key={lesson.id}
-                        className="flex items-center justify-between p-4 bg-gradient-to-r from-teal-50 to-cyan-50 rounded-lg border border-teal-200 hover:shadow-md transition-shadow"
+                        className={`flex items-center justify-between p-4 rounded-lg border transition-all ${
+                          selectedLessons.includes(lesson.id)
+                            ? 'bg-gradient-to-r from-teal-100 to-cyan-100 border-teal-300 shadow-md'
+                            : 'bg-gradient-to-r from-teal-50 to-cyan-50 border-teal-200 hover:shadow-md'
+                        }`}
                       >
                         <div className="flex items-center space-x-4">
+                          <Checkbox
+                            checked={selectedLessons.includes(lesson.id)}
+                            onCheckedChange={() => handleSelectLesson(lesson.id)}
+                            className="border-teal-400 data-[state=checked]:bg-teal-500 data-[state=checked]:border-teal-500"
+                          />
                           <div className="w-8 h-8 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
                             {index + 1}
                           </div>
