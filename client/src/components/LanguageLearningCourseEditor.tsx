@@ -191,7 +191,9 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
       });
 
       if (!response.ok) {
-        throw new Error('Failed to save lesson');
+        const errorData = await response.text();
+        console.error('Save lesson failed:', response.status, errorData);
+        throw new Error(`Failed to save lesson: ${response.status} - ${errorData}`);
       }
 
       const savedLesson = await response.json();
@@ -208,11 +210,13 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
       // Optionally refresh lessons or call parent refresh
       window.location.reload();
       
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error saving lesson:', error);
+      console.error('Lesson data being sent:', lessonData);
+      console.error('Course data:', course);
       toast({
         title: "Error",
-        description: "Failed to save lesson. Please try again.",
+        description: error.message || "Failed to save lesson. Please try again.",
         variant: "destructive",
       });
     }
