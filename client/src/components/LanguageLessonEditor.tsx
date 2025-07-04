@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -188,7 +188,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   const [lessonData, setLessonData] = useState({
     title: lesson?.title || '',
     description: lesson?.description || '',
-    blocks: lesson?.blocks || []
+    blocks: lesson?.content?.blocks || []
   });
 
   const [selectedGenerator, setSelectedGenerator] = useState('flashcard');
@@ -209,6 +209,30 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   const [comicTheme, setComicTheme] = useState('colorful');
 
   const { toast } = useToast();
+
+  // Fetch full lesson data when editing an existing lesson
+  useEffect(() => {
+    const fetchLessonData = async () => {
+      if (lessonId && lesson) {
+        try {
+          const response = await fetch(`/api/lessons/${lessonId}`);
+          if (response.ok) {
+            const fullLessonData = await response.json();
+            console.log('Fetched full lesson data:', fullLessonData);
+            setLessonData({
+              title: fullLessonData.title || '',
+              description: fullLessonData.description || '',
+              blocks: fullLessonData.content?.blocks || []
+            });
+          }
+        } catch (error) {
+          console.error('Error fetching lesson data:', error);
+        }
+      }
+    };
+
+    fetchLessonData();
+  }, [lessonId, lesson]);
 
   // Delete content block function
   const handleDeleteBlock = (blockId: string) => {
