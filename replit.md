@@ -150,6 +150,7 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **June 30, 2025**: Implemented full DALL-E image generation for all comic panels (complete comics with AI-generated artwork for every panel)
 - **June 30, 2025**: Enhanced comic generation to create images for all 4 panels instead of just the first one
 - **June 30, 2025**: Added bulk lesson deletion functionality to Language Learning Course Editor with checkbox selection, select all/deselect all, and parallel deletion processing
+- **July 4, 2025**: Fixed lesson editing bug where content blocks weren't loading when editing existing lessons - added API fetch to load complete lesson data including comic content blocks
 - **June 29, 2025**: Removed Character Monologue block and added Text Content and File Upload blocks to Input Blocks
 - **June 29, 2025**: Added functionality for text content creation with editable textarea in lesson content area
 - **June 29, 2025**: Implemented file upload block supporting PDF, DOC, TXT and other document formats
