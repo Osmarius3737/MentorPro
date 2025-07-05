@@ -884,5 +884,41 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
 
+  // Image regeneration endpoint
+  apiRouter.post("/ai/generate-image", async (req: Request, res: Response) => {
+    try {
+      const { prompt, style } = req.body;
+      
+      if (!prompt) {
+        return res.status(400).json({ success: false, error: 'Prompt is required' });
+      }
+
+      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+      
+      const imagePrompt = `${style} style: ${prompt}. Educational illustration, clean and simple, suitable for language learning, high quality`;
+      
+      console.log(`Regenerating image with prompt: ${imagePrompt}`);
+      
+      const imageResponse = await openai.images.generate({
+        model: "dall-e-3",
+        prompt: imagePrompt,
+        n: 1,
+        size: "1024x1024",
+        quality: "standard"
+      });
+
+      const imageUrl = imageResponse.data?.[0]?.url || null;
+      console.log(`Generated new image URL: ${imageUrl}`);
+      
+      res.json({ 
+        success: true, 
+        imageUrl: imageUrl 
+      });
+    } catch (error) {
+      console.error('Image regeneration error:', error);
+      res.status(500).json({ success: false, error: 'Failed to regenerate image' });
+    }
+  });
+
   app.use("/api", apiRouter);
 }
