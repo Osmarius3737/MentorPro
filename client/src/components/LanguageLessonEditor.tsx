@@ -35,7 +35,8 @@ import {
   Upload,
   Trash2,
   X,
-  Layers
+  Layers,
+  RefreshCw
 } from 'lucide-react';
 
 interface ContentBlock {
@@ -245,6 +246,65 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
       title: "Block Deleted",
       description: "Content block has been removed from your lesson",
     });
+  };
+
+  // Regenerate comic images function
+  const handleRegenerateComic = async (blockId: string) => {
+    const block = lessonData.blocks.find((b: ContentBlock) => b.id === blockId);
+    if (!block || block.type !== 'comic-strip') return;
+
+    try {
+      toast({
+        title: "Regenerating Images",
+        description: "Creating new images for your comic strip...",
+      });
+
+      // Find the comic content
+      const comicContent = block.content;
+      
+      // Regenerate images for each panel
+      const updatedPanels = await Promise.all(
+        comicContent.panels.map(async (panel: any) => {
+          const response = await fetch('/api/ai/generate-image', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              prompt: `Comic panel: ${panel.description}. Style: ${comicContent.style}. Theme: ${comicContent.theme}`,
+              style: comicContent.style
+            })
+          });
+
+          if (response.ok) {
+            const result = await response.json();
+            return { ...panel, imageUrl: result.imageUrl };
+          }
+          return panel;
+        })
+      );
+
+      // Update the block with new images
+      setLessonData(prev => ({
+        ...prev,
+        blocks: prev.blocks.map((b: ContentBlock) => 
+          b.id === blockId 
+            ? { ...b, content: { ...b.content, panels: updatedPanels } }
+            : b
+        )
+      }));
+
+      toast({
+        title: "Images Regenerated",
+        description: "Comic strip images have been updated successfully!",
+      });
+
+    } catch (error) {
+      console.error('Error regenerating comic:', error);
+      toast({
+        title: "Error",
+        description: "Failed to regenerate images. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleGenerateContent = async () => {
@@ -1395,15 +1455,25 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                                         src={panel.imageUrl} 
                                         alt={panel.description}
                                         className="w-full h-full object-cover"
+                                        onError={(e) => {
+                                          const target = e.target as HTMLImageElement;
+                                          target.style.display = 'none';
+                                          const fallback = target.nextElementSibling as HTMLElement;
+                                          if (fallback) fallback.style.display = 'flex';
+                                        }}
                                       />
-                                    ) : (
-                                      <div className="w-full h-full flex flex-col items-center justify-center">
-                                        <div className="w-8 h-8 bg-purple-100 rounded flex items-center justify-center mb-1">
-                                          <Layers className="w-4 h-4 text-purple-500" />
-                                        </div>
-                                        <span className="text-xs text-gray-500">AI Placeholder</span>
+                                    ) : null}
+                                    <div 
+                                      className="w-full h-full flex flex-col items-center justify-center"
+                                      style={{ display: panel.imageUrl ? 'none' : 'flex' }}
+                                    >
+                                      <div className="w-8 h-8 bg-purple-100 rounded flex items-center justify-center mb-1">
+                                        <Layers className="w-4 h-4 text-purple-500" />
                                       </div>
-                                    )}
+                                      <span className="text-xs text-gray-500">
+                                        {panel.imageUrl ? 'Image Expired' : 'AI Placeholder'}
+                                      </span>
+                                    </div>
                                   </div>
                                   
                                   {/* Dialogue */}
@@ -1414,10 +1484,21 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                               ))}
                             </div>
                             
-                            <div className="mt-3 flex items-center justify-center space-x-4 text-sm text-purple-600">
-                              <span>🎨 AI Generated Art</span>
-                              <span>💬 Story Dialogue</span>
-                              <span>📖 Educational Content</span>
+                            <div className="mt-3 flex items-center justify-between">
+                              <div className="flex items-center space-x-4 text-sm text-purple-600">
+                                <span>🎨 AI Generated Art</span>
+                                <span>💬 Story Dialogue</span>
+                                <span>📖 Educational Content</span>
+                              </div>
+                              <Button 
+                                size="sm" 
+                                variant="outline" 
+                                className="text-purple-600 border-purple-300 hover:bg-purple-50"
+                                onClick={() => handleRegenerateComic(block.id)}
+                              >
+                                <RefreshCw className="w-4 h-4 mr-1" />
+                                Regenerate Images
+                              </Button>
                             </div>
                           </div>
                         ) : (
