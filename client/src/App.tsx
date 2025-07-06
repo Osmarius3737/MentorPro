@@ -82,7 +82,7 @@ function App() {
                   </ProtectedRoute>
                 )}
               </Route>
-              <Route path="/courses/:id" component={CourseDetail} />
+              <Route path="/courses/:id" component={CoursePreview} />
               <Route path="/galaxy/:courseId" component={GalaxyCoursePreview} />
               <Route path="/galaxy-lesson/:lessonId" component={GalaxyLessonView} />
               <Route path="/dna/:courseId" component={DNACoursePreview} />
