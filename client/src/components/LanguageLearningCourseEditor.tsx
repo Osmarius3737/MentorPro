@@ -286,19 +286,27 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
   // Handler for saving lesson
   const handleSaveLesson = async (lessonData: any) => {
     try {
-      // Create the lesson via API
-      const response = await fetch('/api/lessons', {
-        method: 'POST',
+      // Check if we're editing an existing lesson or creating a new one
+      const isEditing = editingLesson && editingLesson.id;
+      const url = isEditing ? `/api/lessons/${editingLesson.id}` : '/api/lessons';
+      const method = isEditing ? 'PUT' : 'POST';
+      
+      const requestBody = {
+        title: lessonData.title,
+        description: lessonData.description,
+        content: { blocks: lessonData.blocks },
+        courseId: course.id,
+        order: isEditing ? editingLesson.order : lessons.length,
+      };
+      
+      console.log(`${isEditing ? 'Updating' : 'Creating'} lesson:`, requestBody);
+      
+      const response = await fetch(url, {
+        method: method,
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          title: lessonData.title,
-          description: lessonData.description,
-          content: { blocks: lessonData.blocks },
-          courseId: course.id,
-          order: lessons.length,
-        }),
+        body: JSON.stringify(requestBody),
       });
 
       if (!response.ok) {
@@ -310,8 +318,8 @@ const LanguageLearningCourseEditor: React.FC<LanguageLearningCourseEditorProps> 
       const savedLesson = await response.json();
       
       toast({
-        title: "Lesson Saved",
-        description: `"${lessonData.title}" has been saved successfully!`,
+        title: isEditing ? "Lesson Updated" : "Lesson Created",
+        description: `"${lessonData.title}" has been ${isEditing ? 'updated' : 'created'} successfully!`,
       });
 
       // Close lesson editor and refresh
