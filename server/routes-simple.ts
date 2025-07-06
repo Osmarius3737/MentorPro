@@ -1,12 +1,14 @@
-import { Express, Request, Response, Router } from "express";
+import express, { Express, Request, Response, Router } from "express";
 import OpenAI from "openai";
 import multer from "multer";
 import { z } from "zod";
 import { createInsertSchema } from "drizzle-zod";
+import path from "path";
 import * as schema from "../shared/schema";
 import { simpleDbStorage } from "./db-storage-simple";
 import { generateAISuggestions, handleAdvancedGeneration as handleAdvancedAI, analyzeContentQuality } from "./ai-advanced";
 import { CreditSystem, getUserCredits, getCostEstimates } from "./credit-system-complete";
+import { enhancedImageService } from "./enhanced-image-service";
 import Stripe from "stripe";
 import { requireAuth } from "./auth";
 
@@ -22,6 +24,9 @@ const upload = multer({ dest: 'uploads/' });
 export async function registerSimpleRoutes(app: Express) {
   const apiRouter = Router();
   const storage = simpleDbStorage;
+
+  // Serve uploaded images as static files
+  app.use('/uploads/images', express.static(path.join(process.cwd(), 'uploads/images')));
 
   // Basic CRUD endpoints
   apiRouter.get("/courses", async (req: Request, res: Response) => {
@@ -827,20 +832,16 @@ export async function registerSimpleRoutes(app: Express) {
             let imageUrl = null;
             
             try {
-              const imagePrompt = `${comicStyle} style comic panel: ${panel.description}. ${comicTheme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality`;
+              console.log(`Generating and saving image for panel ${i + 1}: ${panel.description}`);
               
-              console.log(`Generating image for panel ${i + 1}: ${imagePrompt}`);
+              // Use enhanced image service to generate and save permanently
+              imageUrl = await enhancedImageService.generateAndSaveComicImage(
+                panel.description,
+                comicStyle,
+                comicTheme
+              );
               
-              const imageResponse = await openai.images.generate({
-                model: "dall-e-3",
-                prompt: imagePrompt,
-                n: 1,
-                size: "1024x1024",
-                quality: "standard"
-              });
-
-              imageUrl = imageResponse.data?.[0]?.url || null;
-              console.log(`Generated image URL for panel ${i + 1}: ${imageUrl}`);
+              console.log(`Permanent image URL for panel ${i + 1}: ${imageUrl}`);
             } catch (imageError) {
               console.error(`Failed to generate image for panel ${i + 1}:`, imageError);
               imageUrl = null;
@@ -887,32 +888,26 @@ export async function registerSimpleRoutes(app: Express) {
   // Image regeneration endpoint
   apiRouter.post("/ai/generate-image", async (req: Request, res: Response) => {
     try {
-      const { prompt, style } = req.body;
+      const { prompt, style, theme } = req.body;
       
       if (!prompt) {
         return res.status(400).json({ success: false, error: 'Prompt is required' });
       }
 
-      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+      console.log(`Regenerating image with prompt: ${prompt}`);
       
-      const imagePrompt = `${style} style: ${prompt}. Educational illustration, clean and simple, suitable for language learning, high quality`;
+      // Use enhanced image service to generate and save permanently
+      const permanentImageUrl = await enhancedImageService.generateAndSaveComicImage(
+        prompt,
+        style || 'cartoon',
+        theme || 'colorful'
+      );
       
-      console.log(`Regenerating image with prompt: ${imagePrompt}`);
-      
-      const imageResponse = await openai.images.generate({
-        model: "dall-e-3",
-        prompt: imagePrompt,
-        n: 1,
-        size: "1024x1024",
-        quality: "standard"
-      });
-
-      const imageUrl = imageResponse.data?.[0]?.url || null;
-      console.log(`Generated new image URL: ${imageUrl}`);
+      console.log(`Generated new permanent image URL: ${permanentImageUrl}`);
       
       res.json({ 
         success: true, 
-        imageUrl: imageUrl 
+        imageUrl: permanentImageUrl 
       });
     } catch (error) {
       console.error('Image regeneration error:', error);

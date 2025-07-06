@@ -151,12 +151,25 @@ export const userStats = pgTable("user_stats", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+// Stored images table for permanent image storage
+export const storedImages = pgTable("stored_images", {
+  id: varchar("id", { length: 255 }).primaryKey(), // UUID
+  originalUrl: text("original_url").notNull(),
+  filename: varchar("filename", { length: 255 }).notNull(),
+  mimeType: varchar("mime_type", { length: 100 }).notNull(),
+  size: integer("size").notNull(), // file size in bytes
+  lessonId: integer("lesson_id"), // optional reference to lesson
+  blockId: varchar("block_id", { length: 255 }), // optional reference to content block
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const insertCourseSchema = createInsertSchema(courses);
 export const insertLessonSchema = createInsertSchema(lessons);
 export const insertEnrollmentSchema = createInsertSchema(enrollments);
 export const insertAchievementSchema = createInsertSchema(achievements);
 export const insertUserAchievementSchema = createInsertSchema(userAchievements);
 export const insertUserStatsSchema = createInsertSchema(userStats);
+export const insertStoredImageSchema = createInsertSchema(storedImages);
 
 // Create types
 export type User = typeof users.$inferSelect;
@@ -175,3 +188,5 @@ export type UserAchievement = typeof userAchievements.$inferSelect;
 export type InsertUserAchievement = z.infer<typeof insertUserAchievementSchema>;
 export type UserStats = typeof userStats.$inferSelect;
 export type InsertUserStats = z.infer<typeof insertUserStatsSchema>;
+export type StoredImage = typeof storedImages.$inferSelect;
+export type InsertStoredImage = z.infer<typeof insertStoredImageSchema>;

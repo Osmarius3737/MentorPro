@@ -1,6 +1,6 @@
 import { pool, db } from './db-new';
-import { users, categories, courses, lessons, enrollments } from '@shared/schema';
-import type { User, InsertUser, Category, InsertCategory, Course, InsertCourse, Lesson, InsertLesson, Enrollment, InsertEnrollment } from '@shared/schema';
+import { users, categories, courses, lessons, enrollments, storedImages } from '../shared/schema-simple';
+import type { User, InsertUser, Category, InsertCategory, Course, InsertCourse, Lesson, InsertLesson, Enrollment, InsertEnrollment, StoredImage, InsertStoredImage } from '../shared/schema-simple';
 import { eq, sql, and } from 'drizzle-orm';
 
 export class SimpleDbStorage {
@@ -510,6 +510,85 @@ export class SimpleDbStorage {
       return true;
     } catch (error) {
       console.error('Error deleting enrollment:', error);
+      return false;
+    }
+  }
+
+  // Image storage methods
+  async saveImageRecord(imageData: InsertStoredImage): Promise<StoredImage> {
+    try {
+      const rawQuery = `
+        INSERT INTO stored_images (id, original_url, filename, mime_type, size, lesson_id, block_id, created_at)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())
+        RETURNING *
+      `;
+      
+      const client = await pool.connect();
+      const result = await client.query(rawQuery, [
+        imageData.id,
+        imageData.originalUrl,
+        imageData.filename,
+        imageData.mimeType,
+        imageData.size,
+        imageData.lessonId || null,
+        imageData.blockId || null
+      ]);
+      client.release();
+      
+      return result.rows[0];
+    } catch (error) {
+      console.error('Error saving image record:', error);
+      throw new Error('Failed to save image record');
+    }
+  }
+
+  async getImageRecord(imageId: string): Promise<StoredImage | undefined> {
+    try {
+      const rawQuery = `
+        SELECT * FROM stored_images WHERE id = $1 LIMIT 1
+      `;
+      
+      const client = await pool.connect();
+      const result = await client.query(rawQuery, [imageId]);
+      client.release();
+      
+      return result.rows[0] || undefined;
+    } catch (error) {
+      console.error('Error fetching image record:', error);
+      return undefined;
+    }
+  }
+
+  async getImagesByLessonId(lessonId: number): Promise<StoredImage[]> {
+    try {
+      const rawQuery = `
+        SELECT * FROM stored_images WHERE lesson_id = $1 ORDER BY created_at
+      `;
+      
+      const client = await pool.connect();
+      const result = await client.query(rawQuery, [lessonId]);
+      client.release();
+      
+      return result.rows;
+    } catch (error) {
+      console.error('Error fetching images by lesson ID:', error);
+      return [];
+    }
+  }
+
+  async deleteImageRecord(imageId: string): Promise<boolean> {
+    try {
+      const rawQuery = `
+        DELETE FROM stored_images WHERE id = $1
+      `;
+      
+      const client = await pool.connect();
+      const result = await client.query(rawQuery, [imageId]);
+      client.release();
+      
+      return result.rowCount > 0;
+    } catch (error) {
+      console.error('Error deleting image record:', error);
       return false;
     }
   }
