@@ -14,6 +14,8 @@ import CourseManagement from "@/pages/CourseManagement";
 import CourseDetail from "@/pages/CourseDetail";
 import CoursePreview from "@/pages/CoursePreview";
 import CoursePreviewPage from "@/pages/CoursePreviewPage";
+import LanguageLearningCoursePreview from "@/pages/LanguageLearningCoursePreview";
+import StandardCoursePreview from "@/pages/StandardCoursePreview";
 import GalaxyCoursePreview from "@/pages/GalaxyCoursePreview";
 import GalaxyLessonView from "@/pages/GalaxyLessonView";
 import DNACoursePreview from "@/pages/DNACoursePreview";
@@ -83,6 +85,8 @@ function App() {
                 )}
               </Route>
               <Route path="/courses/:id" component={CoursePreview} />
+              <Route path="/language-courses/:id" component={LanguageLearningCoursePreview} />
+              <Route path="/standard-courses/:id" component={StandardCoursePreview} />
               <Route path="/galaxy/:courseId" component={GalaxyCoursePreview} />
               <Route path="/galaxy-lesson/:lessonId" component={GalaxyLessonView} />
               <Route path="/dna/:courseId" component={DNACoursePreview} />
