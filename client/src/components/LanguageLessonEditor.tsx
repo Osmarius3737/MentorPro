@@ -64,14 +64,7 @@ const CONTENT_BLOCKS = [
     color: 'bg-emerald-500',
     category: 'Input Blocks'
   },
-  {
-    id: 'story-reader',
-    title: 'Story Reader', 
-    description: 'Graded text in CI format',
-    icon: BookOpen,
-    color: 'bg-teal-500',
-    category: 'Input Blocks'
-  },
+
   {
     id: 'podcast-ci',
     title: 'Podcast CI',
@@ -96,14 +89,7 @@ const CONTENT_BLOCKS = [
     color: 'bg-teal-600',
     category: 'Input Blocks'
   },
-  {
-    id: 'file-upload',
-    title: 'File Upload',
-    description: 'Upload PDF files and documents',
-    icon: Upload,
-    color: 'bg-cyan-600',
-    category: 'Input Blocks'
-  },
+
   {
     id: 'comic-strip',
     title: 'Comic Strip',
@@ -422,7 +408,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
       id: `block-${Date.now()}`,
       type: blockType,
       title: `New ${CONTENT_BLOCKS.find(b => b.id === blockType)?.title || 'Block'}`,
-      content: blockType === 'text-content' ? '' : blockType === 'file-upload' ? null : {}
+      content: blockType === 'text-content' ? '' : {}
     };
 
     setLessonData(prev => ({
@@ -885,14 +871,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                       </div>
                     )}
                     
-                    {block.type === 'file-upload' && (
-                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                        <Upload className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                        <p className="text-sm text-gray-600 mb-2">Drop files here or click to upload</p>
-                        <p className="text-xs text-gray-500">Supports PDF, DOC, TXT and other documents</p>
-                        <input type="file" className="hidden" accept=".pdf,.doc,.docx,.txt" />
-                      </div>
-                    )}
+
                     
                     {/* Video CI Block */}
                     {block.type === 'video-ci' && (
@@ -912,45 +891,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                       </div>
                     )}
 
-                    {/* Story Reader Block */}
-                    {block.type === 'story-reader' && (
-                      <div className="space-y-3">
-                        <div className="border border-teal-200 rounded-lg p-4 bg-teal-50">
-                          <BookOpen className="w-6 h-6 text-teal-600 mb-2" />
-                          <label className="text-sm font-medium text-teal-700 mb-2 block">Graded Reading Text</label>
-                          <Textarea 
-                            placeholder="Enter story or reading text at appropriate level for comprehensible input..."
-                            className="min-h-[120px] bg-white"
-                            value={block.content || ''}
-                            onChange={(e) => {
-                              const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
-                                b.id === block.id ? { ...b, content: e.target.value } : b
-                              );
-                              setLessonData({ ...lessonData, blocks: updatedBlocks });
-                            }}
-                          />
-                        </div>
-                        <div className="grid grid-cols-2 gap-3">
-                          <div>
-                            <label className="text-sm font-medium text-gray-600">Reading Level</label>
-                            <Select>
-                              <SelectTrigger className="h-8">
-                                <SelectValue placeholder="Select level" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="beginner">Beginner</SelectItem>
-                                <SelectItem value="intermediate">Intermediate</SelectItem>
-                                <SelectItem value="advanced">Advanced</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
-                          <div>
-                            <label className="text-sm font-medium text-gray-600">Word Count</label>
-                            <Input placeholder="e.g. 200" className="h-8" />
-                          </div>
-                        </div>
-                      </div>
-                    )}
+
 
                     {/* Podcast CI Block */}
                     {block.type === 'podcast-ci' && (
@@ -1204,7 +1145,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                     )}
 
                     {/* Fallback for other content types */}
-                    {!['text-content', 'flashcards', 'adaptive-quiz', 'file-upload', 'video-ci', 'story-reader', 'podcast-ci', 'picture-talk', 'comic-strip'].includes(block.type) && (
+                    {!['text-content', 'flashcards', 'adaptive-quiz', 'video-ci', 'podcast-ci', 'picture-talk', 'comic-strip'].includes(block.type) && (
                       <div className="p-3 bg-gray-50 rounded border border-gray-200">
                         <p className="text-sm text-gray-600">
                           {typeof block.content === 'string' ? block.content : 'Content will be displayed here'}
