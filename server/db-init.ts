@@ -105,6 +105,20 @@ async function createTables() {
       );
     `);
     
+    // Create stored_images table for permanent image storage
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS stored_images (
+        id VARCHAR(255) PRIMARY KEY,
+        original_url TEXT NOT NULL,
+        filename VARCHAR(255) NOT NULL,
+        mime_type VARCHAR(100) NOT NULL,
+        size INTEGER NOT NULL,
+        lesson_id INTEGER,
+        block_id VARCHAR(255),
+        created_at TIMESTAMP NOT NULL DEFAULT NOW()
+      );
+    `);
+
     // Insert default category if it doesn't exist
     await client.query(`
       INSERT INTO categories (name, description, icon, color)
