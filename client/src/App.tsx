@@ -16,6 +16,7 @@ import CoursePreview from "@/pages/CoursePreview";
 import CoursePreviewPage from "@/pages/CoursePreviewPage";
 import LanguageLearningCoursePreview from "@/pages/LanguageLearningCoursePreview";
 import StandardCoursePreview from "@/pages/StandardCoursePreview";
+import LanguageLessonPreview from "@/pages/LanguageLessonPreview";
 import GalaxyCoursePreview from "@/pages/GalaxyCoursePreview";
 import GalaxyLessonView from "@/pages/GalaxyLessonView";
 import DNACoursePreview from "@/pages/DNACoursePreview";
@@ -101,7 +102,8 @@ function App() {
               <Route path="/pixel-lesson/:lessonId" component={PixelRPGLessonView} />
               <Route path="/courses/:id/detail" component={CourseDetail} />
               <Route path="/courses/:courseId/lessons/:lessonId" component={ModernLessonView} />
-              <Route path="/lessons/:lessonId" component={ModernLessonView} />
+              <Route path="/lessons/:lessonId" component={LanguageLessonPreview} />
+              <Route path="/standard-lessons/:lessonId" component={ModernLessonView} />
               <Route path="/dashboard">
                 {() => (
                   <ProtectedRoute>
