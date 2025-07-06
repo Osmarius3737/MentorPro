@@ -85,9 +85,9 @@ const CourseManagementCard = ({
     const courseUrl = course.lessonTheme === 'galaxy' ? `/galaxy/${course.id}` :
                      course.lessonTheme === 'dna' ? `/dna/${course.id}` :
                      course.lessonTheme === 'pixelrpg' ? `/pixel/${course.id}` :
-                     course.lessonTheme === 'language-learning' ? `/courses/${course.id}` :
-                     course.lessonTheme === 'language' ? `/courses/${course.id}` :
-                     `/courses/${course.id}`;
+                     course.lessonTheme === 'language-learning' ? `/language-courses/${course.id}` :
+                     course.lessonTheme === 'language' ? `/language-courses/${course.id}` :
+                     `/standard-courses/${course.id}`;
     setLocation(courseUrl);
   };
 
