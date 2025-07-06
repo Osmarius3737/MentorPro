@@ -119,7 +119,7 @@ const LanguageLearningCoursePreview = () => {
     if (isJoined) {
       // If already joined, go to first lesson
       if (currentLessons && currentLessons.length > 0) {
-        navigate(`/courses/${courseId}/lessons/${currentLessons[0].id}`);
+        navigate(`/lessons/${currentLessons[0].id}`);
       }
       return;
     }
@@ -143,7 +143,7 @@ const LanguageLearningCoursePreview = () => {
 
           // Redirect to first lesson
           if (currentLessons && currentLessons.length > 0) {
-            navigate(`/courses/${courseId}/lessons/${currentLessons[0].id}`);
+            navigate(`/lessons/${currentLessons[0].id}`);
           }
         } else {
           throw new Error("Failed to enroll in course");
@@ -158,7 +158,7 @@ const LanguageLearningCoursePreview = () => {
         });
 
         if (currentLessons && currentLessons.length > 0) {
-          navigate(`/courses/${courseId}/lessons/${currentLessons[0].id}`);
+          navigate(`/lessons/${currentLessons[0].id}`);
         }
       } else {
         toast({
