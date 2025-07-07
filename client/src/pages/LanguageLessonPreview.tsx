@@ -407,6 +407,22 @@ const LanguageLessonPreview = () => {
                           {block.content.script}
                         </p>
                       </div>
+                      
+                      {/* Audio Player for Generated Audio */}
+                      {block.content.audioUrl && (
+                        <div className="mt-3 bg-cyan-50 border border-cyan-200 rounded-lg p-3">
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-sm font-medium text-cyan-800">🎧 Listen to Podcast</span>
+                            <Badge variant="outline" className="bg-cyan-100 text-cyan-700 border-cyan-300 text-xs">
+                              AI Generated
+                            </Badge>
+                          </div>
+                          <audio controls className="w-full">
+                            <source src={block.content.audioUrl} type="audio/mpeg" />
+                            Your browser does not support the audio element.
+                          </audio>
+                        </div>
+                      )}
                     </div>
 
                     {/* Simplified Transcript */}
