@@ -168,6 +168,7 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **July 7, 2025**: Added Video CI interface with advanced controls for CEFR levels (A1-C2), scene settings (kitchen, café, office, etc.), avatar styles (realistic, cartoon, minimalist), duration control (60s-3min), and grammar focus options
 - **July 7, 2025**: Created complete Video CI preview functionality with video player interface, script display, learning objectives, vocabulary highlighting, and educational interaction features for lesson preview pages
 - **July 7, 2025**: Enhanced server-side Video CI generation using OpenAI GPT-4o with specialized prompts for comprehensible input methodology, natural repetition patterns, visual context descriptions, and educational goal setting
+- **July 7, 2025**: Implemented automatic Video CI content generation - when users add a Video CI block, comprehensive content is automatically created including script, vocabulary, learning objectives, and visual descriptions without requiring manual AI generator usage
 - **June 29, 2025**: Removed Character Monologue block and added Text Content and File Upload blocks to Input Blocks
 - **June 29, 2025**: Added functionality for text content creation with editable textarea in lesson content area
 - **June 29, 2025**: Implemented file upload block supporting PDF, DOC, TXT and other document formats
