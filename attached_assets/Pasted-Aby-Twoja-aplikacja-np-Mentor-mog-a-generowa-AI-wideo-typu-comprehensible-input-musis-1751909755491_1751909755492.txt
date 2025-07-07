@@ -1,0 +1,108 @@
+Aby Twoja aplikacja (np. **Mentor**) mogła **generować AI wideo** typu *comprehensible input*, musisz zintegrować kilka kluczowych komponentów — każdy odpowiada za inny etap: tekst, głos, obraz i montaż. Oto co musisz **podłączyć / wdrożyć**:
+
+---
+
+### ✅ 1. **Model językowy (LLM) do tworzenia skryptu CI**
+
+**Do czego?** Generuje uproszczony, dostosowany do poziomu ucznia tekst (np. “To jest jabłko. Jabłko jest czerwone.”)
+
+* **Opcje:**
+
+  * 🧠 [OpenAI GPT-4o](https://platform.openai.com) – precyzyjne, wspiera funkcje planowania scen
+  * 🧠 Claude, Gemini, Mistral – alternatywy
+* **Integracja:** REST API (prompt → JSON skryptu)
+* **Funkcja**: `generateScript(topic, level)`
+
+---
+
+### ✅ 2. **Text-to-Speech (TTS) – głos AI**
+
+**Do czego?** Zamienia skrypt na naturalny głos native speakera.
+
+* **Opcje wysokiej jakości:**
+
+  * 🎙️ [ElevenLabs](https://www.elevenlabs.io) – realistyczne, emocje, wiele języków
+  * 🎙️ [PlayHT](https://play.ht)
+  * 🎙️ Amazon Polly (tańszy, słabszy)
+* **Integracja:** REST API (text + voice → .mp3/.wav)
+* **Funkcja**: `generateVoice(text, voiceId)`
+
+---
+
+### ✅ 3. **Avatar video – mówiąca postać**
+
+**Do czego?** Tworzy wideo z mówiącą twarzą/avatarą (czytającą TTS), opcjonalnie z gestami.
+
+* **Opcje:**
+
+  * 🧍‍♀️ [D-ID](https://www.d-id.com) – realistyczne awatary, mówiące głosem TTS
+  * 🎥 [Synthesia](https://www.synthesia.io) – gotowe studio AI-video (płatne)
+  * 🧍 [HeyGen](https://www.heygen.com) – świetne do edukacji
+* **Integracja:** REST API (image/avatar + voice = video)
+* **Funkcja**: `generateTalkingHead(audioUrl, avatarStyle)`
+
+---
+
+### ✅ 4. **Obrazy i animacje wspierające znaczenie (comprehensible visuals)**
+
+**Do czego?** Ilustracje do nowych słów, tła, emoji, rekwizyty (np. 🍎 jabłko).
+
+* **Opcje:**
+
+  * 🎨 [Stability AI](https://platform.stability.ai) (Stable Diffusion) – generuj obrazy przez prompt
+  * 🎨 [OpenAI DALL·E 3](https://platform.openai.com)
+  * 📚 [Unsplash API](https://unsplash.com/developers) – zdjęcia stockowe
+* **Funkcja**: `generateImage(prompt)` lub `getIllustration(word)`
+
+---
+
+### ✅ 5. **Silnik montażu wideo (compositor)**
+
+**Do czego?** Składa całość: awatara, tło, tekst, quizy, pauzy.
+
+* **Opcje:**
+
+  * 🧰 [Remotion](https://www.remotion.dev) – montaż wideo w React + Typescript
+  * 🎞️ [ffmpeg](https://ffmpeg.org) – klasyczne CLI do renderowania
+  * 🎥 \[Runway ML Gen-2] (dla pełnych AI filmów – mniej interaktywny)
+* **Funkcja**: `composeScene({audio, avatar, background, overlays})`
+
+---
+
+### ✅ 6. **Frontend video player z interakcjami (np. quiz, pauza)**
+
+**Do czego?** Wideo zintegrowane z interaktywnymi warstwami – quizem, fiszką, gestem, itd.
+
+* **Opcje:**
+
+  * 🎬 [Video.js](https://videojs.com) + własna nakładka
+  * 🧩 React + WebVTT + custom overlay
+* **Przykład:** pauza po frazie → pokaz fiszki → kliknij "Zrozumiałem"
+
+---
+
+## 🔌 Minimalne API/serwisy do podłączenia:
+
+| Funkcja         | API / Narzędzie   | Przykład                       |
+| --------------- | ----------------- | ------------------------------ |
+| 🎭 Skrypt       | OpenAI GPT-4      | `generateScript(topic, level)` |
+| 🗣️ Głos        | ElevenLabs TTS    | `generateVoice(text)`          |
+| 👤 Wideo-avatar | D-ID / Synthesia  | `generateTalkingHead(audio)`   |
+| 🎨 Ilustracje   | DALL·E / SDXL     | `generateImage(prompt)`        |
+| 🛠️ Montaż      | Remotion / ffmpeg | `composeVideo(scenes)`         |
+| ▶️ Player       | React + Video.js  | `InteractiveVideoPlayer`       |
+
+---
+
+## 🧠 BONUS: Zrób to modułowo
+
+Możesz napisać mikroserwis lub backend, który:
+
+1. Odbiera żądanie `/generateCIvideo?topic=jedzenie&level=A1`
+2. Generuje skrypt, audio, avatar, ilustracje
+3. Składa sceny i renderuje .mp4
+4. Zwraca `video_url`, `transcript.json`, `quizData.json`
+
+---
+
+Jeśli chcesz, mogę wygenerować **przykładową architekturę backendu CI Video Generatora**, albo gotowy kod w Node.js / Pythonie / React z Remotionem. Chcesz?
