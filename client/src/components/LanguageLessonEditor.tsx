@@ -192,6 +192,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   const [isGenerating, setIsGenerating] = useState(false);
   const [isGeneratingAudio, setIsGeneratingAudio] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('english');
+  const [selectedVoice, setSelectedVoice] = useState('auto');
   const [comicStyle, setComicStyle] = useState('cartoon');
   const [comicLayout, setComicLayout] = useState('2x2');
   const [comicTheme, setComicTheme] = useState('colorful');
@@ -463,7 +464,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
         body: JSON.stringify({
           text,
           language: selectedLanguage,
-          voice: 'alloy' // Default voice, can be made configurable
+          voice: selectedVoice === 'auto' ? undefined : selectedVoice
         })
       });
 
@@ -803,6 +804,26 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                               <SelectItem value="dialogue">Conversation</SelectItem>
                               <SelectItem value="instructional">How-to Guide</SelectItem>
                               <SelectItem value="descriptive">Scene Description</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Voice Selection
+                          </label>
+                          <Select value={selectedVoice} onValueChange={setSelectedVoice}>
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="auto">Auto (Best for Language)</SelectItem>
+                              <SelectItem value="alloy">Alloy (Neutral)</SelectItem>
+                              <SelectItem value="echo">Echo (Clear)</SelectItem>
+                              <SelectItem value="fable">Fable (Rich)</SelectItem>
+                              <SelectItem value="onyx">Onyx (Deep)</SelectItem>
+                              <SelectItem value="nova">Nova (Warm)</SelectItem>
+                              <SelectItem value="shimmer">Shimmer (Gentle)</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
