@@ -521,9 +521,47 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
             )
           }));
 
+          // Auto-generate voice audio for the script
+          if (result.script) {
+            try {
+              const audioResponse = await fetch('/api/ai/generate-audio', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  text: result.script,
+                  language: selectedLanguage,
+                  voice: selectedVoice === 'auto' ? undefined : selectedVoice
+                })
+              });
+
+              if (audioResponse.ok) {
+                const audioResult = await audioResponse.json();
+                
+                // Update the block with audio URL
+                setLessonData(prev => ({
+                  ...prev,
+                  blocks: prev.blocks.map(block => 
+                    block.id === newBlock.id 
+                      ? { 
+                          ...block, 
+                          content: { 
+                            ...block.content, 
+                            audioUrl: audioResult.audioUrl,
+                            audioFileName: audioResult.fileName
+                          } 
+                        }
+                      : block
+                  )
+                }));
+              }
+            } catch (audioError) {
+              console.error('Audio generation error:', audioError);
+            }
+          }
+
           toast({
             title: "Video CI Generated",
-            description: "AI has automatically created comprehensive video content for your lesson!",
+            description: "AI has automatically created comprehensive video content with voice audio for your lesson!",
           });
         } else {
           toast({
@@ -1403,6 +1441,18 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                             <h4 className="text-sm font-medium text-blue-800 mb-2 flex items-center gap-2">
                               <FileText className="w-4 h-4" />
                               Video Script
+                              {block.content?.audioUrl && (
+                                <div className="ml-auto flex items-center gap-2">
+                                  <audio 
+                                    controls 
+                                    className="h-8 w-32"
+                                    preload="metadata"
+                                  >
+                                    <source src={block.content.audioUrl} type="audio/mpeg" />
+                                    Your browser does not support the audio element.
+                                  </audio>
+                                </div>
+                              )}
                             </h4>
                             <div className="text-sm text-blue-700 leading-relaxed max-h-40 overflow-y-auto">
                               {block.content.script}
