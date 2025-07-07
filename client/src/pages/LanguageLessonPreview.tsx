@@ -331,6 +331,110 @@ const LanguageLessonPreview = () => {
           </Card>
         );
 
+      case 'podcast-ci':
+        return (
+          <Card className="bg-white border-cyan-200 shadow-lg">
+            <CardContent className="p-6">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Headphones className="h-5 w-5 text-cyan-600" />
+                    <h3 className="font-semibold text-cyan-800">{block.title}</h3>
+                  </div>
+                  <Badge variant="outline" className="bg-cyan-100 text-cyan-700 border-cyan-300">
+                    {block.content?.duration || '2-3 min'}
+                  </Badge>
+                </div>
+
+                {block.content?.script ? (
+                  <div className="space-y-4">
+                    {/* Podcast Header */}
+                    <div className="bg-gradient-to-r from-cyan-50 to-blue-50 border border-cyan-200 rounded-lg p-4">
+                      <div className="flex items-center justify-between mb-3">
+                        <h4 className="font-semibold text-gray-800">{block.content.title}</h4>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="secondary" className="text-xs">
+                            {block.content.level || 'A2'}
+                          </Badge>
+                          <Button variant="outline" size="sm">
+                            <PlayCircle className="h-4 w-4 mr-1" />
+                            Play
+                          </Button>
+                        </div>
+                      </div>
+                      
+                      {/* Learning Details */}
+                      <div className="grid grid-cols-2 gap-4 mb-3">
+                        <div>
+                          <p className="text-xs font-medium text-gray-600 mb-1">Grammar Focus</p>
+                          <p className="text-xs text-gray-700">{block.content.grammar_focus}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs font-medium text-gray-600 mb-1">Repetition Strategy</p>
+                          <p className="text-xs text-gray-700">{block.content.repetition_strategy}</p>
+                        </div>
+                      </div>
+
+                      {/* Vocabulary */}
+                      {block.content.vocabulary && block.content.vocabulary.length > 0 && (
+                        <div>
+                          <p className="text-xs font-medium text-gray-600 mb-2">Target Vocabulary</p>
+                          <div className="flex flex-wrap gap-1">
+                            {block.content.vocabulary.map((word: string, idx: number) => (
+                              <Badge key={idx} variant="secondary" className="text-xs bg-cyan-100 text-cyan-700">
+                                {word}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Podcast Script Display */}
+                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                      <div className="flex items-center justify-between mb-3">
+                        <h5 className="font-medium text-gray-800 flex items-center gap-2">
+                          <Mic className="h-4 w-4" />
+                          Podcast Script
+                        </h5>
+                        <div className="flex items-center gap-2 text-sm text-gray-500">
+                          <Clock className="h-4 w-4" />
+                          <span>{block.content.duration}</span>
+                        </div>
+                      </div>
+                      <div className="max-h-48 overflow-y-auto bg-white border border-gray-200 rounded p-3">
+                        <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+                          {block.content.script}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Simplified Transcript */}
+                    {block.content.transcript && block.content.transcript !== block.content.script && (
+                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                        <h5 className="font-medium text-blue-800 mb-3 flex items-center gap-2">
+                          <FileText className="h-4 w-4" />
+                          Simplified Transcript
+                        </h5>
+                        <p className="text-sm text-blue-700 leading-relaxed">
+                          {block.content.transcript}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="aspect-video bg-gradient-to-br from-cyan-50 to-blue-50 rounded-lg border-2 border-dashed border-cyan-300 flex items-center justify-center">
+                    <div className="text-center">
+                      <Headphones className="h-12 w-12 text-cyan-400 mx-auto mb-2" />
+                      <p className="text-cyan-600">Podcast CI Content</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        );
+
       case 'video-ci':
         return (
           <Card className="bg-white border-cyan-200 shadow-lg">

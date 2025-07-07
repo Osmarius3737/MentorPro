@@ -331,6 +331,9 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
       } else if (selectedContentType === 'text-content') {
         requestData.preset = 'text';
         requestData.length = 'medium';
+      } else if (selectedContentType === 'podcast-ci') {
+        requestData.preset = 'podcast';
+        requestData.duration = '2-3 minutes';
       }
 
       const response = await fetch(endpoint, {
@@ -357,6 +360,18 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
             style: result.style || comicStyle,
             layout: result.layout || comicLayout,
             theme: result.theme || comicTheme
+          };
+        } else if (selectedContentType === 'podcast-ci') {
+          generatedContent = {
+            title: result.title || `${aiTopic} Podcast`,
+            script: result.script || '',
+            duration: result.duration || '2-3 minutes',
+            vocabulary: result.vocabulary || [],
+            grammar_focus: result.grammar_focus || 'Present tense',
+            repetition_strategy: result.repetition_strategy || 'Natural repetition in context',
+            level: result.level || difficultyLevel,
+            transcript: result.transcript || result.script,
+            type: 'podcast-ci'
           };
         } else {
           generatedContent = result.data || result.content || result;
@@ -686,6 +701,74 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                               <SelectItem value="dark">Dark Theme</SelectItem>
                             </SelectContent>
                           </Select>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Podcast CI Controls */}
+                  {selectedContentType === 'podcast-ci' && (
+                    <div className="border-t border-emerald-200 pt-4">
+                      <h4 className="font-medium text-emerald-800 mb-3 flex items-center gap-2">
+                        <Music className="w-4 h-4" />
+                        Podcast CI Settings
+                      </h4>
+                      
+                      <div className="space-y-3">
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Episode Duration
+                          </label>
+                          <Select defaultValue="2-3">
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="1-2">1-2 minutes</SelectItem>
+                              <SelectItem value="2-3">2-3 minutes</SelectItem>
+                              <SelectItem value="3-5">3-5 minutes</SelectItem>
+                              <SelectItem value="5-7">5-7 minutes</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Vocabulary Focus
+                          </label>
+                          <Input 
+                            placeholder="e.g., food, family, travel (optional)"
+                            className="text-sm"
+                          />
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Story Format
+                          </label>
+                          <Select defaultValue="narrative">
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="narrative">Personal Narrative</SelectItem>
+                              <SelectItem value="dialogue">Conversation</SelectItem>
+                              <SelectItem value="instructional">How-to Guide</SelectItem>
+                              <SelectItem value="descriptive">Scene Description</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div className="bg-cyan-50 border border-cyan-200 rounded p-3">
+                          <div className="flex items-start gap-2">
+                            <Brain className="w-4 h-4 text-cyan-600 mt-0.5" />
+                            <div>
+                              <p className="text-xs font-medium text-cyan-800 mb-1">CI Methodology</p>
+                              <p className="text-xs text-cyan-700">
+                                Content will use natural repetition, simple structures, and comprehensible vocabulary for language acquisition.
+                              </p>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>

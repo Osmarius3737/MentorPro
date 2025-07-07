@@ -158,6 +158,7 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **July 6, 2025**: Updated "Open Course" button to redirect to course preview site instead of course editor for better user experience
 - **July 6, 2025**: Created specialized course preview pages for language learning and standard courses with theme-appropriate designs and features
 - **July 6, 2025**: Built comprehensive LanguageLessonPreview component from scratch with emerald/teal theme, interactive comic strip display, and proper lesson navigation
+- **July 7, 2025**: Implemented comprehensive CI (Comprehensible Input) Podcast AI content generator for language course lesson editor with full server-side generation, advanced UI controls, and specialized preview functionality
 - **June 29, 2025**: Removed Character Monologue block and added Text Content and File Upload blocks to Input Blocks
 - **June 29, 2025**: Added functionality for text content creation with editable textarea in lesson content area
 - **June 29, 2025**: Implemented file upload block supporting PDF, DOC, TXT and other document formats
