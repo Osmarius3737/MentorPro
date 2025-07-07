@@ -4,6 +4,7 @@ import multer from "multer";
 import { z } from "zod";
 import { createInsertSchema } from "drizzle-zod";
 import path from "path";
+import fs from "fs";
 import * as schema from "../shared/schema";
 import { simpleDbStorage } from "./db-storage-simple";
 import { generateAISuggestions, handleAdvancedGeneration as handleAdvancedAI, analyzeContentQuality } from "./ai-advanced";
@@ -25,8 +26,9 @@ export async function registerSimpleRoutes(app: Express) {
   const apiRouter = Router();
   const storage = simpleDbStorage;
 
-  // Serve uploaded images as static files
+  // Serve uploaded images and audio as static files
   app.use('/uploads/images', express.static(path.join(process.cwd(), 'uploads/images')));
+  app.use('/uploads/audio', express.static(path.join(process.cwd(), 'uploads/audio')));
 
   // Basic CRUD endpoints
   apiRouter.get("/courses", async (req: Request, res: Response) => {
@@ -989,6 +991,65 @@ export async function registerSimpleRoutes(app: Express) {
     } catch (error) {
       console.error('Image regeneration error:', error);
       res.status(500).json({ success: false, error: 'Failed to regenerate image' });
+    }
+  });
+
+  // Audio generation endpoint
+  apiRouter.post("/ai/generate-audio", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { text, language = 'en', voice = 'alloy' } = req.body;
+      
+      if (!text || typeof text !== 'string') {
+        return res.status(400).json({ success: false, error: 'Text is required' });
+      }
+
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(500).json({ success: false, error: 'OpenAI API key not configured' });
+      }
+
+      const openai = new OpenAI({
+        apiKey: process.env.OPENAI_API_KEY
+      });
+
+      // Create audio directory if it doesn't exist
+      const audioDir = path.join(process.cwd(), 'uploads/audio');
+      if (!fs.existsSync(audioDir)) {
+        fs.mkdirSync(audioDir, { recursive: true });
+      }
+
+      // Generate unique filename
+      const timestamp = Date.now();
+      const audioFileName = `podcast_${timestamp}.mp3`;
+      const audioPath = path.join(audioDir, audioFileName);
+
+      // Generate audio using OpenAI TTS
+      const mp3 = await openai.audio.speech.create({
+        model: "tts-1",
+        voice: voice as any, // OpenAI supports: alloy, echo, fable, onyx, nova, shimmer
+        input: text,
+        speed: 1.0
+      });
+
+      // Save audio file
+      const buffer = Buffer.from(await mp3.arrayBuffer());
+      await fs.promises.writeFile(audioPath, buffer);
+
+      // Return audio URL
+      const audioUrl = `/uploads/audio/${audioFileName}`;
+      
+      res.json({
+        success: true,
+        audioUrl,
+        fileName: audioFileName,
+        message: 'Audio generated successfully'
+      });
+
+    } catch (error) {
+      console.error('Audio generation error:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: 'Failed to generate audio'
+      });
     }
   });
 

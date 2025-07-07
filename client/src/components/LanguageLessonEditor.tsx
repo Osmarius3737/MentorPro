@@ -190,6 +190,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   });
   const [showPreview, setShowPreview] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isGeneratingAudio, setIsGeneratingAudio] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('english');
   const [comicStyle, setComicStyle] = useState('cartoon');
   const [comicLayout, setComicLayout] = useState('2x2');
@@ -448,6 +449,53 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
 
   const getBlocksByCategory = (category: string) => {
     return CONTENT_BLOCKS.filter(block => block.category === category);
+  };
+
+  const handleGenerateAudio = async (blockId: string, text: string) => {
+    try {
+      setIsGeneratingAudio(true);
+      
+      const response = await fetch('/api/ai/generate-audio', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          text,
+          language: selectedLanguage,
+          voice: 'alloy' // Default voice, can be made configurable
+        })
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        
+        // Update the block with the audio URL
+        const updatedBlocks = lessonData.blocks.map((block: ContentBlock) => 
+          block.id === blockId 
+            ? { ...block, content: { ...block.content, audioUrl: result.audioUrl } }
+            : block
+        );
+        
+        setLessonData({ ...lessonData, blocks: updatedBlocks });
+        
+        toast({
+          title: "Audio generated successfully",
+          description: "Audio has been generated and is ready to play.",
+        });
+      } else {
+        throw new Error('Failed to generate audio');
+      }
+    } catch (error) {
+      console.error('Audio generation error:', error);
+      toast({
+        title: "Audio generation failed",
+        description: "There was an error generating the audio. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsGeneratingAudio(false);
+    }
   };
 
   return (
@@ -1046,9 +1094,24 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                               <div className="bg-white border border-cyan-200 rounded-lg p-4">
                                 <div className="flex items-center justify-between mb-3">
                                   <h5 className="font-medium text-gray-800">Podcast Script</h5>
-                                  <Button variant="outline" size="sm" className="text-cyan-600 border-cyan-300">
-                                    <Music className="w-4 h-4 mr-1" />
-                                    Generate Audio
+                                  <Button 
+                                    variant="outline" 
+                                    size="sm" 
+                                    className="text-cyan-600 border-cyan-300"
+                                    onClick={() => handleGenerateAudio(block.id, block.content?.script || '')}
+                                    disabled={isGeneratingAudio || !block.content?.script}
+                                  >
+                                    {isGeneratingAudio ? (
+                                      <>
+                                        <div className="w-4 h-4 mr-1 border-2 border-cyan-600 border-t-transparent rounded-full animate-spin" />
+                                        Generating...
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Music className="w-4 h-4 mr-1" />
+                                        Generate Audio
+                                      </>
+                                    )}
                                   </Button>
                                 </div>
                                 <div className="bg-gray-50 border border-gray-200 rounded p-3 max-h-64 overflow-y-auto">
@@ -1056,6 +1119,22 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                                     {block.content.script}
                                   </p>
                                 </div>
+                                
+                                {/* Audio Player */}
+                                {block.content?.audioUrl && (
+                                  <div className="mt-4 bg-cyan-50 border border-cyan-200 rounded-lg p-3">
+                                    <div className="flex items-center justify-between mb-2">
+                                      <span className="text-sm font-medium text-cyan-800">Generated Audio</span>
+                                      <Badge variant="outline" className="bg-cyan-100 text-cyan-700 border-cyan-300 text-xs">
+                                        Ready
+                                      </Badge>
+                                    </div>
+                                    <audio controls className="w-full">
+                                      <source src={block.content.audioUrl} type="audio/mpeg" />
+                                      Your browser does not support the audio element.
+                                    </audio>
+                                  </div>
+                                )}
                               </div>
 
                               {/* Optional Simplified Transcript */}
