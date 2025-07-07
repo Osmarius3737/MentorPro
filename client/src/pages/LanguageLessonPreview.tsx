@@ -161,20 +161,49 @@ const LanguageLessonPreview = () => {
 
     return (
       <div className="space-y-6">
-        {/* Comic Header */}
+        {/* Enhanced Comic Header */}
         <div className="bg-gradient-to-r from-purple-500 to-pink-600 rounded-lg p-4 text-white">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-3">
               <Layers className="h-6 w-6" />
               <div>
                 <h3 className="font-bold text-lg">{block.title}</h3>
-                <p className="text-purple-100 text-sm">Interactive Comic Story</p>
+                <p className="text-purple-100 text-sm">
+                  {comicData.interactionMode === 'quiz' ? '🧩 Interactive Quiz Comic' :
+                   comicData.interactionMode === 'vocabulary' ? '📚 Vocabulary Learning Comic' :
+                   comicData.interactionMode === 'fill-blank' ? '✏️ Fill-in-the-Blank Comic' :
+                   comicData.interactionMode === 'pronunciation' ? '🗣️ Pronunciation Practice Comic' :
+                   comicData.interactionMode === 'translation' ? '🔄 Translation Practice Comic' :
+                   '📖 Interactive Story Comic'}
+                </p>
               </div>
             </div>
             <Badge variant="secondary" className="bg-white/20 text-white border-white/30">
               {comicData.panels?.length || 4} Panels
             </Badge>
           </div>
+          
+          {/* Learning Objectives */}
+          {comicData.learningObjectives && (
+            <div className="bg-white/10 rounded-lg p-3 mb-3">
+              <p className="text-sm font-medium mb-1">Learning Goals:</p>
+              <p className="text-sm text-purple-100">{comicData.learningObjectives}</p>
+            </div>
+          )}
+          
+          {/* Key Vocabulary */}
+          {comicData.keyWords && comicData.keyWords.length > 0 && (
+            <div className="bg-white/10 rounded-lg p-3">
+              <p className="text-sm font-medium mb-2">Key Vocabulary:</p>
+              <div className="flex flex-wrap gap-2">
+                {comicData.keyWords.map((word: string, idx: number) => (
+                  <Badge key={idx} variant="secondary" className="bg-white/20 text-white border-white/30 text-xs">
+                    {word}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Comic Panels Grid */}
@@ -226,8 +255,8 @@ const LanguageLessonPreview = () => {
                     </div>
                   </div>
 
-                  {/* Panel Text/Dialogue */}
-                  <div className="space-y-2">
+                  {/* Enhanced Interactive Panel Content */}
+                  <div className="space-y-3">
                     {panel.description && (
                       <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
                         <p className="text-sm text-purple-800 font-medium">Scene:</p>
@@ -236,9 +265,106 @@ const LanguageLessonPreview = () => {
                     )}
                     
                     {panel.dialogue && (
-                      <div className="bg-gradient-to-r from-pink-50 to-purple-50 border border-pink-200 rounded-lg p-3">
-                        <MessageCircle className="h-4 w-4 text-pink-600 mb-1" />
-                        <p className="text-pink-800 font-medium italic">"{panel.dialogue}"</p>
+                      <div className="bg-gradient-to-r from-pink-50 to-purple-50 border border-pink-200 rounded-lg p-3 relative">
+                        <div className="flex items-start justify-between mb-2">
+                          <MessageCircle className="h-4 w-4 text-pink-600 mt-0.5" />
+                          <div className="flex items-center gap-1">
+                            {comicData.interactionMode === 'pronunciation' && (
+                              <Button size="sm" variant="outline" className="h-6 w-6 p-0">
+                                <Volume2 className="w-3 h-3" />
+                              </Button>
+                            )}
+                            {comicData.interactionMode === 'vocabulary' && (
+                              <Button size="sm" variant="outline" className="h-6 w-6 p-0">
+                                <BookOpen className="w-3 h-3" />
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                        
+                        {comicData.interactionMode === 'fill-blank' ? (
+                          <div className="space-y-2">
+                            <p className="text-sm text-pink-800 font-medium">Complete the dialogue:</p>
+                            <div className="flex flex-wrap gap-1 items-center">
+                              {panel.dialogue.split(' ').map((word: string, wordIdx: number) => (
+                                wordIdx % 4 === 0 && wordIdx > 0 ? (
+                                  <input 
+                                    key={wordIdx}
+                                    type="text" 
+                                    className="inline-block w-16 h-6 text-xs border border-pink-300 rounded px-1 mx-1"
+                                    placeholder="___"
+                                  />
+                                ) : (
+                                  <span key={wordIdx} className="text-pink-800">{word} </span>
+                                )
+                              ))}
+                            </div>
+                          </div>
+                        ) : comicData.interactionMode === 'quiz' ? (
+                          <div className="space-y-3">
+                            <p className="text-pink-800 font-medium italic">"{panel.dialogue}"</p>
+                            <div className="space-y-2">
+                              <p className="text-sm text-pink-700 font-medium">What happens next?</p>
+                              <div className="space-y-1">
+                                <Button variant="outline" size="sm" className="w-full justify-start text-xs">
+                                  A) Character responds positively
+                                </Button>
+                                <Button variant="outline" size="sm" className="w-full justify-start text-xs">
+                                  B) Character asks a question
+                                </Button>
+                                <Button variant="outline" size="sm" className="w-full justify-start text-xs">
+                                  C) Character changes the topic
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="space-y-2">
+                            <p className="text-pink-800 font-medium italic">"{panel.dialogue}"</p>
+                            {comicData.interactionMode === 'translation' && panel.translation && (
+                              <details className="group">
+                                <summary className="text-sm text-pink-600 cursor-pointer hover:text-pink-800 transition-colors">
+                                  Click to reveal translation
+                                </summary>
+                                <p className="text-sm text-pink-700 italic mt-1 pl-4 border-l-2 border-pink-300">
+                                  {panel.translation}
+                                </p>
+                              </details>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    
+                    {/* Interactive Panel Features */}
+                    {panel.keyWords && panel.keyWords.length > 0 && (
+                      <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
+                        <p className="text-sm font-medium text-emerald-800 mb-2">Key Words:</p>
+                        <div className="flex flex-wrap gap-1">
+                          {panel.keyWords.map((word: string, wordIdx: number) => (
+                            <Button
+                              key={wordIdx}
+                              variant="outline"
+                              size="sm"
+                              className="h-6 text-xs bg-emerald-100 text-emerald-700 border-emerald-300 hover:bg-emerald-200"
+                              onClick={() => {
+                                toast({
+                                  title: `Definition: ${word}`,
+                                  description: `Click to learn more about "${word}"`,
+                                });
+                              }}
+                            >
+                              {word}
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Interaction Hint */}
+                    {panel.interactionHint && (
+                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-2">
+                        <p className="text-xs text-blue-700 italic">💡 {panel.interactionHint}</p>
                       </div>
                     )}
                   </div>

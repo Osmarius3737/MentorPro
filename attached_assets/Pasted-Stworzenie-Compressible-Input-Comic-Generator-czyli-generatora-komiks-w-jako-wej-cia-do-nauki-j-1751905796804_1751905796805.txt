@@ -1,0 +1,124 @@
+Stworzenie **Compressible Input Comic Generator** (czyli generatora komiksów jako wejścia do nauki języka lub wiedzy) dla aplikacji **Mentor**, który byłby **maksymalnie interaktywny** i **kompresowalny (zrozumiały, syntetyczny)** **z jednego obrazka**, to ciekawe i ambitne wyzwanie. Oto kompleksowy plan:
+
+---
+
+## 🔧 CEL:
+
+Stworzyć **obrazkowy komiks edukacyjny**, który:
+
+* stanowi **jednostkę nauki (1 lekcję lub mikrolekcję)**,
+* zawiera **interaktywne elementy** (np. klikane dymki, quizy, słowa),
+* ma **minimalną formę tekstu i maksymalną przystępność wizualną**,
+* przekazuje wiedzę lub strukturę językową w **skondensowanej formie**,
+* może być użyty jako **Compressible Input** (łatwe wejście poznawcze – CI),
+* działa w aplikacji Mentor w różnych trybach (czytanie, quiz, tłumaczenie itp).
+
+---
+
+## 🧠 1. STRUKTURA KOMIKSU CI
+
+### ✏️ Komiks = 1 obrazek zawierający:
+
+| Element              | Rola                                                                             |
+| -------------------- | -------------------------------------------------------------------------------- |
+| 🧑‍🤝‍🧑 Bohaterowie | Stałe postacie (np. Mentor i Uczeń) uczący się / dyskutujący                     |
+| 💬 Dymki             | Zawierają krótkie wypowiedzi, kluczowe słowa/zwroty                              |
+| 🧠 Słówka/Struktury  | Wyróżnione słowa do nauki (np. podkreślone lub z ikoną)                          |
+| 🧩 Mini-zadania      | np. „Co powie X?” (dymek pusty, użytkownik wpisuje)                              |
+| 🎯 Temat             | Każdy komiks uczy 1 rzeczy: np. czasu przeszłego, idiomu, zjawiska biologicznego |
+
+---
+
+## 🎮 2. INTERAKTYWNOŚĆ (W JEDNYM OBRAZKU)
+
+### Możliwe tryby:
+
+1. **Hover/click-to-reveal (dla web):**
+
+   * Klikasz dymek → widzisz tłumaczenie / gramatyczne wyjaśnienie / synonimy.
+2. **Quiz mode:**
+
+   * Niektóre dymki są puste lub zamazane — użytkownik uzupełnia brakujące słowo.
+3. **Audio mode:**
+
+   * Po kliknięciu na postać/dymek — odtwarzany jest dźwięk z wymową.
+4. **Variant toggle:**
+
+   * Komiks ma kilka wersji: oryginał, wersja z tłumaczeniami, wersja z quizem.
+5. **Tooltip glossary:**
+
+   * Kliknięcie na słowo → słownik (forma, znaczenie, wymowa).
+
+---
+
+## 🎨 3. STYL GRAFICZNY
+
+* Prosty, czytelny, cartoon lub pixel-art (łatwy do skalowania i kompresji).
+* Postacie o rozpoznawalnych mimikach (emocje wspierają zrozumienie).
+* Kolorystyczne wyróżnienie form językowych (np. przeszłość = niebieski).
+
+---
+
+## 🔄 4. GENERATOR (ARCHITEKTURA)
+
+### 🔁 Pipeline:
+
+1. **Prompt od użytkownika lub scenariusz z kursu** (np. "uczyć czasu przeszłego")
+2. **AI generuje:**
+
+   * Krótką historię (3–5 dymków),
+   * Teksty postaci,
+   * Słówka kluczowe,
+   * Zadania interaktywne.
+3. **Obrazek jest generowany lub składany z gotowych assetów**:
+
+   * AI + komponenty SVG/Canvas/WebGL + React (Mentor frontend).
+4. **Dodawane są warstwy interaktywności** (hotspoty, quizy, dźwięki).
+5. **Export do formatu zrozumiałego dla klienta:**
+
+   * jako obrazek + plik JSON z danymi edukacyjnymi,
+   * lub jako interaktywny komponent osadzany w lekcji.
+
+---
+
+## 🧪 5. PRZYKŁAD UŻYCIA: JĘZYK
+
+> **Lekcja: Past Simple – "go / went"**
+
+### Komiks:
+
+1. Uczeń mówi: „I go to school yesterday.”
+2. Mentor: ❌ „You *went*, not *go*!”
+3. Uczeń: „Ah, I went to school yesterday.”
+4. Tooltip: "*went* – past tense of *go*"
+
+Tryby:
+
+* 🔁 Quiz: dymek 1 pusty: „I \_\_\_ to school yesterday.”
+* 👂 Audio: po kliknięciu odtwarza się „I went to school yesterday.”
+
+---
+
+## 🛠️ TECHNOLOGIE
+
+* **Frontend:** React + Canvas / SVG + Tailwind + Framer Motion
+* **Generator treści:** GPT-4 + template system
+* **Obrazy:** Image generation (DALL·E/Sora) lub prefabrykowane sprite'y
+* **Dźwięk:** Text-to-Speech (np. ElevenLabs, Google TTS)
+* **Backend:** Node.js/Python (serwis do generowania i składowania assetów)
+* **Format eksportu:** JSON + PNG/WebP + opcjonalne audio (mp3/ogg)
+
+---
+
+## 📌 TL;DR
+
+**Compressible Input Comic Generator** powinien:
+
+* Generować 1-stronicowe, proste komiksy edukacyjne z osadzonymi punktami CI,
+* Zawierać minimalny tekst, maksymalną kontekstową czytelność,
+* Obsługiwać quizy, tłumaczenia, tooltipy, audio,
+* Działać jako część kursu lub samodzielna mini-lekcja.
+
+---
+
+Chcesz przykład konkretnego kodu frontendowego lub promptów do generowania treści?
