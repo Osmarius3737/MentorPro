@@ -458,7 +458,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
     });
   };
 
-  const handleAddContentBlock = (blockType: string) => {
+  const handleAddContentBlock = async (blockType: string) => {
     const newBlock = {
       id: `block-${Date.now()}`,
       type: blockType,
@@ -466,10 +466,83 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
       content: blockType === 'text-content' ? '' : {}
     };
 
+    // Add the block first
     setLessonData(prev => ({
       ...prev,
       blocks: [...prev.blocks, newBlock]
     }));
+
+    // Auto-generate content for Video CI blocks
+    if (blockType === 'video-ci') {
+      setIsGenerating(true);
+      
+      try {
+        const response = await fetch('/api/ai/generate-lesson-content', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            topic: 'language learning video lesson',
+            difficulty: difficultyLevel,
+            type: 'video-ci',
+            language: selectedLanguage,
+            preset: 'video-ci',
+            duration: '90 seconds',
+            level: difficultyLevel,
+            avatarStyle: 'realistic',
+            sceneContext: 'Interactive language learning scenario'
+          })
+        });
+
+        if (response.ok) {
+          const result = await response.json();
+          
+          const generatedContent = {
+            title: result.title || 'Video CI Lesson',
+            script: result.script || 'Video script',
+            duration: result.duration || '90 seconds',
+            vocabulary: result.vocabulary || [],
+            grammar_focus: result.grammar_focus || 'Present tense',
+            level: result.level || difficultyLevel,
+            transcript: result.transcript || result.script,
+            sceneContext: result.sceneContext || 'Interactive language learning scenario',
+            avatarStyle: result.avatarStyle || 'realistic',
+            visualDescription: result.visualDescription || 'Educational video with clear gestures and context',
+            learningGoals: result.learningGoals || 'Comprehensible input with i+1 vocabulary acquisition',
+            sceneElements: result.sceneElements || []
+          };
+
+          // Update the block with generated content
+          setLessonData(prev => ({
+            ...prev,
+            blocks: prev.blocks.map(block => 
+              block.id === newBlock.id 
+                ? { ...block, content: generatedContent, title: result.title || 'Generated Video CI' }
+                : block
+            )
+          }));
+
+          toast({
+            title: "Video CI Generated",
+            description: "AI has automatically created comprehensive video content for your lesson!",
+          });
+        } else {
+          toast({
+            title: "Generation Failed",
+            description: "Could not auto-generate video content. You can manually generate it using the AI generator.",
+            variant: "destructive"
+          });
+        }
+      } catch (error) {
+        console.error('Auto-generation error:', error);
+        toast({
+          title: "Generation Error",
+          description: "Failed to auto-generate video content. Try using the AI generator manually.",
+          variant: "destructive"
+        });
+      } finally {
+        setIsGenerating(false);
+      }
+    }
 
     setSelectedContentType(blockType);
     
@@ -1214,6 +1287,14 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                                 <source src={block.content.videoUrl} type="video/mp4" />
                                 Your browser does not support the video tag.
                               </video>
+                            ) : isGenerating ? (
+                              <div className="w-full h-full flex flex-col items-center justify-center text-emerald-600">
+                                <div className="w-16 h-16 mb-3 border-4 border-emerald-300 border-t-emerald-600 rounded-full animate-spin"></div>
+                                <p className="text-lg font-medium mb-2">Generating Video CI Content</p>
+                                <p className="text-sm text-center px-4">
+                                  AI is creating comprehensive video content with script, vocabulary, and learning objectives...
+                                </p>
+                              </div>
                             ) : (
                               <div className="w-full h-full flex flex-col items-center justify-center text-emerald-600">
                                 <PlayCircle className="w-16 h-16 mb-3 text-emerald-400" />
@@ -1311,6 +1392,36 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                                   </span>
                                   <p className="text-gray-700 leading-relaxed">{line}</p>
                                 </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Video CI Script */}
+                        {block.content?.script && (
+                          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                            <h4 className="text-sm font-medium text-blue-800 mb-2 flex items-center gap-2">
+                              <FileText className="w-4 h-4" />
+                              Video Script
+                            </h4>
+                            <div className="text-sm text-blue-700 leading-relaxed max-h-40 overflow-y-auto">
+                              {block.content.script}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Video CI Vocabulary */}
+                        {block.content?.vocabulary && block.content.vocabulary.length > 0 && (
+                          <div className="bg-gradient-to-r from-emerald-50 to-cyan-50 border border-emerald-200 rounded-lg p-4">
+                            <h4 className="text-sm font-medium text-emerald-800 mb-2 flex items-center gap-2">
+                              <BookOpen className="w-4 h-4" />
+                              Target Vocabulary
+                            </h4>
+                            <div className="flex flex-wrap gap-1">
+                              {block.content.vocabulary.map((word: string, idx: number) => (
+                                <Badge key={idx} variant="secondary" className="text-xs bg-emerald-100 text-emerald-700">
+                                  {word}
+                                </Badge>
                               ))}
                             </div>
                           </div>
