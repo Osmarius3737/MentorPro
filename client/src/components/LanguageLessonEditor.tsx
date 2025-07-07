@@ -559,9 +559,73 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
             }
           }
 
+          // Auto-generate supporting visuals using DALL-E
+          if (result.vocabulary || result.sceneContext) {
+            try {
+              const visualPrompts = [];
+              
+              // Generate scene context image
+              if (result.sceneContext) {
+                visualPrompts.push(`Educational scene for language learning: ${result.sceneContext}. Clear, bright, welcoming environment perfect for comprehensible input. Realistic style with excellent lighting and clear visual elements that support language comprehension.`);
+              }
+
+              // Generate vocabulary support images
+              if (result.vocabulary && result.vocabulary.length > 0) {
+                const keyWords = result.vocabulary.slice(0, 2); // Limit to 2 vocabulary items
+                keyWords.forEach((word: string) => {
+                  visualPrompts.push(`Clear educational illustration of "${word}" in context for language learning. Simple, colorful, culturally appropriate image that clearly shows the meaning of the word. Perfect for comprehensible input methodology.`);
+                });
+              }
+
+              // Limit total images to 3 for performance
+              const limitedPrompts = visualPrompts.slice(0, 3);
+
+              const imagePromises = limitedPrompts.map(async (prompt: string) => {
+                const imageResponse = await fetch('/api/ai/generate-image', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    prompt,
+                    style: 'educational',
+                    theme: 'colorful'
+                  })
+                });
+
+                if (imageResponse.ok) {
+                  const imageResult = await imageResponse.json();
+                  return imageResult.imageUrl;
+                }
+                return null;
+              });
+
+              const supportingImages = await Promise.all(imagePromises);
+              const validImages = supportingImages.filter(img => img !== null);
+
+              if (validImages.length > 0) {
+                // Update the block with supporting images
+                setLessonData(prev => ({
+                  ...prev,
+                  blocks: prev.blocks.map(block => 
+                    block.id === newBlock.id 
+                      ? { 
+                          ...block, 
+                          content: { 
+                            ...block.content, 
+                            supportingImages: validImages
+                          } 
+                        }
+                      : block
+                  )
+                }));
+              }
+            } catch (imageError) {
+              console.error('Image generation error:', imageError);
+            }
+          }
+
           toast({
             title: "Video CI Generated",
-            description: "AI has automatically created comprehensive video content with voice audio for your lesson!",
+            description: "AI has automatically created comprehensive video content with voice audio and supporting visuals for your lesson!",
           });
         } else {
           toast({
@@ -1472,6 +1536,28 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                                 <Badge key={idx} variant="secondary" className="text-xs bg-emerald-100 text-emerald-700">
                                   {word}
                                 </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Video CI Supporting Images */}
+                        {block.content?.supportingImages && block.content.supportingImages.length > 0 && (
+                          <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-4">
+                            <h4 className="text-sm font-medium text-purple-800 mb-2 flex items-center gap-2">
+                              <Image className="w-4 h-4" />
+                              Supporting Visuals
+                            </h4>
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                              {block.content.supportingImages.map((imageUrl: string, idx: number) => (
+                                <div key={idx} className="relative group">
+                                  <img
+                                    src={imageUrl}
+                                    alt={`Supporting visual ${idx + 1}`}
+                                    className="w-full h-24 object-cover rounded-lg border border-purple-200 group-hover:border-purple-300 transition-colors"
+                                  />
+                                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 rounded-lg transition-opacity"></div>
+                                </div>
                               ))}
                             </div>
                           </div>

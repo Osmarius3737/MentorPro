@@ -553,6 +553,31 @@ const LanguageLessonPreview = () => {
                       </div>
                     </div>
 
+                    {/* Supporting Images */}
+                    {block.content.supportingImages && block.content.supportingImages.length > 0 && (
+                      <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-4">
+                        <h5 className="font-medium text-purple-800 mb-3 flex items-center gap-2">
+                          <Image className="h-4 w-4" />
+                          Supporting Visuals
+                        </h5>
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                          {block.content.supportingImages.map((imageUrl: string, idx: number) => (
+                            <div key={idx} className="relative group">
+                              <img
+                                src={imageUrl}
+                                alt={`Supporting visual ${idx + 1}`}
+                                className="w-full h-24 object-cover rounded-lg border border-purple-200 group-hover:border-purple-300 transition-colors cursor-pointer"
+                                onClick={() => window.open(imageUrl, '_blank')}
+                              />
+                              <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 rounded-lg transition-opacity flex items-center justify-center">
+                                <Eye className="h-5 w-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                     {/* Learning Goals */}
                     {block.content.learningGoals && (
                       <div className="bg-gradient-to-r from-emerald-50 to-cyan-50 border border-emerald-200 rounded-lg p-4">
