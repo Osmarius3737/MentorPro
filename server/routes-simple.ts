@@ -870,6 +870,83 @@ export async function registerSimpleRoutes(app: Express) {
           };
         }
 
+      } else if (type === 'podcast-ci' || preset === 'podcast') {
+        // Generate Comprehensible Input Podcast
+        const podcastPrompt = `Create a short podcast script (2-3 minutes) optimized for Comprehensible Input (CI) language learning about "${topic}" at ${difficulty || 'intermediate'} level${language ? ` in ${language}` : ''}.
+
+        Requirements:
+        - Natural repetition of key vocabulary without sounding robotic
+        - Simple, clear sentences appropriate for the learner level
+        - Engaging storytelling or conversational format
+        - Include 5-8 target vocabulary words that repeat naturally
+        - Use present tense primarily for lower levels (A1-A2)
+        - Include cultural context when relevant
+        
+        Format the response as JSON with:
+        {
+          "title": "Episode title",
+          "script": "Full podcast script",
+          "duration": "Estimated duration in minutes",
+          "vocabulary": ["word1", "word2", "word3"],
+          "grammar_focus": "Primary grammar point",
+          "repetition_strategy": "How vocabulary is repeated",
+          "level": "CEFR level",
+          "transcript": "Optional: simplified transcript for A1-A2 levels"
+        }
+
+        Example style (for A2 level):
+        "Hello! My name is Maria. Today, I go to the market. I need apples. I need bread. I take my bag and walk to the market. At the market, I see many apples. Red apples, green apples. I say to the seller: 'Hello! I want five apples, please.' The seller smiles. She gives me five red apples. I pay with my money. I walk home. I have apples. I am happy."
+
+        ${language && language !== 'english' ? `Generate the entire podcast in ${language} language with natural, comprehensible input for language learners.` : ''}`;
+
+        const completion = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            { role: "system", content: "You are an expert in Comprehensible Input methodology for language learning. Create engaging, level-appropriate podcast scripts that naturally repeat vocabulary and use simple, clear language structures." },
+            { role: "user", content: podcastPrompt }
+          ],
+          max_tokens: 1200,
+          temperature: 0.7,
+          response_format: { type: "json_object" }
+        });
+
+        try {
+          let responseContent = completion.choices[0].message.content || '{}';
+          
+          // Clean up JSON formatting
+          responseContent = responseContent
+            .replace(/```json\s*/g, '')
+            .replace(/```\s*/g, '')
+            .replace(/^[\s\n]*/, '')
+            .replace(/[\s\n]*$/, '')
+            .trim();
+          
+          const podcastData = JSON.parse(responseContent);
+          
+          result = {
+            title: podcastData.title || `${topic} Podcast`,
+            script: podcastData.script || 'Podcast script generation failed',
+            duration: podcastData.duration || '2-3 minutes',
+            vocabulary: podcastData.vocabulary || [],
+            grammar_focus: podcastData.grammar_focus || 'Present tense',
+            repetition_strategy: podcastData.repetition_strategy || 'Natural repetition in context',
+            level: podcastData.level || difficulty || 'A2',
+            transcript: podcastData.transcript || podcastData.script,
+            type: 'podcast-ci'
+          };
+        } catch (parseError) {
+          console.error('Failed to parse podcast JSON:', parseError);
+          result = { 
+            title: `${topic} Podcast`,
+            script: completion.choices[0].message.content || 'Podcast generation failed',
+            duration: '2-3 minutes',
+            vocabulary: [],
+            grammar_focus: 'Present tense',
+            type: 'podcast-ci',
+            error: 'Failed to parse podcast data'
+          };
+        }
+
       } else {
         // Fallback: generate basic content
         result = {

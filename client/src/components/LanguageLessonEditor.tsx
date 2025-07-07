@@ -895,27 +895,178 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
 
                     {/* Podcast CI Block */}
                     {block.type === 'podcast-ci' && (
-                      <div className="space-y-3">
-                        <div className="border border-cyan-200 rounded-lg p-4 bg-cyan-50">
-                          <Music className="w-6 h-6 text-cyan-600 mb-2" />
-                          <div className="space-y-3">
-                            <div>
-                              <label className="text-sm font-medium text-cyan-700 mb-2 block">Audio File or URL</label>
-                              <Input placeholder="Upload audio file or paste podcast URL" />
+                      <div className="space-y-4">
+                        <div className="border border-cyan-200 rounded-lg p-4 bg-gradient-to-br from-cyan-50 to-blue-50">
+                          <div className="flex items-center justify-between mb-4">
+                            <div className="flex items-center gap-3">
+                              <Music className="w-6 h-6 text-cyan-600" />
+                              <div>
+                                <h3 className="font-semibold text-cyan-800">Podcast CI</h3>
+                                <p className="text-sm text-cyan-600">Comprehensible Input Audio</p>
+                              </div>
                             </div>
-                            <div>
-                              <label className="text-sm font-medium text-cyan-700 mb-2 block">Synchronized Transcript</label>
-                              <Textarea 
-                                placeholder="Add transcript with timestamps for comprehensible input..."
-                                className="min-h-[100px] bg-white"
-                              />
-                            </div>
+                            <Badge variant="outline" className="bg-cyan-100 text-cyan-700 border-cyan-300">
+                              AI Generated
+                            </Badge>
                           </div>
+
+                          {/* AI Generated Podcast Display */}
+                          {block.content?.script ? (
+                            <div className="space-y-4">
+                              {/* Podcast Header */}
+                              <div className="bg-white border border-cyan-200 rounded-lg p-4">
+                                <div className="flex items-center justify-between mb-3">
+                                  <h4 className="font-semibold text-gray-800">{block.content.title}</h4>
+                                  <div className="text-sm text-gray-500">
+                                    Duration: {block.content.duration}
+                                  </div>
+                                </div>
+                                
+                                {/* Learning Details */}
+                                <div className="grid grid-cols-2 gap-4 mb-4">
+                                  <div>
+                                    <p className="text-xs font-medium text-gray-600 mb-1">Level</p>
+                                    <Badge variant="outline" className="text-xs">
+                                      {block.content.level || 'A2'}
+                                    </Badge>
+                                  </div>
+                                  <div>
+                                    <p className="text-xs font-medium text-gray-600 mb-1">Grammar Focus</p>
+                                    <p className="text-xs text-gray-700">{block.content.grammar_focus}</p>
+                                  </div>
+                                </div>
+
+                                {/* Vocabulary */}
+                                {block.content.vocabulary && block.content.vocabulary.length > 0 && (
+                                  <div className="mb-4">
+                                    <p className="text-xs font-medium text-gray-600 mb-2">Target Vocabulary</p>
+                                    <div className="flex flex-wrap gap-1">
+                                      {block.content.vocabulary.map((word: string, idx: number) => (
+                                        <Badge key={idx} variant="secondary" className="text-xs bg-cyan-100 text-cyan-700">
+                                          {word}
+                                        </Badge>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+
+                                {/* Repetition Strategy */}
+                                {block.content.repetition_strategy && (
+                                  <div className="bg-cyan-50 border border-cyan-200 rounded p-3">
+                                    <p className="text-xs font-medium text-cyan-700 mb-1">CI Strategy</p>
+                                    <p className="text-xs text-cyan-600">{block.content.repetition_strategy}</p>
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Podcast Script */}
+                              <div className="bg-white border border-cyan-200 rounded-lg p-4">
+                                <div className="flex items-center justify-between mb-3">
+                                  <h5 className="font-medium text-gray-800">Podcast Script</h5>
+                                  <Button variant="outline" size="sm" className="text-cyan-600 border-cyan-300">
+                                    <Music className="w-4 h-4 mr-1" />
+                                    Generate Audio
+                                  </Button>
+                                </div>
+                                <div className="bg-gray-50 border border-gray-200 rounded p-3 max-h-64 overflow-y-auto">
+                                  <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+                                    {block.content.script}
+                                  </p>
+                                </div>
+                              </div>
+
+                              {/* Optional Simplified Transcript */}
+                              {block.content.transcript && block.content.transcript !== block.content.script && (
+                                <div className="bg-white border border-cyan-200 rounded-lg p-4">
+                                  <h5 className="font-medium text-gray-800 mb-3">Simplified Transcript</h5>
+                                  <div className="bg-blue-50 border border-blue-200 rounded p-3">
+                                    <p className="text-sm text-gray-700 leading-relaxed">
+                                      {block.content.transcript}
+                                    </p>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            /* Empty Podcast Template */
+                            <div className="space-y-4">
+                              {/* Manual Input Option */}
+                              <div>
+                                <label className="text-sm font-medium text-cyan-700 mb-2 block">Audio File or URL</label>
+                                <div className="flex gap-2">
+                                  <Input 
+                                    placeholder="Upload audio file or paste podcast URL" 
+                                    className="bg-white"
+                                  />
+                                  <Button variant="outline" size="sm" className="text-cyan-600 border-cyan-300">
+                                    Upload
+                                  </Button>
+                                </div>
+                              </div>
+                              
+                              {/* Script/Transcript Input */}
+                              <div>
+                                <label className="text-sm font-medium text-cyan-700 mb-2 block">Podcast Script</label>
+                                <Textarea 
+                                  placeholder="Add podcast script optimized for comprehensible input..."
+                                  className="min-h-[120px] bg-white"
+                                  value={block.content?.script || ''}
+                                  onChange={(e) => {
+                                    const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
+                                      b.id === block.id ? { 
+                                        ...b, 
+                                        content: { ...b.content, script: e.target.value } 
+                                      } : b
+                                    );
+                                    setLessonData({ ...lessonData, blocks: updatedBlocks });
+                                  }}
+                                />
+                              </div>
+
+                              {/* AI Generation Prompt */}
+                              <div className="bg-gradient-to-r from-cyan-100 to-blue-100 border border-cyan-300 rounded-lg p-4">
+                                <div className="flex items-center gap-2 mb-3">
+                                  <Sparkles className="w-5 h-5 text-cyan-600" />
+                                  <h4 className="font-medium text-cyan-800">AI Podcast Generator</h4>
+                                </div>
+                                <p className="text-sm text-cyan-700 mb-3">
+                                  Generate comprehensible input podcast content automatically using AI
+                                </p>
+                                <Button 
+                                  onClick={() => {
+                                    setSelectedContentType('podcast-ci');
+                                    // Focus on AI generator panel
+                                    document.querySelector('.ai-generator-panel')?.scrollIntoView({ behavior: 'smooth' });
+                                  }}
+                                  className="bg-cyan-600 hover:bg-cyan-700 text-white"
+                                  size="sm"
+                                >
+                                  <Wand2 className="w-4 h-4 mr-2" />
+                                  Generate with AI
+                                </Button>
+                              </div>
+                            </div>
+                          )}
                         </div>
+                        
+                        {/* Feature indicators */}
                         <div className="flex items-center space-x-4 text-sm text-gray-600">
-                          <span>🎧 Duration: 3:45</span>
-                          <span>📝 Transcript sync</span>
-                          <span>⚡ Auto-generated captions</span>
+                          <span className="flex items-center gap-1">
+                            <span>🎧</span>
+                            <span>CI Audio</span>
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <span>📝</span>
+                            <span>Script & Transcript</span>
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <span>🔄</span>
+                            <span>Vocabulary Repetition</span>
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <span>⚡</span>
+                            <span>AI Generated</span>
+                          </span>
                         </div>
                       </div>
                     )}
