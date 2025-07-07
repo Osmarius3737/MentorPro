@@ -535,6 +535,18 @@ const LanguageLessonPreview = () => {
                       <h5 className="font-medium text-blue-800 mb-3 flex items-center gap-2">
                         <FileText className="h-4 w-4" />
                         Video Script
+                        {block.content?.audioUrl && (
+                          <div className="ml-auto flex items-center gap-2">
+                            <audio 
+                              controls 
+                              className="h-8 w-32"
+                              preload="metadata"
+                            >
+                              <source src={block.content.audioUrl} type="audio/mpeg" />
+                              Your browser does not support the audio element.
+                            </audio>
+                          </div>
+                        )}
                       </h5>
                       <div className="text-sm text-blue-700 leading-relaxed whitespace-pre-wrap">
                         {block.content.script}
