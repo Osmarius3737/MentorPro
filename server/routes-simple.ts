@@ -768,29 +768,74 @@ export async function registerSimpleRoutes(app: Express) {
         result = { text: completion.choices[0].message.content || '' };
 
       } else if (type === 'comic-strip' || preset === 'comic') {
-        // Generate comic strip with ChatGPT scenario + DALL-E images
-        const comicPrompt = `Create a ${comicLayout === '2x2' ? '4' : comicLayout === '3-panel' ? '3' : '6'}-panel comic strip scenario about "${topic}" at ${difficulty || 'intermediate'} level${language ? ` in ${language}` : ''}.
+        // Enhanced Interactive Comic Generation with educational modes
+        const { comicInteractionMode = 'story', comicEducationalFocus = 'vocabulary' } = req.body;
         
+        const panelCount = comicLayout === '2x2' ? 4 : comicLayout === '3-panel' ? 3 : comicLayout === '6-panel' ? 6 : 4;
+        
+        const comicPrompt = `Create an interactive educational comic strip for language learning about "${topic}" at ${difficulty || 'intermediate'} level${language ? ` in ${language}` : ''}.
+
+        EDUCATIONAL SPECIFICATIONS:
+        - Interaction Mode: ${comicInteractionMode}
+        - Educational Focus: ${comicEducationalFocus}
+        - Panels: ${panelCount}
+        - Style: ${comicStyle || 'cartoon'}
+        - Theme: ${comicTheme || 'colorful'}
+        
+        INTERACTIVE FEATURES REQUIRED:
+        ${comicInteractionMode === 'quiz' ? '- Include comprehension questions for each panel' : ''}
+        ${comicInteractionMode === 'vocabulary' ? '- Highlight key vocabulary with definitions' : ''}
+        ${comicInteractionMode === 'fill-blank' ? '- Create fill-in-the-blank dialogue exercises' : ''}
+        ${comicInteractionMode === 'pronunciation' ? '- Include pronunciation practice opportunities' : ''}
+        ${comicInteractionMode === 'translation' ? '- Provide translation exercises and reveals' : ''}
+        
+        EDUCATIONAL FOCUS:
+        ${comicEducationalFocus === 'vocabulary' ? '- Focus on introducing and reinforcing new vocabulary' : ''}
+        ${comicEducationalFocus === 'grammar' ? '- Highlight specific grammar patterns and structures' : ''}
+        ${comicEducationalFocus === 'culture' ? '- Include cultural context and social situations' : ''}
+        ${comicEducationalFocus === 'pronunciation' ? '- Emphasize phonetic elements and sound patterns' : ''}
+
+        INTERACTION MODE GUIDELINES:
+        ${comicInteractionMode === 'story' ? '- Create a clear narrative story with simple dialogue' : ''}
+        ${comicInteractionMode === 'quiz' ? '- Include questions and multiple choice options in dialogue' : ''}
+        ${comicInteractionMode === 'fill-blank' ? '- Create dialogue with key words that can be removed for fill-in exercises' : ''}
+        ${comicInteractionMode === 'vocabulary' ? '- Emphasize key vocabulary words and include definitions' : ''}
+        ${comicInteractionMode === 'pronunciation' ? '- Focus on phonetic elements and sound patterns' : ''}
+        ${comicInteractionMode === 'translation' ? '- Include parallel native language translations' : ''}
+
+        EDUCATIONAL FOCUS GUIDELINES:
+        ${comicEducationalFocus === 'vocabulary' ? '- Highlight 5-8 new vocabulary words with context' : ''}
+        ${comicEducationalFocus === 'grammar' ? '- Demonstrate specific grammar patterns in dialogue' : ''}
+        ${comicEducationalFocus === 'pronunciation' ? '- Include phonetic hints and rhythm patterns' : ''}
+        ${comicEducationalFocus === 'cultural' ? '- Include cultural context and social interactions' : ''}
+        ${comicEducationalFocus === 'conversation' ? '- Focus on natural conversational patterns' : ''}
+        ${comicEducationalFocus === 'idioms' ? '- Include common idioms and expressions' : ''}
+
         IMPORTANT: Return ONLY valid JSON, no markdown formatting or code blocks.
         
         Return a JSON object with:
-        1. "scenario": Brief story description
-        2. "panels": Array of panel objects with "description" (visual scene) and "dialogue" (character speech)
-        
-        Style: ${comicStyle || 'cartoon'}
-        Theme: ${comicTheme || 'colorful'}
+        1. "scenario": Brief educational story description
+        2. "learningObjectives": What students will learn from this comic
+        3. "keyWords": Array of important vocabulary words (if vocabulary focus)
+        4. "panels": Array of panel objects with enhanced properties:
+           - "description": Visual scene description for DALL-E
+           - "dialogue": Character speech in target language
+           - "translation": Translation if translation mode
+           - "keyWords": Important words in this panel
+           - "interactionHint": Educational interaction suggestion
         
         Example format:
         {
-          "scenario": "A student learning about photosynthesis in a garden",
+          "scenario": "A student learning restaurant vocabulary through ordering food",
+          "learningObjectives": "Learn restaurant vocabulary, practice polite requests, understand menu terms",
+          "keyWords": ["menu", "order", "please", "thank you", "delicious"],
           "panels": [
             {
-              "description": "A curious student standing in a sunny garden with green plants",
-              "dialogue": "I wonder how plants make their own food?"
-            },
-            {
-              "description": "Close-up of a leaf with sunlight rays and water droplets",
-              "dialogue": "Plants use sunlight, water, and carbon dioxide!"
+              "description": "A friendly student entering a cozy restaurant with a waiter greeting them",
+              "dialogue": "Good evening! Welcome to our restaurant. Do you have a reservation?",
+              "translation": "Dobry wieczór! Witamy w naszej restauracji. Czy ma Pan rezerwację?",
+              "keyWords": ["restaurant", "reservation", "welcome"],
+              "interactionHint": "Click words to hear pronunciation"
             }
           ]
         }`;
@@ -858,10 +903,14 @@ export async function registerSimpleRoutes(app: Express) {
 
           result = {
             scenario: comicScenario.scenario,
+            learningObjectives: comicScenario.learningObjectives,
+            keyWords: comicScenario.keyWords,
             panels: panelsWithImages,
             style: comicStyle,
             layout: comicLayout,
-            theme: comicTheme
+            theme: comicTheme,
+            interactionMode: comicInteractionMode,
+            educationalFocus: comicEducationalFocus
           };
         } catch (parseError) {
           console.error('Failed to parse comic scenario JSON:', parseError);

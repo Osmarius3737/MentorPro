@@ -36,7 +36,12 @@ import {
   Trash2,
   X,
   Layers,
-  RefreshCw
+  RefreshCw,
+  Volume2,
+  Search,
+  RotateCcw,
+  HelpCircle,
+  CheckCircle
 } from 'lucide-react';
 
 interface ContentBlock {
@@ -196,6 +201,8 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   const [comicStyle, setComicStyle] = useState('cartoon');
   const [comicLayout, setComicLayout] = useState('2x2');
   const [comicTheme, setComicTheme] = useState('colorful');
+  const [comicInteractionMode, setComicInteractionMode] = useState('story');
+  const [comicEducationalFocus, setComicEducationalFocus] = useState('vocabulary');
 
   const { toast } = useToast();
 
@@ -321,6 +328,8 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
         requestData.comicStyle = comicStyle;
         requestData.comicLayout = comicLayout;
         requestData.comicTheme = comicTheme;
+        requestData.comicInteractionMode = comicInteractionMode;
+        requestData.comicEducationalFocus = comicEducationalFocus;
       }
 
       // Add specific parameters based on content type
@@ -358,10 +367,14 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
         } else if (selectedContentType === 'comic-strip') {
           generatedContent = {
             scenario: result.scenario || '',
+            learningObjectives: result.learningObjectives || '',
+            keyWords: result.keyWords || [],
             panels: result.panels || [],
             style: result.style || comicStyle,
             layout: result.layout || comicLayout,
-            theme: result.theme || comicTheme
+            theme: result.theme || comicTheme,
+            interactionMode: comicInteractionMode,
+            educationalFocus: comicEducationalFocus
           };
         } else if (selectedContentType === 'podcast-ci') {
           generatedContent = {
@@ -1289,41 +1302,112 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                       </div>
                     )}
 
-                    {/* Comic Strip Block */}
+                    {/* Enhanced Interactive Comic Strip Block */}
                     {block.type === 'comic-strip' && (
                       <div className="space-y-4">
                         <div className="border border-purple-200 rounded-lg p-4 bg-purple-50">
-                          <Layers className="w-6 h-6 text-purple-600 mb-3" />
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center space-x-2">
+                              <Layers className="w-6 h-6 text-purple-600" />
+                              <span className="text-sm font-semibold text-purple-700">CI Comic Generator</span>
+                            </div>
+                            <div className="flex items-center space-x-2 text-xs text-purple-600">
+                              <span className="bg-purple-100 px-2 py-1 rounded">Comprehensible Input</span>
+                              <span className="bg-purple-100 px-2 py-1 rounded">Interactive</span>
+                            </div>
+                          </div>
+                          
                           <div className="space-y-4">
+                            {/* Interactive Mode Selection */}
+                            <div className="grid grid-cols-2 gap-3">
+                              <div>
+                                <label className="text-sm font-medium text-purple-700 mb-2 block">Interaction Mode</label>
+                                <Select value={comicInteractionMode} onValueChange={setComicInteractionMode}>
+                                  <SelectTrigger className="h-8">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="story">📖 Story Mode</SelectItem>
+                                    <SelectItem value="quiz">🧩 Quiz Mode</SelectItem>
+                                    <SelectItem value="fill-blank">✏️ Fill-in-the-Blank</SelectItem>
+                                    <SelectItem value="vocabulary">📚 Vocabulary Focus</SelectItem>
+                                    <SelectItem value="pronunciation">🗣️ Pronunciation Practice</SelectItem>
+                                    <SelectItem value="translation">🔄 Translation Mode</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                              
+                              <div>
+                                <label className="text-sm font-medium text-purple-700 mb-2 block">Educational Focus</label>
+                                <Select value={comicEducationalFocus} onValueChange={setComicEducationalFocus}>
+                                  <SelectTrigger className="h-8">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="vocabulary">📝 Vocabulary Building</SelectItem>
+                                    <SelectItem value="grammar">🔤 Grammar Structure</SelectItem>
+                                    <SelectItem value="pronunciation">🎵 Pronunciation</SelectItem>
+                                    <SelectItem value="cultural">🌍 Cultural Context</SelectItem>
+                                    <SelectItem value="conversation">💬 Conversation Skills</SelectItem>
+                                    <SelectItem value="idioms">🎭 Idioms & Expressions</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                            </div>
+
                             {/* Generated Comic Display */}
                             {block.content?.panels?.length > 0 ? (
                               <div>
                                 <div className="flex items-center justify-between mb-3">
-                                  <label className="text-sm font-medium text-purple-700">Generated Comic Strip</label>
+                                  <label className="text-sm font-medium text-purple-700">Interactive Comic Strip</label>
                                   <div className="flex items-center space-x-2 text-xs text-purple-600">
                                     <span>Style: {block.content.style}</span>
                                     <span>•</span>
-                                    <span>Layout: {block.content.layout}</span>
+                                    <span>Mode: {comicInteractionMode}</span>
                                     <span>•</span>
-                                    <span>Theme: {block.content.theme}</span>
+                                    <span>Focus: {comicEducationalFocus}</span>
                                   </div>
                                 </div>
                                 
+                                {/* Educational Context */}
                                 {block.content.scenario && (
                                   <div className="mb-4 p-3 bg-white rounded border border-purple-200">
-                                    <p className="text-sm text-gray-700 italic">"{block.content.scenario}"</p>
+                                    <div className="flex items-start space-x-2">
+                                      <Brain className="w-4 h-4 text-purple-600 mt-0.5" />
+                                      <div>
+                                        <p className="text-sm text-gray-700 italic">"{block.content.scenario}"</p>
+                                        {block.content.learningObjectives && (
+                                          <div className="mt-2 text-xs text-purple-600">
+                                            <span className="font-medium">Learning Goals:</span> {block.content.learningObjectives}
+                                          </div>
+                                        )}
+                                      </div>
+                                    </div>
                                   </div>
                                 )}
                                 
+                                {/* Interactive Comic Panels */}
                                 <div className="grid grid-cols-2 gap-3">
                                   {block.content.panels.map((panel: any, idx: number) => (
-                                    <div key={idx} className="border border-purple-300 rounded-lg p-3 bg-white">
-                                      <div className="text-center mb-2">
+                                    <div key={idx} className="border border-purple-300 rounded-lg p-3 bg-white relative group">
+                                      <div className="flex items-center justify-between mb-2">
                                         <span className="text-xs font-medium text-purple-600">Panel {panel.panelNumber}</span>
+                                        <div className="flex items-center space-x-1">
+                                          {comicInteractionMode === 'pronunciation' && (
+                                            <Button size="sm" variant="outline" className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                                              <Volume2 className="w-3 h-3" />
+                                            </Button>
+                                          )}
+                                          {comicInteractionMode === 'vocabulary' && (
+                                            <Button size="sm" variant="outline" className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                                              <BookOpen className="w-3 h-3" />
+                                            </Button>
+                                          )}
+                                        </div>
                                       </div>
                                       
-                                      {/* Generated Image */}
-                                      <div className="border border-gray-200 rounded h-32 mb-2 bg-gray-50 overflow-hidden">
+                                      {/* Generated Image with Interactive Overlay */}
+                                      <div className="border border-gray-200 rounded h-32 mb-2 bg-gray-50 overflow-hidden relative">
                                         {panel.imageUrl ? (
                                           <img 
                                             src={panel.imageUrl} 
@@ -1336,144 +1420,260 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                                               <Layers className="w-6 h-6 text-purple-500" />
                                             </div>
                                             <span className="text-xs text-gray-500 text-center px-2">
-                                              AI Image Placeholder
+                                              AI Generated Scene
                                             </span>
+                                          </div>
+                                        )}
+                                        
+                                        {/* Interactive Hotspots */}
+                                        {comicInteractionMode === 'vocabulary' && (
+                                          <div className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity bg-black bg-opacity-10">
+                                            <div className="bg-white rounded-full p-1 shadow-lg">
+                                              <Search className="w-4 h-4 text-purple-600" />
+                                            </div>
                                           </div>
                                         )}
                                       </div>
                                       
-                                      {/* Dialogue */}
-                                      <div className="bg-yellow-50 border border-yellow-200 rounded p-2">
-                                        <p className="text-xs text-gray-800">{panel.dialogue}</p>
+                                      {/* Interactive Dialogue */}
+                                      <div className="bg-yellow-50 border border-yellow-200 rounded p-2 relative">
+                                        {comicInteractionMode === 'fill-blank' ? (
+                                          <div className="space-y-1">
+                                            <p className="text-xs text-gray-800">
+                                              {panel.dialogue?.split(' ').map((word: string, wordIdx: number) => (
+                                                wordIdx % 5 === 0 && wordIdx > 0 ? (
+                                                  <span key={wordIdx} className="inline-block">
+                                                    <input 
+                                                      type="text" 
+                                                      className="w-16 h-4 text-xs border border-gray-300 rounded px-1 mx-1"
+                                                      placeholder="___"
+                                                    />
+                                                  </span>
+                                                ) : (
+                                                  <span key={wordIdx}>{word} </span>
+                                                )
+                                              ))}
+                                            </p>
+                                          </div>
+                                        ) : comicInteractionMode === 'quiz' ? (
+                                          <div className="space-y-2">
+                                            <p className="text-xs text-gray-800">{panel.dialogue}</p>
+                                            <div className="flex space-x-2">
+                                              <Button size="sm" variant="outline" className="h-6 text-xs">A</Button>
+                                              <Button size="sm" variant="outline" className="h-6 text-xs">B</Button>
+                                              <Button size="sm" variant="outline" className="h-6 text-xs">C</Button>
+                                            </div>
+                                          </div>
+                                        ) : (
+                                          <div className="space-y-1">
+                                            <p className="text-xs text-gray-800">{panel.dialogue}</p>
+                                            {comicInteractionMode === 'translation' && (
+                                              <p className="text-xs text-gray-500 italic opacity-0 hover:opacity-100 transition-opacity">
+                                                {panel.translation || 'Click to reveal translation'}
+                                              </p>
+                                            )}
+                                          </div>
+                                        )}
+                                        
+                                        {/* Interactive Features */}
+                                        {comicInteractionMode === 'vocabulary' && panel.keyWords && (
+                                          <div className="mt-2 flex flex-wrap gap-1">
+                                            {panel.keyWords.map((word: string, wordIdx: number) => (
+                                              <span 
+                                                key={wordIdx}
+                                                className="bg-purple-100 text-purple-700 px-2 py-1 rounded text-xs cursor-pointer hover:bg-purple-200 transition-colors"
+                                                title={`Click for definition of "${word}"`}
+                                              >
+                                                {word}
+                                              </span>
+                                            ))}
+                                          </div>
+                                        )}
                                       </div>
                                     </div>
                                   ))}
                                 </div>
+                                
+                                {/* Comic Interaction Controls */}
+                                <div className="flex items-center justify-between mt-4">
+                                  <div className="flex items-center space-x-2">
+                                    <Button size="sm" variant="outline" className="text-purple-600 border-purple-200">
+                                      <RotateCcw className="w-4 h-4 mr-1" />
+                                      Reset
+                                    </Button>
+                                    <Button size="sm" variant="outline" className="text-purple-600 border-purple-200">
+                                      <HelpCircle className="w-4 h-4 mr-1" />
+                                      Hint
+                                    </Button>
+                                  </div>
+                                  <div className="flex items-center space-x-2">
+                                    <Button size="sm" variant="outline" className="text-purple-600 border-purple-200">
+                                      <Volume2 className="w-4 h-4 mr-1" />
+                                      Play Audio
+                                    </Button>
+                                    <Button size="sm" className="bg-purple-600 text-white hover:bg-purple-700">
+                                      <CheckCircle className="w-4 h-4 mr-1" />
+                                      Complete
+                                    </Button>
+                                  </div>
+                                </div>
                               </div>
                             ) : (
-                              /* Empty Comic Template */
+                              /* Enhanced Comic Creation Interface */
                               <div>
-                                <label className="text-sm font-medium text-purple-700 mb-2 block">Comic Panels</label>
-                                <div className="grid grid-cols-2 gap-3">
-                                  {/* Panel 1 */}
-                                  <div className="border-2 border-dashed border-purple-300 rounded-lg p-4 bg-white">
-                                    <div className="text-center mb-2">
-                                      <span className="text-xs font-medium text-purple-600">Panel 1</span>
-                                    </div>
-                                    <div className="border border-gray-200 rounded h-24 mb-2 bg-gray-50 flex items-center justify-center">
-                                      <Upload className="w-6 h-6 text-gray-400" />
-                                    </div>
-                                    <Textarea 
-                                      placeholder="Dialogue or narration..."
-                                      className="text-xs min-h-[40px]"
-                                    />
+                                <label className="text-sm font-medium text-purple-700 mb-2 block">Create Interactive Comic</label>
+                                
+                                {/* Learning Objective Input */}
+                                <div className="mb-4 p-3 bg-white rounded border border-purple-200">
+                                  <label className="text-sm font-medium text-purple-700 mb-2 block">Learning Objective</label>
+                                  <Textarea 
+                                    placeholder="What should students learn from this comic? (e.g., 'Practice past tense verbs', 'Learn restaurant vocabulary', 'Understand cultural greetings')"
+                                    className="min-h-[60px] text-sm"
+                                  />
+                                </div>
+                                
+                                {/* Character & Context Setup */}
+                                <div className="grid grid-cols-2 gap-3 mb-4">
+                                  <div>
+                                    <label className="text-sm font-medium text-purple-700 mb-2 block">Main Characters</label>
+                                    <Select>
+                                      <SelectTrigger className="h-8">
+                                        <SelectValue placeholder="Choose characters" />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        <SelectItem value="teacher-student">👨‍🏫 Teacher & Student</SelectItem>
+                                        <SelectItem value="friends">👫 Friends</SelectItem>
+                                        <SelectItem value="family">👨‍👩‍👧‍👦 Family</SelectItem>
+                                        <SelectItem value="workplace">💼 Workplace</SelectItem>
+                                        <SelectItem value="travel">✈️ Travel Scenario</SelectItem>
+                                        <SelectItem value="custom">🎭 Custom Characters</SelectItem>
+                                      </SelectContent>
+                                    </Select>
                                   </div>
                                   
-                                  {/* Panel 2 */}
-                                  <div className="border-2 border-dashed border-purple-300 rounded-lg p-4 bg-white">
-                                    <div className="text-center mb-2">
-                                      <span className="text-xs font-medium text-purple-600">Panel 2</span>
-                                    </div>
-                                    <div className="border border-gray-200 rounded h-24 mb-2 bg-gray-50 flex items-center justify-center">
-                                      <Upload className="w-6 h-6 text-gray-400" />
-                                    </div>
-                                    <Textarea 
-                                      placeholder="Dialogue or narration..."
-                                      className="text-xs min-h-[40px]"
-                                    />
+                                  <div>
+                                    <label className="text-sm font-medium text-purple-700 mb-2 block">Setting</label>
+                                    <Select>
+                                      <SelectTrigger className="h-8">
+                                        <SelectValue placeholder="Choose setting" />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        <SelectItem value="classroom">🏫 Classroom</SelectItem>
+                                        <SelectItem value="cafe">☕ Café</SelectItem>
+                                        <SelectItem value="home">🏠 Home</SelectItem>
+                                        <SelectItem value="office">🏢 Office</SelectItem>
+                                        <SelectItem value="park">🌳 Park</SelectItem>
+                                        <SelectItem value="store">🏪 Store</SelectItem>
+                                      </SelectContent>
+                                    </Select>
                                   </div>
-                                  
-                                  {/* Panel 3 */}
-                                  <div className="border-2 border-dashed border-purple-300 rounded-lg p-4 bg-white">
-                                    <div className="text-center mb-2">
-                                      <span className="text-xs font-medium text-purple-600">Panel 3</span>
+                                </div>
+                                
+                                {/* Preview Empty Panels */}
+                                <div className="grid grid-cols-2 gap-3 mb-4">
+                                  {[1, 2, 3, 4].map((panelNum) => (
+                                    <div key={panelNum} className="border-2 border-dashed border-purple-300 rounded-lg p-4 bg-white">
+                                      <div className="text-center mb-2">
+                                        <span className="text-xs font-medium text-purple-600">Panel {panelNum}</span>
+                                      </div>
+                                      <div className="border border-gray-200 rounded h-24 mb-2 bg-gray-50 flex items-center justify-center">
+                                        <div className="text-center">
+                                          <Layers className="w-6 h-6 text-gray-400 mx-auto mb-1" />
+                                          <span className="text-xs text-gray-500">AI Generated</span>
+                                        </div>
+                                      </div>
+                                      <Textarea 
+                                        placeholder={`Panel ${panelNum} dialogue...`}
+                                        className="text-xs min-h-[40px]"
+                                      />
                                     </div>
-                                    <div className="border border-gray-200 rounded h-24 mb-2 bg-gray-50 flex items-center justify-center">
-                                      <Upload className="w-6 h-6 text-gray-400" />
-                                    </div>
-                                    <Textarea 
-                                      placeholder="Dialogue or narration..."
-                                      className="text-xs min-h-[40px]"
-                                    />
-                                  </div>
-                                  
-                                  {/* Panel 4 */}
-                                  <div className="border-2 border-dashed border-purple-300 rounded-lg p-4 bg-white">
-                                    <div className="text-center mb-2">
-                                      <span className="text-xs font-medium text-purple-600">Panel 4</span>
-                                    </div>
-                                    <div className="border border-gray-200 rounded h-24 mb-2 bg-gray-50 flex items-center justify-center">
-                                      <Upload className="w-6 h-6 text-gray-400" />
-                                    </div>
-                                    <Textarea 
-                                      placeholder="Dialogue or narration..."
-                                      className="text-xs min-h-[40px]"
-                                    />
-                                  </div>
+                                  ))}
                                 </div>
                               </div>
                             )}
                             
-                            {/* Comic Settings */}
+                            {/* Enhanced Comic Settings */}
                             <div className="grid grid-cols-3 gap-3">
                               <div>
-                                <label className="text-sm font-medium text-gray-600">Style</label>
-                                <Select>
+                                <label className="text-sm font-medium text-purple-700">Visual Style</label>
+                                <Select value={comicStyle} onValueChange={setComicStyle}>
                                   <SelectTrigger className="h-8">
-                                    <SelectValue placeholder="Comic style" />
+                                    <SelectValue />
                                   </SelectTrigger>
                                   <SelectContent>
-                                    <SelectItem value="cartoon">Cartoon</SelectItem>
-                                    <SelectItem value="manga">Manga</SelectItem>
-                                    <SelectItem value="realistic">Realistic</SelectItem>
-                                    <SelectItem value="minimalist">Minimalist</SelectItem>
+                                    <SelectItem value="cartoon">🎨 Cartoon</SelectItem>
+                                    <SelectItem value="manga">📚 Manga</SelectItem>
+                                    <SelectItem value="realistic">📸 Realistic</SelectItem>
+                                    <SelectItem value="minimalist">✨ Minimalist</SelectItem>
+                                    <SelectItem value="pixel-art">🎮 Pixel Art</SelectItem>
+                                    <SelectItem value="watercolor">🖌️ Watercolor</SelectItem>
                                   </SelectContent>
                                 </Select>
                               </div>
                               <div>
-                                <label className="text-sm font-medium text-gray-600">Layout</label>
-                                <Select>
+                                <label className="text-sm font-medium text-purple-700">Panel Layout</label>
+                                <Select value={comicLayout} onValueChange={setComicLayout}>
                                   <SelectTrigger className="h-8">
-                                    <SelectValue placeholder="Panel layout" />
+                                    <SelectValue />
                                   </SelectTrigger>
                                   <SelectContent>
-                                    <SelectItem value="2x2">2x2 Grid</SelectItem>
-                                    <SelectItem value="1x4">4 Horizontal</SelectItem>
-                                    <SelectItem value="4x1">4 Vertical</SelectItem>
-                                    <SelectItem value="custom">Custom</SelectItem>
+                                    <SelectItem value="2x2">📱 2x2 Grid</SelectItem>
+                                    <SelectItem value="1x4">➡️ 4 Horizontal</SelectItem>
+                                    <SelectItem value="4x1">⬇️ 4 Vertical</SelectItem>
+                                    <SelectItem value="3-panel">🔀 3 Panel</SelectItem>
+                                    <SelectItem value="6-panel">📖 6 Panel</SelectItem>
                                   </SelectContent>
                                 </Select>
                               </div>
                               <div>
-                                <label className="text-sm font-medium text-gray-600">Theme</label>
-                                <Select>
+                                <label className="text-sm font-medium text-purple-700">Color Theme</label>
+                                <Select value={comicTheme} onValueChange={setComicTheme}>
                                   <SelectTrigger className="h-8">
-                                    <SelectValue placeholder="Color theme" />
+                                    <SelectValue />
                                   </SelectTrigger>
                                   <SelectContent>
-                                    <SelectItem value="colorful">Colorful</SelectItem>
-                                    <SelectItem value="monochrome">Monochrome</SelectItem>
-                                    <SelectItem value="sepia">Sepia</SelectItem>
-                                    <SelectItem value="neon">Neon</SelectItem>
+                                    <SelectItem value="colorful">🌈 Colorful</SelectItem>
+                                    <SelectItem value="monochrome">⚫ Monochrome</SelectItem>
+                                    <SelectItem value="sepia">🟤 Sepia</SelectItem>
+                                    <SelectItem value="neon">💫 Neon</SelectItem>
+                                    <SelectItem value="pastel">🎨 Pastel</SelectItem>
+                                    <SelectItem value="dark">🌑 Dark Mode</SelectItem>
                                   </SelectContent>
                                 </Select>
                               </div>
                             </div>
-                            
-                            {/* Add Panel Button */}
-                            <Button variant="outline" size="sm" className="w-full text-purple-600 border-purple-300 hover:bg-purple-50">
-                              <PlusCircle className="w-4 h-4 mr-2" />
-                              Add Panel
-                            </Button>
                           </div>
                         </div>
                         
-                        {/* Comic Features */}
-                        <div className="flex items-center space-x-4 text-sm text-gray-600">
-                          <span>🎨 Visual storytelling</span>
-                          <span>💬 Speech bubbles</span>
-                          <span>📖 Sequential narrative</span>
-                          <span>🎭 Character dialogue</span>
+                        {/* Enhanced Comic Features */}
+                        <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg p-4">
+                          <h4 className="text-sm font-medium text-purple-800 mb-3">Interactive Features</h4>
+                          <div className="grid grid-cols-2 gap-3 text-sm">
+                            <div className="flex items-center space-x-2 text-purple-700">
+                              <span>🎭</span>
+                              <span>Character-based learning</span>
+                            </div>
+                            <div className="flex items-center space-x-2 text-purple-700">
+                              <span>💬</span>
+                              <span>Clickable speech bubbles</span>
+                            </div>
+                            <div className="flex items-center space-x-2 text-purple-700">
+                              <span>🔊</span>
+                              <span>Audio pronunciation</span>
+                            </div>
+                            <div className="flex items-center space-x-2 text-purple-700">
+                              <span>📚</span>
+                              <span>Vocabulary tooltips</span>
+                            </div>
+                            <div className="flex items-center space-x-2 text-purple-700">
+                              <span>🧩</span>
+                              <span>Fill-in-the-blank quizzes</span>
+                            </div>
+                            <div className="flex items-center space-x-2 text-purple-700">
+                              <span>🔄</span>
+                              <span>Translation toggle</span>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     )}
