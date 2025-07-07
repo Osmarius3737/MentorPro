@@ -1,0 +1,139 @@
+Below is a blueprint you can adapt inside Mentor to auto‑generate *comprehensible‑input* (CI) videos that feel as natural and effective as **Dreaming Spanish** or an **ALG‑style** lesson, yet are fully synthetic and scalable.
+
+---
+
+## 1  Pedagogical guard‑rails (non‑negotiables)
+
+| CI principle                                                       | Practical rule in your generator                                                                                               |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| **i + 1**: new message is *just* above the learner’s current level | Pull CEFR‑tagged vocabulary & structures from the learner’s known‑word database; cap “unknown token” ratio at ≈ 2–3 % per clip |
+| **Rich context first, translation last**                           | Generate a visual or situational cue for every new lexical item, *never* a bilingual subtitle by default                       |
+| **Massive understandable exposure**                                | Target ≥ 15 min net exposure per study day (ALG’s “flood of meaning”)                                                          |
+| **Low affective filter**                                           | Inject humour, physical movement, and zero performance pressure—no forced output until *after* hundreds of hours               |
+
+These align with current CI research and the updated Krashen‑inspired best‑practice guidelines. ([clrn.org][1])
+
+---
+
+## 2  Content pipeline at a glance
+
+```
+Prompt → Script engine → Scene planner → Asset builder → Video compositor → QA sandbox
+```
+
+1. **Prompt**
+   *Inputs*: target language, learner level, today’s topic or syllabus node, grammar focus (optional).
+2. **Script engine (LLM)**
+   *Enforces*:
+
+   * Known‑word whitelist + “i + 1” vocabulary sampler
+   * Storyboard template (e.g. “Problem–Action–Resolution” mini‑story, 90‑second chunks)
+   * Pedagogical annotations (gesture hints, prop suggestions)
+3. **Scene planner**
+   Breaks script into *beats* (≈ 8–12 s each) with required visuals: actor pose, background, on‑screen text/emoji.
+4. **Asset builder**
+
+   * **Talking head / avatar**: use a controllable‑avatar SDK (e.g. OpenAI Video Avatar API or D‑ID v3) for lip‑synced speech.
+   * **Backgrounds & props**: generate stills via SDXL or stock library; light parallax animation in After‑Effects or Lottie.
+   * **Voice**: neural TTS (20+ emotions) + phoneme‑level control for target language.
+5. **Video compositor**
+   Assemble layers with ffmpeg or Remotion; embed *timed* interactive tracks (pause‑and‑tap vocab cards, comprehension polls).
+6. **QA sandbox**
+   Automatic checks: unknown‑word ratio, subtitle timing, pronunciation quality (cross‑language phoneme validator).
+
+---
+
+## 3  Detail: algorithm for “Dreaming‑Spanish feel”
+
+| Feature in Dreaming Spanish                        | Generator equivalent                                                      |
+| -------------------------------------------------- | ------------------------------------------------------------------------- |
+| Live teacher mimes & drawings                      | Avatar gesture library (🎨 draw‑on‑canvas overlay, 🤲 hand‑tracking)      |
+| Difficulty tiers (Super‑Beginner → Super‑Advanced) | YAML config per tier: allowed grammar, speaker speed, sentence length     |
+| Continuous story playlists                         | Maintain a *universe* ID so characters & plotlines recur across clips     |
+| “No English on screen”                             | Block bilingual subtitles; allow *hover* translation only after 5 s delay |
+
+Illustrate this with a scene spec:
+
+```json
+{
+  "scene_id": 4,
+  "visual": "kitchen counter, bright light",
+  "avatar_action": "picks up apple, points, bites",
+  "speech": "Esta manzana es muy dulce.",
+  "unknown_words": ["dulce"],
+  "on_screen_graphic": "🍎+😊",
+  "pause_for_quiz": true
+}
+```
+
+---
+
+## 4  Adaptive difficulty engine
+
+1. **Vocabulary tracking**
+   Each learner has a `known_tokens` table (token, last\_seen, strength).
+2. **Target pool**
+   Build candidate list where `strength < 0.7`; mark 5–8 tokens for recycling.
+3. **Script generation prompt**
+
+```
+"Write a 90‑second monologue in Spanish for a super‑beginner.
+Max 2 new tokens: {dulce, cortar}. Use present tense only.
+Embed clear visual cues for each new token."
+```
+
+4. **Post‑generation audit**
+   Regex + morphological analyzer to confirm grammar limits.
+5. **Spaced repetition hooks**
+   Every new token re‑appears 7 × over 21 days (ALG style mass listening). ([beyondlanguagelearning.com][2], [beyondlanguagelearning.com][3])
+
+---
+
+## 5  Tech stack suggestions
+
+| Layer              | Library / Service                                     |
+| ------------------ | ----------------------------------------------------- |
+| LLM scripting      | OpenAI GPT‑4o w/ function‑calling to enforce syllabus |
+| Avatar video       | `@openai/video-avatars` (realistic) or `d-id-cli`     |
+| TTS                | ElevenLabs v3 multi‑speaker or PlayHT                 |
+| Scene composition  | Remotion + ffmpeg for serverless rendering            |
+| Interactive player | React + Video.js; WebVTT cues → custom overlay        |
+| Analytics          | Mixpanel + Postgres for token‑strength model          |
+
+---
+
+## 6  Making it *compressible* (storage / bandwidth)
+
+1. **H.266 or AV1** export with 2‑pass VBR at 720p—CI relies more on clarity than resolution.
+2. Separate audio track (Opus) for streaming‑first delivery.
+3. Thumbnail sprite sheets + `.m3u8` HLS for adaptive bitrate.
+4. Cache on‑screen graphics as SVG and render client‑side to keep base video small.
+
+---
+
+## 7  Integrating with Mentor
+
+* **CI Generator microservice** exposes `/generateVideo` endpoint; returns `video_url`, `vocab_json`, `transcript`.
+* **Course author UI** lets teachers tweak the auto‑script, swap avatar style, or upload real footage.
+* **Learner side**: video loads, pauses after each *beat*; an inline quiz or “show me the picture” pop‑up checks understanding.
+* **Reinforcement loop**: answers feed back into the vocabulary‑strength model for the next generation cycle.
+
+---
+
+## 8  Next steps & pitfalls
+
+1. **Prototype 1**: pick ONE topic, e.g. “fruit”, generate 5 × 90‑second clips; user‑test for clarity & engagement.
+2. **Gesture realism**: uncanny avatars break immersion—invest time in a diverse gesture set or **hybrid** real‑teacher shoots for beginner tier.
+3. **Legal**: ensure TTS voices permit redistribution; verify stock‑image licenses.
+4. **Monitoring**: auto‑flag scripts with > 3 % unknown tokens or any L1 translation.
+5. **Scaffolding for ALG**: consider a *“silent period”* mode where learners only watch & gesture back, postponing speaking tasks for the first 100 h.
+
+---
+
+### TL;DR
+
+Combine an LLM‑based script engine with avatar video synthesis, strict i + 1 vocabulary control, and interactive overlays. Use continuous analytics to adapt future videos, mirroring Dreaming Spanish’s smooth difficulty curve and ALG’s massive‑input philosophy—yet fully automated and “compressible” for mobile learners.
+
+[1]: https://www.clrn.org/what-is-comprehensible-input-in-language-learning/?utm_source=chatgpt.com "What is comprehensible input in language learning?"
+[2]: https://beyondlanguagelearning.com/2017/09/14/the-difference-between-alg-and-aua/?utm_source=chatgpt.com "The difference between ALG and AUA - Beyond Language Learning"
+[3]: https://beyondlanguagelearning.com/automatic-language-growth/?utm_source=chatgpt.com "Automatic Language Growth - Beyond Language Learning"

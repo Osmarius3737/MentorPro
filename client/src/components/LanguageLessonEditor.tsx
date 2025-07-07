@@ -41,7 +41,11 @@ import {
   Search,
   RotateCcw,
   HelpCircle,
-  CheckCircle
+  CheckCircle,
+  PlayCircle,
+  PenTool,
+  Trophy,
+  MapPin
 } from 'lucide-react';
 
 interface ContentBlock {
@@ -375,6 +379,21 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
             theme: result.theme || comicTheme,
             interactionMode: comicInteractionMode,
             educationalFocus: comicEducationalFocus
+          };
+        } else if (selectedContentType === 'video-ci') {
+          generatedContent = {
+            title: result.title || `${aiTopic} Video CI`,
+            script: result.script || '',
+            duration: result.duration || '90 seconds',
+            vocabulary: result.vocabulary || [],
+            grammar_focus: result.grammar_focus || 'Present tense',
+            level: result.level || difficultyLevel,
+            transcript: result.transcript || result.script,
+            sceneContext: result.sceneContext || 'Interactive language learning scenario',
+            avatarStyle: result.avatarStyle || 'realistic',
+            visualDescription: result.visualDescription || 'Educational video with clear gestures and context',
+            learningGoals: result.learningGoals || 'Comprehensible input with i+1 vocabulary acquisition',
+            sceneElements: result.sceneElements || []
           };
         } else if (selectedContentType === 'podcast-ci') {
           generatedContent = {
@@ -768,6 +787,129 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                     </div>
                   )}
 
+                  {/* Video CI Controls */}
+                  {selectedContentType === 'video-ci' && (
+                    <div className="border-t border-emerald-200 pt-4">
+                      <h4 className="font-medium text-emerald-800 mb-3 flex items-center gap-2">
+                        <Video className="w-4 h-4" />
+                        Video CI Settings
+                      </h4>
+                      
+                      <div className="space-y-3">
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Video Duration
+                          </label>
+                          <Select defaultValue="90s">
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="60s">60 seconds</SelectItem>
+                              <SelectItem value="90s">90 seconds</SelectItem>
+                              <SelectItem value="2min">2 minutes</SelectItem>
+                              <SelectItem value="3min">3 minutes</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            CEFR Level
+                          </label>
+                          <Select defaultValue="A2">
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="A1">A1 - Super Beginner</SelectItem>
+                              <SelectItem value="A2">A2 - Beginner</SelectItem>
+                              <SelectItem value="B1">B1 - Intermediate</SelectItem>
+                              <SelectItem value="B2">B2 - Upper Intermediate</SelectItem>
+                              <SelectItem value="C1">C1 - Advanced</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Scene Setting
+                          </label>
+                          <Select defaultValue="kitchen">
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="kitchen">🍳 Kitchen</SelectItem>
+                              <SelectItem value="cafe">☕ Café</SelectItem>
+                              <SelectItem value="office">🏢 Office</SelectItem>
+                              <SelectItem value="home">🏠 Home</SelectItem>
+                              <SelectItem value="park">🌳 Park</SelectItem>
+                              <SelectItem value="shopping">🛍️ Shopping</SelectItem>
+                              <SelectItem value="classroom">📚 Classroom</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Avatar Style
+                          </label>
+                          <Select defaultValue="realistic">
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="realistic">👤 Realistic</SelectItem>
+                              <SelectItem value="cartoon">🎨 Cartoon</SelectItem>
+                              <SelectItem value="minimalist">✨ Minimalist</SelectItem>
+                              <SelectItem value="teacher">👩‍🏫 Teacher Style</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            i+1 Vocabulary Count
+                          </label>
+                          <Select defaultValue="3-5">
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="2-3">2-3 new words</SelectItem>
+                              <SelectItem value="3-5">3-5 new words</SelectItem>
+                              <SelectItem value="5-8">5-8 new words</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Grammar Focus (Optional)
+                          </label>
+                          <Input 
+                            placeholder="e.g., Present tense, Ser vs Estar..."
+                            className="text-sm"
+                          />
+                        </div>
+                        
+                        <div className="bg-cyan-50 border border-cyan-200 rounded-lg p-3">
+                          <div className="flex items-center gap-2 mb-2">
+                            <Target className="w-4 h-4 text-cyan-600" />
+                            <span className="text-sm font-medium text-cyan-800">CI Principles</span>
+                          </div>
+                          <ul className="text-xs text-cyan-700 space-y-1">
+                            <li>• Rich visual context before translation</li>
+                            <li>• Natural gestures and expressions</li>
+                            <li>• Massive comprehensible exposure</li>
+                            <li>• Low affective filter (no pressure)</li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Podcast CI Controls */}
                   {selectedContentType === 'podcast-ci' && (
                     <div className="border-t border-emerald-200 pt-4">
@@ -1038,21 +1180,158 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                     
 
                     
-                    {/* Video CI Block */}
+                    {/* Enhanced Video CI Block */}
                     {block.type === 'video-ci' && (
-                      <div className="space-y-3">
-                        <div className="border-2 border-dashed border-emerald-300 rounded-lg p-6 text-center bg-emerald-50">
-                          <Video className="w-8 h-8 text-emerald-600 mx-auto mb-2" />
-                          <p className="text-sm text-emerald-700 mb-2">Upload or embed video for comprehensible input</p>
-                          <Input placeholder="Video URL or upload video file" className="mt-2" />
+                      <div className="space-y-4">
+                        {/* Video Display Area */}
+                        <div className="bg-gradient-to-br from-cyan-50 to-emerald-50 border-2 border-emerald-300 rounded-lg p-4">
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center gap-2">
+                              <Video className="w-5 h-5 text-emerald-600" />
+                              <span className="font-medium text-emerald-800">Comprehensible Input Video</span>
+                            </div>
+                            {block.content?.videoUrl && (
+                              <Badge variant="outline" className="bg-emerald-100 text-emerald-700 border-emerald-300">
+                                {block.content.duration || '2-3 min'}
+                              </Badge>
+                            )}
+                          </div>
+                          
+                          {/* Video Player or Placeholder */}
+                          <div className="aspect-video bg-white border border-emerald-200 rounded-lg overflow-hidden">
+                            {block.content?.videoUrl ? (
+                              <video 
+                                controls 
+                                className="w-full h-full"
+                                poster={block.content.thumbnail}
+                              >
+                                <source src={block.content.videoUrl} type="video/mp4" />
+                                Your browser does not support the video tag.
+                              </video>
+                            ) : (
+                              <div className="w-full h-full flex flex-col items-center justify-center text-emerald-600">
+                                <PlayCircle className="w-16 h-16 mb-3 text-emerald-400" />
+                                <p className="text-lg font-medium mb-2">AI-Generated CI Video</p>
+                                <p className="text-sm text-center px-4">
+                                  {block.content?.scenario || 'Immersive language learning experience with natural conversation and visual context'}
+                                </p>
+                              </div>
+                            )}
+                          </div>
                         </div>
-                        <div>
-                          <label className="text-sm font-medium text-gray-700 mb-2 block">Subtitles/Transcript</label>
-                          <Textarea 
-                            placeholder="Add subtitles or transcript for comprehensible input..."
-                            className="min-h-[80px]"
-                          />
-                        </div>
+
+                        {/* CI Learning Features */}
+                        {block.content && (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {/* Vocabulary Tracking */}
+                            {block.content.targetVocabulary && block.content.targetVocabulary.length > 0 && (
+                              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                                <h4 className="text-sm font-medium text-blue-800 mb-2 flex items-center gap-2">
+                                  <BookOpen className="w-4 h-4" />
+                                  Target Vocabulary (i+1)
+                                </h4>
+                                <div className="flex flex-wrap gap-1">
+                                  {block.content.targetVocabulary.map((word: string, idx: number) => (
+                                    <Badge key={idx} variant="secondary" className="text-xs bg-blue-100 text-blue-700">
+                                      {word}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Grammar Focus */}
+                            {block.content.grammarFocus && (
+                              <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
+                                <h4 className="text-sm font-medium text-purple-800 mb-2 flex items-center gap-2">
+                                  <PenTool className="w-4 h-4" />
+                                  Grammar Focus
+                                </h4>
+                                <p className="text-sm text-purple-700">{block.content.grammarFocus}</p>
+                              </div>
+                            )}
+
+                            {/* Difficulty Level */}
+                            {block.content.cefrLevel && (
+                              <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
+                                <h4 className="text-sm font-medium text-orange-800 mb-2 flex items-center gap-2">
+                                  <Trophy className="w-4 h-4" />
+                                  CEFR Level
+                                </h4>
+                                <Badge variant="outline" className="bg-orange-100 text-orange-700 border-orange-300">
+                                  {block.content.cefrLevel}
+                                </Badge>
+                              </div>
+                            )}
+
+                            {/* Scene Context */}
+                            {block.content.sceneContext && (
+                              <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                                <h4 className="text-sm font-medium text-green-800 mb-2 flex items-center gap-2">
+                                  <MapPin className="w-4 h-4" />
+                                  Scene Context
+                                </h4>
+                                <p className="text-sm text-green-700">{block.content.sceneContext}</p>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Interactive Transcript */}
+                        {block.content?.transcript && (
+                          <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                            <h4 className="text-sm font-medium text-gray-800 mb-3 flex items-center gap-2">
+                              <FileText className="w-4 h-4" />
+                              Interactive Transcript
+                            </h4>
+                            <div className="space-y-2 max-h-40 overflow-y-auto">
+                              {block.content.transcript.split('\n').map((line: string, idx: number) => (
+                                <div key={idx} className="flex items-start gap-3 text-sm">
+                                  <span className="text-xs text-gray-500 mt-1 font-mono min-w-[40px]">
+                                    {String(idx * 5).padStart(2, '0')}s
+                                  </span>
+                                  <p className="text-gray-700 leading-relaxed">{line}</p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Video CI Learning Goals */}
+                        {block.content?.learningGoals && (
+                          <div className="bg-gradient-to-r from-emerald-50 to-cyan-50 border border-emerald-200 rounded-lg p-4">
+                            <h4 className="text-sm font-medium text-emerald-800 mb-2 flex items-center gap-2">
+                              <Target className="w-4 h-4" />
+                              Learning Objectives
+                            </h4>
+                            <p className="text-sm text-emerald-700">{block.content.learningGoals}</p>
+                          </div>
+                        )}
+
+                        {/* AI Generation Prompt for Video CI */}
+                        {!block.content?.script && (
+                          <div className="bg-gradient-to-r from-cyan-100 to-emerald-100 border border-cyan-300 rounded-lg p-4">
+                            <div className="flex items-center gap-2 mb-3">
+                              <Sparkles className="w-5 h-5 text-cyan-600" />
+                              <h4 className="font-medium text-cyan-800">AI Video CI Generator</h4>
+                            </div>
+                            <p className="text-sm text-cyan-700 mb-3">
+                              Generate comprehensible input video content with avatars, scenes, and i+1 vocabulary
+                            </p>
+                            <Button 
+                              onClick={() => {
+                                setSelectedContentType('video-ci');
+                                // Focus on AI generator panel
+                                document.querySelector('.ai-generator-panel')?.scrollIntoView({ behavior: 'smooth' });
+                              }}
+                              className="bg-cyan-600 hover:bg-cyan-700 text-white"
+                              size="sm"
+                            >
+                              <Wand2 className="w-4 h-4 mr-2" />
+                              Generate Video CI
+                            </Button>
+                          </div>
+                        )}
                       </div>
                     )}
 
