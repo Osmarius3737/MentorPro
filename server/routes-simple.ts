@@ -997,7 +997,31 @@ export async function registerSimpleRoutes(app: Express) {
   // Audio generation endpoint
   apiRouter.post("/ai/generate-audio", requireAuth, async (req: Request, res: Response) => {
     try {
-      const { text, language = 'en', voice = 'alloy' } = req.body;
+      const { text, language = 'en', voice } = req.body;
+      
+      // Language-specific voice mapping
+      const getVoiceForLanguage = (lang: string, customVoice?: string) => {
+        if (customVoice) return customVoice;
+        
+        const voiceMap: { [key: string]: string } = {
+          'english': 'alloy',      // Clear, neutral American English
+          'spanish': 'nova',       // Warm, clear for Spanish
+          'french': 'shimmer',     // Elegant for French
+          'german': 'onyx',        // Clear, authoritative for German
+          'italian': 'nova',       // Warm, expressive for Italian
+          'portuguese': 'nova',    // Warm for Portuguese
+          'polish': 'echo',        // Clear for Polish
+          'russian': 'onyx',       // Deep, clear for Russian
+          'chinese': 'alloy',      // Neutral for Chinese
+          'japanese': 'shimmer',   // Gentle for Japanese
+          'korean': 'alloy',       // Clear for Korean
+          'arabic': 'fable'        // Rich, storytelling voice for Arabic
+        };
+        
+        return voiceMap[lang] || 'alloy'; // Default to alloy
+      };
+      
+      const selectedVoice = getVoiceForLanguage(language, voice);
       
       if (!text || typeof text !== 'string') {
         return res.status(400).json({ success: false, error: 'Text is required' });
@@ -1025,7 +1049,7 @@ export async function registerSimpleRoutes(app: Express) {
       // Generate audio using OpenAI TTS
       const mp3 = await openai.audio.speech.create({
         model: "tts-1",
-        voice: voice as any, // OpenAI supports: alloy, echo, fable, onyx, nova, shimmer
+        voice: selectedVoice as any, // OpenAI supports: alloy, echo, fable, onyx, nova, shimmer
         input: text,
         speed: 1.0
       });
