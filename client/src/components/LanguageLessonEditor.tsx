@@ -349,6 +349,12 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
       } else if (selectedContentType === 'podcast-ci') {
         requestData.preset = 'podcast';
         requestData.duration = '2-3 minutes';
+      } else if (selectedContentType === 'video-ci') {
+        requestData.preset = 'video-ci';
+        requestData.duration = '90 seconds';
+        requestData.level = difficultyLevel;
+        requestData.avatarStyle = 'realistic';
+        requestData.sceneContext = 'Interactive language learning scenario';
       }
 
       const response = await fetch(endpoint, {
@@ -1212,9 +1218,22 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                               <div className="w-full h-full flex flex-col items-center justify-center text-emerald-600">
                                 <PlayCircle className="w-16 h-16 mb-3 text-emerald-400" />
                                 <p className="text-lg font-medium mb-2">AI-Generated CI Video</p>
-                                <p className="text-sm text-center px-4">
+                                <p className="text-sm text-center px-4 mb-4">
                                   {block.content?.scenario || 'Immersive language learning experience with natural conversation and visual context'}
                                 </p>
+                                <Button 
+                                  onClick={() => {
+                                    setSelectedContentType('video-ci');
+                                    setAiTopic('Video CI lesson');
+                                    // Focus on AI generator panel
+                                    document.querySelector('.ai-generator-panel')?.scrollIntoView({ behavior: 'smooth' });
+                                  }}
+                                  className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                                  size="sm"
+                                >
+                                  <Wand2 className="w-4 h-4 mr-2" />
+                                  Generate Video Content
+                                </Button>
                               </div>
                             )}
                           </div>
