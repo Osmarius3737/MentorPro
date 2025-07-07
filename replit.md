@@ -164,6 +164,10 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **July 7, 2025**: Enhanced comic strip generator with interactive educational modes (story, quiz, vocabulary, fill-blank, pronunciation, translation) and educational focus options (vocabulary, grammar, culture, pronunciation, conversation, idioms)
 - **July 7, 2025**: Added comprehensive interactive comic preview features with vocabulary highlighting, translation reveals, quiz questions, fill-in-the-blank exercises, and pronunciation practice buttons
 - **July 7, 2025**: Implemented enhanced comic generation prompts with specific educational objectives, key vocabulary extraction, and panel-specific interaction hints for improved language learning outcomes
+- **July 7, 2025**: Implemented comprehensive Video CI (Comprehensible Input) content generator with full AI integration, avatar-based video script generation, scene context creation, and i+1 vocabulary control following Stephen Krashen's methodology
+- **July 7, 2025**: Added Video CI interface with advanced controls for CEFR levels (A1-C2), scene settings (kitchen, café, office, etc.), avatar styles (realistic, cartoon, minimalist), duration control (60s-3min), and grammar focus options
+- **July 7, 2025**: Created complete Video CI preview functionality with video player interface, script display, learning objectives, vocabulary highlighting, and educational interaction features for lesson preview pages
+- **July 7, 2025**: Enhanced server-side Video CI generation using OpenAI GPT-4o with specialized prompts for comprehensible input methodology, natural repetition patterns, visual context descriptions, and educational goal setting
 - **June 29, 2025**: Removed Character Monologue block and added Text Content and File Upload blocks to Input Blocks
 - **June 29, 2025**: Added functionality for text content creation with editable textarea in lesson content area
 - **June 29, 2025**: Implemented file upload block supporting PDF, DOC, TXT and other document formats

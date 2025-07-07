@@ -998,6 +998,97 @@ export async function registerSimpleRoutes(app: Express) {
           };
         }
 
+      } else if (type === 'video-ci' || preset === 'video-ci') {
+        // Enhanced Video CI Generation following Comprehensible Input methodology
+        const videoPrompt = `Create a comprehensive Comprehensible Input video script for language learning about "${topic}" at ${difficulty || 'A2'} level${language ? ` in ${language}` : ''}.
+
+        COMPREHENSIBLE INPUT PRINCIPLES:
+        - Use i+1 methodology (slightly above current level)
+        - Rich visual context before translation
+        - Natural repetition without drills
+        - Low affective filter (engaging, not stressful)
+        - Meaningful communication over grammar drilling
+        
+        VIDEO SPECIFICATIONS:
+        - Duration: 60-180 seconds
+        - Avatar-based presentation with clear gestures
+        - Scene-based visual storytelling
+        - Vocabulary introduction through context
+        
+        RETURN VALID JSON with these fields:
+        {
+          "title": "Engaging video title",
+          "script": "Complete video script with natural pauses and emphasis",
+          "duration": "90 seconds",
+          "vocabulary": ["word1", "word2", "word3"],
+          "grammar_focus": "Present tense verbs",
+          "level": "${difficulty || 'A2'}",
+          "transcript": "Simplified transcript for reading",
+          "sceneContext": "Detailed scene description",
+          "avatarStyle": "realistic/cartoon style",
+          "visualDescription": "Description of visual elements",
+          "learningGoals": "What students will achieve",
+          "sceneElements": ["gesture1", "visual1", "context1"]
+        }
+
+        Focus on natural language use with 3-5 new vocabulary words maximum.
+        Include clear visual descriptions for avatar movements and scene elements.
+        Ensure the content follows i+1 principle - comprehensible but slightly challenging.
+        
+        ${language && language !== 'english' ? `Generate the entire video content in ${language} language with natural, comprehensible input for language learners.` : ''}`;
+
+        const completion = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            { role: "system", content: "You are an expert in Comprehensible Input methodology and video-based language learning. Create engaging video scripts that use visual context, natural repetition, and meaningful communication to help students acquire language naturally." },
+            { role: "user", content: videoPrompt }
+          ],
+          max_tokens: 1200,
+          temperature: 0.7,
+          response_format: { type: "json_object" }
+        });
+
+        try {
+          let responseContent = completion.choices[0].message.content || '{}';
+          
+          // Clean up JSON formatting
+          responseContent = responseContent
+            .replace(/```json\s*/g, '')
+            .replace(/```\s*/g, '')
+            .replace(/^[\s\n]*/, '')
+            .replace(/[\s\n]*$/, '')
+            .trim();
+          
+          const videoData = JSON.parse(responseContent);
+          
+          result = {
+            title: videoData.title || `${topic} Video CI`,
+            script: videoData.script || 'Video script generation failed',
+            duration: videoData.duration || '90 seconds',
+            vocabulary: videoData.vocabulary || [],
+            grammar_focus: videoData.grammar_focus || 'Present tense',
+            level: videoData.level || difficulty || 'A2',
+            transcript: videoData.transcript || videoData.script,
+            sceneContext: videoData.sceneContext || 'Interactive language learning scenario',
+            avatarStyle: videoData.avatarStyle || 'realistic',
+            visualDescription: videoData.visualDescription || 'Educational video with clear gestures and context',
+            learningGoals: videoData.learningGoals || 'Comprehensible input with i+1 vocabulary acquisition',
+            sceneElements: videoData.sceneElements || [],
+            type: 'video-ci'
+          };
+        } catch (parseError) {
+          console.error('Failed to parse video CI JSON:', parseError);
+          result = { 
+            title: `${topic} Video CI`,
+            script: completion.choices[0].message.content || 'Video generation failed',
+            duration: '90 seconds',
+            vocabulary: [],
+            grammar_focus: 'Present tense',
+            type: 'video-ci',
+            error: 'Failed to parse video data'
+          };
+        }
+
       } else {
         // Fallback: generate basic content
         result = {
