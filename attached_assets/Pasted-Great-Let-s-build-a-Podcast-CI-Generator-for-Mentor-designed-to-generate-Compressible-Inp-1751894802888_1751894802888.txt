@@ -1,0 +1,110 @@
+Great! Let’s build a **Podcast CI Generator** for **Mentor**—designed to generate **Compressible Input (CI)** in podcast form for language learners. The idea is to automatically create short, level-appropriate audio podcast scripts that repeat and reinforce vocabulary and grammar naturally, with themes relevant to the learner’s interest or course topic.
+
+---
+
+### 🎧 **Podcast CI Generator: Key Features**
+
+#### 🧠 Core Idea
+
+Generate **short, scripted podcast episodes** (1–5 minutes), designed for **comprehensible input** (CI), using:
+
+* **Target vocabulary/grammar**
+* **Natural repetition without being robotic**
+* **Story or conversational context**
+* **Language level** of learner (A1–C2)
+
+---
+
+### ✅ INPUTS
+
+1. **Language**: Target language (e.g., Spanish)
+2. **Level**: CEFR level (A1–C2)
+3. **Topic or Theme**: Daily routine, travel, food, etc.
+4. **Vocabulary list** *(optional)*: Target words to include
+5. **Grammar focus** *(optional)*: e.g. past tense, subjunctive
+6. **Episode length**: in minutes (e.g. 2–3 minutes)
+
+---
+
+### 🎙️ OUTPUTS
+
+1. **Podcast script** (CI optimized)
+2. **Transcript + translation** (optionally aligned)
+3. **Highlighted vocabulary**
+4. **Repetition strategy**: Words reused in varying contexts
+5. **Optional audio generation** (via TTS)
+
+---
+
+### 🔧 SAMPLE PROMPT FOR GENERATOR (pseudo-code)
+
+```json
+{
+  "language": "Spanish",
+  "level": "A2",
+  "topic": "Ordering food in a restaurant",
+  "vocabulary": ["comida", "restaurante", "pedir", "cuenta", "menú"],
+  "grammar_focus": "present tense",
+  "length_minutes": 2
+}
+```
+
+---
+
+### 🧩 EXAMPLE OUTPUT (English learner, A1, topic: grocery shopping)
+
+**Title**: "Going to the Store"
+
+**Script**:
+
+> Hello! My name is Anna. Today, I go to the store. I need apples. I need milk. I take my bag. I walk to the store. At the store, I say: "Hello!" I look at the apples. They are red. I take five apples. I take one bottle of milk. I go to the cashier. I say: "Thank you!" I walk home. I have apples. I have milk. I am happy.
+
+**Repetitions**:
+
+* "I take", "I go", "I say", "I need"
+
+**Vocabulary**:
+
+* store, apples, milk, take, walk, say, go, need
+
+---
+
+### 🛠️ Implementation Plan
+
+#### 🔌 API / Component
+
+```ts
+generatePodcastCI({
+  language: "Spanish",
+  level: "A2",
+  topic: "Family",
+  vocab: ["madre", "padre", "hermano", "hermana"],
+  grammar: "present tense",
+  lengthMinutes: 3
+})
+→ returns { script, transcript, vocab_list, audio_url? }
+```
+
+#### 🧠 Model Prompting Tips
+
+Use system messages like:
+
+> "You are a language learning assistant who creates short, natural-sounding podcast scripts optimized for comprehensible input. Reuse key vocabulary in varying contexts without sounding robotic. Simplify syntax for the learner’s level."
+
+#### 🎧 Optional: Audio Generation
+
+* Use ElevenLabs, Play.ht, or built-in TTS to generate natural-sounding audio
+* Save `.mp3` version with `scriptID`
+
+---
+
+### 🔄 Extension Ideas
+
+* Series mode: generate episodes in a mini-series (e.g. “Anna’s Day”)
+* Personalization: name, location, interests of learner
+* Downloadable packs: batch of 5–10 episodes
+* Cloze activity + Quiz generation based on the episode
+
+---
+
+Would you like a **working code mockup** (React, Python, etc.) for integrating this into the Mentor app? Or maybe a demo prompt to test it manually in GPT first?
