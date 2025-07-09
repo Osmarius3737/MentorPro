@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
+import { VideoCIContentBlock } from './VideoCIContentBlock';
 import { 
   ArrowLeft, 
   Eye, 
@@ -1482,262 +1483,20 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                     
                     {/* Enhanced Video CI Block */}
                     {block.type === 'video-ci' && (
-                      <div className="space-y-4">
-                        {/* Video Display Area */}
-                        <div className="bg-gradient-to-br from-cyan-50 to-emerald-50 border-2 border-emerald-300 rounded-lg p-4">
-                          <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center gap-2">
-                              <Video className="w-5 h-5 text-emerald-600" />
-                              <span className="font-medium text-emerald-800">Comprehensible Input Video</span>
-                            </div>
-                            {block.content?.videoUrl && (
-                              <Badge variant="outline" className="bg-emerald-100 text-emerald-700 border-emerald-300">
-                                {block.content.duration || '2-3 min'}
-                              </Badge>
-                            )}
-                          </div>
-                          
-                          {/* Video Player or Placeholder */}
-                          <div className="aspect-video bg-white border border-emerald-200 rounded-lg overflow-hidden">
-                            {block.content?.videoUrl ? (
-                              <video 
-                                controls 
-                                className="w-full h-full"
-                                poster={block.content.thumbnailUrl}
-                              >
-                                <source src={block.content.videoUrl} type="video/mp4" />
-                                Your browser does not support the video tag.
-                              </video>
-                            ) : block.content?.videoStatus === 'pending' ? (
-                              <div className="w-full h-full flex flex-col items-center justify-center text-emerald-600">
-                                <div className="w-16 h-16 mb-3 border-4 border-emerald-300 border-t-emerald-600 rounded-full animate-spin"></div>
-                                <p className="text-lg font-medium mb-2">Generating Video with Luma Labs</p>
-                                <p className="text-sm text-center px-4">
-                                  AI is creating your educational video. This may take a few minutes...
-                                </p>
-                              </div>
-                            ) : block.content?.videoStatus === 'failed' ? (
-                              <div className="w-full h-full flex flex-col items-center justify-center text-red-600">
-                                <AlertCircle className="w-16 h-16 mb-3 text-red-400" />
-                                <p className="text-lg font-medium mb-2">Video Generation Failed</p>
-                                <p className="text-sm text-center px-4">
-                                  Unable to generate video. The lesson content is still available.
-                                </p>
-                              </div>
-                            ) : isGenerating ? (
-                              <div className="w-full h-full flex flex-col items-center justify-center text-emerald-600">
-                                <div className="w-16 h-16 mb-3 border-4 border-emerald-300 border-t-emerald-600 rounded-full animate-spin"></div>
-                                <p className="text-lg font-medium mb-2">Generating Video CI Content</p>
-                                <p className="text-sm text-center px-4">
-                                  AI is creating comprehensive video content with script, vocabulary, and learning objectives...
-                                </p>
-                              </div>
-                            ) : (
-                              <div className="w-full h-full flex flex-col items-center justify-center text-emerald-600">
-                                <PlayCircle className="w-16 h-16 mb-3 text-emerald-400" />
-                                <p className="text-lg font-medium mb-2">AI-Generated CI Video</p>
-                                <p className="text-sm text-center px-4 mb-4">
-                                  {block.content?.scenario || 'Immersive language learning experience with natural conversation and visual context'}
-                                </p>
-                                <Button 
-                                  onClick={() => {
-                                    setSelectedContentType('video-ci');
-                                    setAiTopic('Video CI lesson');
-                                    // Focus on AI generator panel
-                                    document.querySelector('.ai-generator-panel')?.scrollIntoView({ behavior: 'smooth' });
-                                  }}
-                                  className="bg-emerald-600 hover:bg-emerald-700 text-white"
-                                  size="sm"
-                                >
-                                  <Wand2 className="w-4 h-4 mr-2" />
-                                  Generate Video Content
-                                </Button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* CI Learning Features */}
-                        {block.content && (
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {/* Vocabulary Tracking */}
-                            {block.content.targetVocabulary && block.content.targetVocabulary.length > 0 && (
-                              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                                <h4 className="text-sm font-medium text-blue-800 mb-2 flex items-center gap-2">
-                                  <BookOpen className="w-4 h-4" />
-                                  Target Vocabulary (i+1)
-                                </h4>
-                                <div className="flex flex-wrap gap-1">
-                                  {block.content.targetVocabulary.map((word: string, idx: number) => (
-                                    <Badge key={idx} variant="secondary" className="text-xs bg-blue-100 text-blue-700">
-                                      {word}
-                                    </Badge>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-
-                            {/* Grammar Focus */}
-                            {block.content.grammarFocus && (
-                              <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
-                                <h4 className="text-sm font-medium text-purple-800 mb-2 flex items-center gap-2">
-                                  <PenTool className="w-4 h-4" />
-                                  Grammar Focus
-                                </h4>
-                                <p className="text-sm text-purple-700">{block.content.grammarFocus}</p>
-                              </div>
-                            )}
-
-                            {/* Difficulty Level */}
-                            {block.content.cefrLevel && (
-                              <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
-                                <h4 className="text-sm font-medium text-orange-800 mb-2 flex items-center gap-2">
-                                  <Trophy className="w-4 h-4" />
-                                  CEFR Level
-                                </h4>
-                                <Badge variant="outline" className="bg-orange-100 text-orange-700 border-orange-300">
-                                  {block.content.cefrLevel}
-                                </Badge>
-                              </div>
-                            )}
-
-                            {/* Scene Context */}
-                            {block.content.sceneContext && (
-                              <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                                <h4 className="text-sm font-medium text-green-800 mb-2 flex items-center gap-2">
-                                  <MapPin className="w-4 h-4" />
-                                  Scene Context
-                                </h4>
-                                <p className="text-sm text-green-700">{block.content.sceneContext}</p>
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        {/* Interactive Transcript */}
-                        {block.content?.transcript && (
-                          <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                            <h4 className="text-sm font-medium text-gray-800 mb-3 flex items-center gap-2">
-                              <FileText className="w-4 h-4" />
-                              Interactive Transcript
-                            </h4>
-                            <div className="space-y-2 max-h-40 overflow-y-auto">
-                              {block.content.transcript.split('\n').map((line: string, idx: number) => (
-                                <div key={idx} className="flex items-start gap-3 text-sm">
-                                  <span className="text-xs text-gray-500 mt-1 font-mono min-w-[40px]">
-                                    {String(idx * 5).padStart(2, '0')}s
-                                  </span>
-                                  <p className="text-gray-700 leading-relaxed">{line}</p>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Video CI Script */}
-                        {block.content?.script && (
-                          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                            <h4 className="text-sm font-medium text-blue-800 mb-2 flex items-center gap-2">
-                              <FileText className="w-4 h-4" />
-                              Video Script
-                              {block.content?.audioUrl && (
-                                <div className="ml-auto flex items-center gap-2">
-                                  <audio 
-                                    controls 
-                                    className="h-8 w-32"
-                                    preload="metadata"
-                                  >
-                                    <source src={block.content.audioUrl} type="audio/mpeg" />
-                                    Your browser does not support the audio element.
-                                  </audio>
-                                </div>
-                              )}
-                            </h4>
-                            <div className="text-sm text-blue-700 leading-relaxed max-h-40 overflow-y-auto">
-                              {block.content.script}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Video CI Vocabulary */}
-                        {block.content?.vocabulary && block.content.vocabulary.length > 0 && (
-                          <div className="bg-gradient-to-r from-emerald-50 to-cyan-50 border border-emerald-200 rounded-lg p-4">
-                            <h4 className="text-sm font-medium text-emerald-800 mb-2 flex items-center gap-2">
-                              <BookOpen className="w-4 h-4" />
-                              Target Vocabulary
-                            </h4>
-                            <div className="flex flex-wrap gap-1">
-                              {block.content.vocabulary.map((word: string, idx: number) => (
-                                <Badge key={idx} variant="secondary" className="text-xs bg-emerald-100 text-emerald-700">
-                                  {word}
-                                </Badge>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Video CI Supporting Images */}
-                        {block.content?.supportingImages && block.content.supportingImages.length > 0 && (
-                          <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-4">
-                            <h4 className="text-sm font-medium text-purple-800 mb-2 flex items-center gap-2">
-                              <Image className="w-4 h-4" />
-                              Supporting Visuals
-                            </h4>
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                              {block.content.supportingImages.map((imageUrl: string, idx: number) => (
-                                <div key={idx} className="relative group">
-                                  <img
-                                    src={imageUrl}
-                                    alt={`Supporting visual ${idx + 1}`}
-                                    className="w-full h-24 object-cover rounded-lg border border-purple-200 group-hover:border-purple-300 transition-colors"
-                                  />
-                                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 rounded-lg transition-opacity"></div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Video CI Learning Goals */}
-                        {block.content?.learningGoals && (
-                          <div className="bg-gradient-to-r from-emerald-50 to-cyan-50 border border-emerald-200 rounded-lg p-4">
-                            <h4 className="text-sm font-medium text-emerald-800 mb-2 flex items-center gap-2">
-                              <Target className="w-4 h-4" />
-                              Learning Objectives
-                            </h4>
-                            <p className="text-sm text-emerald-700">{block.content.learningGoals}</p>
-                          </div>
-                        )}
-
-                        {/* AI Generation Prompt for Video CI */}
-                        {!block.content?.script && (
-                          <div className="bg-gradient-to-r from-cyan-100 to-emerald-100 border border-cyan-300 rounded-lg p-4">
-                            <div className="flex items-center gap-2 mb-3">
-                              <Sparkles className="w-5 h-5 text-cyan-600" />
-                              <h4 className="font-medium text-cyan-800">AI Video CI Generator</h4>
-                            </div>
-                            <p className="text-sm text-cyan-700 mb-3">
-                              Generate comprehensible input video content with avatars, scenes, and i+1 vocabulary
-                            </p>
-                            <Button 
-                              onClick={() => {
-                                setSelectedContentType('video-ci');
-                                // Focus on AI generator panel
-                                document.querySelector('.ai-generator-panel')?.scrollIntoView({ behavior: 'smooth' });
-                              }}
-                              className="bg-cyan-600 hover:bg-cyan-700 text-white"
-                              size="sm"
-                            >
-                              <Wand2 className="w-4 h-4 mr-2" />
-                              Generate Video CI
-                            </Button>
-                          </div>
-                        )}
-                      </div>
+                      <VideoCIContentBlock
+                        content={block.content}
+                        onUpdate={(content) => {
+                          const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
+                            b.id === block.id ? { ...b, content } : b
+                          );
+                          setLessonData({ ...lessonData, blocks: updatedBlocks });
+                        }}
+                        onDelete={() => handleDeleteBlock(block.id)}
+                        isEditing={true}
+                        blockId={block.id}
+                      />
                     )}
-
-
-
+                    
                     {/* Podcast CI Block */}
                     {block.type === 'podcast-ci' && (
                       <div className="space-y-4">
