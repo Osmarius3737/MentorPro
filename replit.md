@@ -174,6 +174,8 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **July 9, 2025**: Integrated Luma Labs AI for actual video generation in Video CI blocks - users can now create real AI-generated videos instead of just text scripts, with status polling and complete video playback functionality
 - **July 9, 2025**: Completed full rebuild of Video CI system with comprehensive component architecture - created VideoCIContentBlock, VideoGeneratorModal, and integrated Luma Labs API for real video generation with proper status tracking and error handling
 - **July 9, 2025**: Fixed Luma Labs API integration - corrected model parameter from "dream-machine-1.0" to "ray-1-6" based on API requirements, resolving video generation failures
+- **July 9, 2025**: Resolved React infinite loop error in VideoCIContentBlock component - fixed useEffect dependency array causing maximum update depth exceeded error
+- **July 9, 2025**: Successfully completed full Video CI integration with Luma Labs - video generation now working end-to-end with proper status polling and video display
 - **June 29, 2025**: Removed Character Monologue block and added Text Content and File Upload blocks to Input Blocks
 - **June 29, 2025**: Added functionality for text content creation with editable textarea in lesson content area
 - **June 29, 2025**: Implemented file upload block supporting PDF, DOC, TXT and other document formats

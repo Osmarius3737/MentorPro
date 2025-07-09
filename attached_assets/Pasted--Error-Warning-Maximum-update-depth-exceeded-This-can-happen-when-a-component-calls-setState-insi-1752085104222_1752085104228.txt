@@ -1,0 +1,42 @@
+[Error] Warning: Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.
+VideoCIContentBlock@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/VideoCIContentBlock.tsx:38:10
+div
+div
+div
+div
+div
+div
+LanguageLessonEditor@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/LanguageLessonEditor.tsx:165:11
+LanguageLearningCourseEditor@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/LanguageLearningCourseEditor.tsx:43:9
+SimplifiedCourseEditor@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/pages/SimplifiedCourseEditor.tsx:239:35
+ProtectedRoute@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/ProtectedRoute.tsx:23:42
+Route@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=2a5a6a86:323:20
+Switch@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=2a5a6a86:379:25
+main
+div
+Layout@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/Layout.tsx:19:27
+TooltipProviderProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-PLT6GTVM.js?v=2a5a6a86:38:52
+TooltipProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=2a5a6a86:69:12
+ThemeProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/themes/ThemeContext.tsx:39:41
+AuthProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/AuthProvider.tsx:141:40
+QueryClientProvider@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=2a5a6a86:2805:9
+ErrorBoundary@https://79f5cfb8-2282-4bbc-9349-d7706aee7557-00-brinvdajbgub.worf.replit.dev/src/components/ErrorBoundary.tsx:10:10
+App
+	printWarning (chunk-WERSD76P.js:521)
+	error (chunk-WERSD76P.js:505)
+	checkForNestedUpdates (chunk-WERSD76P.js:19665)
+	scheduleUpdateOnFiber (chunk-WERSD76P.js:18533)
+	dispatchSetState (chunk-WERSD76P.js:12403)
+	dispatchSetState
+	(anonimowa funkcja) (VideoCIContentBlock.tsx:99)
+	commitHookEffectListMount (chunk-WERSD76P.js:16915)
+	commitPassiveMountOnFiber (chunk-WERSD76P.js:18156)
+	commitPassiveMountEffects_complete (chunk-WERSD76P.js:18129)
+	commitPassiveMountEffects_begin (chunk-WERSD76P.js:18119)
+	commitPassiveMountEffects (chunk-WERSD76P.js:18109)
+	flushPassiveEffectsImpl (chunk-WERSD76P.js:19490)
+	flushPassiveEffects (chunk-WERSD76P.js:19447)
+	(anonimowa funkcja) (chunk-WERSD76P.js:19328)
+	workLoop (chunk-WERSD76P.js:197)
+	flushWork (chunk-WERSD76P.js:176)
+	performWorkUntilDeadline (chunk-WERSD76P.js:384)

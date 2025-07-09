@@ -109,7 +109,7 @@ export const VideoCIContentBlock: React.FC<VideoCIContentBlockProps> = ({
         if (interval) clearInterval(interval);
       };
     }
-  }, [videoData?.generationId, videoData?.videoStatus, onUpdate, pollingInterval]);
+  }, [videoData?.generationId, videoData?.videoStatus, onUpdate]);
 
   const handleVideoGenerated = (newVideoData: any) => {
     setVideoData(newVideoData);
