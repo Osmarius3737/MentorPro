@@ -45,7 +45,8 @@ import {
   PlayCircle,
   PenTool,
   Trophy,
-  MapPin
+  MapPin,
+  AlertCircle
 } from 'lucide-react';
 
 interface ContentBlock {
@@ -209,6 +210,73 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   const [comicEducationalFocus, setComicEducationalFocus] = useState('vocabulary');
 
   const { toast } = useToast();
+
+  // Poll video generation status
+  const pollVideoStatus = async (blockId: string, generationId: string) => {
+    const checkStatus = async () => {
+      try {
+        const response = await fetch(`/api/ai/video-status/${generationId}`);
+        if (response.ok) {
+          const result = await response.json();
+          
+          if (result.status === 'completed' && result.videoUrl) {
+            // Update block with completed video URL
+            setLessonData(prev => ({
+              ...prev,
+              blocks: prev.blocks.map(block => 
+                block.id === blockId 
+                  ? { 
+                      ...block, 
+                      content: { 
+                        ...block.content, 
+                        videoUrl: result.videoUrl,
+                        videoStatus: 'completed',
+                        thumbnailUrl: result.thumbnailUrl
+                      } 
+                    }
+                  : block
+              )
+            }));
+            
+            toast({
+              title: "Video Generated!",
+              description: "Your Video CI lesson now has a complete AI-generated video from Luma Labs!",
+            });
+          } else if (result.status === 'failed') {
+            // Update block with failed status
+            setLessonData(prev => ({
+              ...prev,
+              blocks: prev.blocks.map(block => 
+                block.id === blockId 
+                  ? { 
+                      ...block, 
+                      content: { 
+                        ...block.content, 
+                        videoStatus: 'failed'
+                      } 
+                    }
+                  : block
+              )
+            }));
+            
+            toast({
+              title: "Video Generation Failed",
+              description: "Unable to generate video with Luma Labs. The lesson content is still available.",
+              variant: "destructive"
+            });
+          } else {
+            // Still pending, check again in 10 seconds
+            setTimeout(checkStatus, 10000);
+          }
+        }
+      } catch (error) {
+        console.error('Video status check error:', error);
+      }
+    };
+
+    // Start checking status
+    checkStatus();
+  };
 
   // Fetch full lesson data when editing an existing lesson
   useEffect(() => {
@@ -477,7 +545,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
       setIsGenerating(true);
       
       try {
-        const response = await fetch('/api/ai/generate-lesson-content', {
+        const response = await fetch('/api/ai/generate-video', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -508,7 +576,9 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
             avatarStyle: result.avatarStyle || 'realistic',
             visualDescription: result.visualDescription || 'Educational video with clear gestures and context',
             learningGoals: result.learningGoals || 'Comprehensible input with i+1 vocabulary acquisition',
-            sceneElements: result.sceneElements || []
+            sceneElements: result.sceneElements || [],
+            videoStatus: result.generationId ? 'pending' : 'not-started',
+            generationId: result.generationId
           };
 
           // Update the block with generated content
@@ -520,6 +590,11 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                 : block
             )
           }));
+
+          // If we have a generationId, start polling for video status
+          if (result.generationId) {
+            pollVideoStatus(newBlock.id, result.generationId);
+          }
 
           // Auto-generate voice audio for the script
           if (result.script) {
@@ -623,9 +698,53 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
             }
           }
 
+          // Auto-generate actual video using Luma Labs AI
+          if (result.visualDescription || result.sceneContext) {
+            try {
+              const videoPrompt = `Educational language learning video: ${result.visualDescription || result.sceneContext}. A teacher or avatar presenting language content in a clear, engaging way. Professional educational setting with good lighting. The scene should support comprehensible input methodology for language acquisition.`;
+              
+              const videoResponse = await fetch('/api/ai/generate-video', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  prompt: videoPrompt,
+                  aspectRatio: '16:9',
+                  loop: false
+                })
+              });
+
+              if (videoResponse.ok) {
+                const videoResult = await videoResponse.json();
+                
+                // Update the block with video generation ID
+                setLessonData(prev => ({
+                  ...prev,
+                  blocks: prev.blocks.map(block => 
+                    block.id === newBlock.id 
+                      ? { 
+                          ...block, 
+                          content: { 
+                            ...block.content, 
+                            videoGenerationId: videoResult.generationId,
+                            videoStatus: 'pending',
+                            videoPrompt: videoPrompt
+                          } 
+                        }
+                      : block
+                  )
+                }));
+
+                // Start polling for video completion
+                pollVideoStatus(newBlock.id, videoResult.generationId);
+              }
+            } catch (videoError) {
+              console.error('Video generation error:', videoError);
+            }
+          }
+
           toast({
             title: "Video CI Generated",
-            description: "AI has automatically created comprehensive video content with voice audio and supporting visuals for your lesson!",
+            description: "AI has automatically created comprehensive video content with voice audio, supporting visuals, and is now generating the actual video with Luma Labs!",
           });
         } else {
           toast({
@@ -1384,11 +1503,27 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                               <video 
                                 controls 
                                 className="w-full h-full"
-                                poster={block.content.thumbnail}
+                                poster={block.content.thumbnailUrl}
                               >
                                 <source src={block.content.videoUrl} type="video/mp4" />
                                 Your browser does not support the video tag.
                               </video>
+                            ) : block.content?.videoStatus === 'pending' ? (
+                              <div className="w-full h-full flex flex-col items-center justify-center text-emerald-600">
+                                <div className="w-16 h-16 mb-3 border-4 border-emerald-300 border-t-emerald-600 rounded-full animate-spin"></div>
+                                <p className="text-lg font-medium mb-2">Generating Video with Luma Labs</p>
+                                <p className="text-sm text-center px-4">
+                                  AI is creating your educational video. This may take a few minutes...
+                                </p>
+                              </div>
+                            ) : block.content?.videoStatus === 'failed' ? (
+                              <div className="w-full h-full flex flex-col items-center justify-center text-red-600">
+                                <AlertCircle className="w-16 h-16 mb-3 text-red-400" />
+                                <p className="text-lg font-medium mb-2">Video Generation Failed</p>
+                                <p className="text-sm text-center px-4">
+                                  Unable to generate video. The lesson content is still available.
+                                </p>
+                              </div>
                             ) : isGenerating ? (
                               <div className="w-full h-full flex flex-col items-center justify-center text-emerald-600">
                                 <div className="w-16 h-16 mb-3 border-4 border-emerald-300 border-t-emerald-600 rounded-full animate-spin"></div>

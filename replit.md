@@ -171,6 +171,7 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **July 7, 2025**: Implemented automatic Video CI content generation - when users add a Video CI block, comprehensive content is automatically created including script, vocabulary, learning objectives, and visual descriptions without requiring manual AI generator usage
 - **July 7, 2025**: Enhanced Video CI auto-generation with OpenAI TTS integration - automatically generates voice audio for Video CI scripts using multilingual text-to-speech with language-specific voice mapping and audio player integration in both lesson editor and preview pages
 - **July 7, 2025**: Implemented comprehensive DALL-E visual generation for Video CI content - automatically creates supporting educational images including scene context visuals and vocabulary illustrations, with up to 3 AI-generated images per Video CI block displayed in both lesson editor and preview modes
+- **July 9, 2025**: Integrated Luma Labs AI for actual video generation in Video CI blocks - users can now create real AI-generated videos instead of just text scripts, with status polling and complete video playback functionality
 - **June 29, 2025**: Removed Character Monologue block and added Text Content and File Upload blocks to Input Blocks
 - **June 29, 2025**: Added functionality for text content creation with editable textarea in lesson content area
 - **June 29, 2025**: Implemented file upload block supporting PDF, DOC, TXT and other document formats

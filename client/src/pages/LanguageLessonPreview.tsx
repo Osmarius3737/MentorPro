@@ -518,16 +518,43 @@ const LanguageLessonPreview = () => {
 
                     {/* Video Player Area */}
                     <div className="aspect-video bg-gradient-to-br from-emerald-50 to-cyan-50 rounded-lg border-2 border-emerald-300 overflow-hidden">
-                      <div className="w-full h-full flex flex-col items-center justify-center text-emerald-600">
-                        <PlayCircle className="w-16 h-16 mb-3 text-emerald-400" />
-                        <h4 className="text-lg font-medium mb-2">AI-Generated CI Video</h4>
-                        <p className="text-sm text-center px-4 mb-2">
-                          {block.content.sceneContext}
-                        </p>
-                        <p className="text-xs text-emerald-500 text-center px-4">
-                          {block.content.visualDescription}
-                        </p>
-                      </div>
+                      {block.content?.videoUrl ? (
+                        <video 
+                          controls 
+                          className="w-full h-full"
+                          poster={block.content.thumbnailUrl}
+                        >
+                          <source src={block.content.videoUrl} type="video/mp4" />
+                          Your browser does not support the video tag.
+                        </video>
+                      ) : block.content?.videoStatus === 'pending' ? (
+                        <div className="w-full h-full flex flex-col items-center justify-center text-emerald-600">
+                          <div className="w-16 h-16 mb-3 border-4 border-emerald-300 border-t-emerald-600 rounded-full animate-spin"></div>
+                          <p className="text-lg font-medium mb-2">Generating Video with Luma Labs</p>
+                          <p className="text-sm text-center px-4">
+                            AI is creating your educational video. This may take a few minutes...
+                          </p>
+                        </div>
+                      ) : block.content?.videoStatus === 'failed' ? (
+                        <div className="w-full h-full flex flex-col items-center justify-center text-red-600">
+                          <AlertCircle className="w-16 h-16 mb-3 text-red-400" />
+                          <p className="text-lg font-medium mb-2">Video Generation Failed</p>
+                          <p className="text-sm text-center px-4">
+                            Unable to generate video. The lesson content is still available.
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center text-emerald-600">
+                          <PlayCircle className="w-16 h-16 mb-3 text-emerald-400" />
+                          <h4 className="text-lg font-medium mb-2">AI-Generated CI Video</h4>
+                          <p className="text-sm text-center px-4 mb-2">
+                            {block.content?.sceneContext}
+                          </p>
+                          <p className="text-xs text-emerald-500 text-center px-4">
+                            {block.content?.visualDescription}
+                          </p>
+                        </div>
+                      )}
                     </div>
 
                     {/* Video Script */}

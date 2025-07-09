@@ -1134,6 +1134,106 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
 
+  // Luma Labs AI video generation endpoint
+  apiRouter.post("/ai/generate-video", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { prompt, aspectRatio = "16:9", loop = false } = req.body;
+      
+      if (!prompt || typeof prompt !== 'string') {
+        return res.status(400).json({ success: false, error: 'Prompt is required' });
+      }
+
+      // Check if Luma Labs API key is configured
+      if (!process.env.LUMA_API_KEY) {
+        return res.status(500).json({ success: false, error: 'Luma Labs API key not configured' });
+      }
+
+      // Generate video using Luma Labs API
+      const lumaResponse = await fetch('https://api.lumalabs.ai/dream-machine/v1/generations', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.LUMA_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          prompt,
+          aspect_ratio: aspectRatio,
+          loop: loop
+        })
+      });
+
+      if (!lumaResponse.ok) {
+        const errorData = await lumaResponse.json();
+        console.error('Luma Labs API error:', errorData);
+        return res.status(500).json({ 
+          success: false, 
+          error: 'Failed to generate video with Luma Labs',
+          details: errorData
+        });
+      }
+
+      const lumaResult = await lumaResponse.json();
+      
+      // Return generation ID for polling
+      res.json({
+        success: true,
+        generationId: lumaResult.id,
+        status: 'pending',
+        message: 'Video generation started'
+      });
+
+    } catch (error) {
+      console.error('Luma video generation error:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: 'Failed to generate video'
+      });
+    }
+  });
+
+  // Check Luma Labs video generation status
+  apiRouter.get("/ai/video-status/:generationId", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { generationId } = req.params;
+      
+      if (!process.env.LUMA_API_KEY) {
+        return res.status(500).json({ success: false, error: 'Luma Labs API key not configured' });
+      }
+
+      const statusResponse = await fetch(`https://api.lumalabs.ai/dream-machine/v1/generations/${generationId}`, {
+        headers: {
+          'Authorization': `Bearer ${process.env.LUMA_API_KEY}`
+        }
+      });
+
+      if (!statusResponse.ok) {
+        const errorData = await statusResponse.json();
+        return res.status(500).json({ 
+          success: false, 
+          error: 'Failed to check video status',
+          details: errorData
+        });
+      }
+
+      const statusResult = await statusResponse.json();
+      
+      res.json({
+        success: true,
+        status: statusResult.state,
+        videoUrl: statusResult.video?.url,
+        thumbnailUrl: statusResult.video?.thumbnail,
+        generationId: statusResult.id
+      });
+
+    } catch (error) {
+      console.error('Luma status check error:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: 'Failed to check video status'
+      });
+    }
+  });
+
   // Audio generation endpoint
   apiRouter.post("/ai/generate-audio", requireAuth, async (req: Request, res: Response) => {
     try {
