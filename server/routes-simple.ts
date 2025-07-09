@@ -1255,6 +1255,7 @@ export async function registerSimpleRoutes(app: Express) {
         success: true,
         generationId: lumaResult.id,
         status: 'pending',
+        videoStatus: 'pending',
         message: 'Video generation started',
         ...videoData // Include all the educational content
       });
