@@ -1274,6 +1274,7 @@ export async function registerSimpleRoutes(app: Express) {
   apiRouter.get("/ai/video-status/:generationId", requireAuth, async (req: Request, res: Response) => {
     try {
       const { generationId } = req.params;
+      console.log('Checking video status for generation ID:', generationId);
       
       if (!process.env.LUMA_LABS_API_KEY) {
         return res.status(500).json({ success: false, error: 'Luma Labs API key not configured' });
@@ -1295,6 +1296,7 @@ export async function registerSimpleRoutes(app: Express) {
       }
 
       const statusResult = await statusResponse.json();
+      console.log('Luma Labs status result:', JSON.stringify(statusResult, null, 2));
       
       res.json({
         success: true,
