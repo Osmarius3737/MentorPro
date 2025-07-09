@@ -177,6 +177,7 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **July 9, 2025**: Resolved React infinite loop error in VideoCIContentBlock component - fixed useEffect dependency array causing maximum update depth exceeded error
 - **July 9, 2025**: Successfully completed full Video CI integration with Luma Labs - video generation now working end-to-end with proper status polling and video display
 - **July 9, 2025**: Fixed server-side response mapping for Luma Labs video status API - correctly mapping video URLs from statusResult.assets.video to resolve frontend display issues
+- **July 9, 2025**: Fixed German course theme issue - updated course lessonTheme from "standard" to "language-learning" to display proper language learning interface
 - **June 29, 2025**: Removed Character Monologue block and added Text Content and File Upload blocks to Input Blocks
 - **June 29, 2025**: Added functionality for text content creation with editable textarea in lesson content area
 - **June 29, 2025**: Implemented file upload block supporting PDF, DOC, TXT and other document formats
