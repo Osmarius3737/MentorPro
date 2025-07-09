@@ -1298,13 +1298,16 @@ export async function registerSimpleRoutes(app: Express) {
       const statusResult = await statusResponse.json();
       console.log('Luma Labs status result:', JSON.stringify(statusResult, null, 2));
       
-      res.json({
+      const response = {
         success: true,
         status: statusResult.state,
-        videoUrl: statusResult.video?.url,
-        thumbnailUrl: statusResult.video?.thumbnail,
+        videoUrl: statusResult.assets?.video,
+        thumbnailUrl: statusResult.assets?.image,
         generationId: statusResult.id
-      });
+      };
+      
+      console.log('Sending response:', JSON.stringify(response, null, 2));
+      res.json(response);
 
     } catch (error) {
       console.error('Luma status check error:', error);
