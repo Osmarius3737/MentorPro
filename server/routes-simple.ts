@@ -1232,7 +1232,7 @@ export async function registerSimpleRoutes(app: Express) {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          model: "dream-machine-1.0",
+          model: "ray-1-6",
           prompt: lumaPrompt,
           aspect_ratio: aspectRatio,
           loop: loop
