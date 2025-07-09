@@ -54,6 +54,7 @@ import AdvancedAILessonEditor from "@/components/AdvancedAILessonEditor";
 import AdvancedCourseCreator from "@/components/AdvancedCourseCreator";
 import AnalogicalLanguageLessonEditor from "@/components/AnalogicalLanguageLessonEditor";
 import AdvancedAIDemo from "@/pages/AdvancedAIDemo";
+import VideoCICreator from "@/pages/VideoCICreator";
 
 import NotFound from "@/pages/not-found";
 
@@ -202,6 +203,13 @@ function App() {
                         window.history.back();
                       }}
                     />
+                  </ProtectedRoute>
+                )}
+              </Route>
+              <Route path="/courses/:courseId/video-ci-creator">
+                {() => (
+                  <ProtectedRoute>
+                    <VideoCICreator />
                   </ProtectedRoute>
                 )}
               </Route>
