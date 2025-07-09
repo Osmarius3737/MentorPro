@@ -1137,14 +1137,90 @@ export async function registerSimpleRoutes(app: Express) {
   // Luma Labs AI video generation endpoint
   apiRouter.post("/ai/generate-video", requireAuth, async (req: Request, res: Response) => {
     try {
-      const { prompt, aspectRatio = "16:9", loop = false } = req.body;
+      const {
+        language = 'English',
+        scenario = 'Educational conversation',
+        duration = '90s',
+        cefrLevel = 'A2',
+        avatarStyle = 'realistic',
+        sceneSettings = 'Modern classroom',
+        grammarFocus = 'Present tense',
+        vocabularyLevel = 'intermediate',
+        culturalContext = 'Educational setting',
+        topic = 'language learning video lesson',
+        difficulty = 'A2',
+        preset = 'video-ci',
+        aspectRatio = "16:9",
+        loop = false
+      } = req.body;
+
+      // First, generate the educational content using OpenAI
+      const openai = new OpenAI({
+        apiKey: process.env.OPENAI_API_KEY
+      });
+
+      const videoPrompt = `Create a comprehensive Video CI (Comprehensible Input) lesson for ${language} language learners at ${cefrLevel} level.
       
-      if (!prompt || typeof prompt !== 'string') {
-        return res.status(400).json({ success: false, error: 'Prompt is required' });
+      Topic: ${topic}
+      Scenario: ${scenario}
+      Setting: ${sceneSettings}
+      Duration: ${duration}
+      Avatar Style: ${avatarStyle}
+      Grammar Focus: ${grammarFocus}
+      Vocabulary Level: ${vocabularyLevel}
+      Cultural Context: ${culturalContext}
+      
+      Generate a complete video lesson with:
+      - Natural, comprehensible script with visual context
+      - 3-5 new vocabulary words appropriate for ${cefrLevel} level
+      - Clear scene descriptions for video generation
+      - Learning objectives focused on comprehensible input
+      
+      Return JSON format:
+      {
+        "title": "Engaging lesson title",
+        "script": "Complete video script with natural pauses and emphasis",
+        "videoPrompt": "Detailed visual prompt for AI video generation describing the scene, actions, and educational context",
+        "duration": "${duration}",
+        "vocabulary": ["word1", "word2", "word3"],
+        "grammar_focus": "${grammarFocus}",
+        "level": "${cefrLevel}",
+        "sceneContext": "Detailed scene description",
+        "avatarStyle": "${avatarStyle}",
+        "visualDescription": "Description of visual elements for video",
+        "learningGoals": "What students will achieve"
+      }`;
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          { role: "system", content: "You are an expert in Comprehensible Input methodology and AI video generation. Create engaging video scripts with detailed visual prompts for AI video generation that use visual context, natural repetition, and meaningful communication." },
+          { role: "user", content: videoPrompt }
+        ],
+        max_tokens: 1500,
+        temperature: 0.7,
+        response_format: { type: "json_object" }
+      });
+
+      let videoData;
+      try {
+        let responseContent = completion.choices[0].message.content || '{}';
+        responseContent = responseContent
+          .replace(/```json\s*/g, '')
+          .replace(/```\s*/g, '')
+          .trim();
+        
+        videoData = JSON.parse(responseContent);
+      } catch (parseError) {
+        console.error('Failed to parse video data:', parseError);
+        return res.status(500).json({ success: false, error: 'Failed to parse video content' });
       }
 
+      // Create the video generation prompt for Luma Labs
+      const lumaPrompt = videoData.videoPrompt || `Educational video: ${videoData.script || scenario}. ${avatarStyle} style avatar in ${sceneSettings} setting, teaching ${language} language with clear gestures and visual context. Professional educational content, well-lit, engaging for language learners.`;
+
       // Check if Luma Labs API key is configured
-      if (!process.env.LUMA_API_KEY) {
+      if (!process.env.LUMA_LABS_API_KEY) {
         return res.status(500).json({ success: false, error: 'Luma Labs API key not configured' });
       }
 
@@ -1152,11 +1228,11 @@ export async function registerSimpleRoutes(app: Express) {
       const lumaResponse = await fetch('https://api.lumalabs.ai/dream-machine/v1/generations', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${process.env.LUMA_API_KEY}`,
+          'Authorization': `Bearer ${process.env.LUMA_LABS_API_KEY}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          prompt,
+          prompt: lumaPrompt,
           aspect_ratio: aspectRatio,
           loop: loop
         })
@@ -1174,12 +1250,13 @@ export async function registerSimpleRoutes(app: Express) {
 
       const lumaResult = await lumaResponse.json();
       
-      // Return generation ID for polling
+      // Return both the educational content and generation ID for polling
       res.json({
         success: true,
         generationId: lumaResult.id,
         status: 'pending',
-        message: 'Video generation started'
+        message: 'Video generation started',
+        ...videoData // Include all the educational content
       });
 
     } catch (error) {
@@ -1196,13 +1273,13 @@ export async function registerSimpleRoutes(app: Express) {
     try {
       const { generationId } = req.params;
       
-      if (!process.env.LUMA_API_KEY) {
+      if (!process.env.LUMA_LABS_API_KEY) {
         return res.status(500).json({ success: false, error: 'Luma Labs API key not configured' });
       }
 
       const statusResponse = await fetch(`https://api.lumalabs.ai/dream-machine/v1/generations/${generationId}`, {
         headers: {
-          'Authorization': `Bearer ${process.env.LUMA_API_KEY}`
+          'Authorization': `Bearer ${process.env.LUMA_LABS_API_KEY}`
         }
       });
 
