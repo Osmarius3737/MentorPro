@@ -136,18 +136,18 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
 
   if (step === 'type') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 flex items-center justify-center p-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="w-full max-w-4xl"
         >
-          <Card className="shadow-xl">
-            <CardHeader className="text-center pb-8">
-              <CardTitle className="text-3xl font-bold text-gray-900 mb-2">
+          <Card className="shadow-xl border-emerald-200">
+            <CardHeader className="text-center pb-8 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-t-lg">
+              <CardTitle className="text-3xl font-bold mb-2">
                 Create New Course
               </CardTitle>
-              <p className="text-gray-600 text-lg">
+              <p className="text-emerald-100 text-lg">
                 Choose your course type to get started
               </p>
             </CardHeader>
@@ -163,9 +163,9 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
                       onClick={() => handleTypeSelect(type.id)}
                       className="cursor-pointer"
                     >
-                      <Card className="h-full border-2 border-transparent hover:border-blue-300 transition-all duration-300">
+                      <Card className="h-full border-2 border-transparent hover:border-emerald-300 transition-all duration-300 hover:shadow-lg">
                         <CardContent className="p-6">
-                          <div className={`w-16 h-16 rounded-full bg-gradient-to-br ${type.color} flex items-center justify-center mb-4`}>
+                          <div className={`w-16 h-16 rounded-full bg-gradient-to-br ${type.color} flex items-center justify-center mb-4 shadow-lg`}>
                             <IconComponent className="w-8 h-8 text-white" />
                           </div>
                           <h3 className="text-xl font-semibold text-gray-900 mb-2">
@@ -177,7 +177,7 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
                           <div className="space-y-2">
                             {type.features.map((feature, index) => (
                               <div key={index} className="flex items-center text-sm text-gray-600">
-                                <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
+                                <div className="w-2 h-2 bg-emerald-500 rounded-full mr-2"></div>
                                 {feature}
                               </div>
                             ))}
@@ -193,7 +193,7 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
                 <Button 
                   variant="outline" 
                   onClick={onCancel}
-                  className="px-8"
+                  className="px-8 border-emerald-300 text-emerald-700 hover:bg-emerald-50"
                 >
                   <ArrowLeft className="w-4 h-4 mr-2" />
                   Cancel
@@ -207,19 +207,19 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 flex items-center justify-center p-6">
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 flex items-center justify-center p-6">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-2xl"
       >
-        <Card className="shadow-xl">
-          <CardHeader className="text-center pb-6">
-            <CardTitle className="text-2xl font-bold text-gray-900 mb-2">
+        <Card className="shadow-xl border-emerald-200">
+          <CardHeader className="text-center pb-6 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-t-lg">
+            <CardTitle className="text-2xl font-bold mb-2">
               Course Details
             </CardTitle>
             {selectedCourseType && (
-              <div className="flex items-center justify-center gap-2 text-sm text-gray-600">
+              <div className="flex items-center justify-center gap-2 text-emerald-100">
                 <selectedCourseType.icon className="w-4 h-4" />
                 {selectedCourseType.name}
               </div>
@@ -236,7 +236,7 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
                 value={formData.title}
                 onChange={handleInputChange}
                 placeholder="Enter course title"
-                className="w-full"
+                className="w-full border-emerald-300 focus:ring-emerald-500"
               />
             </div>
 
@@ -250,7 +250,7 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
                 value={formData.description}
                 onChange={handleInputChange}
                 placeholder="Describe what students will learn..."
-                className="w-full min-h-[120px]"
+                className="w-full min-h-[120px] border-emerald-300 focus:ring-emerald-500"
               />
             </div>
 
@@ -264,7 +264,7 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
                   value={hashtagInput}
                   onChange={(e) => setHashtagInput(e.target.value)}
                   placeholder="Enter hashtag"
-                  className="flex-1"
+                  className="flex-1 border-emerald-300 focus:ring-emerald-500"
                   onKeyPress={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
@@ -272,7 +272,7 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
                     }
                   }}
                 />
-                <Button onClick={addHashtag} variant="outline">
+                <Button onClick={addHashtag} variant="outline" className="border-emerald-300 text-emerald-700 hover:bg-emerald-50">
                   Add
                 </Button>
               </div>
@@ -293,8 +293,11 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
 
             {/* Language Learning Specific Fields */}
             {selectedType === 'language-learning' && (
-              <div className="space-y-6 pt-6 border-t border-gray-200">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Language Learning Details</h3>
+              <div className="space-y-6 pt-6 border-t border-emerald-200">
+                <h3 className="text-lg font-semibold text-emerald-800 mb-4 flex items-center gap-2">
+                  <Globe className="w-5 h-5" />
+                  Language Learning Details
+                </h3>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
@@ -306,7 +309,7 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
                       name="targetLanguage"
                       value={formData.targetLanguage}
                       onChange={handleInputChange}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-emerald-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
                     >
                       <option value="">Select language</option>
                       <option value="english">English</option>
@@ -333,7 +336,7 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
                       name="nativeLanguage"
                       value={formData.nativeLanguage}
                       onChange={handleInputChange}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-emerald-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
                     >
                       <option value="">Select language</option>
                       <option value="english">English</option>
@@ -361,7 +364,7 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
                     name="difficultyLevel"
                     value={formData.difficultyLevel}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-emerald-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   >
                     <option value="">Select level</option>
                     <option value="A1">A1 - Beginner</option>
@@ -383,7 +386,7 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
                     value={formData.learningGoals}
                     onChange={handleInputChange}
                     placeholder="What specific skills or topics will students master?"
-                    className="w-full min-h-[80px]"
+                    className="w-full min-h-[80px] border-emerald-300 focus:ring-emerald-500"
                   />
                 </div>
               </div>
@@ -478,14 +481,14 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
               <Button 
                 variant="outline" 
                 onClick={() => setStep('type')}
-                className="px-6"
+                className="px-6 border-emerald-300 text-emerald-700 hover:bg-emerald-50"
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back
               </Button>
               <Button 
                 onClick={handleSubmit}
-                className="px-8"
+                className="px-8 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white"
               >
                 Create Course
               </Button>
