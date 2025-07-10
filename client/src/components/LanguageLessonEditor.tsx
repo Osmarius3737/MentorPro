@@ -9,6 +9,7 @@ import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { VideoCIContentBlock } from './VideoCIContentBlock';
+import VideoCIComprehensiveGenerator from './VideoCIComprehensiveGenerator';
 import { 
   ArrowLeft, 
   Eye, 
@@ -209,6 +210,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   const [comicTheme, setComicTheme] = useState('colorful');
   const [comicInteractionMode, setComicInteractionMode] = useState('story');
   const [comicEducationalFocus, setComicEducationalFocus] = useState('vocabulary');
+  const [showVideoCIGenerator, setShowVideoCIGenerator] = useState(false);
 
   const { toast } = useToast();
 
@@ -541,229 +543,17 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
       blocks: [...prev.blocks, newBlock]
     }));
 
-    // Auto-generate content for Video CI blocks
+    // Open comprehensive Video CI generator for video-ci blocks
     if (blockType === 'video-ci') {
-      setIsGenerating(true);
+      // Remove the empty block we just added since the generator will handle creation
+      setLessonData(prev => ({
+        ...prev,
+        blocks: prev.blocks.filter(block => block.id !== newBlock.id)
+      }));
       
-      try {
-        const response = await fetch('/api/ai/generate-video', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            topic: 'language learning video lesson',
-            difficulty: difficultyLevel,
-            type: 'video-ci',
-            language: selectedLanguage,
-            preset: 'video-ci',
-            duration: '90 seconds',
-            level: difficultyLevel,
-            avatarStyle: 'realistic',
-            sceneContext: 'Interactive language learning scenario'
-          })
-        });
-
-        if (response.ok) {
-          const result = await response.json();
-          
-          const generatedContent = {
-            title: result.title || 'Video CI Lesson',
-            script: result.script || 'Video script',
-            duration: result.duration || '90 seconds',
-            vocabulary: result.vocabulary || [],
-            grammar_focus: result.grammar_focus || 'Present tense',
-            level: result.level || difficultyLevel,
-            transcript: result.transcript || result.script,
-            sceneContext: result.sceneContext || 'Interactive language learning scenario',
-            avatarStyle: result.avatarStyle || 'realistic',
-            visualDescription: result.visualDescription || 'Educational video with clear gestures and context',
-            learningGoals: result.learningGoals || 'Comprehensible input with i+1 vocabulary acquisition',
-            sceneElements: result.sceneElements || [],
-            videoStatus: result.generationId ? 'pending' : 'not-started',
-            generationId: result.generationId
-          };
-
-          // Update the block with generated content
-          setLessonData(prev => ({
-            ...prev,
-            blocks: prev.blocks.map(block => 
-              block.id === newBlock.id 
-                ? { ...block, content: generatedContent, title: result.title || 'Generated Video CI' }
-                : block
-            )
-          }));
-
-          // If we have a generationId, start polling for video status
-          if (result.generationId) {
-            pollVideoStatus(newBlock.id, result.generationId);
-          }
-
-          // Auto-generate voice audio for the script
-          if (result.script) {
-            try {
-              const audioResponse = await fetch('/api/ai/generate-audio', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  text: result.script,
-                  language: selectedLanguage,
-                  voice: selectedVoice === 'auto' ? undefined : selectedVoice
-                })
-              });
-
-              if (audioResponse.ok) {
-                const audioResult = await audioResponse.json();
-                
-                // Update the block with audio URL
-                setLessonData(prev => ({
-                  ...prev,
-                  blocks: prev.blocks.map(block => 
-                    block.id === newBlock.id 
-                      ? { 
-                          ...block, 
-                          content: { 
-                            ...block.content, 
-                            audioUrl: audioResult.audioUrl,
-                            audioFileName: audioResult.fileName
-                          } 
-                        }
-                      : block
-                  )
-                }));
-              }
-            } catch (audioError) {
-              console.error('Audio generation error:', audioError);
-            }
-          }
-
-          // Auto-generate supporting visuals using DALL-E
-          if (result.vocabulary || result.sceneContext) {
-            try {
-              const visualPrompts = [];
-              
-              // Generate scene context image
-              if (result.sceneContext) {
-                visualPrompts.push(`Educational scene for language learning: ${result.sceneContext}. Clear, bright, welcoming environment perfect for comprehensible input. Realistic style with excellent lighting and clear visual elements that support language comprehension.`);
-              }
-
-              // Generate vocabulary support images
-              if (result.vocabulary && result.vocabulary.length > 0) {
-                const keyWords = result.vocabulary.slice(0, 2); // Limit to 2 vocabulary items
-                keyWords.forEach((word: string) => {
-                  visualPrompts.push(`Clear educational illustration of "${word}" in context for language learning. Simple, colorful, culturally appropriate image that clearly shows the meaning of the word. Perfect for comprehensible input methodology.`);
-                });
-              }
-
-              // Limit total images to 3 for performance
-              const limitedPrompts = visualPrompts.slice(0, 3);
-
-              const imagePromises = limitedPrompts.map(async (prompt: string) => {
-                const imageResponse = await fetch('/api/ai/generate-image', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                    prompt,
-                    style: 'educational',
-                    theme: 'colorful'
-                  })
-                });
-
-                if (imageResponse.ok) {
-                  const imageResult = await imageResponse.json();
-                  return imageResult.imageUrl;
-                }
-                return null;
-              });
-
-              const supportingImages = await Promise.all(imagePromises);
-              const validImages = supportingImages.filter(img => img !== null);
-
-              if (validImages.length > 0) {
-                // Update the block with supporting images
-                setLessonData(prev => ({
-                  ...prev,
-                  blocks: prev.blocks.map(block => 
-                    block.id === newBlock.id 
-                      ? { 
-                          ...block, 
-                          content: { 
-                            ...block.content, 
-                            supportingImages: validImages
-                          } 
-                        }
-                      : block
-                  )
-                }));
-              }
-            } catch (imageError) {
-              console.error('Image generation error:', imageError);
-            }
-          }
-
-          // Auto-generate actual video using Luma Labs AI
-          if (result.visualDescription || result.sceneContext) {
-            try {
-              const videoPrompt = `Educational language learning video: ${result.visualDescription || result.sceneContext}. A teacher or avatar presenting language content in a clear, engaging way. Professional educational setting with good lighting. The scene should support comprehensible input methodology for language acquisition.`;
-              
-              const videoResponse = await fetch('/api/ai/generate-video', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  prompt: videoPrompt,
-                  aspectRatio: '16:9',
-                  loop: false
-                })
-              });
-
-              if (videoResponse.ok) {
-                const videoResult = await videoResponse.json();
-                
-                // Update the block with video generation ID
-                setLessonData(prev => ({
-                  ...prev,
-                  blocks: prev.blocks.map(block => 
-                    block.id === newBlock.id 
-                      ? { 
-                          ...block, 
-                          content: { 
-                            ...block.content, 
-                            videoGenerationId: videoResult.generationId,
-                            videoStatus: 'pending',
-                            videoPrompt: videoPrompt
-                          } 
-                        }
-                      : block
-                  )
-                }));
-
-                // Start polling for video completion
-                pollVideoStatus(newBlock.id, videoResult.generationId);
-              }
-            } catch (videoError) {
-              console.error('Video generation error:', videoError);
-            }
-          }
-
-          toast({
-            title: "Video CI Generated",
-            description: "AI has automatically created comprehensive video content with voice audio, supporting visuals, and is now generating the actual video with Luma Labs!",
-          });
-        } else {
-          toast({
-            title: "Generation Failed",
-            description: "Could not auto-generate video content. You can manually generate it using the AI generator.",
-            variant: "destructive"
-          });
-        }
-      } catch (error) {
-        console.error('Auto-generation error:', error);
-        toast({
-          title: "Generation Error",
-          description: "Failed to auto-generate video content. Try using the AI generator manually.",
-          variant: "destructive"
-        });
-      } finally {
-        setIsGenerating(false);
-      }
+      // Open the comprehensive generator
+      setShowVideoCIGenerator(true);
+      return;
     }
 
     setSelectedContentType(blockType);
@@ -2461,6 +2251,35 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Video CI Comprehensive Generator Modal */}
+      {showVideoCIGenerator && (
+        <VideoCIComprehensiveGenerator
+          onGenerate={(videoData) => {
+            // Add the comprehensive video data as a new block
+            const newBlock = {
+              id: `video-ci-${Date.now()}`,
+              type: 'video-ci',
+              title: videoData.title || 'Comprehensive Video CI',
+              content: videoData
+            };
+
+            setLessonData(prev => ({
+              ...prev,
+              blocks: [...prev.blocks, newBlock]
+            }));
+
+            setShowVideoCIGenerator(false);
+            
+            toast({
+              title: "Video CI Created",
+              description: "Comprehensive video content has been added to your lesson!",
+            });
+          }}
+          onClose={() => setShowVideoCIGenerator(false)}
+          language={selectedLanguage}
+        />
+      )}
     </div>
   );
 };
