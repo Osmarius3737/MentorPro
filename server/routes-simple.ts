@@ -61,20 +61,8 @@ export async function registerSimpleRoutes(app: Express) {
   apiRouter.post("/courses", async (req: Request, res: Response) => {
     try {
       const courseData = req.body;
-      console.log('=== COURSE CREATION DEBUG ===');
-      console.log('Raw request body:', JSON.stringify(req.body, null, 2));
-      console.log('lessonTheme from request:', req.body.lessonTheme);
-      
       courseData.authorId = req.user?.id || 'anonymous';
-      
-      console.log('Final courseData before storage:', JSON.stringify(courseData, null, 2));
-      
       const course = await storage.createCourse(courseData);
-      
-      console.log('Course returned from storage:', JSON.stringify(course, null, 2));
-      console.log('Course lessonTheme:', course.lessonTheme);
-      console.log('=== END COURSE CREATION DEBUG ===');
-      
       res.json({ success: true, course });
     } catch (error) {
       console.error('Create course error:', error);
