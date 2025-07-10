@@ -179,6 +179,9 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **July 9, 2025**: Fixed server-side response mapping for Luma Labs video status API - correctly mapping video URLs from statusResult.assets.video to resolve frontend display issues
 - **July 9, 2025**: Fixed German course theme issue - updated course lessonTheme from "standard" to "language-learning" to display proper language learning interface
 - **July 10, 2025**: Fixed course creation theme assignment bug - resolved issue where Language Learning theme selection wasn't properly saved during course creation, now correctly saves and displays language-learning themed editor
+- **July 10, 2025**: Completed comprehensive Video CI generator rebuild with enhanced workflow following Comprehensible Input methodology from Polish documentation - implemented multi-step process with project setup, scene management, AI prompt optimization, Luma Labs video generation, and final video concatenation
+- **July 10, 2025**: Added manual status refresh functionality to Video CI generator - users can now manually check video generation status when polling gets stuck, with improved error handling and status updates
+- **July 10, 2025**: Enhanced video concatenation logic with proper completion validation - "Create Final Video" button now properly validates all scenes are completed before allowing concatenation, shows waiting status for incomplete scenes
 - **June 29, 2025**: Removed Character Monologue block and added Text Content and File Upload blocks to Input Blocks
 - **June 29, 2025**: Added functionality for text content creation with editable textarea in lesson content area
 - **June 29, 2025**: Implemented file upload block supporting PDF, DOC, TXT and other document formats
