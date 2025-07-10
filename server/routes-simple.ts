@@ -1934,35 +1934,69 @@ Return ONLY a JSON object with this structure:
         title
       });
 
-      // Generate TTS audio if requested
+      // Generate synchronized TTS audio if requested
       let audioUrl = null;
       let audioPath = null;
+      const sceneAudioFiles = [];
+      
       if (includeTTS && scenes && scenes.length > 0) {
         try {
-          const fullScript = scenes.map(scene => scene.dialogue).join(' ');
-          
-          if (process.env.OPENAI_API_KEY && fullScript) {
+          if (process.env.OPENAI_API_KEY) {
             const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
             
-            // Generate TTS audio
-            const audioResponse = await openai.audio.speech.create({
-              model: "tts-1",
-              voice: voiceStyle || "alloy",
-              input: fullScript,
-              response_format: "mp3"
-            });
+            // Generate TTS audio for each scene individually for better synchronization
+            console.log('Generating synchronized TTS audio for each scene...');
+            
+            for (let i = 0; i < scenes.length; i++) {
+              const scene = scenes[i];
+              if (scene.dialogue && scene.dialogue.trim()) {
+                try {
+                  console.log(`Generating TTS for scene ${i + 1}: "${scene.dialogue.substring(0, 50)}..."`);
+                  
+                  // Generate TTS audio for this scene
+                  const audioResponse = await openai.audio.speech.create({
+                    model: "tts-1",
+                    voice: voiceStyle || "alloy",
+                    input: scene.dialogue,
+                    response_format: "mp3"
+                  });
 
-            // Save audio file
-            const audioBuffer = Buffer.from(await audioResponse.arrayBuffer());
-            const audioFileName = `tts_${Date.now()}.mp3`;
-            audioPath = path.join(process.cwd(), 'uploads', 'audio', audioFileName);
+                  // Save scene audio file
+                  const audioBuffer = Buffer.from(await audioResponse.arrayBuffer());
+                  const sceneAudioFileName = `scene_audio_${i}_${Date.now()}.mp3`;
+                  const sceneAudioPath = path.join(process.cwd(), 'uploads', 'audio', sceneAudioFileName);
+                  
+                  // Ensure directory exists
+                  await fs.promises.mkdir(path.dirname(sceneAudioPath), { recursive: true });
+                  await fs.promises.writeFile(sceneAudioPath, audioBuffer);
+                  
+                  sceneAudioFiles.push({
+                    path: sceneAudioPath,
+                    duration: scene.duration,
+                    index: i
+                  });
+                  
+                  console.log(`Generated TTS audio for scene ${i + 1}: ${sceneAudioFileName}`);
+                } catch (sceneAudioError) {
+                  console.error(`Failed to generate TTS for scene ${i + 1}:`, sceneAudioError);
+                  // Add silent placeholder for failed scenes
+                  sceneAudioFiles.push({
+                    path: null,
+                    duration: scene.duration,
+                    index: i
+                  });
+                }
+              } else {
+                // Add silent placeholder for scenes without dialogue
+                sceneAudioFiles.push({
+                  path: null,
+                  duration: scene.duration,
+                  index: i
+                });
+              }
+            }
             
-            // Ensure directory exists
-            await fs.promises.mkdir(path.dirname(audioPath), { recursive: true });
-            await fs.promises.writeFile(audioPath, audioBuffer);
-            
-            audioUrl = `/uploads/audio/${audioFileName}`;
-            console.log('Generated TTS audio:', audioUrl);
+            console.log(`Generated ${sceneAudioFiles.filter(f => f.path).length} scene audio files`);
           }
         } catch (audioError) {
           console.error('TTS generation error:', audioError);
@@ -2041,17 +2075,80 @@ Return ONLY a JSON object with this structure:
         await fs.promises.writeFile(concatListPath, concatList);
         console.log('Created concat list:', concatList);
 
-        // Try simple ffmpeg concatenation with re-encoding to ensure compatibility
-        const ffmpegArgs = [
-          '-f', 'concat',
-          '-safe', '0',
-          '-i', concatListPath,
-          '-c:v', 'libx264',  // Re-encode video for compatibility
-          '-c:a', 'aac',      // Re-encode audio for compatibility
-          '-preset', 'fast',   // Fast encoding
-          '-movflags', '+faststart', // Web optimization
-          outputPath
-        ];
+        // Enhanced ffmpeg concatenation with synchronized audio overlay
+        let ffmpegArgs;
+        
+        if (includeTTS && sceneAudioFiles.length > 0) {
+          // Create synchronized audio timeline with proper timing
+          console.log('Creating synchronized audio timeline...');
+          
+          // Create a composite audio track that matches video timing
+          const audioFilterParts = [];
+          let currentOffset = 0;
+          
+          for (let i = 0; i < sceneAudioFiles.length; i++) {
+            const sceneAudio = sceneAudioFiles[i];
+            if (sceneAudio.path) {
+              // Add this audio at the correct timestamp
+              audioFilterParts.push(`[${i + 1}]adelay=${currentOffset * 1000}|${currentOffset * 1000}[a${i}]`);
+            }
+            currentOffset += sceneAudio.duration;
+          }
+          
+          // Build complex ffmpeg command with audio synchronization
+          ffmpegArgs = [
+            '-f', 'concat',
+            '-safe', '0',
+            '-i', concatListPath,  // Video input
+          ];
+          
+          // Add audio inputs for each scene
+          const validAudioFiles = sceneAudioFiles.filter(f => f.path);
+          validAudioFiles.forEach(audioFile => {
+            ffmpegArgs.push('-i', audioFile.path);
+          });
+          
+          // Create complex filter for audio mixing and timing
+          let audioFilter = '';
+          if (validAudioFiles.length > 0) {
+            const mixInputs = validAudioFiles.map((_, i) => `[a${i}]`).join('');
+            audioFilter = audioFilterParts.join(';') + `;${mixInputs}amix=inputs=${validAudioFiles.length}:duration=longest[aout]`;
+            
+            ffmpegArgs.push(
+              '-filter_complex', audioFilter,
+              '-map', '0:v',      // Map video from concatenated input
+              '-map', '[aout]',   // Map mixed audio output
+              '-c:v', 'libx264',  // Re-encode video for compatibility
+              '-c:a', 'aac',      // Re-encode audio for compatibility
+              '-preset', 'fast',   // Fast encoding
+              '-movflags', '+faststart', // Web optimization
+              outputPath
+            );
+          } else {
+            // No valid audio files, just process video
+            ffmpegArgs.push(
+              '-c:v', 'libx264',
+              '-c:a', 'aac',
+              '-preset', 'fast',
+              '-movflags', '+faststart',
+              outputPath
+            );
+          }
+          
+          console.log('Using synchronized audio overlay with', validAudioFiles.length, 'audio tracks');
+        } else {
+          // Standard video concatenation without synchronized audio
+          ffmpegArgs = [
+            '-f', 'concat',
+            '-safe', '0',
+            '-i', concatListPath,
+            '-c:v', 'libx264',  // Re-encode video for compatibility
+            '-c:a', 'aac',      // Re-encode audio for compatibility
+            '-preset', 'fast',   // Fast encoding
+            '-movflags', '+faststart', // Web optimization
+            outputPath
+          ];
+        }
 
         console.log('Running ffmpeg with args:', ffmpegArgs);
         
@@ -2083,13 +2180,25 @@ Return ONLY a JSON object with this structure:
           });
         });
 
-        // Clean up temp files
+        // Clean up temp files and audio files
         try {
           for (const tempFile of tempFiles) {
             await fs.promises.unlink(tempFile);
           }
           await fs.promises.unlink(concatListPath);
-          console.log('Cleaned up temp files');
+          
+          // Clean up scene audio files
+          for (const sceneAudio of sceneAudioFiles) {
+            if (sceneAudio.path) {
+              try {
+                await fs.promises.unlink(sceneAudio.path);
+              } catch (audioCleanupError) {
+                console.error(`Failed to cleanup audio file ${sceneAudio.path}:`, audioCleanupError);
+              }
+            }
+          }
+          
+          console.log('Cleaned up temp files and audio files');
         } catch (cleanupError) {
           console.error('Cleanup error:', cleanupError);
         }
@@ -2105,7 +2214,9 @@ Return ONLY a JSON object with this structure:
           includeSubtitles,
           includeTTS,
           backgroundMusic,
-          message: 'Videos concatenated successfully with re-encoding for compatibility'
+          message: includeTTS && sceneAudioFiles.filter(f => f.path).length > 0 
+            ? `Videos concatenated successfully with synchronized TTS audio (${sceneAudioFiles.filter(f => f.path).length} audio tracks)` 
+            : 'Videos concatenated successfully with re-encoding for compatibility'
         });
         
       } catch (concatenationError) {
