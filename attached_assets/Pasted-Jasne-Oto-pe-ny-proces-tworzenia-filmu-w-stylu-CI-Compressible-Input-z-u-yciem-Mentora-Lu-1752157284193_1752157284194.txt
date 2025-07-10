@@ -1,0 +1,142 @@
+Jasne! Oto **pełny proces tworzenia filmu w stylu CI (Compressible Input)** z użyciem **Mentora + Luma Labs**, krok po kroku — od koncepcji po gotowy film:
+
+---
+
+## 🎬 **KREACJA FILMU CI W APLIKACJI MENTOR — KROK PO KROKU**
+
+---
+
+### **1. Wprowadzenie danych wejściowych (Compressible Input - CI)**
+
+Użytkownik (np. nauczyciel lub autor kursu):
+
+* Tworzy strukturę scen przy pomocy prostego języka CI (np. JSON, YAML lub prosty formularz).
+
+#### 📝 Przykład CI:
+
+```yaml
+title: "Francuski — dzień w piekarni"
+scenes:
+  - scene: "Baker greets customer"
+    dialogue: "Bonjour!"
+    mood: "cheerful"
+    camera: "close-up"
+  - scene: "Customer responds"
+    dialogue: "Bonjour madame!"
+    mood: "friendly"
+    camera: "side angle"
+```
+
+---
+
+### **2. Przetwarzanie CI → Prompty do Luma Labs (Dream Machine)**
+
+Silnik AI Mentora:
+
+* Konwertuje każdą scenę do **naturalnego, szczegółowego promptu wizualnego**, zgodnego z formatem Luma.
+
+#### 🔁 Przykład promptów:
+
+```json
+[
+  {
+    "prompt": "A cheerful French baker in a white apron behind the counter greets a customer, saying 'Bonjour!' with a smile. Morning sunlight shines through the bakery window.",
+    "duration": "5s"
+  },
+  {
+    "prompt": "The customer, a young woman, smiles and says 'Bonjour madame!' while pointing at a loaf of bread.",
+    "duration": "5s"
+  }
+]
+```
+
+---
+
+### **3. Generowanie klipów wideo (z Luma Labs)**
+
+System:
+
+* Wysyła prompty do Luma Labs przez API lub półautomatycznie (użytkownik wkleja prompt do Luma).
+* Pobiera wygenerowane klipy wideo (MP4, \~5–10 s każdy).
+* Zapisuje klipy na serwerze (np. `clip_1.mp4`, `clip_2.mp4`).
+
+---
+
+### **4. Podgląd i edycja w aplikacji Mentor**
+
+W aplikacji:
+
+* Użytkownik widzi miniatury wygenerowanych klipów
+* Może:
+
+  * 🔁 Zmienić kolejność
+  * 📝 Edytować tekst/napisy
+  * 🔊 Włączyć lektora (TTS)
+  * 🎶 Dodać muzykę
+  * ➕ Dodać więcej scen
+
+---
+
+### **5. Łączenie klipów w jeden film**
+
+System backendowy:
+
+* Łączy wszystkie `clip_X.mp4` w jeden film:
+
+  * Używa `moviepy` lub `ffmpeg`
+  * Dodaje napisy (z CI)
+  * Synchronizuje lektora (jeśli wybrano)
+  * Dodaje muzykę w tle (jeśli wybrano)
+
+#### 🔧 Technicznie:
+
+```python
+from moviepy.editor import VideoFileClip, concatenate_videoclips, TextClip, CompositeVideoClip
+
+# Podstawowe łączenie
+clips = [VideoFileClip("clip1.mp4"), VideoFileClip("clip2.mp4")]
+final = concatenate_videoclips(clips)
+final.write_videofile("final_film.mp4")
+```
+
+---
+
+### **6. Eksport gotowego filmu**
+
+Użytkownik może:
+
+* Obejrzeć film w przeglądarce
+* Pobierać MP4
+* Wstawić do lekcji jako:
+
+  * 🎓 Wideo edukacyjne
+  * 📖 Materiał językowy z napisami
+  * ❓ Podstawa do quizu lub ćwiczeń
+
+---
+
+### **7. (Opcjonalnie) Automatyczne metadane i ćwiczenia**
+
+Mentor może automatycznie:
+
+* Dodać słówka i tłumaczenia z CI (np. „Bonjour” → „Dzień dobry”)
+* Generować quiz do filmu (np. „Co powiedział piekarz?”)
+* Wygenerować transkrypcję z TTS/audio
+
+---
+
+## 🧩 CAŁY FLOW W PIGUŁCE
+
+| Krok | Funkcja           | Narzędzie            |
+| ---- | ----------------- | -------------------- |
+| 1️⃣  | Wprowadzenie CI   | UI Mentora           |
+| 2️⃣  | CI → Prompt       | Prompt Engine        |
+| 3️⃣  | Generacja klipów  | Luma Labs            |
+| 4️⃣  | Podgląd i edycja  | Frontend Mentor      |
+| 5️⃣  | Łączenie klipów   | `moviepy` / `ffmpeg` |
+| 6️⃣  | Eksport filmu     | Backend + UI         |
+| 7️⃣  | Ćwiczenia + quizy | NLP + Tłumaczenia    |
+
+---
+
+Chcesz, żebym przygotował **komponent React** do podglądu i łączenia klipów? Albo kod backendu do scalania filmów?
