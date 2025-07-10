@@ -169,13 +169,13 @@ export const VideoCIContentBlock: React.FC<VideoCIContentBlockProps> = ({
             </Badge>
           </div>
           
-          {/* Audio controls for comprehensive videos with TTS */}
+          {/* Audio notice for comprehensive videos with TTS */}
           {isComprehensive && videoData?.audioUrl && (
             <div className="absolute bottom-4 left-4">
-              <audio controls className="h-8">
-                <source src={videoData.audioUrl} type="audio/mpeg" />
-                Your browser does not support the audio element.
-              </audio>
+              <Badge variant="secondary" className="bg-blue-600 text-white">
+                <Volume2 className="w-3 h-3 mr-1" />
+                Audio Available
+              </Badge>
             </div>
           )}
         </div>
@@ -290,6 +290,24 @@ export const VideoCIContentBlock: React.FC<VideoCIContentBlockProps> = ({
       <CardContent className="space-y-6">
         {/* Video Player */}
         {renderVideoStatus()}
+
+        {/* Separate Audio Player for Comprehensive Videos */}
+        {videoData?.type === 'video-ci-comprehensive' && videoData?.audioUrl && (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <h4 className="font-medium text-blue-900 mb-3 flex items-center gap-2">
+              <Volume2 className="w-4 h-4" />
+              Narration Audio (TTS)
+            </h4>
+            <p className="text-sm text-blue-800 mb-3">
+              Listen to the AI-generated voice narration that includes all dialogue from the scenes. 
+              You can play this alongside the video for enhanced comprehension.
+            </p>
+            <audio controls className="w-full">
+              <source src={videoData.audioUrl} type="audio/mpeg" />
+              Your browser does not support the audio element.
+            </audio>
+          </div>
+        )}
 
         {/* Video Information */}
         {videoData?.script && (
