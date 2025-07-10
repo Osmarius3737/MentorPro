@@ -1,0 +1,122 @@
+Świetnie! Oto kompletny, **pewny i uniwersalny sposób na łączenie filmików (np. z Luma Labs)**, który działa niezależnie od różnic w rozdzielczości, FPS czy długości. Działa w Pythonie z użyciem biblioteki `moviepy` i `ffmpeg`.
+
+---
+
+## ✅ **CEL**
+
+Zbudować **stabilny pipeline do łączenia wielu plików wideo** (`.mp4`) w jeden film, który:
+
+* uwzględnia różne rozdzielczości, FPS, kodeki,
+* może dodawać napisy, muzykę, dźwięk lektora,
+* eksportuje gotowy, płynny film `.mp4`.
+
+---
+
+## 🧰 **WYMAGANIA**
+
+* Python 3.9+
+* `moviepy`
+* `ffmpeg` (zainstalowany w systemie)
+
+### 🔧 Instalacja:
+
+```bash
+pip install moviepy
+```
+
+```bash
+# sprawdź czy masz ffmpeg
+ffmpeg -version
+```
+
+---
+
+## 🧱 **STRUKTURA PROJEKTU**
+
+```
+project/
+│
+├── clip1.mp4
+├── clip2.mp4
+├── clip3.mp4
+├── subtitles.txt (opcjonalnie)
+├── background_music.mp3 (opcjonalnie)
+└── merge_video.py
+```
+
+---
+
+## 💻 **KOD: `merge_video.py`**
+
+```python
+from moviepy.editor import VideoFileClip, concatenate_videoclips, AudioFileClip, CompositeAudioClip
+
+def load_and_standardize(path, target_height=720, target_fps=24):
+    clip = VideoFileClip(path)
+    return clip.resize(height=target_height).set_fps(target_fps)
+
+def merge_clips(clip_paths, output_path="final_video.mp4", music_path=None):
+    # Wczytaj i ujednolić klipy
+    clips = [load_and_standardize(p) for p in clip_paths]
+
+    # Połącz je
+    final_video = concatenate_videoclips(clips, method="compose")
+
+    # Dodaj muzykę (jeśli podano)
+    if music_path:
+        music = AudioFileClip(music_path).subclip(0, final_video.duration)
+        final_audio = CompositeAudioClip([final_video.audio, music.volumex(0.3)])
+        final_video = final_video.set_audio(final_audio)
+
+    # Eksportuj
+    final_video.write_videofile(
+        output_path,
+        codec="libx264",
+        audio_codec="aac",
+        fps=24,
+        threads=4
+    )
+
+# === Użycie ===
+if __name__ == "__main__":
+    video_paths = ["clip1.mp4", "clip2.mp4", "clip3.mp4"]
+    merge_clips(video_paths, output_path="output_final.mp4", music_path="background_music.mp3")
+```
+
+---
+
+## 📌 **WAŻNE ZASADY PRZY ŁĄCZENIU FILMÓW**
+
+| Problem                             | Rozwiązanie                                                         |
+| ----------------------------------- | ------------------------------------------------------------------- |
+| ❌ Różne rozdzielczości              | `clip.resize(height=720)`                                           |
+| ❌ Różne FPS                         | `clip.set_fps(24)`                                                  |
+| ❌ Brak kodeków                      | Wymuś `codec='libx264'`, `audio_codec='aac'`                        |
+| ❌ Brak dźwięku w niektórych klipach | Sprawdź `.audio` – może trzeba dodać pusty dźwięk                   |
+| ❌ Zbyt długi dźwięk                 | `music.subclip(0, final_video.duration)`                            |
+| ❌ Brak `ffmpeg`                     | Musi być zainstalowany w systemie, albo użyj `conda install ffmpeg` |
+
+---
+
+## 🎁 BONUS: Napisy / lektor
+
+Możesz też dodać:
+
+* **napisy jako `TextClip`** w odpowiednich momentach
+* **lektor (TTS)** jako `AudioFileClip` zsynchronizowany ze scenami
+
+To wymaga osobnego kontrolowania czasu — mogę pokazać, jak, jeśli chcesz.
+
+---
+
+## 🧪 Przykład końcowy:
+
+```bash
+python merge_video.py
+```
+
+Zwróci: `output_final.mp4` — gotowy do lekcji, YouTube’a, TikToka czy aplikacji Mentor 🎓
+
+---
+
+Chcesz wersję, która też automatycznie doda napisy na klipach, np. `"Bonjour!"` w danym czasie?
