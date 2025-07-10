@@ -291,21 +291,14 @@ export const VideoCIContentBlock: React.FC<VideoCIContentBlockProps> = ({
         {/* Video Player */}
         {renderVideoStatus()}
 
-        {/* Separate Audio Player for Comprehensive Videos */}
-        {videoData?.type === 'video-ci-comprehensive' && videoData?.audioUrl && (
+        {/* Embedded Audio Notification for Comprehensive Videos */}
+        {videoData?.type === 'video-ci-comprehensive' && videoData?.hasEmbeddedAudio && (
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <h4 className="font-medium text-blue-900 mb-3 flex items-center gap-2">
+            <div className="flex items-center gap-2 text-blue-900 text-sm">
               <Volume2 className="w-4 h-4" />
-              Narration Audio (TTS)
-            </h4>
-            <p className="text-sm text-blue-800 mb-3">
-              Listen to the AI-generated voice narration that includes all dialogue from the scenes. 
-              You can play this alongside the video for enhanced comprehension.
-            </p>
-            <audio controls className="w-full">
-              <source src={videoData.audioUrl} type="audio/mpeg" />
-              Your browser does not support the audio element.
-            </audio>
+              <span className="font-medium">Audio Included:</span>
+              <span>AI-generated narration is embedded in the video</span>
+            </div>
           </div>
         )}
 

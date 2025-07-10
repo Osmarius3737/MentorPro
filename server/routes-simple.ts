@@ -2209,13 +2209,14 @@ Return ONLY a JSON object with this structure:
         res.json({
           success: true,
           videoUrl: finalVideoUrl,
-          audioUrl: audioUrl,
+          audioUrl: null, // Audio is now embedded in video, no separate audio file needed
           duration: scenes ? scenes.reduce((sum, scene) => sum + scene.duration, 0) : 0,
           includeSubtitles,
           includeTTS,
           backgroundMusic,
+          hasEmbeddedAudio: includeTTS && sceneAudioFiles.filter(f => f.path).length > 0,
           message: includeTTS && sceneAudioFiles.filter(f => f.path).length > 0 
-            ? `Videos concatenated successfully with synchronized TTS audio (${sceneAudioFiles.filter(f => f.path).length} audio tracks)` 
+            ? `Video created with embedded synchronized TTS audio (${sceneAudioFiles.filter(f => f.path).length} audio tracks)` 
             : 'Videos concatenated successfully with re-encoding for compatibility'
         });
         
