@@ -102,6 +102,11 @@ export default function VideoCIComprehensiveGenerator({
   const [voiceStyle, setVoiceStyle] = useState('alloy');
   const [showAdvanced, setShowAdvanced] = useState(false);
 
+  // AI Scenario Generation
+  const [scenesToGenerate, setScenestoGenerate] = useState(4);
+  const [avgDurationPerScene, setAvgDurationPerScene] = useState(5);
+  const [isGeneratingScenario, setIsGeneratingScenario] = useState(false);
+
   // Scene editing
   const [editingSceneId, setEditingSceneId] = useState<string | null>(null);
   const [previewSceneId, setPreviewSceneId] = useState<string | null>(null);
@@ -263,6 +268,71 @@ export default function VideoCIComprehensiveGenerator({
       });
     } finally {
       setIsGenerating(false);
+    }
+  };
+
+  // Generate complete AI scenario with all scenes
+  const generateCompleteScenario = async () => {
+    if (!project.title || !project.language) {
+      toast({
+        title: "Missing Information",
+        description: "Please provide a project title and target language.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsGeneratingScenario(true);
+    setProgress(10);
+
+    try {
+      const response = await fetch('/api/ai/generate-complete-scenario', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectTitle: project.title,
+          targetLanguage: project.language,
+          nativeLanguage: project.nativeLanguage,
+          cefrLevel: project.cefrLevel,
+          theme: project.theme,
+          learningObjectives: project.learningObjectives,
+          scenesToGenerate: scenesToGenerate,
+          avgDurationPerScene: avgDurationPerScene,
+          videoStyle: videoStyle
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to generate complete scenario');
+      }
+
+      const result = await response.json();
+      
+      // Update project with generated scenario and scenes
+      setProject(prev => ({
+        ...prev,
+        learningObjectives: result.scenario?.learningObjectives?.join(', ') || prev.learningObjectives,
+        totalDuration: result.scenario?.totalDuration || (scenesToGenerate * avgDurationPerScene),
+        scenes: result.scenes || []
+      }));
+
+      setProgress(50);
+      setCurrentStep('scenes');
+      
+      toast({
+        title: "Complete Scenario Generated!",
+        description: `AI created a ${result.scenario?.title || 'complete scenario'} with ${result.scenes?.length || 0} scenes ready for video generation.`,
+      });
+
+    } catch (error) {
+      console.error('Complete scenario generation error:', error);
+      toast({
+        title: "Generation Failed",
+        description: "Failed to generate complete scenario. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsGeneratingScenario(false);
     }
   };
 
@@ -791,6 +861,75 @@ export default function VideoCIComprehensiveGenerator({
               )}
             </div>
 
+            {/* AI Scenario Generation Section */}
+            <div className="mt-8 p-6 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-lg border border-emerald-200">
+              <div className="flex items-center gap-2 mb-4">
+                <Sparkles className="w-5 h-5 text-emerald-600" />
+                <h3 className="text-lg font-semibold text-emerald-800">AI Complete Scenario Generator</h3>
+              </div>
+              
+              <p className="text-sm text-emerald-700 mb-4">
+                Let AI create a complete educational video scenario with all scenes, dialogue, and visual contexts automatically generated for your project.
+              </p>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <Label className="text-emerald-700">Number of Scenes</Label>
+                  <Select value={scenesToGenerate.toString()} onValueChange={(value) => setScenestoGenerate(parseInt(value))}>
+                    <SelectTrigger className="border-emerald-200">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="3">3 Scenes</SelectItem>
+                      <SelectItem value="4">4 Scenes</SelectItem>
+                      <SelectItem value="5">5 Scenes</SelectItem>
+                      <SelectItem value="6">6 Scenes</SelectItem>
+                      <SelectItem value="8">8 Scenes</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div>
+                  <Label className="text-emerald-700">Average Duration per Scene</Label>
+                  <Select value={avgDurationPerScene.toString()} onValueChange={(value) => setAvgDurationPerScene(parseInt(value))}>
+                    <SelectTrigger className="border-emerald-200">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="3">3 seconds</SelectItem>
+                      <SelectItem value="5">5 seconds</SelectItem>
+                      <SelectItem value="7">7 seconds</SelectItem>
+                      <SelectItem value="10">10 seconds</SelectItem>
+                      <SelectItem value="15">15 seconds</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              
+              <Button 
+                type="button" 
+                onClick={generateCompleteScenario} 
+                disabled={isGeneratingScenario || !project.title || !project.language}
+                className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white"
+              >
+                {isGeneratingScenario ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                    Generating Complete Scenario...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-4 h-4 mr-2" />
+                    Generate Complete AI Scenario
+                  </>
+                )}
+              </Button>
+              
+              <div className="text-xs text-emerald-600 mt-2 text-center">
+                This will create {scenesToGenerate} connected scenes with natural dialogue, visual contexts, and educational progression
+              </div>
+            </div>
+
             <div className="flex justify-between">
               <Button type="button" variant="outline" onClick={onClose}>
                 Cancel
@@ -808,10 +947,32 @@ export default function VideoCIComprehensiveGenerator({
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-semibold">Configure Scenes</h3>
-              <Button type="button" onClick={addScene} size="sm">
-                <Plus className="w-4 h-4 mr-2" />
-                Add Scene
-              </Button>
+              <div className="flex gap-2">
+                <Button 
+                  type="button" 
+                  onClick={generateCompleteScenario} 
+                  disabled={isGeneratingScenario || !project.title || !project.language}
+                  size="sm"
+                  variant="outline"
+                  className="text-emerald-600 border-emerald-200 hover:bg-emerald-50"
+                >
+                  {isGeneratingScenario ? (
+                    <>
+                      <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-4 h-4 mr-2" />
+                      Auto-generate Scenes
+                    </>
+                  )}
+                </Button>
+                <Button type="button" onClick={addScene} size="sm">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Scene
+                </Button>
+              </div>
             </div>
 
             <div className="space-y-4">

@@ -1467,6 +1467,117 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
   
+  // Generate complete AI scenario with all scenes
+  apiRouter.post("/ai/generate-complete-scenario", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const {
+        projectTitle,
+        targetLanguage,
+        nativeLanguage,
+        cefrLevel,
+        theme,
+        learningObjectives,
+        scenesToGenerate,
+        avgDurationPerScene,
+        videoStyle
+      } = req.body;
+
+      if (!projectTitle || !targetLanguage) {
+        return res.status(400).json({ success: false, error: 'Project title and target language are required' });
+      }
+
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(500).json({ success: false, error: 'OpenAI API key not configured' });
+      }
+
+      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+      // Generate complete scenario with all scenes
+      const scenarioPrompt = `As a Comprehensible Input (CI) expert and language learning specialist, create a complete educational video scenario for language learning.
+
+PROJECT SPECIFICATIONS:
+- Title: "${projectTitle}"
+- Target Language: ${targetLanguage}
+- Native Language: ${nativeLanguage || 'English'}
+- CEFR Level: ${cefrLevel || 'A2'}
+- Theme/Topic: ${theme || 'daily life conversation'}
+- Learning Objectives: ${learningObjectives || 'basic conversation skills'}
+- Number of Scenes: ${scenesToGenerate || 4}
+- Duration per Scene: ${avgDurationPerScene || 5} seconds
+- Video Style: ${videoStyle || 'realistic'}
+
+REQUIREMENTS:
+1. Create ${scenesToGenerate || 4} connected scenes that form a complete story
+2. Each scene should build on previous scenes with natural progression
+3. Use appropriate ${cefrLevel || 'A2'} level vocabulary and grammar
+4. Include comprehensible input techniques (repetition, visual context, gestures)
+5. Create authentic, engaging dialogue that feels natural
+6. Provide detailed visual contexts for each scene
+7. Ensure proper language learning progression throughout
+
+SCENE STRUCTURE:
+For each scene, provide:
+- Dialogue: Natural conversation in ${targetLanguage} with clear pronunciation cues
+- Visual Context: Detailed setting description for AI video generation
+- Mood: Emotional tone (cheerful, friendly, serious, excited, calm, confident)
+- Camera: Best angle (close-up, medium-shot, wide-shot, side-angle, over-shoulder)
+- Educational Focus: What specific language element this scene teaches
+- Duration: Recommended duration (around ${avgDurationPerScene || 5} seconds)
+
+Return JSON format:
+{
+  "scenario": {
+    "title": "Generated scenario title",
+    "description": "Brief scenario overview",
+    "totalDuration": estimated_total_seconds,
+    "learningObjectives": ["objective1", "objective2", "objective3"],
+    "vocabulary": ["key word 1", "key word 2", "key word 3"],
+    "grammar": ["grammar point 1", "grammar point 2"]
+  },
+  "scenes": [
+    {
+      "id": "1",
+      "dialogue": "Natural dialogue in ${targetLanguage}",
+      "visualContext": "Detailed visual setting description",
+      "mood": "friendly",
+      "camera": "medium-shot",
+      "duration": ${avgDurationPerScene || 5},
+      "educationalFocus": "What this scene teaches",
+      "status": "pending"
+    }
+  ]
+}
+
+Create a coherent, engaging scenario that effectively teaches ${targetLanguage} using comprehensible input methodology. Focus on real-life situations that ${cefrLevel || 'A2'} learners encounter.`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          { role: "system", content: "You are an expert in Comprehensible Input methodology and educational video scenario creation. Create engaging, authentic language learning scenarios with natural progression and appropriate difficulty levels." },
+          { role: "user", content: scenarioPrompt }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.7
+      });
+
+      const result = JSON.parse(response.choices[0].message.content);
+
+      res.json({
+        success: true,
+        scenario: result.scenario,
+        scenes: result.scenes,
+        message: `Complete ${targetLanguage} scenario generated with ${result.scenes?.length || 0} scenes`
+      });
+
+    } catch (error) {
+      console.error('Complete scenario generation error:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: 'Failed to generate complete scenario: ' + error.message
+      });
+    }
+  });
+
   // Generate CI video prompts for each scene
   apiRouter.post("/ai/generate-ci-video-prompts", requireAuth, async (req: Request, res: Response) => {
     try {
