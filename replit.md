@@ -182,6 +182,8 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **July 10, 2025**: Completed comprehensive Video CI generator rebuild with enhanced workflow following Comprehensible Input methodology from Polish documentation - implemented multi-step process with project setup, scene management, AI prompt optimization, Luma Labs video generation, and final video concatenation
 - **July 10, 2025**: Added manual status refresh functionality to Video CI generator - users can now manually check video generation status when polling gets stuck, with improved error handling and status updates
 - **July 10, 2025**: Enhanced video concatenation logic with proper completion validation - "Create Final Video" button now properly validates all scenes are completed before allowing concatenation, shows waiting status for incomplete scenes
+- **July 10, 2025**: Fixed critical video generation quality issue - created dedicated "/ai/generate-video-exact" endpoint that uses exact user prompts instead of generating generic content, ensuring generated videos match the specific dialogue and visual context provided by users
+- **July 10, 2025**: Enhanced AI prompt generation system with strict instructions to use exact user dialogue and visual context instead of creating generic classroom scenarios, improved temperature settings for more precise output
 - **June 29, 2025**: Removed Character Monologue block and added Text Content and File Upload blocks to Input Blocks
 - **June 29, 2025**: Added functionality for text content creation with editable textarea in lesson content area
 - **June 29, 2025**: Implemented file upload block supporting PDF, DOC, TXT and other document formats

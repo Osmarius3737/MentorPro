@@ -243,15 +243,12 @@ export default function VideoCIComprehensiveGenerator({
         
         updateScene(scene.id, { status: 'generating' });
 
-        const response = await fetch('/api/ai/generate-video', {
+        const response = await fetch('/api/ai/generate-video-exact', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             prompt: scene.prompt,
             duration: `${scene.duration}s`,
-            language: project.language,
-            mood: scene.mood,
-            cameraAngle: scene.camera,
             aspectRatio: '16:9',
             loop: false
           })
