@@ -39,6 +39,8 @@ const courseTypes = [
 ];
 
 export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCourseCreatorProps) {
+  console.log('🎯 SimpleCourseCreator component loaded!');
+  
   const { toast } = useToast();
   const [step, setStep] = useState<'type' | 'details'>('type');
   const [selectedType, setSelectedType] = useState<string>('');

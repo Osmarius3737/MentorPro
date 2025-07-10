@@ -100,6 +100,7 @@ export default function CreateCourse() {
   };
 
   if (showWizard) {
+    console.log('🚀 CreateCourse: Rendering SimpleCourseCreator');
     return (
       <SimpleCourseCreator
         onComplete={handleWizardComplete}
