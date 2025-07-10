@@ -1403,6 +1403,70 @@ export async function registerSimpleRoutes(app: Express) {
 
   // Comprehensive CI Video Generation endpoints
   
+  // Generate video using exact prompt (for comprehensive generator)
+  apiRouter.post("/ai/generate-video-exact", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const {
+        prompt,
+        duration = '5s',
+        aspectRatio = '16:9',
+        loop = false
+      } = req.body;
+
+      if (!prompt) {
+        return res.status(400).json({ success: false, error: 'Prompt is required' });
+      }
+
+      if (!process.env.LUMA_LABS_API_KEY) {
+        return res.status(500).json({ success: false, error: 'Luma Labs API key not configured' });
+      }
+
+      console.log('Generating video with exact prompt:', prompt);
+
+      // Generate video using Luma Labs API with the exact prompt
+      const lumaResponse = await fetch('https://api.lumalabs.ai/dream-machine/v1/generations', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.LUMA_LABS_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: "ray-1-6",
+          prompt: prompt,
+          aspect_ratio: aspectRatio,
+          loop: loop
+        })
+      });
+
+      if (!lumaResponse.ok) {
+        const errorData = await lumaResponse.json();
+        console.error('Luma Labs API error:', errorData);
+        return res.status(500).json({ 
+          success: false, 
+          error: 'Failed to generate video with Luma Labs',
+          details: errorData
+        });
+      }
+
+      const lumaResult = await lumaResponse.json();
+      
+      res.json({
+        success: true,
+        generationId: lumaResult.id,
+        status: 'pending',
+        videoStatus: 'pending',
+        message: 'Video generation started with exact prompt'
+      });
+
+    } catch (error) {
+      console.error('Exact video generation error:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: 'Failed to generate video with exact prompt'
+      });
+    }
+  });
+  
   // Generate CI video prompts for each scene
   apiRouter.post("/ai/generate-ci-video-prompts", requireAuth, async (req: Request, res: Response) => {
     try {
@@ -1428,7 +1492,9 @@ export async function registerSimpleRoutes(app: Express) {
       const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
       // Generate prompts for all scenes
-      const promptGenerationPrompt = `As a Comprehensible Input (CI) video generation expert, create detailed AI video prompts for each scene in this language learning project:
+      const promptGenerationPrompt = `As a Comprehensible Input (CI) video generation expert, create detailed AI video prompts for each scene in this language learning project. 
+
+CRITICAL: You must use the EXACT dialogue and visual context provided for each scene. Do not create generic content - use the specific details the user provided.
 
 Project: "${projectTitle}"
 Target Language: ${targetLanguage}
@@ -1448,21 +1514,23 @@ Scene ${index + 1}:
 - Visual Context: ${scene.visualContext}
 `).join('\n')}
 
-For each scene, create:
-1. A detailed video generation prompt optimized for AI video generation (Luma Labs)
-2. Enhanced visual context description
-3. Educational focus points
+For each scene, create a detailed video generation prompt that:
+1. Uses the EXACT dialogue provided - do not change or generalize it
+2. Incorporates the specific visual context and mood
+3. Includes the camera angle specification
+4. Describes the exact scene setting and character actions
+5. Maintains the educational focus while being visually specific
 
 Return JSON format:
 {
   "prompts": [
-    "Detailed video prompt for scene 1 including visual elements, mood, camera angle, and educational context",
-    "Detailed video prompt for scene 2...",
+    "Detailed video prompt for scene 1 that uses exact dialogue and context",
+    "Detailed video prompt for scene 2 that uses exact dialogue and context",
     ...
   ],
   "visualContexts": [
-    "Enhanced visual context for scene 1",
-    "Enhanced visual context for scene 2",
+    "Scene 1 visual context from user input",
+    "Scene 2 visual context from user input",
     ...
   ],
   "educationalFocus": [
@@ -1472,16 +1540,23 @@ Return JSON format:
   ]
 }
 
-Each prompt should be 2-3 sentences describing the scene visually for AI video generation, including lighting, setting, character actions, and educational elements.`;
+Each prompt should be 3-4 sentences describing the exact scene from the user's specifications for AI video generation. Include specific details about:
+- The exact dialogue being spoken
+- The specific setting and visual context
+- Character actions and expressions matching the mood
+- Camera angle and lighting appropriate for the scene
+- Educational elements that support language learning
+
+IMPORTANT: Do not create generic classroom or teacher scenarios - use the specific content the user provided.`;
 
       const completion = await openai.chat.completions.create({
         model: "gpt-4o",
         messages: [
-          { role: "system", content: "You are an expert in Comprehensible Input methodology and AI video generation. Create detailed, visual prompts that will result in high-quality educational videos." },
+          { role: "system", content: "You are an expert in Comprehensible Input methodology and AI video generation. Your task is to create detailed, visual prompts for AI video generation using the EXACT dialogue and visual context provided by the user. Do not create generic content or change the user's specifications - use their exact words and scenarios. Focus on creating precise, actionable video prompts that will result in videos matching the user's exact requirements." },
           { role: "user", content: promptGenerationPrompt }
         ],
         max_tokens: 2000,
-        temperature: 0.7,
+        temperature: 0.3,
         response_format: { type: "json_object" }
       });
 
