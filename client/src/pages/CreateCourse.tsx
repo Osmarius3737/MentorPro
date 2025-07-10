@@ -47,8 +47,10 @@ export default function CreateCourse() {
 
       console.log('🚀 Creating course with payload:', coursePayload);
       
-      const response = await apiRequest('POST', '/api/courses', coursePayload);
-      const result = await response.json();
+      const result = await apiRequest('/api/courses', {
+        method: 'POST',
+        body: JSON.stringify(coursePayload)
+      });
       
       console.log('📦 Server response:', result);
       
