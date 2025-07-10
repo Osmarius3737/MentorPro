@@ -115,24 +115,7 @@ function App() {
               <Route path="/create-course">
                 {() => (
                   <ProtectedRoute>
-                    <AdvancedCourseCreator
-                      onSave={async (courseData) => {
-                        try {
-                          const response = await apiRequest('/api/courses', {
-                            method: 'POST',
-                            body: JSON.stringify(courseData)
-                          });
-                          if (response.success) {
-                            window.location.href = '/my-courses';
-                          }
-                        } catch (error) {
-                          console.error('Failed to create course:', error);
-                        }
-                      }}
-                      onCancel={() => {
-                        window.location.href = '/my-courses';
-                      }}
-                    />
+                    <CreateCourse />
                   </ProtectedRoute>
                 )}
               </Route>
