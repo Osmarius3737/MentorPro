@@ -45,11 +45,18 @@ export default function CreateCourse() {
         authorId: user?.id
       };
 
+      console.log('🚀 Creating course with payload:', coursePayload);
+      
       const response = await apiRequest('POST', '/api/courses', coursePayload);
       const result = await response.json();
       
+      console.log('📦 Server response:', result);
+      
       // Extract the course from the response structure
       const newCourse = result.success ? result.course : result;
+      
+      console.log('🎯 Final course object:', newCourse);
+      console.log('🎨 Theme in final course:', newCourse.lessonTheme);
 
       setCourseData(data);
       setCreatedCourse(newCourse);
