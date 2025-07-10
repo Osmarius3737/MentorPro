@@ -443,9 +443,36 @@ export default function VideoCIComprehensiveGenerator({
       setProgress(100);
       setCurrentStep('final');
       
+      // Automatically save the project when final video is complete
+      const videoData = {
+        title: project.title,
+        language: project.language,
+        cefrLevel: project.cefrLevel,
+        theme: project.theme,
+        learningObjectives: project.learningObjectives,
+        scenes: project.scenes,
+        finalVideoUrl: result.videoUrl,
+        totalDuration: project.scenes.reduce((sum, scene) => sum + scene.duration, 0),
+        type: 'video-ci-comprehensive',
+        videoStyle,
+        includeSubtitles,
+        includeTTS,
+        backgroundMusic,
+        voiceStyle,
+        audioUrl: result.audioUrl
+      };
+
+      // Call the onGenerate callback to save to lesson
+      onGenerate(videoData);
+      
+      // Auto-close the generator after successful save
+      setTimeout(() => {
+        onClose();
+      }, 2000);
+      
       toast({
-        title: "Video Complete",
-        description: "Your final CI video has been created successfully!",
+        title: "Video Complete & Saved",
+        description: "Your final CI video has been created and saved to the lesson!",
       });
 
     } catch (error) {
@@ -480,6 +507,7 @@ export default function VideoCIComprehensiveGenerator({
     };
 
     onGenerate(videoData);
+    onClose(); // Close the generator after saving
     
     toast({
       title: "Project Saved",
