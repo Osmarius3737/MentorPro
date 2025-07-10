@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, BookOpen, Globe, X, Sparkles, Rocket, Dna, Gamepad2 } from 'lucide-react';
+import { ArrowLeft, BookOpen, Globe, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface SimpleCourseCreatorProps {
@@ -23,97 +23,18 @@ const courseTypes = [
   {
     id: 'standard',
     name: 'Standard Course',
-    description: 'Traditional educational format perfect for academic subjects, professional training, and structured learning',
+    description: 'Traditional course format with lessons, quizzes, and text content',
     icon: BookOpen,
     color: 'from-blue-500 to-indigo-600',
-    features: [
-      'Rich text lessons with multimedia support',
-      'Interactive quizzes and assessments',
-      'Progress tracking and analytics',
-      'Downloadable certificates',
-      'Discussion forums and Q&A',
-      'Assignment submissions'
-    ],
-    bestFor: 'Academic courses, professional training, certification programs',
-    examples: 'Mathematics, History, Business, Science, Technology',
-    duration: '4-12 weeks',
-    difficulty: 'Beginner to Advanced'
+    features: ['Text lessons', 'Quizzes', 'Progress tracking', 'Certificates']
   },
   {
     id: 'language-learning',
     name: 'Language Learning',
-    description: 'Immersive language acquisition using comprehensible input methodology and interactive multimedia',
+    description: 'Interactive language immersion with comprehensible input methodology',
     icon: Globe,
     color: 'from-emerald-500 to-teal-600',
-    features: [
-      'AI-generated Video CI with native speakers',
-      'Interactive comic strips with dialogue',
-      'Podcast listening with transcripts',
-      'Cultural context and real-world scenarios',
-      'Pronunciation practice and feedback',
-      'Vocabulary building games'
-    ],
-    bestFor: 'Language learners of all levels, cultural immersion, conversation practice',
-    examples: 'Spanish, French, German, Chinese, Japanese, Arabic',
-    duration: '6-18 months',
-    difficulty: 'A1 to C2 levels'
-  },
-  {
-    id: 'galaxy',
-    name: 'Galaxy Explorer',
-    description: 'Space-themed learning adventure with missions, discoveries, and cosmic exploration',
-    icon: Rocket,
-    color: 'from-purple-500 to-pink-600',
-    features: [
-      'Mission-based learning quests',
-      'Stellar dashboard and progress tracking',
-      'Space experiments and simulations',
-      'Captain\'s log journal system',
-      'Cosmic achievements and rewards',
-      'Interactive star maps and navigation'
-    ],
-    bestFor: 'Science education, astronomy, physics, engaging younger learners',
-    examples: 'Astronomy, Physics, Space Science, STEM Education',
-    duration: '8-16 weeks',
-    difficulty: 'Intermediate'
-  },
-  {
-    id: 'dna',
-    name: 'DNA Laboratory',
-    description: 'Molecular biology and genetics learning with virtual lab experiments and genome analysis',
-    icon: Dna,
-    color: 'from-green-500 to-cyan-600',
-    features: [
-      'Virtual laboratory experiments',
-      'Genome analysis and visualization',
-      'DNA sequencing simulations',
-      'Lab notes and research journals',
-      'Molecular structure interactions',
-      'Genetic pathway explorations'
-    ],
-    bestFor: 'Biology, genetics, molecular science, medical education',
-    examples: 'Biology, Genetics, Biochemistry, Medical Science',
-    duration: '10-20 weeks',
-    difficulty: 'Advanced'
-  },
-  {
-    id: 'pixel-rpg',
-    name: 'Pixel RPG Adventure',
-    description: 'Gamified learning experience with heroes, quests, XP rewards, and skill progression',
-    icon: Gamepad2,
-    color: 'from-orange-500 to-red-600',
-    features: [
-      'Hero character progression',
-      'Quest-based learning missions',
-      'XP points and skill trees',
-      'Boss battles and challenges',
-      'Inventory and achievement system',
-      'Multiplayer guild features'
-    ],
-    bestFor: 'Gamified education, engaging students, skill-based learning',
-    examples: 'Programming, Math, History, Any subject with progression',
-    duration: '6-12 weeks',
-    difficulty: 'All levels'
+    features: ['Video CI', 'Interactive comics', 'Podcast listening', 'Cultural context']
   }
 ];
 
@@ -196,7 +117,7 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
               </p>
             </CardHeader>
             <CardContent className="p-8">
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid md:grid-cols-2 gap-6">
                 {courseTypes.map((type) => {
                   const IconComponent = type.icon;
                   return (
@@ -207,7 +128,7 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
                       onClick={() => handleTypeSelect(type.id)}
                       className="cursor-pointer"
                     >
-                      <Card className="h-full border-2 border-transparent hover:border-blue-300 transition-all duration-300 shadow-lg">
+                      <Card className="h-full border-2 border-transparent hover:border-blue-300 transition-all duration-300">
                         <CardContent className="p-6">
                           <div className={`w-16 h-16 rounded-full bg-gradient-to-br ${type.color} flex items-center justify-center mb-4`}>
                             <IconComponent className="w-8 h-8 text-white" />
@@ -215,47 +136,16 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
                           <h3 className="text-xl font-semibold text-gray-900 mb-2">
                             {type.name}
                           </h3>
-                          <p className="text-gray-600 mb-4 text-sm leading-relaxed">
+                          <p className="text-gray-600 mb-4">
                             {type.description}
                           </p>
-                          
-                          <div className="mb-4">
-                            <h4 className="font-semibold text-gray-800 text-sm mb-2">Key Features:</h4>
-                            <div className="space-y-1">
-                              {type.features.map((feature, index) => (
-                                <div key={index} className="flex items-start text-xs text-gray-600">
-                                  <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mr-2 mt-1.5 flex-shrink-0"></div>
-                                  {feature}
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-
-                          <div className="mb-4">
-                            <h4 className="font-semibold text-gray-800 text-sm mb-1">Best For:</h4>
-                            <p className="text-xs text-gray-600 italic">{type.bestFor}</p>
-                          </div>
-
-                          <div className="mb-4">
-                            <h4 className="font-semibold text-gray-800 text-sm mb-1">Examples:</h4>
-                            <p className="text-xs text-gray-600">{type.examples}</p>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-3 mb-4">
-                            <div className="bg-gray-50 rounded-lg p-2">
-                              <h5 className="font-medium text-gray-700 text-xs mb-1">Duration:</h5>
-                              <p className="text-xs text-gray-600">{type.duration}</p>
-                            </div>
-                            <div className="bg-gray-50 rounded-lg p-2">
-                              <h5 className="font-medium text-gray-700 text-xs mb-1">Difficulty:</h5>
-                              <p className="text-xs text-gray-600">{type.difficulty}</p>
-                            </div>
-                          </div>
-
-                          <div className="mt-4 pt-4 border-t border-gray-200">
-                            <button className={`w-full py-2 px-4 rounded-md bg-gradient-to-r ${type.color} text-white font-medium text-sm hover:opacity-90 transition-opacity`}>
-                              Choose {type.name}
-                            </button>
+                          <div className="space-y-2">
+                            {type.features.map((feature, index) => (
+                              <div key={index} className="flex items-center text-sm text-gray-600">
+                                <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
+                                {feature}
+                              </div>
+                            ))}
                           </div>
                         </CardContent>
                       </Card>
