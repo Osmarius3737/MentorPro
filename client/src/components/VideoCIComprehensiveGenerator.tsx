@@ -570,10 +570,10 @@ export default function VideoCIComprehensiveGenerator({
       // Call the onGenerate callback to save to lesson
       onGenerate(videoData);
       
-      // Auto-close the generator after successful save
+      // Auto-close the generator after successful save (longer delay to ensure saving completes)
       setTimeout(() => {
         onClose();
-      }, 2000);
+      }, 3000);
       
       toast({
         title: "Video Complete & Saved",
