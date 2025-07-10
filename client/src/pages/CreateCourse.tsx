@@ -3,7 +3,7 @@ import { useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
-import CourseCreationWizard from '@/components/CourseCreationWizard';
+import SimpleCourseCreator from '@/components/SimpleCourseCreator';
 import PixelRPGCourseEditor from '@/components/PixelRPGCourseEditor';
 import GalaxyCourseEditor from '@/components/GalaxyCourseEditor';
 import DNACourseEditor from '@/components/DNACourseEditor';
@@ -101,7 +101,7 @@ export default function CreateCourse() {
 
   if (showWizard) {
     return (
-      <CourseCreationWizard
+      <SimpleCourseCreator
         onComplete={handleWizardComplete}
         onCancel={handleWizardCancel}
       />
@@ -112,16 +112,9 @@ export default function CreateCourse() {
   if (courseData && createdCourse) {
     switch (courseData.lessonTheme) {
       case 'language-learning':
-        return (
-          <LanguageLearningCourseEditor
-            course={createdCourse}
-            lessons={[]}
-            onSave={handleCourseEditorSave}
-            onCancel={handleCourseEditorCancel}
-            onEditLesson={handleEditLesson}
-            onCreateLesson={handleCreateLesson}
-          />
-        );
+        // Redirect to the standard course editor which will handle language-learning theme
+        navigate(`/courses/${(createdCourse as any).id}/edit`);
+        break;
       
       case 'pixel-rpg':
         return (
