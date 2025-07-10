@@ -328,20 +328,12 @@ export class SimpleDbStorage {
 
   async createCourse(courseData: InsertCourse): Promise<Course> {
     try {
-      console.log('=== DB STORAGE COURSE CREATION ===');
-      console.log('Input courseData:', JSON.stringify(courseData, null, 2));
-      console.log('lessonTheme value:', courseData.lessonTheme);
-
       const result = await db.insert(courses).values(courseData).returning();
 
       if (!result || result.length === 0) {
         throw new Error('Failed to create course - no result returned');
       }
 
-      console.log('Database returned course:', JSON.stringify(result[0], null, 2));
-      console.log('Returned lessonTheme:', result[0].lessonTheme);
-      console.log('=== END DB STORAGE COURSE CREATION ===');
-      
       return result[0];
     } catch (error) {
       console.log('Database schema incompatible, using fallback storage for course creation');
