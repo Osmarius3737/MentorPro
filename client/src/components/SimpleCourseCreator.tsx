@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, BookOpen, Globe, X } from 'lucide-react';
+import { ArrowLeft, Book, BookOpen, Globe, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface SimpleCourseCreatorProps {
