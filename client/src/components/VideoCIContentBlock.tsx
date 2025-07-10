@@ -144,7 +144,11 @@ export const VideoCIContentBlock: React.FC<VideoCIContentBlockProps> = ({
   };
 
   const renderVideoStatus = () => {
-    if (videoData?.videoUrl) {
+    // Handle both regular video data and comprehensive video data
+    const videoUrl = videoData?.videoUrl || videoData?.finalVideoUrl;
+    const isComprehensive = videoData?.type === 'video-ci-comprehensive';
+    
+    if (videoUrl) {
       return (
         <div className="aspect-video bg-black rounded-lg overflow-hidden relative">
           <video
@@ -153,7 +157,7 @@ export const VideoCIContentBlock: React.FC<VideoCIContentBlockProps> = ({
             poster={videoData.thumbnailUrl}
             controls
           >
-            <source src={videoData.videoUrl} type="video/mp4" />
+            <source src={videoUrl} type="video/mp4" />
             Your browser does not support the video tag.
           </video>
           
@@ -161,9 +165,19 @@ export const VideoCIContentBlock: React.FC<VideoCIContentBlockProps> = ({
           <div className="absolute top-4 right-4">
             <Badge variant="secondary" className="bg-emerald-600 text-white">
               <CheckCircle className="w-3 h-3 mr-1" />
-              Ready
+              {isComprehensive ? 'CI Video Ready' : 'Ready'}
             </Badge>
           </div>
+          
+          {/* Audio controls for comprehensive videos with TTS */}
+          {isComprehensive && videoData?.audioUrl && (
+            <div className="absolute bottom-4 left-4">
+              <audio controls className="h-8">
+                <source src={videoData.audioUrl} type="audio/mpeg" />
+                Your browser does not support the audio element.
+              </audio>
+            </div>
+          )}
         </div>
       );
     }
@@ -296,6 +310,49 @@ export const VideoCIContentBlock: React.FC<VideoCIContentBlockProps> = ({
               Scene Context
             </h4>
             <p className="text-sm text-emerald-800">{videoData.sceneContext}</p>
+          </div>
+        )}
+
+        {/* Comprehensive Video Scenes */}
+        {videoData?.type === 'video-ci-comprehensive' && videoData?.scenes && (
+          <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
+            <h4 className="font-medium text-purple-900 mb-3 flex items-center gap-2">
+              <Video className="w-4 h-4" />
+              Scene Details ({videoData.scenes.length} scenes)
+            </h4>
+            <div className="space-y-3">
+              {videoData.scenes.map((scene: any, index: number) => (
+                <div key={scene.id || index} className="bg-white rounded-lg p-3 border border-purple-200">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-medium text-purple-900">Scene {index + 1}</span>
+                    <Badge variant="secondary" className="bg-purple-100 text-purple-800">
+                      {scene.duration}s
+                    </Badge>
+                  </div>
+                  {scene.dialogue && (
+                    <p className="text-sm text-purple-800 mb-1">
+                      <strong>Dialogue:</strong> {scene.dialogue}
+                    </p>
+                  )}
+                  {scene.visualContext && (
+                    <p className="text-xs text-purple-600">
+                      <strong>Context:</strong> {scene.visualContext}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Learning Objectives for Comprehensive Videos */}
+        {videoData?.type === 'video-ci-comprehensive' && videoData?.learningObjectives && (
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+            <h4 className="font-medium text-yellow-900 mb-2 flex items-center gap-2">
+              <BookOpen className="w-4 h-4" />
+              Learning Objectives
+            </h4>
+            <p className="text-sm text-yellow-800">{videoData.learningObjectives}</p>
           </div>
         )}
 
