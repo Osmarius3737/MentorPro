@@ -161,6 +161,111 @@ export default function VideoCIComprehensiveGenerator({
     }));
   };
 
+  const generateSceneDialogue = async (sceneId: string) => {
+    const scene = project.scenes.find(s => s.id === sceneId);
+    if (!scene) return;
+
+    setIsGenerating(true);
+    
+    try {
+      const response = await fetch('/api/ai/generate-scene-dialogue', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectTitle: project.title,
+          targetLanguage: project.language,
+          nativeLanguage: project.nativeLanguage,
+          cefrLevel: project.cefrLevel,
+          theme: project.theme,
+          learningObjectives: project.learningObjectives,
+          sceneMood: scene.mood,
+          sceneCamera: scene.camera,
+          sceneDuration: scene.duration,
+          existingDialogue: scene.dialogue,
+          existingVisualContext: scene.visualContext,
+          sceneIndex: project.scenes.findIndex(s => s.id === sceneId) + 1,
+          totalScenes: project.scenes.length
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to generate dialogue');
+      }
+
+      const result = await response.json();
+      
+      updateScene(sceneId, { dialogue: result.dialogue });
+      
+      toast({
+        title: "Dialogue Generated",
+        description: "AI has suggested dialogue for this scene.",
+      });
+
+    } catch (error) {
+      console.error('Dialogue generation error:', error);
+      toast({
+        title: "Generation Failed",
+        description: "Failed to generate dialogue. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const generateSceneVisualContext = async (sceneId: string) => {
+    const scene = project.scenes.find(s => s.id === sceneId);
+    if (!scene) return;
+
+    setIsGenerating(true);
+    
+    try {
+      const response = await fetch('/api/ai/generate-scene-visual-context', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectTitle: project.title,
+          targetLanguage: project.language,
+          nativeLanguage: project.nativeLanguage,
+          cefrLevel: project.cefrLevel,
+          theme: project.theme,
+          learningObjectives: project.learningObjectives,
+          sceneMood: scene.mood,
+          sceneCamera: scene.camera,
+          sceneDuration: scene.duration,
+          sceneDialogue: scene.dialogue,
+          existingVisualContext: scene.visualContext,
+          sceneIndex: project.scenes.findIndex(s => s.id === sceneId) + 1,
+          totalScenes: project.scenes.length,
+          videoStyle
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to generate visual context');
+      }
+
+      const result = await response.json();
+      
+      updateScene(sceneId, { visualContext: result.visualContext });
+      
+      toast({
+        title: "Visual Context Generated",
+        description: "AI has suggested visual context for this scene.",
+      });
+
+    } catch (error) {
+      console.error('Visual context generation error:', error);
+      toast({
+        title: "Generation Failed",
+        description: "Failed to generate visual context. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   const generatePrompts = async () => {
     if (!project.title || project.scenes.length === 0) {
       toast({
@@ -739,7 +844,20 @@ export default function VideoCIComprehensiveGenerator({
                   {editingSceneId === scene.id ? (
                     <div className="space-y-4">
                       <div>
-                        <Label>Dialogue</Label>
+                        <div className="flex items-center justify-between mb-2">
+                          <Label>Dialogue</Label>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => generateSceneDialogue(scene.id)}
+                            disabled={isGenerating}
+                            className="text-emerald-600 hover:text-emerald-700"
+                          >
+                            <Sparkles className="w-4 h-4 mr-1" />
+                            AI Suggest
+                          </Button>
+                        </div>
                         <Textarea
                           value={scene.dialogue}
                           onChange={(e) => updateScene(scene.id, { dialogue: e.target.value })}
@@ -797,7 +915,20 @@ export default function VideoCIComprehensiveGenerator({
                         </div>
                       </div>
                       <div>
-                        <Label>Visual Context</Label>
+                        <div className="flex items-center justify-between mb-2">
+                          <Label>Visual Context</Label>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => generateSceneVisualContext(scene.id)}
+                            disabled={isGenerating}
+                            className="text-emerald-600 hover:text-emerald-700"
+                          >
+                            <Sparkles className="w-4 h-4 mr-1" />
+                            AI Suggest
+                          </Button>
+                        </div>
                         <Textarea
                           value={scene.visualContext}
                           onChange={(e) => updateScene(scene.id, { visualContext: e.target.value })}

@@ -1590,6 +1590,211 @@ IMPORTANT: Do not create generic classroom or teacher scenarios - use the specif
     }
   });
 
+  // Generate dialogue for a specific scene
+  apiRouter.post("/ai/generate-scene-dialogue", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const {
+        projectTitle,
+        targetLanguage,
+        nativeLanguage,
+        cefrLevel,
+        theme,
+        learningObjectives,
+        sceneMood,
+        sceneCamera,
+        sceneDuration,
+        existingDialogue,
+        existingVisualContext,
+        sceneIndex,
+        totalScenes
+      } = req.body;
+
+      if (!projectTitle || !targetLanguage || !sceneIndex) {
+        return res.status(400).json({ success: false, error: 'Project title, target language, and scene index are required' });
+      }
+
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(500).json({ success: false, error: 'OpenAI API key not configured' });
+      }
+
+      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+      const dialoguePrompt = `As a Comprehensible Input (CI) language learning expert, generate appropriate dialogue for this scene:
+
+PROJECT CONTEXT:
+- Title: ${projectTitle}
+- Target Language: ${targetLanguage}
+- Native Language: ${nativeLanguage}
+- CEFR Level: ${cefrLevel}
+- Theme: ${theme}
+- Learning Objectives: ${learningObjectives}
+
+SCENE DETAILS:
+- Scene ${sceneIndex} of ${totalScenes}
+- Mood: ${sceneMood}
+- Camera Angle: ${sceneCamera}
+- Duration: ${sceneDuration} seconds
+- Current Dialogue: ${existingDialogue || 'None'}
+- Visual Context: ${existingVisualContext || 'None'}
+
+REQUIREMENTS:
+1. Create natural, engaging dialogue appropriate for ${cefrLevel} level learners
+2. Focus on comprehensible input principles (i+1 complexity)
+3. Include natural repetition and recycling of vocabulary
+4. Make dialogue fit the ${sceneDuration}-second duration
+5. Match the ${sceneMood} mood and ${sceneCamera} camera perspective
+6. Support the theme "${theme}" and learning objectives
+7. Use authentic, conversational language native speakers would use
+8. Include contextual clues for comprehension
+
+DIALOGUE GUIDELINES:
+- Keep vocabulary appropriate for ${cefrLevel} level
+- Use natural speech patterns and rhythm
+- Include visual cues and gestures references
+- Create meaningful context for new vocabulary
+- Build on previously introduced concepts
+- Make it engaging and memorable
+
+Return ONLY a JSON object with this structure:
+{
+  "dialogue": "Natural dialogue text appropriate for the scene duration and level"
+}`;
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [{ role: "user", content: dialoguePrompt }],
+        temperature: 0.7,
+        max_tokens: 500,
+        response_format: { type: "json_object" }
+      });
+
+      let result;
+      try {
+        const responseContent = completion.choices[0].message.content || '{}';
+        result = JSON.parse(responseContent);
+      } catch (parseError) {
+        console.error('Failed to parse dialogue generation JSON:', parseError);
+        return res.status(500).json({ success: false, error: 'Failed to parse dialogue generation' });
+      }
+
+      res.json({
+        success: true,
+        dialogue: result.dialogue || ''
+      });
+
+    } catch (error) {
+      console.error('Scene dialogue generation error:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: 'Failed to generate scene dialogue'
+      });
+    }
+  });
+
+  // Generate visual context for a specific scene
+  apiRouter.post("/ai/generate-scene-visual-context", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const {
+        projectTitle,
+        targetLanguage,
+        nativeLanguage,
+        cefrLevel,
+        theme,
+        learningObjectives,
+        sceneMood,
+        sceneCamera,
+        sceneDuration,
+        sceneDialogue,
+        existingVisualContext,
+        sceneIndex,
+        totalScenes,
+        videoStyle
+      } = req.body;
+
+      if (!projectTitle || !targetLanguage || !sceneIndex) {
+        return res.status(400).json({ success: false, error: 'Project title, target language, and scene index are required' });
+      }
+
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(500).json({ success: false, error: 'OpenAI API key not configured' });
+      }
+
+      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+      const visualContextPrompt = `As a visual storytelling expert for language learning videos, create detailed visual context for this scene:
+
+PROJECT CONTEXT:
+- Title: ${projectTitle}
+- Target Language: ${targetLanguage}
+- Native Language: ${nativeLanguage}
+- CEFR Level: ${cefrLevel}
+- Theme: ${theme}
+- Learning Objectives: ${learningObjectives}
+- Video Style: ${videoStyle}
+
+SCENE DETAILS:
+- Scene ${sceneIndex} of ${totalScenes}
+- Mood: ${sceneMood}
+- Camera Angle: ${sceneCamera}
+- Duration: ${sceneDuration} seconds
+- Dialogue: ${sceneDialogue || 'None'}
+- Current Visual Context: ${existingVisualContext || 'None'}
+
+REQUIREMENTS:
+1. Create vivid visual descriptions that support the dialogue and learning objectives
+2. Include specific details about setting, characters, objects, and actions
+3. Ensure visuals provide contextual clues for language comprehension
+4. Match the ${videoStyle} aesthetic and ${sceneMood} mood
+5. Support the ${sceneCamera} camera perspective
+6. Create culturally appropriate and authentic settings
+7. Include visual elements that reinforce vocabulary and concepts
+8. Make descriptions clear enough for AI video generation
+
+VISUAL CONTEXT GUIDELINES:
+- Describe character appearances, expressions, and body language
+- Detail the physical environment and props
+- Include lighting, colors, and atmosphere
+- Specify character interactions and movements
+- Provide cultural context when relevant
+- Ensure accessibility and inclusivity
+- Support comprehensible input methodology
+
+Return ONLY a JSON object with this structure:
+{
+  "visualContext": "Detailed visual description of the scene including setting, characters, actions, and atmosphere"
+}`;
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [{ role: "user", content: visualContextPrompt }],
+        temperature: 0.7,
+        max_tokens: 600,
+        response_format: { type: "json_object" }
+      });
+
+      let result;
+      try {
+        const responseContent = completion.choices[0].message.content || '{}';
+        result = JSON.parse(responseContent);
+      } catch (parseError) {
+        console.error('Failed to parse visual context generation JSON:', parseError);
+        return res.status(500).json({ success: false, error: 'Failed to parse visual context generation' });
+      }
+
+      res.json({
+        success: true,
+        visualContext: result.visualContext || ''
+      });
+
+    } catch (error) {
+      console.error('Scene visual context generation error:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: 'Failed to generate scene visual context'
+      });
+    }
+  });
+
   // Video concatenation endpoint
   apiRouter.post("/ai/concatenate-videos", requireAuth, async (req: Request, res: Response) => {
     try {
