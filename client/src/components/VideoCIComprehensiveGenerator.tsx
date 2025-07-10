@@ -678,7 +678,8 @@ export default function VideoCIComprehensiveGenerator({
       includeSubtitles,
       includeTTS,
       backgroundMusic,
-      voiceStyle
+      voiceStyle,
+      hasEmbeddedAudio: includeTTS // Audio is embedded in the video when TTS is enabled
     };
 
     onGenerate(videoData);
