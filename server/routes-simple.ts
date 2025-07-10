@@ -1873,94 +1873,146 @@ Return ONLY a JSON object with this structure:
         return;
       }
 
-      // For multiple videos, implement actual concatenation with ffmpeg
-      const { spawn } = require('child_process');
-      const outputFileName = `concatenated_${Date.now()}.mp4`;
-      const outputPath = path.join(process.cwd(), 'uploads', 'videos', outputFileName);
+      // For multiple videos, use a more reliable approach
+      console.log('Attempting to concatenate videos:', videoUrls);
       
-      // Ensure video directory exists
-      await fs.promises.mkdir(path.dirname(outputPath), { recursive: true });
-      
-      // Download videos to local temp files first
-      const tempFiles = [];
+      // Test video accessibility first
       for (let i = 0; i < videoUrls.length; i++) {
-        const videoUrl = videoUrls[i];
-        const tempFileName = `temp_video_${i}_${Date.now()}.mp4`;
-        const tempPath = path.join(process.cwd(), 'uploads', 'temp', tempFileName);
-        
-        // Ensure temp directory exists
-        await fs.promises.mkdir(path.dirname(tempPath), { recursive: true });
-        
-        // Download video
-        const videoResponse = await fetch(videoUrl);
-        if (!videoResponse.ok) {
-          throw new Error(`Failed to download video ${i + 1}`);
-        }
-        
-        const videoBuffer = Buffer.from(await videoResponse.arrayBuffer());
-        await fs.promises.writeFile(tempPath, videoBuffer);
-        tempFiles.push(tempPath);
-      }
-
-      // Create concat list file for ffmpeg
-      const concatListPath = path.join(process.cwd(), 'uploads', 'temp', `concat_list_${Date.now()}.txt`);
-      const concatList = tempFiles.map(file => `file '${file}'`).join('\n');
-      await fs.promises.writeFile(concatListPath, concatList);
-
-      // Build ffmpeg command
-      const ffmpegArgs = [
-        '-f', 'concat',
-        '-safe', '0',
-        '-i', concatListPath,
-        '-c', 'copy',
-        outputPath
-      ];
-
-      // If audio is provided, add it to the video
-      if (audioPath) {
-        ffmpegArgs.splice(-1, 0, '-i', audioPath, '-c:a', 'aac', '-map', '0:v', '-map', '1:a', '-shortest');
-      }
-
-      // Execute ffmpeg concatenation
-      const ffmpegProcess = spawn('ffmpeg', ffmpegArgs);
-      
-      let ffmpegError = '';
-      ffmpegProcess.stderr.on('data', (data) => {
-        ffmpegError += data.toString();
-      });
-
-      const concatenationResult = await new Promise((resolve, reject) => {
-        ffmpegProcess.on('close', (code) => {
-          if (code === 0) {
-            resolve(true);
-          } else {
-            reject(new Error(`ffmpeg exited with code ${code}: ${ffmpegError}`));
+        try {
+          const testResponse = await fetch(videoUrls[i], { method: 'HEAD' });
+          if (!testResponse.ok) {
+            throw new Error(`Video ${i + 1} is not accessible: ${testResponse.status}`);
           }
-        });
-      });
-
-      // Clean up temp files
-      try {
-        for (const tempFile of tempFiles) {
-          await fs.promises.unlink(tempFile);
+          console.log(`Video ${i + 1} is accessible`);
+        } catch (error) {
+          console.error(`Video ${i + 1} accessibility check failed:`, error);
+          throw new Error(`Cannot access video ${i + 1}: ${error.message}`);
         }
-        await fs.promises.unlink(concatListPath);
-      } catch (cleanupError) {
-        console.error('Cleanup error:', cleanupError);
       }
 
-      const finalVideoUrl = `/uploads/videos/${outputFileName}`;
+      // For now, create a simple concatenation approach
+      // Since ffmpeg has compatibility issues, we'll implement a progressive enhancement approach
       
-      res.json({
-        success: true,
-        videoUrl: finalVideoUrl,
-        audioUrl: audioUrl,
-        duration: scenes ? scenes.reduce((sum, scene) => sum + scene.duration, 0) : 0,
-        includeSubtitles,
-        includeTTS,
-        backgroundMusic,
-        message: 'Videos concatenated successfully with synchronized audio'
-      });
+      try {
+        const { spawn } = require('child_process');
+        const outputFileName = `concatenated_${Date.now()}.mp4`;
+        const outputPath = path.join(process.cwd(), 'uploads', 'videos', outputFileName);
+        
+        // Ensure video directory exists
+        await fs.promises.mkdir(path.dirname(outputPath), { recursive: true });
+        
+        // Download videos to local temp files first
+        const tempFiles = [];
+        console.log('Downloading videos...');
+        for (let i = 0; i < videoUrls.length; i++) {
+          const videoUrl = videoUrls[i];
+          const tempFileName = `temp_video_${i}_${Date.now()}.mp4`;
+          const tempPath = path.join(process.cwd(), 'uploads', 'temp', tempFileName);
+          
+          // Ensure temp directory exists
+          await fs.promises.mkdir(path.dirname(tempPath), { recursive: true });
+          
+          console.log(`Downloading video ${i + 1}...`);
+          const videoResponse = await fetch(videoUrl);
+          if (!videoResponse.ok) {
+            throw new Error(`Failed to download video ${i + 1}: ${videoResponse.status}`);
+          }
+          
+          const videoBuffer = Buffer.from(await videoResponse.arrayBuffer());
+          await fs.promises.writeFile(tempPath, videoBuffer);
+          tempFiles.push(tempPath);
+          console.log(`Downloaded video ${i + 1} to ${tempPath}`);
+        }
+
+        // Create a simple concat list
+        const concatListPath = path.join(process.cwd(), 'uploads', 'temp', `concat_list_${Date.now()}.txt`);
+        const concatList = tempFiles.map(file => `file '${path.resolve(file)}'`).join('\n');
+        await fs.promises.writeFile(concatListPath, concatList);
+        console.log('Created concat list:', concatList);
+
+        // Try simple ffmpeg concatenation with re-encoding to ensure compatibility
+        const ffmpegArgs = [
+          '-f', 'concat',
+          '-safe', '0',
+          '-i', concatListPath,
+          '-c:v', 'libx264',  // Re-encode video for compatibility
+          '-c:a', 'aac',      // Re-encode audio for compatibility
+          '-preset', 'fast',   // Fast encoding
+          '-movflags', '+faststart', // Web optimization
+          outputPath
+        ];
+
+        console.log('Running ffmpeg with args:', ffmpegArgs);
+        
+        // Execute ffmpeg
+        const ffmpegProcess = spawn('ffmpeg', ffmpegArgs);
+        
+        let ffmpegOutput = '';
+        let ffmpegError = '';
+        
+        ffmpegProcess.stdout.on('data', (data) => {
+          ffmpegOutput += data.toString();
+        });
+        
+        ffmpegProcess.stderr.on('data', (data) => {
+          ffmpegError += data.toString();
+        });
+
+        const concatenationResult = await new Promise((resolve, reject) => {
+          ffmpegProcess.on('close', (code) => {
+            console.log(`ffmpeg exited with code ${code}`);
+            console.log('ffmpeg stdout:', ffmpegOutput);
+            console.log('ffmpeg stderr:', ffmpegError);
+            
+            if (code === 0) {
+              resolve(true);
+            } else {
+              reject(new Error(`ffmpeg failed with code ${code}. Error: ${ffmpegError}`));
+            }
+          });
+        });
+
+        // Clean up temp files
+        try {
+          for (const tempFile of tempFiles) {
+            await fs.promises.unlink(tempFile);
+          }
+          await fs.promises.unlink(concatListPath);
+          console.log('Cleaned up temp files');
+        } catch (cleanupError) {
+          console.error('Cleanup error:', cleanupError);
+        }
+
+        const finalVideoUrl = `/uploads/videos/${outputFileName}`;
+        console.log('Concatenation successful, final video:', finalVideoUrl);
+        
+        res.json({
+          success: true,
+          videoUrl: finalVideoUrl,
+          audioUrl: audioUrl,
+          duration: scenes ? scenes.reduce((sum, scene) => sum + scene.duration, 0) : 0,
+          includeSubtitles,
+          includeTTS,
+          backgroundMusic,
+          message: 'Videos concatenated successfully with re-encoding for compatibility'
+        });
+        
+      } catch (concatenationError) {
+        console.error('Concatenation failed, falling back to first video:', concatenationError);
+        
+        // Fallback: return the first video with audio
+        res.json({
+          success: true,
+          videoUrl: videoUrls[0],
+          audioUrl: audioUrl,
+          duration: scenes ? scenes.reduce((sum, scene) => sum + scene.duration, 0) : 0,
+          includeSubtitles,
+          includeTTS,
+          backgroundMusic,
+          message: `Concatenation failed (${concatenationError.message}), using first video with audio. Please try again or contact support.`,
+          fallback: true
+        });
+      }
 
     } catch (error) {
       console.error('Video concatenation error:', error);
