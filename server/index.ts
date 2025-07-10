@@ -54,6 +54,21 @@ app.use((req, res, next) => {
     // Set up authentication
     await setupAuth(app);
 
+    // Serve uploads directory for static files (videos, audio, images)
+    app.use('/uploads', express.static('uploads', {
+      setHeaders: (res, path) => {
+        if (path.endsWith('.mp4')) {
+          res.setHeader('Content-Type', 'video/mp4');
+        } else if (path.endsWith('.mp3')) {
+          res.setHeader('Content-Type', 'audio/mpeg');
+        } else if (path.endsWith('.jpg') || path.endsWith('.jpeg')) {
+          res.setHeader('Content-Type', 'image/jpeg');
+        } else if (path.endsWith('.png')) {
+          res.setHeader('Content-Type', 'image/png');
+        }
+      }
+    }));
+
     // Register routes
     await registerSimpleRoutes(app);
 
