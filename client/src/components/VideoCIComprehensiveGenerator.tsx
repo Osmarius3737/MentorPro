@@ -34,7 +34,8 @@ import {
   Camera,
   Palette,
   ChevronUp,
-  ChevronDown
+  ChevronDown,
+  RefreshCw
 } from 'lucide-react';
 
 interface CIScene {
@@ -309,18 +310,20 @@ export default function VideoCIComprehensiveGenerator({
             thumbnailUrl: result.thumbnailUrl
           });
           
-          // Check if all scenes are completed
-          const allCompleted = project.scenes.every(scene => 
-            scene.id === sceneId || scene.status === 'completed'
-          );
-          
-          if (allCompleted) {
-            setProgress(85);
-            toast({
-              title: "All Videos Ready",
-              description: "All scene videos have been generated successfully.",
+          // Use a timeout to check all completed after state updates
+          setTimeout(() => {
+            setProject(current => {
+              const allCompleted = current.scenes.every(scene => scene.status === 'completed');
+              if (allCompleted) {
+                setProgress(85);
+                toast({
+                  title: "All Videos Ready",
+                  description: "All scene videos have been generated successfully.",
+                });
+              }
+              return current;
             });
-          }
+          }, 100);
         } else if (result.status === 'failed') {
           updateScene(sceneId, { status: 'error' });
         } else {
@@ -339,6 +342,62 @@ export default function VideoCIComprehensiveGenerator({
     };
 
     checkStatus();
+  };
+
+  const checkSceneStatus = async (sceneId: string, generationId: string) => {
+    try {
+      const response = await fetch(`/api/ai/video-status/${generationId}`);
+      if (!response.ok) return;
+
+      const result = await response.json();
+      
+      if (result.status === 'completed' && result.videoUrl) {
+        updateScene(sceneId, { 
+          status: 'completed',
+          videoUrl: result.videoUrl,
+          thumbnailUrl: result.thumbnailUrl
+        });
+        
+        toast({
+          title: "Video Complete",
+          description: "Scene video has been generated successfully!",
+        });
+        
+        // Check if all scenes are now completed
+        setTimeout(() => {
+          setProject(current => {
+            const allCompleted = current.scenes.every(scene => scene.status === 'completed');
+            if (allCompleted) {
+              setProgress(85);
+              toast({
+                title: "All Videos Ready",
+                description: "All scene videos have been generated successfully.",
+              });
+            }
+            return current;
+          });
+        }, 100);
+      } else if (result.status === 'failed') {
+        updateScene(sceneId, { status: 'error' });
+        toast({
+          title: "Video Failed",
+          description: "Scene video generation failed. Please try regenerating.",
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: "Still Processing",
+          description: `Video is still ${result.status}. Please wait a bit longer.`,
+        });
+      }
+    } catch (error) {
+      console.error('Manual status check error:', error);
+      toast({
+        title: "Check Failed",
+        description: "Failed to check video status. Please try again.",
+        variant: "destructive"
+      });
+    }
   };
 
   const concatenateVideos = async () => {
@@ -826,6 +885,17 @@ export default function VideoCIComprehensiveGenerator({
                       </Badge>
                     </div>
                     <div className="flex gap-2">
+                      {scene.status === 'generating' && scene.generationId && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => checkSceneStatus(scene.id, scene.generationId)}
+                          disabled={isGenerating}
+                        >
+                          <RefreshCw className="w-4 h-4" />
+                        </Button>
+                      )}
                       {scene.videoUrl && (
                         <Button
                           type="button"
@@ -870,8 +940,14 @@ export default function VideoCIComprehensiveGenerator({
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back
               </Button>
-              <Button type="button" onClick={concatenateVideos} disabled={isGenerating}>
-                {isGenerating ? 'Creating Final Video...' : 'Create Final Video'}
+              <Button 
+                type="button" 
+                onClick={concatenateVideos} 
+                disabled={isGenerating || !project.scenes.every(scene => scene.status === 'completed')}
+              >
+                {isGenerating ? 'Creating Final Video...' : 
+                 project.scenes.every(scene => scene.status === 'completed') ? 'Create Final Video' :
+                 `Waiting for ${project.scenes.filter(scene => scene.status !== 'completed').length} scenes...`}
                 <Film className="w-4 h-4 ml-2" />
               </Button>
             </div>
