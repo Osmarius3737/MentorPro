@@ -66,28 +66,29 @@ interface LanguageLessonEditorProps {
 }
 
 const CONTENT_BLOCKS = [
-  // Input Blocks - Media Content
+  // Input Blocks - Comprehensible Input Core
   {
-    id: 'video-upload',
-    title: 'Video',
-    description: 'Upload video file or add video link',
+    id: 'video-ci',
+    title: 'Video CI',
+    description: 'Short video with subtitles',
     icon: Video,
     color: 'bg-emerald-500',
     category: 'Input Blocks'
   },
+
   {
-    id: 'pdf-upload',
-    title: 'PDF Document',
-    description: 'Upload PDF files for reading',
-    icon: FileText,
+    id: 'podcast-ci',
+    title: 'Podcast CI',
+    description: 'Audio with synced transcript',
+    icon: Music,
     color: 'bg-cyan-500',
     category: 'Input Blocks'
   },
   {
-    id: 'picture-upload',
-    title: 'Picture',
-    description: 'Upload images with descriptions',
-    icon: Upload,
+    id: 'picture-talk',
+    title: 'Picture Talk',
+    description: 'Image with guided narrative',
+    icon: FileText,
     color: 'bg-green-500',
     category: 'Input Blocks'
   },
@@ -97,6 +98,15 @@ const CONTENT_BLOCKS = [
     description: 'Add normal text content',
     icon: FileText,
     color: 'bg-teal-600',
+    category: 'Input Blocks'
+  },
+
+  {
+    id: 'comic-strip',
+    title: 'Comic Strip',
+    description: 'Interactive comic for storytelling',
+    icon: Layers,
+    color: 'bg-purple-500',
     category: 'Input Blocks'
   },
   // Practice Blocks - Input-to-Output Transition
@@ -1471,64 +1481,20 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                     
 
                     
-                    {/* Video Upload Block */}
-                    {block.type === 'video-upload' && (
-                      <div className="space-y-3">
-                        <div className="border border-emerald-200 rounded-lg p-4 bg-emerald-50">
-                          <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center space-x-2">
-                              <Video className="w-6 h-6 text-emerald-600" />
-                              <span className="text-sm font-semibold text-emerald-700">Video Content</span>
-                            </div>
-                          </div>
-                          
-                          <div className="space-y-4">
-                            {/* Video Upload or Link */}
-                            <div>
-                              <label className="text-sm font-medium text-emerald-700 mb-2 block">Video File or URL</label>
-                              <div className="flex gap-2">
-                                <Input 
-                                  placeholder="Upload video file or paste video URL (YouTube, Vimeo, etc.)" 
-                                  className="bg-white"
-                                  value={block.content?.videoUrl || ''}
-                                  onChange={(e) => {
-                                    const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
-                                      b.id === block.id ? { 
-                                        ...b, 
-                                        content: { ...b.content, videoUrl: e.target.value } 
-                                      } : b
-                                    );
-                                    setLessonData({ ...lessonData, blocks: updatedBlocks });
-                                  }}
-                                />
-                                <Button variant="outline" size="sm" className="text-emerald-600 border-emerald-300">
-                                  <Upload className="w-4 h-4 mr-1" />
-                                  Upload
-                                </Button>
-                              </div>
-                            </div>
-                            
-                            {/* Video Description */}
-                            <div>
-                              <label className="text-sm font-medium text-emerald-700 mb-2 block">Video Description</label>
-                              <Textarea 
-                                placeholder="Add description or notes about the video content..."
-                                className="min-h-[80px] bg-white"
-                                value={block.content?.description || ''}
-                                onChange={(e) => {
-                                  const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
-                                    b.id === block.id ? { 
-                                      ...b, 
-                                      content: { ...b.content, description: e.target.value } 
-                                    } : b
-                                  );
-                                  setLessonData({ ...lessonData, blocks: updatedBlocks });
-                                }}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+                    {/* Enhanced Video CI Block */}
+                    {block.type === 'video-ci' && (
+                      <VideoCIContentBlock
+                        content={block.content}
+                        onUpdate={(content) => {
+                          const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
+                            b.id === block.id ? { ...b, content } : b
+                          );
+                          setLessonData({ ...lessonData, blocks: updatedBlocks });
+                        }}
+                        onDelete={() => handleDeleteBlock(block.id)}
+                        isEditing={true}
+                        blockId={block.id}
+                      />
                     )}
                     
                     {/* Podcast CI Block */}
