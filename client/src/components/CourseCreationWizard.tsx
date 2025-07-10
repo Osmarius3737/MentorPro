@@ -79,7 +79,12 @@ export default function CourseCreationWizard({ onComplete, onCancel }: CourseCre
   };
 
   const handleSelectChange = (name: string, value: string) => {
-    setFormData(prev => ({ ...prev, [name]: value }));
+    console.log('Theme selection:', name, value);
+    setFormData(prev => {
+      const newData = { ...prev, [name]: value };
+      console.log('Updated formData:', newData);
+      return newData;
+    });
   };
 
   const addHashtag = () => {
@@ -302,6 +307,9 @@ export default function CourseCreationWizard({ onComplete, onCancel }: CourseCre
                   </p>
                 </CardHeader>
                 <CardContent>
+                  <div className="mb-4 text-sm text-gray-600">
+                    Current selection: {formData.lessonTheme || 'None'}
+                  </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {courseThemes.map((theme) => (
                       <motion.div
@@ -311,7 +319,10 @@ export default function CourseCreationWizard({ onComplete, onCancel }: CourseCre
                             ? 'border-blue-500 bg-blue-50 shadow-lg'
                             : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-md'
                         }`}
-                        onClick={() => handleSelectChange('lessonTheme', theme.id)}
+                        onClick={() => {
+                          console.log('Clicked theme:', theme.id);
+                          handleSelectChange('lessonTheme', theme.id);
+                        }}
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                       >
