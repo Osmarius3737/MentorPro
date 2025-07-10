@@ -1894,7 +1894,7 @@ Return ONLY a JSON object with this structure:
       // Since ffmpeg has compatibility issues, we'll implement a progressive enhancement approach
       
       try {
-        const { spawn } = require('child_process');
+        const { spawn } = await import('child_process');
         const outputFileName = `concatenated_${Date.now()}.mp4`;
         const outputPath = path.join(process.cwd(), 'uploads', 'videos', outputFileName);
         
