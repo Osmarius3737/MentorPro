@@ -47,7 +47,17 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    hashtags: [] as string[]
+    hashtags: [] as string[],
+    // Language Learning specific fields
+    targetLanguage: '',
+    nativeLanguage: '',
+    difficultyLevel: '',
+    learningGoals: '',
+    // Standard Course specific fields
+    category: '',
+    duration: '',
+    prerequisites: '',
+    learningOutcomes: ''
   });
   const [hashtagInput, setHashtagInput] = useState('');
 
@@ -56,7 +66,7 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
     setStep('details');
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
@@ -89,11 +99,36 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
       return;
     }
 
+    // Validate theme-specific required fields
+    if (selectedType === 'language-learning') {
+      if (!formData.targetLanguage || !formData.nativeLanguage || !formData.difficultyLevel) {
+        toast({
+          title: "Missing Information",
+          description: "Please fill in all required language learning fields.",
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+
+    if (selectedType === 'standard') {
+      if (!formData.category) {
+        toast({
+          title: "Missing Information",
+          description: "Please select a category for your course.",
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+
     onComplete({
       title: formData.title,
       description: formData.description,
       hashtags: formData.hashtags,
-      lessonTheme: selectedType
+      lessonTheme: selectedType,
+      // Pass all additional fields
+      ...formData
     });
   };
 
@@ -255,6 +290,189 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
                 </div>
               )}
             </div>
+
+            {/* Language Learning Specific Fields */}
+            {selectedType === 'language-learning' && (
+              <div className="space-y-6 pt-6 border-t border-gray-200">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Language Learning Details</h3>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="targetLanguage" className="text-sm font-medium text-gray-700">
+                      Target Language *
+                    </Label>
+                    <select
+                      id="targetLanguage"
+                      name="targetLanguage"
+                      value={formData.targetLanguage}
+                      onChange={handleInputChange}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="">Select language</option>
+                      <option value="english">English</option>
+                      <option value="spanish">Spanish</option>
+                      <option value="french">French</option>
+                      <option value="german">German</option>
+                      <option value="italian">Italian</option>
+                      <option value="portuguese">Portuguese</option>
+                      <option value="polish">Polish</option>
+                      <option value="russian">Russian</option>
+                      <option value="chinese">Chinese</option>
+                      <option value="japanese">Japanese</option>
+                      <option value="korean">Korean</option>
+                      <option value="arabic">Arabic</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="nativeLanguage" className="text-sm font-medium text-gray-700">
+                      Native Language *
+                    </Label>
+                    <select
+                      id="nativeLanguage"
+                      name="nativeLanguage"
+                      value={formData.nativeLanguage}
+                      onChange={handleInputChange}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="">Select language</option>
+                      <option value="english">English</option>
+                      <option value="spanish">Spanish</option>
+                      <option value="french">French</option>
+                      <option value="german">German</option>
+                      <option value="italian">Italian</option>
+                      <option value="portuguese">Portuguese</option>
+                      <option value="polish">Polish</option>
+                      <option value="russian">Russian</option>
+                      <option value="chinese">Chinese</option>
+                      <option value="japanese">Japanese</option>
+                      <option value="korean">Korean</option>
+                      <option value="arabic">Arabic</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="difficultyLevel" className="text-sm font-medium text-gray-700">
+                    Difficulty Level *
+                  </Label>
+                  <select
+                    id="difficultyLevel"
+                    name="difficultyLevel"
+                    value={formData.difficultyLevel}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">Select level</option>
+                    <option value="A1">A1 - Beginner</option>
+                    <option value="A2">A2 - Elementary</option>
+                    <option value="B1">B1 - Intermediate</option>
+                    <option value="B2">B2 - Upper Intermediate</option>
+                    <option value="C1">C1 - Advanced</option>
+                    <option value="C2">C2 - Proficient</option>
+                  </select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="learningGoals" className="text-sm font-medium text-gray-700">
+                    Learning Goals
+                  </Label>
+                  <Textarea
+                    id="learningGoals"
+                    name="learningGoals"
+                    value={formData.learningGoals}
+                    onChange={handleInputChange}
+                    placeholder="What specific skills or topics will students master?"
+                    className="w-full min-h-[80px]"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Standard Course Specific Fields */}
+            {selectedType === 'standard' && (
+              <div className="space-y-6 pt-6 border-t border-gray-200">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Course Details</h3>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="category" className="text-sm font-medium text-gray-700">
+                      Category *
+                    </Label>
+                    <select
+                      id="category"
+                      name="category"
+                      value={formData.category}
+                      onChange={handleInputChange}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="">Select category</option>
+                      <option value="programming">Programming</option>
+                      <option value="business">Business</option>
+                      <option value="design">Design</option>
+                      <option value="marketing">Marketing</option>
+                      <option value="photography">Photography</option>
+                      <option value="music">Music</option>
+                      <option value="science">Science</option>
+                      <option value="mathematics">Mathematics</option>
+                      <option value="history">History</option>
+                      <option value="literature">Literature</option>
+                      <option value="health">Health & Wellness</option>
+                      <option value="cooking">Cooking</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="duration" className="text-sm font-medium text-gray-700">
+                      Estimated Duration
+                    </Label>
+                    <select
+                      id="duration"
+                      name="duration"
+                      value={formData.duration}
+                      onChange={handleInputChange}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="">Select duration</option>
+                      <option value="1-2 hours">1-2 hours</option>
+                      <option value="3-5 hours">3-5 hours</option>
+                      <option value="6-10 hours">6-10 hours</option>
+                      <option value="11-20 hours">11-20 hours</option>
+                      <option value="21+ hours">21+ hours</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="prerequisites" className="text-sm font-medium text-gray-700">
+                    Prerequisites
+                  </Label>
+                  <Textarea
+                    id="prerequisites"
+                    name="prerequisites"
+                    value={formData.prerequisites}
+                    onChange={handleInputChange}
+                    placeholder="What should students know before taking this course?"
+                    className="w-full min-h-[80px]"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="learningOutcomes" className="text-sm font-medium text-gray-700">
+                    Learning Outcomes
+                  </Label>
+                  <Textarea
+                    id="learningOutcomes"
+                    name="learningOutcomes"
+                    value={formData.learningOutcomes}
+                    onChange={handleInputChange}
+                    placeholder="What will students be able to do after completing this course?"
+                    className="w-full min-h-[80px]"
+                  />
+                </div>
+              </div>
+            )}
 
             <div className="flex justify-between pt-6">
               <Button 
