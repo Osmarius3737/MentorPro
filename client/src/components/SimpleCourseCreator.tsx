@@ -53,6 +53,10 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
     nativeLanguage: '',
     difficultyLevel: '',
     learningGoals: '',
+    focusAreas: [] as string[],
+    culturalContext: '',
+    immersionLevel: '',
+    expectedOutcomes: '',
     // Standard Course specific fields
     category: '',
     duration: '',
@@ -101,10 +105,10 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
 
     // Validate theme-specific required fields
     if (selectedType === 'language-learning') {
-      if (!formData.targetLanguage || !formData.nativeLanguage || !formData.difficultyLevel) {
+      if (!formData.targetLanguage || !formData.nativeLanguage || !formData.difficultyLevel || !formData.immersionLevel || formData.focusAreas.length === 0) {
         toast({
           title: "Missing Information",
-          description: "Please fill in all required language learning fields.",
+          description: "Please fill in all required language learning fields including focus areas and immersion level.",
           variant: "destructive",
         });
         return;
@@ -206,20 +210,40 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
     );
   }
 
+  const getThemeColors = () => {
+    if (selectedType === 'language-learning') {
+      return {
+        background: 'from-emerald-50 via-teal-50 to-cyan-50',
+        cardBorder: 'border-emerald-200',
+        header: 'from-emerald-500 to-teal-600',
+        headerText: 'text-emerald-100'
+      };
+    } else {
+      return {
+        background: 'from-blue-50 via-indigo-50 to-purple-50',
+        cardBorder: 'border-blue-200',
+        header: 'from-blue-500 to-indigo-600',
+        headerText: 'text-blue-100'
+      };
+    }
+  };
+
+  const themeColors = getThemeColors();
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 flex items-center justify-center p-6">
+    <div className={`min-h-screen bg-gradient-to-br ${themeColors.background} flex items-center justify-center p-6`}>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-2xl"
       >
-        <Card className="shadow-xl border-emerald-200">
-          <CardHeader className="text-center pb-6 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-t-lg">
+        <Card className={`shadow-xl ${themeColors.cardBorder}`}>
+          <CardHeader className={`text-center pb-6 bg-gradient-to-r ${themeColors.header} text-white rounded-t-lg`}>
             <CardTitle className="text-2xl font-bold mb-2">
               Course Details
             </CardTitle>
             {selectedCourseType && (
-              <div className="flex items-center justify-center gap-2 text-emerald-100">
+              <div className={`flex items-center justify-center gap-2 ${themeColors.headerText}`}>
                 <selectedCourseType.icon className="w-4 h-4" />
                 {selectedCourseType.name}
               </div>
@@ -377,15 +401,72 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="learningGoals" className="text-sm font-medium text-gray-700">
-                    Learning Goals
+                  <Label htmlFor="focusAreas" className="text-sm font-medium text-gray-700">
+                    Focus Areas *
+                  </Label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {['Speaking', 'Listening', 'Reading', 'Writing', 'Grammar', 'Vocabulary', 'Pronunciation', 'Culture'].map((area) => (
+                      <label key={area} className="flex items-center space-x-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={formData.focusAreas.includes(area)}
+                          onChange={(e) => {
+                            const newAreas = e.target.checked
+                              ? [...formData.focusAreas, area]
+                              : formData.focusAreas.filter(a => a !== area);
+                            setFormData(prev => ({ ...prev, focusAreas: newAreas }));
+                          }}
+                          className="rounded border-emerald-300 text-emerald-600 focus:ring-emerald-500"
+                        />
+                        <span className="text-gray-700">{area}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="immersionLevel" className="text-sm font-medium text-gray-700">
+                    Immersion Level *
+                  </Label>
+                  <select
+                    id="immersionLevel"
+                    name="immersionLevel"
+                    value={formData.immersionLevel}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-emerald-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  >
+                    <option value="">Select immersion level</option>
+                    <option value="beginner">Beginner - Guided learning with native language support</option>
+                    <option value="intermediate">Intermediate - Balanced approach with gradual immersion</option>
+                    <option value="advanced">Advanced - Full immersion with minimal native language</option>
+                    <option value="native">Native - Complete immersion, target language only</option>
+                  </select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="culturalContext" className="text-sm font-medium text-gray-700">
+                    Cultural Context
                   </Label>
                   <Textarea
-                    id="learningGoals"
-                    name="learningGoals"
-                    value={formData.learningGoals}
+                    id="culturalContext"
+                    name="culturalContext"
+                    value={formData.culturalContext}
                     onChange={handleInputChange}
-                    placeholder="What specific skills or topics will students master?"
+                    placeholder="Cultural themes, traditions, or contexts to include in the course..."
+                    className="w-full min-h-[80px] border-emerald-300 focus:ring-emerald-500"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="expectedOutcomes" className="text-sm font-medium text-gray-700">
+                    Expected Learning Outcomes
+                  </Label>
+                  <Textarea
+                    id="expectedOutcomes"
+                    name="expectedOutcomes"
+                    value={formData.expectedOutcomes}
+                    onChange={handleInputChange}
+                    placeholder="What specific abilities will students gain? (e.g., 'Students will be able to hold 10-minute conversations about daily routines')"
                     className="w-full min-h-[80px] border-emerald-300 focus:ring-emerald-500"
                   />
                 </div>
@@ -394,8 +475,11 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
 
             {/* Standard Course Specific Fields */}
             {selectedType === 'standard' && (
-              <div className="space-y-6 pt-6 border-t border-gray-200">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Course Details</h3>
+              <div className="space-y-6 pt-6 border-t border-blue-200">
+                <h3 className="text-lg font-semibold text-blue-800 mb-4 flex items-center gap-2">
+                  <Book className="w-5 h-5" />
+                  Course Details
+                </h3>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
@@ -407,7 +491,7 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
                       name="category"
                       value={formData.category}
                       onChange={handleInputChange}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-blue-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                       <option value="">Select category</option>
                       <option value="programming">Programming</option>
@@ -435,7 +519,7 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
                       name="duration"
                       value={formData.duration}
                       onChange={handleInputChange}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-blue-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                       <option value="">Select duration</option>
                       <option value="1-2 hours">1-2 hours</option>
@@ -457,7 +541,7 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
                     value={formData.prerequisites}
                     onChange={handleInputChange}
                     placeholder="What should students know before taking this course?"
-                    className="w-full min-h-[80px]"
+                    className="w-full min-h-[80px] border-blue-300 focus:ring-blue-500"
                   />
                 </div>
 
@@ -471,7 +555,7 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
                     value={formData.learningOutcomes}
                     onChange={handleInputChange}
                     placeholder="What will students be able to do after completing this course?"
-                    className="w-full min-h-[80px]"
+                    className="w-full min-h-[80px] border-blue-300 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -481,14 +565,18 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
               <Button 
                 variant="outline" 
                 onClick={() => setStep('type')}
-                className="px-6 border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                className={`px-6 ${selectedType === 'language-learning' 
+                  ? 'border-emerald-300 text-emerald-700 hover:bg-emerald-50' 
+                  : 'border-blue-300 text-blue-700 hover:bg-blue-50'}`}
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back
               </Button>
               <Button 
                 onClick={handleSubmit}
-                className="px-8 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white"
+                className={`px-8 ${selectedType === 'language-learning' 
+                  ? 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700' 
+                  : 'bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700'} text-white`}
               >
                 Create Course
               </Button>
