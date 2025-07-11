@@ -212,9 +212,6 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   const [comicInteractionMode, setComicInteractionMode] = useState('story');
   const [comicEducationalFocus, setComicEducationalFocus] = useState('vocabulary');
   const [showVideoCIGenerator, setShowVideoCIGenerator] = useState(false);
-  const [showSmartBlockDialog, setShowSmartBlockDialog] = useState(false);
-  const [selectedSmartBlockType, setSelectedSmartBlockType] = useState<string>('');
-  const [smartBlockData, setSmartBlockData] = useState<any>(null);
 
   const { toast } = useToast();
 
@@ -555,142 +552,37 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   };
 
   const handleAddContentBlock = async (blockType: string) => {
-    const blockConfig = CONTENT_BLOCKS.find(b => b.id === blockType);
-    
-    // Smart Blocks system - show AI generation dialog for supported blocks
-    if (['video-ci', 'podcast-ci', 'picture-talk', 'comic-strip', 'flashcards', 'adaptive-quiz'].includes(blockType)) {
-      setSelectedSmartBlockType(blockType);
-      setSelectedContentType(blockType);
-      setShowSmartBlockDialog(true);
-      return;
-    }
-
-    // For simple blocks, add directly
     const newBlock = {
       id: `block-${Date.now()}`,
       type: blockType,
-      title: `New ${blockConfig?.title || 'Block'}`,
+      title: `New ${CONTENT_BLOCKS.find(b => b.id === blockType)?.title || 'Block'}`,
       content: blockType === 'text-content' ? '' : {}
     };
 
+    // Add the block first
     setLessonData(prev => ({
       ...prev,
       blocks: [...prev.blocks, newBlock]
     }));
 
-    toast({
-      title: "Block Added",
-      description: `${newBlock.title} has been added to your lesson`,
-    });
-  }
-
-  const handleSmartBlockGeneration = async () => {
-    if (!selectedSmartBlockType || !aiTopic.trim()) {
-      toast({
-        title: "Missing Information",
-        description: "Please provide a topic for AI generation",
-        variant: "destructive"
-      });
+    // Open comprehensive Video CI generator for video-ci blocks
+    if (blockType === 'video-ci') {
+      // Remove the empty block we just added since the generator will handle creation
+      setLessonData(prev => ({
+        ...prev,
+        blocks: prev.blocks.filter(block => block.id !== newBlock.id)
+      }));
+      
+      // Open the comprehensive generator
+      setShowVideoCIGenerator(true);
       return;
     }
 
-    setIsGenerating(true);
-    
-    try {
-      // Special handling for Video CI
-      if (selectedSmartBlockType === 'video-ci') {
-        setShowSmartBlockDialog(false);
-        setShowVideoCIGenerator(true);
-        return;
-      }
-
-      // Generate content using AI
-      const response = await fetch('/api/ai/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: selectedSmartBlockType,
-          topic: aiTopic,
-          difficulty: difficultyLevel,
-          language: selectedLanguage,
-          count: numberOfCards,
-          style: comicStyle,
-          layout: comicLayout,
-          theme: comicTheme,
-          interactionMode: comicInteractionMode,
-          educationalFocus: comicEducationalFocus,
-          voice: selectedVoice
-        })
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to generate content');
-      }
-
-      const generatedContent = await response.json();
-      
-      // Create new block with AI-generated content
-      const newBlock = {
-        id: `block-${Date.now()}`,
-        type: selectedSmartBlockType,
-        title: generatedContent.title || `AI Generated ${CONTENT_BLOCKS.find(b => b.id === selectedSmartBlockType)?.title}`,
-        content: generatedContent
-      };
-
-      // Add block to lesson
-      setLessonData(prev => ({
-        ...prev,
-        blocks: [...prev.blocks, newBlock]
-      }));
-
-      // Close dialog and reset
-      setShowSmartBlockDialog(false);
-      setAiTopic('');
-      
-      toast({
-        title: "Smart Block Created!",
-        description: `AI-generated ${newBlock.title} has been added to your lesson`,
-      });
-
-    } catch (error) {
-      console.error('Smart block generation error:', error);
-      toast({
-        title: "Generation Failed",
-        description: "Could not generate content. Please try again.",
-        variant: "destructive"
-      });
-    } finally {
-      setIsGenerating(false);
-    }
-  }
-
-  const handleAIGenerationComplete = (generatedContent: any) => {
-    // When AI generation is complete, offer to create a matching block
-    setSmartBlockData(generatedContent);
-    setShowSmartBlockDialog(true);
-  }
-
-  const handleAutoInsertBlock = () => {
-    if (!smartBlockData || !selectedContentType) return;
-
-    const newBlock = {
-      id: `block-${Date.now()}`,
-      type: selectedContentType,
-      title: smartBlockData.title || `AI Generated ${CONTENT_BLOCKS.find(b => b.id === selectedContentType)?.title}`,
-      content: smartBlockData
-    };
-
-    setLessonData(prev => ({
-      ...prev,
-      blocks: [...prev.blocks, newBlock]
-    }));
-
-    setShowSmartBlockDialog(false);
-    setSmartBlockData(null);
+    setSelectedContentType(blockType);
     
     toast({
-      title: "Block Added Successfully!",
-      description: `Your AI-generated content has been added as a ${newBlock.title} block`,
+      title: "Block Added",
+      description: `${newBlock.title} has been added to your lesson`,
     });
   };
 
@@ -1354,25 +1246,6 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
               {!selectedContentType && (
                 <div className="text-center mt-6 p-4 bg-gray-50 rounded-lg">
                   <p className="text-sm text-gray-600">Select a content type above to get started</p>
-                </div>
-              )}
-
-              {/* Auto-Insert Toggle */}
-              {selectedContentType && (
-                <div className="flex items-center space-x-2 mt-3 p-3 bg-emerald-50 rounded-lg border border-emerald-200">
-                  <input
-                    type="checkbox"
-                    id="auto-insert"
-                    checked={true}
-                    className="w-4 h-4 text-emerald-600 border-emerald-300 rounded focus:ring-emerald-500"
-                    readOnly
-                  />
-                  <label htmlFor="auto-insert" className="text-sm text-emerald-700 font-medium">
-                    Auto-insert as lesson block
-                  </label>
-                  <div className="ml-auto">
-                    <HelpCircle className="w-4 h-4 text-emerald-600" />
-                  </div>
                 </div>
               )}
             </div>
@@ -2502,152 +2375,6 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
           language={selectedLanguage}
         />
       )}
-
-      {/* Smart Block Dialog */}
-      <Dialog open={showSmartBlockDialog} onOpenChange={setShowSmartBlockDialog}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-emerald-600" />
-              Smart Block Creation
-            </DialogTitle>
-            <DialogDescription>
-              {smartBlockData ? 
-                `Add your AI-generated content as a ${CONTENT_BLOCKS.find(b => b.id === selectedContentType)?.title} block?` :
-                `Generate AI content for your ${CONTENT_BLOCKS.find(b => b.id === selectedSmartBlockType)?.title} block`
-              }
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="space-y-4">
-            {/* Content Generation Form */}
-            {!smartBlockData && (
-              <>
-                <div>
-                  <label className="text-sm font-medium text-gray-700 mb-2 block">
-                    Topic or Description
-                  </label>
-                  <Textarea
-                    value={aiTopic}
-                    onChange={(e) => setAiTopic(e.target.value)}
-                    placeholder={`Describe what you want to create for this ${CONTENT_BLOCKS.find(b => b.id === selectedSmartBlockType)?.title} block...`}
-                    className="min-h-[100px]"
-                  />
-                </div>
-                
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-2 block">
-                      Difficulty Level
-                    </label>
-                    <Select value={difficultyLevel} onValueChange={setDifficultyLevel}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="Beginner">Beginner</SelectItem>
-                        <SelectItem value="Intermediate">Intermediate</SelectItem>
-                        <SelectItem value="Advanced">Advanced</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-2 block">
-                      Language
-                    </label>
-                    <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="english">English</SelectItem>
-                        <SelectItem value="spanish">Spanish</SelectItem>
-                        <SelectItem value="french">French</SelectItem>
-                        <SelectItem value="german">German</SelectItem>
-                        <SelectItem value="italian">Italian</SelectItem>
-                        <SelectItem value="portuguese">Portuguese</SelectItem>
-                        <SelectItem value="polish">Polish</SelectItem>
-                        <SelectItem value="russian">Russian</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                
-                <div className="flex items-center space-x-2 p-3 bg-emerald-50 rounded-lg border border-emerald-200">
-                  <CheckCircle className="w-4 h-4 text-emerald-600" />
-                  <span className="text-sm text-emerald-700">
-                    Content will be automatically added to your lesson
-                  </span>
-                </div>
-              </>
-            )}
-            
-            {/* Auto-Insert Confirmation */}
-            {smartBlockData && (
-              <div className="space-y-3">
-                <div className="p-3 bg-emerald-50 rounded-lg border border-emerald-200">
-                  <div className="flex items-center gap-2 mb-2">
-                    <CheckCircle className="w-4 h-4 text-emerald-600" />
-                    <span className="text-sm font-medium text-emerald-700">Content Generated Successfully</span>
-                  </div>
-                  <p className="text-sm text-emerald-600">
-                    Your AI-generated content is ready to be added to your lesson.
-                  </p>
-                </div>
-                
-                <div className="flex items-center space-x-2">
-                  <input
-                    type="checkbox"
-                    id="auto-insert-confirm"
-                    checked={true}
-                    className="w-4 h-4 text-emerald-600 border-emerald-300 rounded focus:ring-emerald-500"
-                    readOnly
-                  />
-                  <label htmlFor="auto-insert-confirm" className="text-sm text-gray-700">
-                    Add as {CONTENT_BLOCKS.find(b => b.id === selectedContentType)?.title} block
-                  </label>
-                </div>
-              </div>
-            )}
-          </div>
-          
-          <div className="flex justify-end space-x-2 mt-6">
-            <Button
-              variant="outline"
-              onClick={() => {
-                setShowSmartBlockDialog(false);
-                setSmartBlockData(null);
-                setAiTopic('');
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={smartBlockData ? handleAutoInsertBlock : handleSmartBlockGeneration}
-              disabled={isGenerating || (!smartBlockData && !aiTopic.trim())}
-              className="bg-emerald-600 hover:bg-emerald-700"
-            >
-              {isGenerating ? (
-                <>
-                  <div className="w-4 h-4 mr-2 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  Generating...
-                </>
-              ) : smartBlockData ? (
-                <>
-                  <PlusCircle className="w-4 h-4 mr-2" />
-                  Add Block
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-4 h-4 mr-2" />
-                  Generate & Add
-                </>
-              )}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };
