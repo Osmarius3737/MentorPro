@@ -900,124 +900,44 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                     </div>
                   )}
 
-                  {/* Video CI Controls */}
+                  {/* Video CI - Uses Comprehensive Generator */}
                   {selectedContentType === 'video-ci' && (
                     <div className="border-t border-emerald-200 pt-4">
-                      <h4 className="font-medium text-emerald-800 mb-3 flex items-center gap-2">
-                        <Video className="w-4 h-4" />
-                        Video CI Settings
-                      </h4>
-                      
-                      <div className="space-y-3">
-                        <div>
-                          <label className="text-sm font-medium text-gray-700 mb-2 block">
-                            Video Duration
-                          </label>
-                          <Select defaultValue="90s">
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="60s">60 seconds</SelectItem>
-                              <SelectItem value="90s">90 seconds</SelectItem>
-                              <SelectItem value="2min">2 minutes</SelectItem>
-                              <SelectItem value="3min">3 minutes</SelectItem>
-                            </SelectContent>
-                          </Select>
+                      <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                        <div className="flex items-center gap-2 mb-3">
+                          <Video className="w-5 h-5 text-emerald-600" />
+                          <h4 className="font-medium text-emerald-800">Video CI Generator</h4>
                         </div>
                         
-                        <div>
-                          <label className="text-sm font-medium text-gray-700 mb-2 block">
-                            CEFR Level
-                          </label>
-                          <Select defaultValue="A2">
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="A1">A1 - Super Beginner</SelectItem>
-                              <SelectItem value="A2">A2 - Beginner</SelectItem>
-                              <SelectItem value="B1">B1 - Intermediate</SelectItem>
-                              <SelectItem value="B2">B2 - Upper Intermediate</SelectItem>
-                              <SelectItem value="C1">C1 - Advanced</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
+                        <p className="text-sm text-emerald-700 mb-4">
+                          Create comprehensive CI videos with multiple scenes, AI-generated visuals, and synchronized audio narration.
+                        </p>
                         
-                        <div>
-                          <label className="text-sm font-medium text-gray-700 mb-2 block">
-                            Scene Setting
-                          </label>
-                          <Select defaultValue="kitchen">
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="kitchen">🍳 Kitchen</SelectItem>
-                              <SelectItem value="cafe">☕ Café</SelectItem>
-                              <SelectItem value="office">🏢 Office</SelectItem>
-                              <SelectItem value="home">🏠 Home</SelectItem>
-                              <SelectItem value="park">🌳 Park</SelectItem>
-                              <SelectItem value="shopping">🛍️ Shopping</SelectItem>
-                              <SelectItem value="classroom">📚 Classroom</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
+                        <Button 
+                          onClick={() => setShowVideoCIGenerator(true)}
+                          className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                        >
+                          <Video className="w-4 h-4 mr-2" />
+                          Open Video CI Generator
+                        </Button>
                         
-                        <div>
-                          <label className="text-sm font-medium text-gray-700 mb-2 block">
-                            Avatar Style
-                          </label>
-                          <Select defaultValue="realistic">
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="realistic">👤 Realistic</SelectItem>
-                              <SelectItem value="cartoon">🎨 Cartoon</SelectItem>
-                              <SelectItem value="minimalist">✨ Minimalist</SelectItem>
-                              <SelectItem value="teacher">👩‍🏫 Teacher Style</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        
-                        <div>
-                          <label className="text-sm font-medium text-gray-700 mb-2 block">
-                            i+1 Vocabulary Count
-                          </label>
-                          <Select defaultValue="3-5">
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="2-3">2-3 new words</SelectItem>
-                              <SelectItem value="3-5">3-5 new words</SelectItem>
-                              <SelectItem value="5-8">5-8 new words</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        
-                        <div>
-                          <label className="text-sm font-medium text-gray-700 mb-2 block">
-                            Grammar Focus (Optional)
-                          </label>
-                          <Input 
-                            placeholder="e.g., Present tense, Ser vs Estar..."
-                            className="text-sm"
-                          />
-                        </div>
-                        
-                        <div className="bg-cyan-50 border border-cyan-200 rounded-lg p-3">
-                          <div className="flex items-center gap-2 mb-2">
-                            <Target className="w-4 h-4 text-cyan-600" />
-                            <span className="text-sm font-medium text-cyan-800">CI Principles</span>
+                        <div className="mt-3 text-xs text-emerald-600">
+                          <div className="flex items-center gap-1 mb-1">
+                            <CheckCircle className="w-3 h-3" />
+                            <span>Multi-scene project setup</span>
                           </div>
-                          <ul className="text-xs text-cyan-700 space-y-1">
-                            <li>• Rich visual context before translation</li>
-                            <li>• Natural gestures and expressions</li>
-                            <li>• Massive comprehensible exposure</li>
-                            <li>• Low affective filter (no pressure)</li>
-                          </ul>
+                          <div className="flex items-center gap-1 mb-1">
+                            <CheckCircle className="w-3 h-3" />
+                            <span>AI-powered scene generation</span>
+                          </div>
+                          <div className="flex items-center gap-1 mb-1">
+                            <CheckCircle className="w-3 h-3" />
+                            <span>Luma Labs video creation</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <CheckCircle className="w-3 h-3" />
+                            <span>Audio synchronization</span>
+                          </div>
                         </div>
                       </div>
                     </div>
