@@ -427,6 +427,12 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
         requestData.level = difficultyLevel;
         requestData.avatarStyle = 'realistic';
         requestData.sceneContext = 'Interactive language learning scenario';
+      } else if (selectedContentType === 'picture-talk') {
+        requestData.preset = 'picture-talk';
+        requestData.mode = 'describe';
+        requestData.level = difficultyLevel;
+        requestData.focusArea = 'vocabulary';
+        requestData.interactionStyle = 'encouraging';
       }
 
       const response = await fetch(endpoint, {
@@ -484,6 +490,21 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
             level: result.level || difficultyLevel,
             transcript: result.transcript || result.script,
             type: 'podcast-ci'
+          };
+        } else if (selectedContentType === 'picture-talk') {
+          generatedContent = {
+            title: result.title || `${aiTopic} Picture Talk`,
+            imageUrl: result.imageUrl || null,
+            imagePrompt: result.imagePrompt || aiTopic,
+            mode: result.mode || 'describe',
+            language: selectedLanguage,
+            level: result.level || difficultyLevel,
+            focusArea: result.focusArea || 'vocabulary',
+            interactionStyle: result.interactionStyle || 'encouraging',
+            conversation: result.conversation || [],
+            vocabulary: result.vocabulary || [],
+            summary: result.summary || '',
+            type: 'picture-talk'
           };
         } else {
           generatedContent = result.data || result.content || result;
