@@ -692,9 +692,8 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
           </div>
 
           <div className="flex-1 overflow-y-auto">
-            {/* Video CI Generator Section Only */}
+            {/* Video CI Generator */}
             <div className="p-4">
-              {/* Video CI Generator */}
               <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Video className="w-5 h-5 text-emerald-600" />
@@ -732,1131 +731,284 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                   </div>
                 </div>
               </div>
+            </div>
           </div>
         </div>
 
-        {/* Middle Panel - Lesson Content */}
-        <div className="flex-1 bg-white flex flex-col">
-          <div className="p-6 border-b border-gray-100 flex-shrink-0">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-semibold text-gray-900">Lesson Content</h2>
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="text-gray-600"
-                onClick={() => setShowPreview(true)}
-              >
-                <Eye className="w-4 h-4 mr-1" />
-                Preview
-              </Button>
-            </div>
-          </div>
-
-          <div className="p-6 flex-1 overflow-y-auto">
-            {/* Lesson Title */}
-            <div className="mb-6">
-              <label className="text-sm font-medium text-gray-700 mb-2 block">
-                Lesson Title
-              </label>
-              <Input
-                placeholder="Enter lesson title..."
-                value={lessonData.title}
-                onChange={(e) => setLessonData({ ...lessonData, title: e.target.value })}
-                className="w-full"
-              />
-            </div>
-
-            {/* Lesson Description */}
-            <div className="mb-6">
-              <label className="text-sm font-medium text-gray-700 mb-2 block">
-                Lesson Description
-              </label>
-              <Textarea
-                placeholder="Brief description of the lesson..."
-                value={lessonData.description}
-                onChange={(e) => setLessonData({ ...lessonData, description: e.target.value })}
-                className="w-full min-h-[100px]"
-              />
-            </div>
-
-            {/* Content Blocks Area */}
-            {lessonData.blocks.length === 0 ? (
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-12 text-center">
-                <BookOpen className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 mb-2">No content blocks yet.</h3>
-                <p className="text-gray-500 mb-4">
-                  Use the Content Library to add blocks or AI Generator to create content.
-                </p>
+        {/* Center Panel - Main Content */}
+        <div className="flex-1 p-6 overflow-y-auto">
+          <div className="max-w-4xl mx-auto">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 min-h-[600px]">
+              {/* Lesson Header */}
+              <div className="p-6 border-b border-gray-200">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-2xl font-bold text-gray-900">Lesson Content</h2>
+                  <div className="flex items-center space-x-2">
+                    <Button variant="outline" size="sm" className="text-gray-600 border-gray-300">
+                      <Eye className="w-4 h-4 mr-1" />
+                      Preview
+                    </Button>
+                  </div>
+                </div>
+                
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Lesson Title
+                    </label>
+                    <Input
+                      placeholder="Enter lesson title..."
+                      value={lessonData.title}
+                      onChange={(e) => setLessonData({ ...lessonData, title: e.target.value })}
+                      className="w-full"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Lesson Description
+                    </label>
+                    <Textarea
+                      placeholder="Brief description of the lesson..."
+                      value={lessonData.description}
+                      onChange={(e) => setLessonData({ ...lessonData, description: e.target.value })}
+                      rows={3}
+                      className="w-full"
+                    />
+                  </div>
+                </div>
               </div>
-            ) : (
-              <div className="space-y-4">
-                {lessonData.blocks.map((block: ContentBlock, index: number) => (
-                  <div key={block.id} className="border border-gray-200 rounded-lg p-4 bg-white">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
-                          <span className="text-white text-sm font-medium">{index + 1}</span>
+
+              {/* Content Blocks */}
+              <div className="p-6">
+                <div className="space-y-4">
+                  {lessonData.blocks.map((block: ContentBlock, index: number) => (
+                    <div key={`${block.id}-${index}`} className="relative bg-gray-50 rounded-lg p-4 border border-gray-200">
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center">
+                            <span className="text-sm font-medium text-emerald-700">{index + 1}</span>
+                          </div>
+                          <div>
+                            <h4 className="font-medium text-gray-900">{block.title}</h4>
+                            <p className="text-sm text-gray-600 capitalize">{block.type.replace('-', ' ')}</p>
+                          </div>
                         </div>
-                        <div>
-                          <h4 className="font-medium text-gray-900">{block.title}</h4>
-                          <p className="text-sm text-gray-500">{block.type}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center space-x-1">
-                        <Button variant="ghost" size="sm" className="text-gray-400 hover:text-gray-600">
-                          <Settings className="w-4 h-4" />
-                        </Button>
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          className="text-gray-400 hover:text-red-600"
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           onClick={() => handleDeleteBlock(block.id)}
+                          className="text-red-500 hover:text-red-700"
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>
                       </div>
-                    </div>
-                    
-                    {block.type === 'text-content' && (
-                      <Textarea 
-                        placeholder="Enter your text content here..."
-                        className="min-h-[100px]"
-                        value={block.content || ''}
-                        onChange={(e) => {
-                          const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
-                            b.id === block.id ? { ...b, content: e.target.value } : b
-                          );
-                          setLessonData({ ...lessonData, blocks: updatedBlocks });
-                        }}
-                      />
-                    )}
-                    
-                    {block.type === 'flashcards' && Array.isArray(block.content) && (
-                      <div className="space-y-3">
-                        <p className="text-sm text-gray-600">{block.content.length} flashcards generated</p>
-                        {block.content.slice(0, 2).map((card: any, idx: number) => (
-                          <div key={idx} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
-                            <div className="text-sm font-medium text-gray-900">{card.front || card.question}</div>
-                            <div className="text-sm text-gray-600 mt-1">{card.back || card.answer}</div>
-                          </div>
-                        ))}
-                        {block.content.length > 2 && (
-                          <p className="text-xs text-gray-500">...and {block.content.length - 2} more</p>
-                        )}
-                      </div>
-                    )}
-                    
-                    {block.type === 'adaptive-quiz' && Array.isArray(block.content) && (
-                      <div className="space-y-3">
-                        <p className="text-sm text-gray-600">{block.content.length} quiz questions generated</p>
-                        {block.content.slice(0, 2).map((question: any, idx: number) => (
-                          <div key={idx} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
-                            <div className="text-sm font-medium text-gray-900">{question.question}</div>
-                            {question.options && (
-                              <div className="mt-2 space-y-1">
-                                {question.options.slice(0, 2).map((option: string, optIdx: number) => (
-                                  <div key={optIdx} className="text-xs text-gray-600">• {option}</div>
+                      
+                      <div className="mt-4 ml-11">
+                        {block.type === 'comic-strip' && (
+                          <div className="space-y-4">
+                            <div className="flex items-center gap-2 text-sm">
+                              <Layers className="w-4 h-4 text-purple-500" />
+                              <span className="font-medium">Interactive Comic Strip</span>
+                              <Badge variant="outline" className="text-xs">
+                                {block.content?.interactionMode || 'story'} mode
+                              </Badge>
+                            </div>
+                            {block.content?.scenario && (
+                              <p className="text-sm text-gray-700 italic">"{block.content.scenario}"</p>
+                            )}
+                            {block.content?.panels && (
+                              <div className="grid grid-cols-2 gap-2 mt-3">
+                                {block.content.panels.slice(0, 4).map((panel: any, idx: number) => (
+                                  <div key={idx} className="bg-white p-3 rounded border">
+                                    <div className="text-xs font-medium text-gray-500 mb-1">Panel {idx + 1}</div>
+                                    {panel.imageUrl ? (
+                                      <img 
+                                        src={panel.imageUrl} 
+                                        alt={`Panel ${idx + 1}`}
+                                        className="w-full h-24 object-cover rounded"
+                                        onError={(e) => {
+                                          e.currentTarget.style.display = 'none';
+                                        }}
+                                      />
+                                    ) : (
+                                      <div className="w-full h-24 bg-gray-100 rounded flex items-center justify-center">
+                                        <span className="text-xs text-gray-500">Image</span>
+                                      </div>
+                                    )}
+                                    <p className="text-xs text-gray-600 mt-1">{panel.dialogue}</p>
+                                  </div>
                                 ))}
                               </div>
                             )}
                           </div>
-                        ))}
-                        {block.content.length > 2 && (
-                          <p className="text-xs text-gray-500">...and {block.content.length - 2} more</p>
                         )}
-                      </div>
-                    )}
-                    
-
-                    
-                    {/* Enhanced Video CI Block */}
-                    {block.type === 'video-ci' && (
-                      <VideoCIContentBlock
-                        content={block.content}
-                        onUpdate={(content) => {
-                          const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
-                            b.id === block.id ? { ...b, content } : b
-                          );
-                          setLessonData({ ...lessonData, blocks: updatedBlocks });
-                        }}
-                        onDelete={() => handleDeleteBlock(block.id)}
-                        isEditing={true}
-                        blockId={block.id}
-                      />
-                    )}
-                    
-                    {/* Podcast CI Block */}
-                    {block.type === 'podcast-ci' && (
-                      <div className="space-y-4">
-                        <div className="border border-cyan-200 rounded-lg p-4 bg-gradient-to-br from-cyan-50 to-blue-50">
-                          <div className="flex items-center justify-between mb-4">
-                            <div className="flex items-center gap-3">
-                              <Music className="w-6 h-6 text-cyan-600" />
-                              <div>
-                                <h3 className="font-semibold text-cyan-800">Podcast CI</h3>
-                                <p className="text-sm text-cyan-600">Comprehensible Input Audio</p>
-                              </div>
-                            </div>
-                            <Badge variant="outline" className="bg-cyan-100 text-cyan-700 border-cyan-300">
-                              AI Generated
-                            </Badge>
-                          </div>
-
-                          {/* AI Generated Podcast Display */}
-                          {block.content?.script ? (
-                            <div className="space-y-4">
-                              {/* Podcast Header */}
-                              <div className="bg-white border border-cyan-200 rounded-lg p-4">
-                                <div className="flex items-center justify-between mb-3">
-                                  <h4 className="font-semibold text-gray-800">{block.content.title}</h4>
-                                  <div className="text-sm text-gray-500">
-                                    Duration: {block.content.duration}
-                                  </div>
-                                </div>
-                                
-                                {/* Learning Details */}
-                                <div className="grid grid-cols-2 gap-4 mb-4">
-                                  <div>
-                                    <p className="text-xs font-medium text-gray-600 mb-1">Level</p>
-                                    <Badge variant="outline" className="text-xs">
-                                      {block.content.level || 'A2'}
-                                    </Badge>
-                                  </div>
-                                  <div>
-                                    <p className="text-xs font-medium text-gray-600 mb-1">Grammar Focus</p>
-                                    <p className="text-xs text-gray-700">{block.content.grammar_focus}</p>
-                                  </div>
-                                </div>
-
-                                {/* Vocabulary */}
-                                {block.content.vocabulary && block.content.vocabulary.length > 0 && (
-                                  <div className="mb-4">
-                                    <p className="text-xs font-medium text-gray-600 mb-2">Target Vocabulary</p>
-                                    <div className="flex flex-wrap gap-1">
-                                      {block.content.vocabulary.map((word: string, idx: number) => (
-                                        <Badge key={idx} variant="secondary" className="text-xs bg-cyan-100 text-cyan-700">
-                                          {word}
-                                        </Badge>
-                                      ))}
-                                    </div>
-                                  </div>
-                                )}
-
-                                {/* Repetition Strategy */}
-                                {block.content.repetition_strategy && (
-                                  <div className="bg-cyan-50 border border-cyan-200 rounded p-3">
-                                    <p className="text-xs font-medium text-cyan-700 mb-1">CI Strategy</p>
-                                    <p className="text-xs text-cyan-600">{block.content.repetition_strategy}</p>
-                                  </div>
-                                )}
-                              </div>
-
-                              {/* Podcast Script */}
-                              <div className="bg-white border border-cyan-200 rounded-lg p-4">
-                                <div className="flex items-center justify-between mb-3">
-                                  <h5 className="font-medium text-gray-800">Podcast Script</h5>
-                                  <Button 
-                                    variant="outline" 
-                                    size="sm" 
-                                    className="text-cyan-600 border-cyan-300"
-                                    onClick={() => handleGenerateAudio(block.id, block.content?.script || '')}
-                                    disabled={isGeneratingAudio || !block.content?.script}
-                                  >
-                                    {isGeneratingAudio ? (
-                                      <>
-                                        <div className="w-4 h-4 mr-1 border-2 border-cyan-600 border-t-transparent rounded-full animate-spin" />
-                                        Generating...
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Music className="w-4 h-4 mr-1" />
-                                        Generate Audio
-                                      </>
-                                    )}
-                                  </Button>
-                                </div>
-                                <div className="bg-gray-50 border border-gray-200 rounded p-3 max-h-64 overflow-y-auto">
-                                  <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
-                                    {block.content.script}
-                                  </p>
-                                </div>
-                                
-                                {/* Audio Player */}
-                                {block.content?.audioUrl && (
-                                  <div className="mt-4 bg-cyan-50 border border-cyan-200 rounded-lg p-3">
-                                    <div className="flex items-center justify-between mb-2">
-                                      <span className="text-sm font-medium text-cyan-800">Generated Audio</span>
-                                      <Badge variant="outline" className="bg-cyan-100 text-cyan-700 border-cyan-300 text-xs">
-                                        Ready
-                                      </Badge>
-                                    </div>
-                                    <audio controls className="w-full">
-                                      <source src={block.content.audioUrl} type="audio/mpeg" />
-                                      Your browser does not support the audio element.
-                                    </audio>
-                                  </div>
-                                )}
-                              </div>
-
-                              {/* Optional Simplified Transcript */}
-                              {block.content.transcript && block.content.transcript !== block.content.script && (
-                                <div className="bg-white border border-cyan-200 rounded-lg p-4">
-                                  <h5 className="font-medium text-gray-800 mb-3">Simplified Transcript</h5>
-                                  <div className="bg-blue-50 border border-blue-200 rounded p-3">
-                                    <p className="text-sm text-gray-700 leading-relaxed">
-                                      {block.content.transcript}
-                                    </p>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          ) : (
-                            /* Empty Podcast Template */
-                            <div className="space-y-4">
-                              {/* Manual Input Option */}
-                              <div>
-                                <label className="text-sm font-medium text-cyan-700 mb-2 block">Audio File or URL</label>
-                                <div className="flex gap-2">
-                                  <Input 
-                                    placeholder="Upload audio file or paste podcast URL" 
-                                    className="bg-white"
-                                  />
-                                  <Button variant="outline" size="sm" className="text-cyan-600 border-cyan-300">
-                                    Upload
-                                  </Button>
-                                </div>
-                              </div>
-                              
-                              {/* Script/Transcript Input */}
-                              <div>
-                                <label className="text-sm font-medium text-cyan-700 mb-2 block">Podcast Script</label>
-                                <Textarea 
-                                  placeholder="Add podcast script optimized for comprehensible input..."
-                                  className="min-h-[120px] bg-white"
-                                  value={block.content?.script || ''}
-                                  onChange={(e) => {
-                                    const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
-                                      b.id === block.id ? { 
-                                        ...b, 
-                                        content: { ...b.content, script: e.target.value } 
-                                      } : b
-                                    );
-                                    setLessonData({ ...lessonData, blocks: updatedBlocks });
-                                  }}
-                                />
-                              </div>
-
-                              {/* AI Generation Prompt */}
-                              <div className="bg-gradient-to-r from-cyan-100 to-blue-100 border border-cyan-300 rounded-lg p-4">
-                                <div className="flex items-center gap-2 mb-3">
-                                  <Sparkles className="w-5 h-5 text-cyan-600" />
-                                  <h4 className="font-medium text-cyan-800">AI Podcast Generator</h4>
-                                </div>
-                                <p className="text-sm text-cyan-700 mb-3">
-                                  Generate comprehensible input podcast content automatically using AI
-                                </p>
-                                <Button 
-                                  onClick={() => {
-                                    setSelectedContentType('podcast-ci');
-                                    // Focus on AI generator panel
-                                    document.querySelector('.ai-generator-panel')?.scrollIntoView({ behavior: 'smooth' });
-                                  }}
-                                  className="bg-cyan-600 hover:bg-cyan-700 text-white"
-                                  size="sm"
-                                >
-                                  <Wand2 className="w-4 h-4 mr-2" />
-                                  Generate with AI
-                                </Button>
-                              </div>
-                            </div>
-                          )}
-                        </div>
                         
-                        {/* Feature indicators */}
-                        <div className="flex items-center space-x-4 text-sm text-gray-600">
-                          <span className="flex items-center gap-1">
-                            <span>🎧</span>
-                            <span>CI Audio</span>
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <span>📝</span>
-                            <span>Script & Transcript</span>
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <span>🔄</span>
-                            <span>Vocabulary Repetition</span>
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <span>⚡</span>
-                            <span>AI Generated</span>
-                          </span>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Picture Talk Block */}
-                    {block.type === 'picture-talk' && (
-                      <PictureTalkContentBlock
-                        data={block.content}
-                        isEditing={true}
-                        onUpdate={(data) => {
-                          const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
-                            b.id === block.id ? { ...b, content: data } : b
-                          );
-                          setLessonData({ ...lessonData, blocks: updatedBlocks });
-                        }}
-                        onDelete={() => handleDeleteBlock(block.id)}
-                      />
-                    )}
-
-                    {/* Enhanced Interactive Comic Strip Block */}
-                    {block.type === 'comic-strip' && (
-                      <div className="space-y-4">
-                        <div className="border border-purple-200 rounded-lg p-4 bg-purple-50">
-                          <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center space-x-2">
-                              <Layers className="w-6 h-6 text-purple-600" />
-                              <span className="text-sm font-semibold text-purple-700">CI Comic Generator</span>
-                            </div>
-                            <div className="flex items-center space-x-2 text-xs text-purple-600">
-                              <span className="bg-purple-100 px-2 py-1 rounded">Comprehensible Input</span>
-                              <span className="bg-purple-100 px-2 py-1 rounded">Interactive</span>
-                            </div>
-                          </div>
-                          
+                        {block.type === 'podcast-ci' && (
                           <div className="space-y-4">
-                            {/* Interactive Mode Selection */}
-                            <div className="grid grid-cols-2 gap-3">
-                              <div>
-                                <label className="text-sm font-medium text-purple-700 mb-2 block">Interaction Mode</label>
-                                <Select value={comicInteractionMode} onValueChange={setComicInteractionMode}>
-                                  <SelectTrigger className="h-8">
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="story">📖 Story Mode</SelectItem>
-                                    <SelectItem value="quiz">🧩 Quiz Mode</SelectItem>
-                                    <SelectItem value="fill-blank">✏️ Fill-in-the-Blank</SelectItem>
-                                    <SelectItem value="vocabulary">📚 Vocabulary Focus</SelectItem>
-                                    <SelectItem value="pronunciation">🗣️ Pronunciation Practice</SelectItem>
-                                    <SelectItem value="translation">🔄 Translation Mode</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                              
-                              <div>
-                                <label className="text-sm font-medium text-purple-700 mb-2 block">Educational Focus</label>
-                                <Select value={comicEducationalFocus} onValueChange={setComicEducationalFocus}>
-                                  <SelectTrigger className="h-8">
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="vocabulary">📝 Vocabulary Building</SelectItem>
-                                    <SelectItem value="grammar">🔤 Grammar Structure</SelectItem>
-                                    <SelectItem value="pronunciation">🎵 Pronunciation</SelectItem>
-                                    <SelectItem value="cultural">🌍 Cultural Context</SelectItem>
-                                    <SelectItem value="conversation">💬 Conversation Skills</SelectItem>
-                                    <SelectItem value="idioms">🎭 Idioms & Expressions</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              </div>
+                            <div className="flex items-center gap-2 text-sm">
+                              <Music className="w-4 h-4 text-cyan-500" />
+                              <span className="font-medium">CI Podcast</span>
+                              <Badge variant="outline" className="text-xs">
+                                {block.content?.duration || '2-3 min'}
+                              </Badge>
                             </div>
-
-                            {/* Generated Comic Display */}
-                            {block.content?.panels?.length > 0 ? (
-                              <div>
-                                <div className="flex items-center justify-between mb-3">
-                                  <label className="text-sm font-medium text-purple-700">Interactive Comic Strip</label>
-                                  <div className="flex items-center space-x-2 text-xs text-purple-600">
-                                    <span>Style: {block.content.style}</span>
-                                    <span>•</span>
-                                    <span>Mode: {comicInteractionMode}</span>
-                                    <span>•</span>
-                                    <span>Focus: {comicEducationalFocus}</span>
-                                  </div>
-                                </div>
-                                
-                                {/* Educational Context */}
-                                {block.content.scenario && (
-                                  <div className="mb-4 p-3 bg-white rounded border border-purple-200">
-                                    <div className="flex items-start space-x-2">
-                                      <Brain className="w-4 h-4 text-purple-600 mt-0.5" />
-                                      <div>
-                                        <p className="text-sm text-gray-700 italic">"{block.content.scenario}"</p>
-                                        {block.content.learningObjectives && (
-                                          <div className="mt-2 text-xs text-purple-600">
-                                            <span className="font-medium">Learning Goals:</span> {block.content.learningObjectives}
-                                          </div>
-                                        )}
-                                      </div>
-                                    </div>
-                                  </div>
-                                )}
-                                
-                                {/* Interactive Comic Panels */}
-                                <div className="grid grid-cols-2 gap-3">
-                                  {block.content.panels.map((panel: any, idx: number) => (
-                                    <div key={idx} className="border border-purple-300 rounded-lg p-3 bg-white relative group">
-                                      <div className="flex items-center justify-between mb-2">
-                                        <span className="text-xs font-medium text-purple-600">Panel {panel.panelNumber}</span>
-                                        <div className="flex items-center space-x-1">
-                                          {comicInteractionMode === 'pronunciation' && (
-                                            <Button size="sm" variant="outline" className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                                              <Volume2 className="w-3 h-3" />
-                                            </Button>
-                                          )}
-                                          {comicInteractionMode === 'vocabulary' && (
-                                            <Button size="sm" variant="outline" className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                                              <BookOpen className="w-3 h-3" />
-                                            </Button>
-                                          )}
-                                        </div>
-                                      </div>
-                                      
-                                      {/* Generated Image with Interactive Overlay */}
-                                      <div className="border border-gray-200 rounded h-32 mb-2 bg-gray-50 overflow-hidden relative">
-                                        {panel.imageUrl ? (
-                                          <img 
-                                            src={panel.imageUrl} 
-                                            alt={panel.description}
-                                            className="w-full h-full object-cover"
-                                          />
-                                        ) : (
-                                          <div className="w-full h-full flex flex-col items-center justify-center">
-                                            <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-2">
-                                              <Layers className="w-6 h-6 text-purple-500" />
-                                            </div>
-                                            <span className="text-xs text-gray-500 text-center px-2">
-                                              AI Generated Scene
-                                            </span>
-                                          </div>
-                                        )}
-                                        
-                                        {/* Interactive Hotspots */}
-                                        {comicInteractionMode === 'vocabulary' && (
-                                          <div className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity bg-black bg-opacity-10">
-                                            <div className="bg-white rounded-full p-1 shadow-lg">
-                                              <Search className="w-4 h-4 text-purple-600" />
-                                            </div>
-                                          </div>
-                                        )}
-                                      </div>
-                                      
-                                      {/* Interactive Dialogue */}
-                                      <div className="bg-yellow-50 border border-yellow-200 rounded p-2 relative">
-                                        {comicInteractionMode === 'fill-blank' ? (
-                                          <div className="space-y-1">
-                                            <p className="text-xs text-gray-800">
-                                              {panel.dialogue?.split(' ').map((word: string, wordIdx: number) => (
-                                                wordIdx % 5 === 0 && wordIdx > 0 ? (
-                                                  <span key={wordIdx} className="inline-block">
-                                                    <input 
-                                                      type="text" 
-                                                      className="w-16 h-4 text-xs border border-gray-300 rounded px-1 mx-1"
-                                                      placeholder="___"
-                                                    />
-                                                  </span>
-                                                ) : (
-                                                  <span key={wordIdx}>{word} </span>
-                                                )
-                                              ))}
-                                            </p>
-                                          </div>
-                                        ) : comicInteractionMode === 'quiz' ? (
-                                          <div className="space-y-2">
-                                            <p className="text-xs text-gray-800">{panel.dialogue}</p>
-                                            <div className="flex space-x-2">
-                                              <Button size="sm" variant="outline" className="h-6 text-xs">A</Button>
-                                              <Button size="sm" variant="outline" className="h-6 text-xs">B</Button>
-                                              <Button size="sm" variant="outline" className="h-6 text-xs">C</Button>
-                                            </div>
-                                          </div>
-                                        ) : (
-                                          <div className="space-y-1">
-                                            <p className="text-xs text-gray-800">{panel.dialogue}</p>
-                                            {comicInteractionMode === 'translation' && (
-                                              <p className="text-xs text-gray-500 italic opacity-0 hover:opacity-100 transition-opacity">
-                                                {panel.translation || 'Click to reveal translation'}
-                                              </p>
-                                            )}
-                                          </div>
-                                        )}
-                                        
-                                        {/* Interactive Features */}
-                                        {comicInteractionMode === 'vocabulary' && panel.keyWords && (
-                                          <div className="mt-2 flex flex-wrap gap-1">
-                                            {panel.keyWords.map((word: string, wordIdx: number) => (
-                                              <span 
-                                                key={wordIdx}
-                                                className="bg-purple-100 text-purple-700 px-2 py-1 rounded text-xs cursor-pointer hover:bg-purple-200 transition-colors"
-                                                title={`Click for definition of "${word}"`}
-                                              >
-                                                {word}
-                                              </span>
-                                            ))}
-                                          </div>
-                                        )}
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                                
-                                {/* Comic Interaction Controls */}
-                                <div className="flex items-center justify-between mt-4">
-                                  <div className="flex items-center space-x-2">
-                                    <Button size="sm" variant="outline" className="text-purple-600 border-purple-200">
-                                      <RotateCcw className="w-4 h-4 mr-1" />
-                                      Reset
-                                    </Button>
-                                    <Button size="sm" variant="outline" className="text-purple-600 border-purple-200">
-                                      <HelpCircle className="w-4 h-4 mr-1" />
-                                      Hint
-                                    </Button>
-                                  </div>
-                                  <div className="flex items-center space-x-2">
-                                    <Button size="sm" variant="outline" className="text-purple-600 border-purple-200">
-                                      <Volume2 className="w-4 h-4 mr-1" />
-                                      Play Audio
-                                    </Button>
-                                    <Button size="sm" className="bg-purple-600 text-white hover:bg-purple-700">
-                                      <CheckCircle className="w-4 h-4 mr-1" />
-                                      Complete
-                                    </Button>
-                                  </div>
-                                </div>
-                              </div>
-                            ) : (
-                              /* Enhanced Comic Creation Interface */
-                              <div>
-                                <label className="text-sm font-medium text-purple-700 mb-2 block">Create Interactive Comic</label>
-                                
-                                {/* Learning Objective Input */}
-                                <div className="mb-4 p-3 bg-white rounded border border-purple-200">
-                                  <label className="text-sm font-medium text-purple-700 mb-2 block">Learning Objective</label>
-                                  <Textarea 
-                                    placeholder="What should students learn from this comic? (e.g., 'Practice past tense verbs', 'Learn restaurant vocabulary', 'Understand cultural greetings')"
-                                    className="min-h-[60px] text-sm"
-                                  />
-                                </div>
-                                
-                                {/* Character & Context Setup */}
-                                <div className="grid grid-cols-2 gap-3 mb-4">
-                                  <div>
-                                    <label className="text-sm font-medium text-purple-700 mb-2 block">Main Characters</label>
-                                    <Select>
-                                      <SelectTrigger className="h-8">
-                                        <SelectValue placeholder="Choose characters" />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        <SelectItem value="teacher-student">👨‍🏫 Teacher & Student</SelectItem>
-                                        <SelectItem value="friends">👫 Friends</SelectItem>
-                                        <SelectItem value="family">👨‍👩‍👧‍👦 Family</SelectItem>
-                                        <SelectItem value="workplace">💼 Workplace</SelectItem>
-                                        <SelectItem value="travel">✈️ Travel Scenario</SelectItem>
-                                        <SelectItem value="custom">🎭 Custom Characters</SelectItem>
-                                      </SelectContent>
-                                    </Select>
-                                  </div>
-                                  
-                                  <div>
-                                    <label className="text-sm font-medium text-purple-700 mb-2 block">Setting</label>
-                                    <Select>
-                                      <SelectTrigger className="h-8">
-                                        <SelectValue placeholder="Choose setting" />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        <SelectItem value="classroom">🏫 Classroom</SelectItem>
-                                        <SelectItem value="cafe">☕ Café</SelectItem>
-                                        <SelectItem value="home">🏠 Home</SelectItem>
-                                        <SelectItem value="office">🏢 Office</SelectItem>
-                                        <SelectItem value="park">🌳 Park</SelectItem>
-                                        <SelectItem value="store">🏪 Store</SelectItem>
-                                      </SelectContent>
-                                    </Select>
-                                  </div>
-                                </div>
-                                
-                                {/* Preview Empty Panels */}
-                                <div className="grid grid-cols-2 gap-3 mb-4">
-                                  {[1, 2, 3, 4].map((panelNum) => (
-                                    <div key={panelNum} className="border-2 border-dashed border-purple-300 rounded-lg p-4 bg-white">
-                                      <div className="text-center mb-2">
-                                        <span className="text-xs font-medium text-purple-600">Panel {panelNum}</span>
-                                      </div>
-                                      <div className="border border-gray-200 rounded h-24 mb-2 bg-gray-50 flex items-center justify-center">
-                                        <div className="text-center">
-                                          <Layers className="w-6 h-6 text-gray-400 mx-auto mb-1" />
-                                          <span className="text-xs text-gray-500">AI Generated</span>
-                                        </div>
-                                      </div>
-                                      <Textarea 
-                                        placeholder={`Panel ${panelNum} dialogue...`}
-                                        className="text-xs min-h-[40px]"
-                                      />
-                                    </div>
-                                  ))}
-                                </div>
+                            {block.content?.script && (
+                              <div className="bg-white p-3 rounded border">
+                                <p className="text-sm text-gray-700">{block.content.script.substring(0, 200)}...</p>
                               </div>
                             )}
-                            
-                            {/* Enhanced Comic Settings */}
-                            <div className="grid grid-cols-3 gap-3">
-                              <div>
-                                <label className="text-sm font-medium text-purple-700">Visual Style</label>
-                                <Select value={comicStyle} onValueChange={setComicStyle}>
-                                  <SelectTrigger className="h-8">
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="cartoon">🎨 Cartoon</SelectItem>
-                                    <SelectItem value="manga">📚 Manga</SelectItem>
-                                    <SelectItem value="realistic">📸 Realistic</SelectItem>
-                                    <SelectItem value="minimalist">✨ Minimalist</SelectItem>
-                                    <SelectItem value="pixel-art">🎮 Pixel Art</SelectItem>
-                                    <SelectItem value="watercolor">🖌️ Watercolor</SelectItem>
-                                  </SelectContent>
-                                </Select>
+                            {block.content?.audioUrl && (
+                              <div className="bg-white p-3 rounded border">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <Volume2 className="w-4 h-4 text-cyan-500" />
+                                  <span className="text-sm font-medium">Generated Audio</span>
+                                </div>
+                                <audio controls className="w-full">
+                                  <source src={block.content.audioUrl} type="audio/mpeg" />
+                                  Your browser does not support the audio element.
+                                </audio>
                               </div>
-                              <div>
-                                <label className="text-sm font-medium text-purple-700">Panel Layout</label>
-                                <Select value={comicLayout} onValueChange={setComicLayout}>
-                                  <SelectTrigger className="h-8">
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="2x2">📱 2x2 Grid</SelectItem>
-                                    <SelectItem value="1x4">➡️ 4 Horizontal</SelectItem>
-                                    <SelectItem value="4x1">⬇️ 4 Vertical</SelectItem>
-                                    <SelectItem value="3-panel">🔀 3 Panel</SelectItem>
-                                    <SelectItem value="6-panel">📖 6 Panel</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                              <div>
-                                <label className="text-sm font-medium text-purple-700">Color Theme</label>
-                                <Select value={comicTheme} onValueChange={setComicTheme}>
-                                  <SelectTrigger className="h-8">
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="colorful">🌈 Colorful</SelectItem>
-                                    <SelectItem value="monochrome">⚫ Monochrome</SelectItem>
-                                    <SelectItem value="sepia">🟤 Sepia</SelectItem>
-                                    <SelectItem value="neon">💫 Neon</SelectItem>
-                                    <SelectItem value="pastel">🎨 Pastel</SelectItem>
-                                    <SelectItem value="dark">🌑 Dark Mode</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                            </div>
+                            )}
                           </div>
-                        </div>
+                        )}
                         
-                        {/* Enhanced Comic Features */}
-                        <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg p-4">
-                          <h4 className="text-sm font-medium text-purple-800 mb-3">Interactive Features</h4>
-                          <div className="grid grid-cols-2 gap-3 text-sm">
-                            <div className="flex items-center space-x-2 text-purple-700">
-                              <span>🎭</span>
-                              <span>Character-based learning</span>
+                        {block.type === 'video-ci' && <VideoCIContentBlock content={block.content} />}
+                        
+                        {block.type === 'picture-talk' && <PictureTalkContentBlock content={block.content} />}
+                        
+                        {block.type === 'text-content' && (
+                          <div className="space-y-4">
+                            <div className="flex items-center gap-2 text-sm">
+                              <FileText className="w-4 h-4 text-teal-500" />
+                              <span className="font-medium">Text Content</span>
                             </div>
-                            <div className="flex items-center space-x-2 text-purple-700">
-                              <span>💬</span>
-                              <span>Clickable speech bubbles</span>
-                            </div>
-                            <div className="flex items-center space-x-2 text-purple-700">
-                              <span>🔊</span>
-                              <span>Audio pronunciation</span>
-                            </div>
-                            <div className="flex items-center space-x-2 text-purple-700">
-                              <span>📚</span>
-                              <span>Vocabulary tooltips</span>
-                            </div>
-                            <div className="flex items-center space-x-2 text-purple-700">
-                              <span>🧩</span>
-                              <span>Fill-in-the-blank quizzes</span>
-                            </div>
-                            <div className="flex items-center space-x-2 text-purple-700">
-                              <span>🔄</span>
-                              <span>Translation toggle</span>
-                            </div>
+                            <Textarea
+                              placeholder="Enter your text content here..."
+                              value={block.content?.text || ''}
+                              onChange={(e) => {
+                                const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
+                                  b.id === block.id 
+                                    ? { ...b, content: { ...b.content, text: e.target.value } }
+                                    : b
+                                );
+                                setLessonData({ ...lessonData, blocks: updatedBlocks });
+                              }}
+                              rows={4}
+                              className="w-full"
+                            />
                           </div>
-                        </div>
+                        )}
                       </div>
-                    )}
-
-                    {/* Fallback for other content types */}
-                    {!['text-content', 'flashcards', 'adaptive-quiz', 'video-ci', 'podcast-ci', 'picture-talk', 'comic-strip'].includes(block.type) && (
-                      <div className="p-3 bg-gray-50 rounded border border-gray-200">
-                        <p className="text-sm text-gray-600">
-                          {typeof block.content === 'string' ? block.content : 'Content will be displayed here'}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                ))}
+                    </div>
+                  ))}
+                </div>
               </div>
-            )}
+            </div>
           </div>
         </div>
 
         {/* Right Panel - Content Library */}
         <div className="w-80 bg-white border-l border-gray-200 flex flex-col">
           <div className="p-4 border-b border-gray-100">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center space-x-2">
-                <Target className="w-5 h-5 text-emerald-600" />
-                <h2 className="text-lg font-semibold text-gray-900">Content Library</h2>
-              </div>
-              <ChevronDown className="w-4 h-4 text-gray-400" />
+            <div className="flex items-center space-x-2 mb-3">
+              <BookOpen className="w-5 h-5 text-emerald-600" />
+              <h2 className="text-lg font-semibold text-gray-900">Content Library</h2>
             </div>
-            <div className="text-sm text-gray-600">
-              <span className="font-medium">Selected:</span> {selectedContentType || 'Flashcard Generator'}
-            </div>
+            {selectedContentType && (
+              <p className="text-sm text-emerald-600">
+                Selected: {selectedContentType.replace('-', ' ')}
+              </p>
+            )}
           </div>
-
+          
           <div className="flex-1 overflow-y-auto">
-            {/* Input Blocks Category */}
+            {/* Input Blocks */}
             <div className="p-4">
-              <div className="mb-4">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => toggleCategory('Input Blocks')}
-                  className="w-full justify-between p-2 h-auto"
-                >
-                  <div className="flex items-center space-x-2">
-                    <span className="font-medium text-gray-700">Input Blocks</span>
-                    <Badge variant="secondary" className="text-xs">
-                      {getBlocksByCategory('Input Blocks').length}
-                    </Badge>
-                  </div>
-                  {showLibraryCategories['Input Blocks'] ? (
-                    <ChevronUp className="w-4 h-4" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4" />
-                  )}
-                </Button>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-medium text-gray-900">Input Blocks</h3>
+                <Badge variant="outline" className="text-xs">5</Badge>
               </div>
-
-              {showLibraryCategories['Input Blocks'] && (
-                <div className="space-y-3 mb-6">
-                  {getBlocksByCategory('Input Blocks').map((block) => {
-                    const IconComponent = block.icon;
-                    const isSelected = selectedContentType === block.id;
-                    
-                    return (
-                      <div
-                        key={block.id}
-                        className={`p-3 rounded-lg border cursor-pointer transition-all ${
-                          isSelected 
-                            ? 'border-emerald-200 bg-emerald-50' 
-                            : 'border-gray-200 hover:border-gray-300 bg-white'
-                        }`}
-                        onClick={() => handleAddContentBlock(block.id)}
-                      >
-                        <div className="flex items-start space-x-3">
-                          <div className={`p-2 rounded-lg ${block.color}`}>
-                            <IconComponent className="w-4 h-4 text-white" />
-                          </div>
-                          <div className="flex-1">
-                            <h4 className="font-medium text-gray-900 text-sm">{block.title}</h4>
-                            <p className="text-xs text-gray-500 mt-1">Click to add block</p>
-                          </div>
-                        </div>
+              <div className="space-y-2">
+                {CONTENT_BLOCKS.filter((block: any) => block.category === 'Input Blocks').map((block: any) => (
+                  <div
+                    key={block.id}
+                    onClick={() => handleAddContentBlock(block)}
+                    className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+                      selectedContentType === block.id
+                        ? 'bg-emerald-50 border-emerald-200'
+                        : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
+                    }`}
+                  >
+                    <div className="flex items-center space-x-2">
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${block.color}`}>
+                        <block.icon className="w-4 h-4 text-white" />
                       </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Practice Blocks Category */}
-              <div className="mb-4">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => toggleCategory('Practice Blocks')}
-                  className="w-full justify-between p-2 h-auto"
-                >
-                  <div className="flex items-center space-x-2">
-                    <span className="font-medium text-gray-700">Practice Blocks</span>
-                    <Badge variant="secondary" className="text-xs">
-                      {getBlocksByCategory('Practice Blocks').length}
-                    </Badge>
+                      <div>
+                        <h4 className="text-sm font-medium text-gray-900">{block.title}</h4>
+                        <p className="text-xs text-gray-600">{block.description}</p>
+                      </div>
+                    </div>
                   </div>
-                  {showLibraryCategories['Practice Blocks'] ? (
-                    <ChevronUp className="w-4 h-4" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4" />
-                  )}
-                </Button>
+                ))}
               </div>
-
-              {showLibraryCategories['Practice Blocks'] && (
-                <div className="space-y-3">
-                  {getBlocksByCategory('Practice Blocks').map((block) => {
-                    const IconComponent = block.icon;
-                    const isSelected = selectedContentType === block.id;
-                    
-                    return (
-                      <div
-                        key={block.id}
-                        className={`p-3 rounded-lg border cursor-pointer transition-all ${
-                          isSelected 
-                            ? 'border-emerald-200 bg-emerald-50' 
-                            : 'border-gray-200 hover:border-gray-300 bg-white'
-                        }`}
-                        onClick={() => handleAddContentBlock(block.id)}
-                      >
-                        <div className="flex items-start space-x-3">
-                          <div className={`p-2 rounded-lg ${block.color}`}>
-                            <IconComponent className="w-4 h-4 text-white" />
-                          </div>
-                          <div className="flex-1">
-                            <h4 className="font-medium text-gray-900 text-sm">{block.title}</h4>
-                            <p className="text-xs text-gray-500 mt-1">Click to add block</p>
-                          </div>
-                        </div>
+            </div>
+            
+            {/* Practice Blocks */}
+            <div className="p-4 border-t border-gray-100">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-medium text-gray-900">Practice Blocks</h3>
+                <Badge variant="outline" className="text-xs">5</Badge>
+              </div>
+              <div className="space-y-2">
+                {CONTENT_BLOCKS.filter((block: any) => block.category === 'Practice Blocks').map((block: any) => (
+                  <div
+                    key={block.id}
+                    onClick={() => handleAddContentBlock(block)}
+                    className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+                      selectedContentType === block.id
+                        ? 'bg-emerald-50 border-emerald-200'
+                        : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
+                    }`}
+                  >
+                    <div className="flex items-center space-x-2">
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${block.color}`}>
+                        <block.icon className="w-4 h-4 text-white" />
                       </div>
-                    );
-                  })}
-                </div>
-              )}
+                      <div>
+                        <h4 className="text-sm font-medium text-gray-900">{block.title}</h4>
+                        <p className="text-xs text-gray-600">{block.description}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Preview Modal */}
-      <Dialog open={showPreview} onOpenChange={setShowPreview}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Lesson Preview</DialogTitle>
-            <DialogDescription>
-              Preview of your lesson content as students will see it
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="space-y-6 p-4">
-            <div className="border-b pb-4">
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">{lessonData.title || 'Untitled Lesson'}</h1>
-              <p className="text-gray-600">{lessonData.description || 'No description provided'}</p>
-            </div>
-            
-            {lessonData.blocks.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
-                No content blocks added yet
-              </div>
-            ) : (
-              <div className="space-y-6">
-                {lessonData.blocks.map((block: ContentBlock, index: number) => (
-                  <div key={block.id} className="border rounded-lg p-6 bg-white">
-                    <div className="flex items-center space-x-3 mb-4">
-                      <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
-                        <span className="text-white text-sm font-medium">{index + 1}</span>
-                      </div>
-                      <h3 className="text-lg font-semibold text-gray-900">{block.title}</h3>
-                    </div>
-                    
-                    {block.type === 'text-content' && (
-                      <div className="prose prose-sm max-w-none">
-                        <p className="text-gray-700 whitespace-pre-wrap">{block.content || 'No content provided'}</p>
-                      </div>
-                    )}
-                    
-                    {block.type === 'flashcards' && Array.isArray(block.content) && (
-                      <div className="grid gap-4 md:grid-cols-2">
-                        {block.content.map((card: any, idx: number) => (
-                          <div key={idx} className="border border-gray-200 rounded-lg overflow-hidden">
-                            <div className="bg-emerald-50 p-4 border-b">
-                              <h4 className="font-medium text-emerald-900">Question {idx + 1}</h4>
-                              <p className="text-emerald-800">{card.front || card.question}</p>
-                            </div>
-                            <div className="p-4">
-                              <p className="text-gray-700">{card.back || card.answer}</p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    
-                    {block.type === 'adaptive-quiz' && Array.isArray(block.content) && (
-                      <div className="space-y-4">
-                        {block.content.map((question: any, idx: number) => (
-                          <div key={idx} className="border border-gray-200 rounded-lg p-4">
-                            <h4 className="font-medium text-gray-900 mb-3">Question {idx + 1}: {question.question}</h4>
-                            {question.options && (
-                              <div className="space-y-2">
-                                {question.options.map((option: string, optIdx: number) => (
-                                  <div key={optIdx} className="flex items-center space-x-2">
-                                    <div className="w-6 h-6 border border-gray-300 rounded flex items-center justify-center text-sm">
-                                      {String.fromCharCode(65 + optIdx)}
-                                    </div>
-                                    <span className="text-gray-700">{option}</span>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                            {question.correct_answer && (
-                              <div className="mt-3 p-2 bg-green-50 rounded border border-green-200">
-                                <span className="text-sm text-green-800">Correct answer: {question.correct_answer}</span>
-                              </div>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    
-                    {block.type === 'comic-strip' && (
-                      <div className="border border-purple-200 rounded-lg p-4 bg-purple-50">
-                        <div className="flex items-center mb-4">
-                          <Layers className="w-6 h-6 text-purple-600 mr-2" />
-                          <h4 className="font-medium text-purple-900">Interactive Comic Strip</h4>
-                        </div>
-                        
-                        {/* Show generated comic if available */}
-                        {block.content?.panels?.length > 0 ? (
-                          <div>
-                            {block.content.scenario && (
-                              <div className="mb-4 p-3 bg-white rounded border border-purple-200">
-                                <p className="text-sm text-gray-700 italic">"{block.content.scenario}"</p>
-                              </div>
-                            )}
-                            
-                            <div className="grid grid-cols-2 gap-3 bg-white p-4 rounded">
-                              {block.content.panels.map((panel: any, idx: number) => (
-                                <div key={idx} className="border border-purple-200 rounded p-3">
-                                  <div className="text-center mb-2">
-                                    <span className="text-xs font-medium text-purple-600">Panel {panel.panelNumber}</span>
-                                  </div>
-                                  
-                                  {/* Generated Image */}
-                                  <div className="w-full h-24 bg-gray-100 rounded mb-2 overflow-hidden">
-                                    {panel.imageUrl ? (
-                                      <img 
-                                        src={panel.imageUrl} 
-                                        alt={panel.description}
-                                        className="w-full h-full object-cover"
-                                        onError={(e) => {
-                                          const target = e.target as HTMLImageElement;
-                                          target.style.display = 'none';
-                                          const fallback = target.nextElementSibling as HTMLElement;
-                                          if (fallback) fallback.style.display = 'flex';
-                                        }}
-                                      />
-                                    ) : null}
-                                    <div 
-                                      className="w-full h-full flex flex-col items-center justify-center"
-                                      style={{ display: panel.imageUrl ? 'none' : 'flex' }}
-                                    >
-                                      <div className="w-8 h-8 bg-purple-100 rounded flex items-center justify-center mb-1">
-                                        <Layers className="w-4 h-4 text-purple-500" />
-                                      </div>
-                                      <span className="text-xs text-gray-500">
-                                        {panel.imageUrl ? 'Image Expired' : 'AI Placeholder'}
-                                      </span>
-                                    </div>
-                                  </div>
-                                  
-                                  {/* Dialogue */}
-                                  <div className="text-xs text-gray-600 bg-yellow-50 border border-yellow-200 rounded p-2">
-                                    "{panel.dialogue}"
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                            
-                            <div className="mt-3 flex items-center justify-between">
-                              <div className="flex items-center space-x-4 text-sm text-purple-600">
-                                <span>🎨 AI Generated Art</span>
-                                <span>💬 Story Dialogue</span>
-                                <span>📖 Educational Content</span>
-                              </div>
-                              <Button 
-                                size="sm" 
-                                variant="outline" 
-                                className="text-purple-600 border-purple-300 hover:bg-purple-50"
-                                onClick={() => handleRegenerateComic(block.id)}
-                              >
-                                <RefreshCw className="w-4 h-4 mr-1" />
-                                Regenerate Images
-                              </Button>
-                            </div>
-                          </div>
-                        ) : (
-                          /* Empty state */
-                          <div className="grid grid-cols-2 gap-3 bg-white p-4 rounded">
-                            <div className="border border-purple-200 rounded p-3 text-center">
-                              <div className="w-full h-16 bg-gray-100 rounded mb-2 flex items-center justify-center">
-                                <span className="text-xs text-gray-500">Panel 1</span>
-                              </div>
-                              <div className="text-xs text-gray-600 bg-gray-50 rounded p-1">
-                                "Panel dialogue will appear here..."
-                              </div>
-                            </div>
-                            <div className="border border-purple-200 rounded p-3 text-center">
-                              <div className="w-full h-16 bg-gray-100 rounded mb-2 flex items-center justify-center">
-                                <span className="text-xs text-gray-500">Panel 2</span>
-                              </div>
-                              <div className="text-xs text-gray-600 bg-gray-50 rounded p-1">
-                                "Panel dialogue will appear here..."
-                              </div>
-                            </div>
-                            <div className="border border-purple-200 rounded p-3 text-center">
-                              <div className="w-full h-16 bg-gray-100 rounded mb-2 flex items-center justify-center">
-                                <span className="text-xs text-gray-500">Panel 3</span>
-                              </div>
-                              <div className="text-xs text-gray-600 bg-gray-50 rounded p-1">
-                                "Panel dialogue will appear here..."
-                              </div>
-                            </div>
-                            <div className="border border-purple-200 rounded p-3 text-center">
-                              <div className="w-full h-16 bg-gray-100 rounded mb-2 flex items-center justify-center">
-                                <span className="text-xs text-gray-500">Panel 4</span>
-                              </div>
-                              <div className="text-xs text-gray-600 bg-gray-50 rounded p-1">
-                                "Panel dialogue will appear here..."
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Video CI Comprehensive Generator Modal */}
+      {/* Modals */}
       {showVideoCIGenerator && (
-        <VideoCIComprehensiveGenerator
-          onGenerate={(videoData) => {
-            // Add the comprehensive video data as a new block
-            const newBlock = {
-              id: `video-ci-${Date.now()}`,
-              type: 'video-ci',
-              title: videoData.title || 'Comprehensive Video CI',
-              content: videoData
-            };
-
-            setLessonData(prev => ({
-              ...prev,
-              blocks: [...prev.blocks, newBlock]
-            }));
-
-            setShowVideoCIGenerator(false);
-            
-            toast({
-              title: "Video CI Created",
-              description: "Comprehensive video content has been added to your lesson!",
-            });
-          }}
-          onClose={() => setShowVideoCIGenerator(false)}
-          language={selectedLanguage}
-        />
+        <Dialog open={showVideoCIGenerator} onOpenChange={setShowVideoCIGenerator}>
+          <DialogContent className="max-w-[95vw] max-h-[95vh] overflow-hidden">
+            <DialogHeader>
+              <DialogTitle>Video CI Generator</DialogTitle>
+              <DialogDescription>
+                Create comprehensive CI videos with multiple scenes and AI-generated content
+              </DialogDescription>
+            </DialogHeader>
+            <div className="h-[80vh] overflow-y-auto">
+              <VideoCIComprehensiveGenerator 
+                onComplete={(videoData) => {
+                  handleVideoCIGenerated(videoData);
+                  setShowVideoCIGenerator(false);
+                }}
+                onCancel={() => setShowVideoCIGenerator(false)}
+              />
+            </div>
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );
