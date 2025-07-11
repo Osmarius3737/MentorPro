@@ -42,7 +42,10 @@ import {
   Info,
   Layers,
   Image,
-  RefreshCw
+  RefreshCw,
+  Video,
+  Eye,
+  Target
 } from 'lucide-react';
 
 interface ContentBlock {
@@ -766,19 +769,121 @@ const LanguageLessonPreview = () => {
 
       case 'picture-talk':
         return (
-          <Card className="bg-white border-orange-200 shadow-lg">
+          <Card className="bg-white border-purple-200 shadow-lg">
             <CardContent className="p-6">
               <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <MessageCircle className="h-5 w-5 text-orange-600" />
-                  <h3 className="font-semibold text-orange-800">{block.title}</h3>
-                </div>
-                <div className="aspect-video bg-gradient-to-br from-orange-50 to-yellow-50 rounded-lg border-2 border-dashed border-orange-300 flex items-center justify-center">
-                  <div className="text-center">
-                    <Image className="h-12 w-12 text-orange-400 mx-auto mb-2" />
-                    <p className="text-orange-600">Interactive Picture Discussion</p>
+                {/* Header */}
+                <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="font-semibold text-purple-800 flex items-center gap-2">
+                      <MessageCircle className="h-5 w-5" />
+                      {block.title}
+                    </h3>
+                    <div className="flex items-center gap-2">
+                      {block.content?.level && (
+                        <Badge variant="secondary" className="bg-purple-100 text-purple-800 text-xs">
+                          {block.content.level}
+                        </Badge>
+                      )}
+                      {block.content?.mode && (
+                        <Badge variant="secondary" className="bg-pink-100 text-pink-800 text-xs">
+                          {block.content.mode === 'describe' ? 'Describe' :
+                           block.content.mode === 'qa' ? 'Q&A' :
+                           block.content.mode === 'story' ? 'Story' : 'Free Talk'}
+                        </Badge>
+                      )}
+                    </div>
                   </div>
+
+                  {/* Learning Details */}
+                  <div className="grid grid-cols-2 gap-4 mb-3">
+                    <div>
+                      <p className="text-xs font-medium text-gray-600 mb-1">Focus Area</p>
+                      <p className="text-xs text-gray-700">{block.content?.focusArea || 'Vocabulary'}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium text-gray-600 mb-1">Teaching Style</p>
+                      <p className="text-xs text-gray-700">{block.content?.interactionStyle || 'Encouraging'}</p>
+                    </div>
+                  </div>
+
+                  {/* Vocabulary */}
+                  {block.content?.vocabulary && block.content.vocabulary.length > 0 && (
+                    <div>
+                      <p className="text-xs font-medium text-gray-600 mb-2">Target Vocabulary</p>
+                      <div className="flex flex-wrap gap-1">
+                        {block.content.vocabulary.map((word: string, idx: number) => (
+                          <Badge key={idx} variant="secondary" className="text-xs bg-purple-100 text-purple-700">
+                            {word}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
+
+                {/* Picture Display */}
+                <div className="bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-4">
+                  {block.content?.imageUrl ? (
+                    <div className="text-center">
+                      <img
+                        src={block.content.imageUrl}
+                        alt={block.content.title || 'Picture Talk Image'}
+                        className="w-full max-w-md mx-auto rounded-lg shadow-md border border-purple-200"
+                      />
+                      <p className="text-xs text-purple-600 mt-2">
+                        {block.content.imagePrompt || 'AI-generated educational image'}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="aspect-video bg-gradient-to-br from-purple-100 to-pink-100 rounded-lg border-2 border-dashed border-purple-300 flex items-center justify-center">
+                      <div className="text-center">
+                        <Image className="h-12 w-12 text-purple-400 mx-auto mb-2" />
+                        <p className="text-purple-600">Picture Talk Image</p>
+                        <p className="text-xs text-purple-500 mt-1">Image will appear here</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Conversation Preview */}
+                {block.content?.conversation && block.content.conversation.length > 0 && (
+                  <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                    <h4 className="font-medium text-purple-900 mb-3 flex items-center gap-2">
+                      <MessageCircle className="h-4 w-4" />
+                      Conversation Preview
+                    </h4>
+                    <div className="space-y-2 max-h-40 overflow-y-auto">
+                      {block.content.conversation.slice(0, 3).map((message: any, index: number) => (
+                        <div key={index} className="text-sm">
+                          <span className={`font-medium ${message.role === 'ai' ? 'text-purple-700' : 'text-blue-700'}`}>
+                            {message.role === 'ai' ? 'AI: ' : 'User: '}
+                          </span>
+                          <span className="text-gray-800">{message.content}</span>
+                        </div>
+                      ))}
+                      {block.content.conversation.length > 3 && (
+                        <p className="text-xs text-gray-500 italic">
+                          ...and {block.content.conversation.length - 3} more messages
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Audio Player */}
+                {block.content?.audioUrl && (
+                  <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                    <h4 className="font-medium text-purple-900 mb-3 flex items-center gap-2">
+                      <Volume2 className="h-4 w-4" />
+                      Audio Pronunciation
+                    </h4>
+                    <audio controls className="w-full">
+                      <source src={block.content.audioUrl} type="audio/mpeg" />
+                      Your browser does not support the audio element.
+                    </audio>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
