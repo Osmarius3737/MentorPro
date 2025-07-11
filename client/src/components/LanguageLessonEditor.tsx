@@ -9,6 +9,7 @@ import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { VideoCIContentBlock } from './VideoCIContentBlock';
+import VideoUploadContentBlock from './VideoUploadContentBlock';
 import VideoCIComprehensiveGenerator from './VideoCIComprehensiveGenerator';
 import { PictureTalkContentBlock } from './PictureTalkContentBlock';
 import { 
@@ -72,7 +73,7 @@ const CONTENT_BLOCKS = [
   {
     id: 'video-ci',
     title: 'Video CI',
-    description: 'Short video with subtitles',
+    description: 'Upload video or add YouTube/external links',
     icon: Video,
     color: 'bg-emerald-500',
     category: 'Input Blocks'
@@ -1013,7 +1014,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                     <div className="border-t border-emerald-200 pt-4">
                       <h4 className="font-medium text-emerald-800 mb-3 flex items-center gap-2">
                         <Video className="w-4 h-4" />
-                        Video CI Settings
+                        Video CI Generator
                       </h4>
                       
                       <div className="space-y-3">
@@ -1070,6 +1071,41 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                               <SelectItem value="classroom">📚 Classroom</SelectItem>
                             </SelectContent>
                           </Select>
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Avatar Style
+                          </label>
+                          <Select defaultValue="realistic">
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="realistic">👤 Realistic</SelectItem>
+                              <SelectItem value="cartoon">🎨 Cartoon</SelectItem>
+                              <SelectItem value="minimalist">✨ Minimalist</SelectItem>
+                              <SelectItem value="teacher">👩‍🏫 Teacher Style</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Video Generation
+                          </label>
+                          <div className="bg-cyan-50 border border-cyan-200 rounded-lg p-3">
+                            <div className="flex items-center gap-2 mb-2">
+                              <Bot className="w-4 h-4 text-cyan-600" />
+                              <span className="text-sm font-medium text-cyan-800">AI Video Creation</span>
+                            </div>
+                            <ul className="text-xs text-cyan-700 space-y-1">
+                              <li>• Luma Labs AI video generation</li>
+                              <li>• Synchronized TTS narration</li>
+                              <li>• Comprehensible Input methodology</li>
+                              <li>• Multiple scenes with concatenation</li>
+                            </ul>
+                          </div>
                         </div>
                         
                         <div>
@@ -1513,9 +1549,9 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                     
 
                     
-                    {/* Enhanced Video CI Block */}
+                    {/* Video Upload Block */}
                     {block.type === 'video-ci' && (
-                      <VideoCIContentBlock
+                      <VideoUploadContentBlock
                         content={block.content}
                         onUpdate={(content) => {
                           const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
