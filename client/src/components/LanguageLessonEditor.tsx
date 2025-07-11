@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { useToast } from '@/hooks/use-toast';
 import { VideoCIContentBlock } from './VideoCIContentBlock';
 import VideoCIComprehensiveGenerator from './VideoCIComprehensiveGenerator';
+import { PictureTalkContentBlock } from './PictureTalkContentBlock';
 import { 
   ArrowLeft, 
   Eye, 
@@ -89,8 +90,8 @@ const CONTENT_BLOCKS = [
     id: 'picture-talk',
     title: 'Picture Talk',
     description: 'Image with guided narrative',
-    icon: FileText,
-    color: 'bg-green-500',
+    icon: CheckCircle,
+    color: 'bg-purple-500',
     category: 'Input Blocks'
   },
   {
@@ -1089,6 +1090,99 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                     </div>
                   )}
 
+                  {/* Picture Talk Controls */}
+                  {selectedContentType === 'picture-talk' && (
+                    <div className="border-t border-emerald-200 pt-4">
+                      <h4 className="font-medium text-emerald-800 mb-3 flex items-center gap-2">
+                        <FileText className="w-4 h-4" />
+                        Picture Talk Settings
+                      </h4>
+                      
+                      <div className="space-y-3">
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Interaction Mode
+                          </label>
+                          <Select defaultValue="describe">
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="describe">Describe Image</SelectItem>
+                              <SelectItem value="qa">Q&A Session</SelectItem>
+                              <SelectItem value="story">Story Mode</SelectItem>
+                              <SelectItem value="free-talk">Free Talk</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            CEFR Level
+                          </label>
+                          <Select defaultValue="A2">
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="A1">A1 - Beginner</SelectItem>
+                              <SelectItem value="A2">A2 - Elementary</SelectItem>
+                              <SelectItem value="B1">B1 - Intermediate</SelectItem>
+                              <SelectItem value="B2">B2 - Upper Intermediate</SelectItem>
+                              <SelectItem value="C1">C1 - Advanced</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Focus Area
+                          </label>
+                          <Select defaultValue="vocabulary">
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="vocabulary">Vocabulary</SelectItem>
+                              <SelectItem value="grammar">Grammar</SelectItem>
+                              <SelectItem value="pronunciation">Pronunciation</SelectItem>
+                              <SelectItem value="culture">Culture</SelectItem>
+                              <SelectItem value="conversation">Conversation</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Interaction Style
+                          </label>
+                          <Select defaultValue="encouraging">
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="socratic">Socratic Method</SelectItem>
+                              <SelectItem value="corrective">Corrective Feedback</SelectItem>
+                              <SelectItem value="encouraging">Encouraging</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div className="bg-purple-50 border border-purple-200 rounded p-3">
+                          <div className="flex items-start gap-2">
+                            <Brain className="w-4 h-4 text-purple-600 mt-0.5" />
+                            <div>
+                              <p className="text-xs font-medium text-purple-800 mb-1">Picture Talk Method</p>
+                              <p className="text-xs text-purple-700">
+                                Visual-based conversations that promote natural language production through image analysis.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   <Button
                     variant="outline"
                     size="sm"
@@ -1498,37 +1592,17 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
 
                     {/* Picture Talk Block */}
                     {block.type === 'picture-talk' && (
-                      <div className="space-y-3">
-                        <div className="border border-green-200 rounded-lg p-4 bg-green-50">
-                          <FileText className="w-6 h-6 text-green-600 mb-2" />
-                          <div className="space-y-3">
-                            <div className="border-2 border-dashed border-green-300 rounded-lg p-4 text-center bg-white">
-                              <Upload className="w-6 h-6 text-green-500 mx-auto mb-2" />
-                              <p className="text-sm text-green-700">Upload image for Picture Talk activity</p>
-                              <input type="file" accept="image/*" className="hidden" />
-                            </div>
-                            <div>
-                              <label className="text-sm font-medium text-green-700 mb-2 block">Guided Narrative Script</label>
-                              <Textarea 
-                                placeholder="Write guided narrative that describes the image for comprehensible input..."
-                                className="min-h-[100px] bg-white"
-                                value={block.content || ''}
-                                onChange={(e) => {
-                                  const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
-                                    b.id === block.id ? { ...b, content: e.target.value } : b
-                                  );
-                                  setLessonData({ ...lessonData, blocks: updatedBlocks });
-                                }}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex items-center space-x-4 text-sm text-gray-600">
-                          <span>🖼️ Visual support</span>
-                          <span>🗣️ Oral narrative</span>
-                          <span>💭 Comprehensible input</span>
-                        </div>
-                      </div>
+                      <PictureTalkContentBlock
+                        data={block.content}
+                        isEditing={true}
+                        onUpdate={(data) => {
+                          const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
+                            b.id === block.id ? { ...b, content: data } : b
+                          );
+                          setLessonData({ ...lessonData, blocks: updatedBlocks });
+                        }}
+                        onDelete={() => handleDeleteBlock(block.id)}
+                      />
                     )}
 
                     {/* Enhanced Interactive Comic Strip Block */}

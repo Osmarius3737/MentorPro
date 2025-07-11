@@ -2246,5 +2246,345 @@ Return ONLY a JSON object with this structure:
     }
   });
 
+  // Picture Talk API Routes
+  app.post('/api/upload-image', upload.single('image'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ success: false, error: 'No image file provided' });
+      }
+
+      const fileName = `image_${Date.now()}_${req.file.originalname}`;
+      const filePath = path.join('uploads', 'images', fileName);
+      
+      // Ensure uploads/images directory exists
+      await fs.mkdir(path.join('uploads', 'images'), { recursive: true });
+      
+      // Move the uploaded file to the images directory
+      await fs.rename(req.file.path, filePath);
+      
+      const imageUrl = `/uploads/images/${fileName}`;
+      console.log('Image uploaded successfully:', imageUrl);
+      
+      res.json({
+        success: true,
+        url: imageUrl,
+        filename: fileName
+      });
+    } catch (error) {
+      console.error('Image upload error:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: 'Failed to upload image: ' + error.message 
+      });
+    }
+  });
+
+  app.post('/api/ai/start-picture-talk', async (req, res) => {
+    try {
+      const { imageUrl, mode, language, level, focusArea, interactionStyle } = req.body;
+      
+      if (!imageUrl) {
+        return res.status(400).json({ success: false, error: 'Image URL is required' });
+      }
+
+      console.log('Starting Picture Talk session:', { mode, language, level, focusArea, interactionStyle });
+
+      // Create the full image URL for OpenAI
+      const fullImageUrl = `${req.protocol}://${req.get('host')}${imageUrl}`;
+      
+      // Create system prompt based on settings
+      const systemPrompt = `You are an AI language teacher helping students practice ${language} through picture analysis. 
+      
+      Settings:
+      - Mode: ${mode}
+      - Language: ${language} 
+      - Level: ${level}
+      - Focus: ${focusArea}
+      - Style: ${interactionStyle}
+      
+      Instructions:
+      ${mode === 'describe' ? 'Ask the student to describe what they see in the image in the target language.' : ''}
+      ${mode === 'qa' ? 'Ask engaging questions about the image to start a conversation.' : ''}
+      ${mode === 'story' ? 'Ask the student to create a story based on the image.' : ''}
+      ${mode === 'free-talk' ? 'Start a casual conversation about the image.' : ''}
+      
+      ${interactionStyle === 'socratic' ? 'Use the Socratic method - ask lots of questions to guide learning.' : ''}
+      ${interactionStyle === 'corrective' ? 'Provide gentle corrections and improvements to their language.' : ''}
+      ${interactionStyle === 'encouraging' ? 'Be very encouraging and supportive, focus on positive reinforcement.' : ''}
+      
+      Focus on ${focusArea} skills. Adapt language complexity to ${level} level.
+      
+      Start with a welcoming message and your first question about the image. Keep your response concise and engaging.`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: systemPrompt
+          },
+          {
+            role: "user",
+            content: [
+              {
+                type: "text",
+                text: "Please analyze this image and start our Picture Talk session."
+              },
+              {
+                type: "image_url",
+                image_url: {
+                  url: fullImageUrl
+                }
+              }
+            ]
+          }
+        ],
+        max_tokens: 300
+      });
+
+      const aiMessage = response.choices[0].message.content;
+      
+      // Extract vocabulary from the image analysis
+      const vocabularyResponse = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: `Extract 5-8 key vocabulary words from this image that would be useful for a ${level} level ${language} learner. Focus on ${focusArea}. Return only the words as a JSON array.`
+          },
+          {
+            role: "user",
+            content: [
+              {
+                type: "image_url",
+                image_url: {
+                  url: fullImageUrl
+                }
+              }
+            ]
+          }
+        ],
+        max_tokens: 100,
+        response_format: { type: "json_object" }
+      });
+
+      let vocabulary = [];
+      try {
+        const vocabularyData = JSON.parse(vocabularyResponse.choices[0].message.content);
+        vocabulary = vocabularyData.words || vocabularyData.vocabulary || [];
+      } catch (error) {
+        console.error('Failed to parse vocabulary:', error);
+      }
+
+      res.json({
+        success: true,
+        message: aiMessage,
+        vocabulary: vocabulary
+      });
+
+    } catch (error) {
+      console.error('Picture Talk start error:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: 'Failed to start picture talk: ' + error.message 
+      });
+    }
+  });
+
+  app.post('/api/ai/continue-picture-talk', async (req, res) => {
+    try {
+      const { conversation, imageUrl, mode, language, level, focusArea, interactionStyle } = req.body;
+      
+      if (!conversation || !Array.isArray(conversation)) {
+        return res.status(400).json({ success: false, error: 'Conversation history is required' });
+      }
+
+      console.log('Continuing Picture Talk conversation:', { 
+        messageCount: conversation.length, 
+        mode, 
+        language, 
+        level 
+      });
+
+      // Create the full image URL for OpenAI
+      const fullImageUrl = `${req.protocol}://${req.get('host')}${imageUrl}`;
+      
+      // Create system prompt
+      const systemPrompt = `You are an AI language teacher helping students practice ${language} through picture analysis. 
+      
+      Settings:
+      - Mode: ${mode}
+      - Language: ${language} 
+      - Level: ${level}
+      - Focus: ${focusArea}
+      - Style: ${interactionStyle}
+      
+      Continue the conversation naturally. ${interactionStyle === 'corrective' ? 'Provide gentle corrections when needed.' : ''}
+      ${interactionStyle === 'encouraging' ? 'Be very encouraging and supportive.' : ''}
+      ${interactionStyle === 'socratic' ? 'Ask follow-up questions to deepen understanding.' : ''}
+      
+      Keep responses concise and engaging. Focus on ${focusArea} skills at ${level} level.`;
+
+      // Convert conversation to OpenAI format
+      const messages = [
+        {
+          role: "system",
+          content: systemPrompt
+        },
+        {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: "Here's our conversation so far:"
+            },
+            {
+              type: "image_url",
+              image_url: {
+                url: fullImageUrl
+              }
+            }
+          ]
+        }
+      ];
+
+      // Add conversation history
+      for (const message of conversation) {
+        messages.push({
+          role: message.role === 'ai' ? 'assistant' : 'user',
+          content: message.content
+        });
+      }
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: messages,
+        max_tokens: 300
+      });
+
+      const aiMessage = response.choices[0].message.content;
+      
+      // Extract any new vocabulary from the conversation
+      const userMessage = conversation[conversation.length - 1];
+      let newVocabulary = [];
+      
+      if (userMessage && userMessage.role === 'user') {
+        try {
+          const vocabularyResponse = await openai.chat.completions.create({
+            model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+            messages: [
+              {
+                role: "system",
+                content: `Extract any new vocabulary words from this student's response that would be useful for a ${level} level ${language} learner. Focus on ${focusArea}. Return only the words as a JSON array, or empty array if no new words.`
+              },
+              {
+                role: "user",
+                content: userMessage.content
+              }
+            ],
+            max_tokens: 100,
+            response_format: { type: "json_object" }
+          });
+
+          const vocabularyData = JSON.parse(vocabularyResponse.choices[0].message.content);
+          newVocabulary = vocabularyData.words || vocabularyData.vocabulary || [];
+        } catch (error) {
+          console.error('Failed to extract new vocabulary:', error);
+        }
+      }
+
+      res.json({
+        success: true,
+        message: aiMessage,
+        newVocabulary: newVocabulary
+      });
+
+    } catch (error) {
+      console.error('Picture Talk continue error:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: 'Failed to continue picture talk: ' + error.message 
+      });
+    }
+  });
+
+  app.post('/api/ai/generate-picture-talk-audio', async (req, res) => {
+    try {
+      const { conversation, language } = req.body;
+      
+      if (!conversation || !Array.isArray(conversation)) {
+        return res.status(400).json({ success: false, error: 'Conversation is required' });
+      }
+
+      console.log('Generating Picture Talk audio:', { 
+        messageCount: conversation.length, 
+        language 
+      });
+
+      // Create a script with all AI responses
+      const aiMessages = conversation
+        .filter(msg => msg.role === 'ai')
+        .map(msg => msg.content)
+        .join('\n\n');
+
+      if (!aiMessages.trim()) {
+        return res.status(400).json({ success: false, error: 'No AI messages found for audio generation' });
+      }
+
+      // Language-specific voice mapping
+      const voiceMap = {
+        'english': 'alloy',
+        'spanish': 'nova',
+        'french': 'shimmer',
+        'german': 'echo',
+        'italian': 'fable',
+        'portuguese': 'nova',
+        'polish': 'echo',
+        'russian': 'onyx',
+        'chinese': 'alloy',
+        'japanese': 'nova',
+        'korean': 'shimmer',
+        'arabic': 'fable'
+      };
+
+      const voice = voiceMap[language] || 'alloy';
+
+      // Generate TTS audio
+      const audioResponse = await openai.audio.speech.create({
+        model: "tts-1",
+        voice: voice,
+        input: aiMessages,
+        response_format: 'mp3'
+      });
+
+      // Save audio file
+      const audioFileName = `picture_talk_${Date.now()}.mp3`;
+      const audioPath = path.join('uploads', 'audio', audioFileName);
+      
+      // Ensure directory exists
+      await fs.mkdir(path.join('uploads', 'audio'), { recursive: true });
+      
+      // Save the audio file
+      const buffer = Buffer.from(await audioResponse.arrayBuffer());
+      await fs.writeFile(audioPath, buffer);
+      
+      const audioUrl = `/uploads/audio/${audioFileName}`;
+      console.log('Picture Talk audio generated successfully:', audioUrl);
+
+      res.json({
+        success: true,
+        audioUrl: audioUrl,
+        duration: Math.ceil(aiMessages.length / 10) // Rough estimate
+      });
+
+    } catch (error) {
+      console.error('Picture Talk audio generation error:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: 'Failed to generate audio: ' + error.message 
+      });
+    }
+  });
+
   app.use("/api", apiRouter);
 }
