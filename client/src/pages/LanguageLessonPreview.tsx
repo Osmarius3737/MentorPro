@@ -475,7 +475,7 @@ const LanguageLessonPreview = () => {
                   </Badge>
                 </div>
 
-                {block.content?.script ? (
+                {block.content?.script || block.content?.type === 'video-ci-comprehensive' ? (
                   <div className="space-y-4">
                     {/* Video Header */}
                     <div className="bg-gradient-to-r from-emerald-50 to-cyan-50 border border-emerald-200 rounded-lg p-4">
@@ -495,12 +495,24 @@ const LanguageLessonPreview = () => {
                       {/* Learning Details */}
                       <div className="grid grid-cols-2 gap-4 mb-3">
                         <div>
-                          <p className="text-xs font-medium text-gray-600 mb-1">Grammar Focus</p>
-                          <p className="text-xs text-gray-700">{block.content.grammar_focus}</p>
+                          <p className="text-xs font-medium text-gray-600 mb-1">
+                            {block.content?.type === 'video-ci-comprehensive' ? 'Theme' : 'Grammar Focus'}
+                          </p>
+                          <p className="text-xs text-gray-700">
+                            {block.content?.type === 'video-ci-comprehensive' ? 
+                              (block.content.theme || 'Educational video') : 
+                              (block.content.grammar_focus || 'General conversation')}
+                          </p>
                         </div>
                         <div>
-                          <p className="text-xs font-medium text-gray-600 mb-1">Avatar Style</p>
-                          <p className="text-xs text-gray-700">{block.content.avatarStyle}</p>
+                          <p className="text-xs font-medium text-gray-600 mb-1">
+                            {block.content?.type === 'video-ci-comprehensive' ? 'Video Style' : 'Avatar Style'}
+                          </p>
+                          <p className="text-xs text-gray-700">
+                            {block.content?.type === 'video-ci-comprehensive' ? 
+                              (block.content.videoStyle || 'Realistic') : 
+                              (block.content.avatarStyle || 'Realistic')}
+                          </p>
                         </div>
                       </div>
 
@@ -521,13 +533,13 @@ const LanguageLessonPreview = () => {
 
                     {/* Video Player Area */}
                     <div className="aspect-video bg-gradient-to-br from-emerald-50 to-cyan-50 rounded-lg border-2 border-emerald-300 overflow-hidden">
-                      {block.content?.videoUrl ? (
+                      {block.content?.finalVideoUrl || block.content?.videoUrl ? (
                         <video 
                           controls 
                           className="w-full h-full"
                           poster={block.content.thumbnailUrl}
                         >
-                          <source src={block.content.videoUrl} type="video/mp4" />
+                          <source src={block.content.finalVideoUrl || block.content.videoUrl} type="video/mp4" />
                           Your browser does not support the video tag.
                         </video>
                       ) : block.content?.videoStatus === 'pending' ? (
@@ -560,11 +572,11 @@ const LanguageLessonPreview = () => {
                       )}
                     </div>
 
-                    {/* Video Script */}
+                    {/* Video Script or Scenes */}
                     <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                       <h5 className="font-medium text-blue-800 mb-3 flex items-center gap-2">
                         <FileText className="h-4 w-4" />
-                        Video Script
+                        {block.content?.type === 'video-ci-comprehensive' ? 'Video Scenes' : 'Video Script'}
                         {block.content?.audioUrl && (
                           <div className="ml-auto flex items-center gap-2">
                             <audio 
@@ -578,9 +590,35 @@ const LanguageLessonPreview = () => {
                           </div>
                         )}
                       </h5>
-                      <div className="text-sm text-blue-700 leading-relaxed whitespace-pre-wrap">
-                        {block.content.script}
-                      </div>
+                      
+                      {block.content?.type === 'video-ci-comprehensive' && block.content?.scenes ? (
+                        <div className="space-y-3">
+                          {block.content.scenes.map((scene: any, index: number) => (
+                            <div key={scene.id || index} className="bg-white rounded-lg p-3 border border-blue-200">
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="font-medium text-blue-900">Scene {index + 1}</span>
+                                <Badge variant="secondary" className="bg-blue-100 text-blue-800 text-xs">
+                                  {scene.duration || '5'}s
+                                </Badge>
+                              </div>
+                              {scene.dialogue && (
+                                <p className="text-sm text-blue-800 mb-1">
+                                  <strong>Dialogue:</strong> {scene.dialogue}
+                                </p>
+                              )}
+                              {scene.visualContext && (
+                                <p className="text-xs text-blue-600">
+                                  <strong>Visual Context:</strong> {scene.visualContext}
+                                </p>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="text-sm text-blue-700 leading-relaxed whitespace-pre-wrap">
+                          {block.content?.script || 'Video script will appear here'}
+                        </div>
+                      )}
                     </div>
 
                     {/* Supporting Images */}
