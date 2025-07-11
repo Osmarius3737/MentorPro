@@ -72,7 +72,7 @@ const CONTENT_BLOCKS = [
   {
     id: 'video-ci',
     title: 'Video CI',
-    description: 'Short video with subtitles',
+    description: 'Upload or link external videos',
     icon: Video,
     color: 'bg-emerald-500',
     category: 'Input Blocks'
@@ -564,19 +564,6 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
       ...prev,
       blocks: [...prev.blocks, newBlock]
     }));
-
-    // Open comprehensive Video CI generator for video-ci blocks
-    if (blockType === 'video-ci') {
-      // Remove the empty block we just added since the generator will handle creation
-      setLessonData(prev => ({
-        ...prev,
-        blocks: prev.blocks.filter(block => block.id !== newBlock.id)
-      }));
-      
-      // Open the comprehensive generator
-      setShowVideoCIGenerator(true);
-      return;
-    }
 
     setSelectedContentType(blockType);
     
@@ -1306,20 +1293,231 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                     
 
                     
-                    {/* Enhanced Video CI Block */}
+                    {/* Video CI Block - Upload/Link Interface */}
                     {block.type === 'video-ci' && (
-                      <VideoCIContentBlock
-                        content={block.content}
-                        onUpdate={(content) => {
-                          const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
-                            b.id === block.id ? { ...b, content } : b
-                          );
-                          setLessonData({ ...lessonData, blocks: updatedBlocks });
-                        }}
-                        onDelete={() => handleDeleteBlock(block.id)}
-                        isEditing={true}
-                        blockId={block.id}
-                      />
+                      <div className="space-y-4">
+                        <div className="border border-emerald-200 rounded-lg p-4 bg-gradient-to-br from-emerald-50 to-cyan-50">
+                          <div className="flex items-center justify-between mb-4">
+                            <div className="flex items-center gap-3">
+                              <Video className="w-6 h-6 text-emerald-600" />
+                              <div>
+                                <h3 className="font-semibold text-emerald-800">Video CI</h3>
+                                <p className="text-sm text-emerald-600">Upload or link external videos</p>
+                              </div>
+                            </div>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleDeleteBlock(block.id)}
+                              className="text-red-600 hover:text-red-700"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+
+                          {/* Video Upload/Link Interface */}
+                          <div className="space-y-4">
+                            {/* Video Source Selection */}
+                            <div>
+                              <label className="text-sm font-medium text-gray-700 mb-2 block">
+                                Video Source
+                              </label>
+                              <div className="grid grid-cols-2 gap-3">
+                                <Button
+                                  variant="outline"
+                                  className="h-auto p-4 flex flex-col items-center gap-2 text-emerald-600 border-emerald-200 hover:bg-emerald-50"
+                                  onClick={() => {
+                                    // Handle file upload
+                                    const input = document.createElement('input');
+                                    input.type = 'file';
+                                    input.accept = 'video/*';
+                                    input.onchange = (e) => {
+                                      const file = (e.target as HTMLInputElement).files?.[0];
+                                      if (file) {
+                                        const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
+                                          b.id === block.id ? { 
+                                            ...b, 
+                                            content: { 
+                                              ...b.content, 
+                                              videoFile: file,
+                                              videoUrl: URL.createObjectURL(file),
+                                              sourceType: 'upload',
+                                              title: file.name
+                                            } 
+                                          } : b
+                                        );
+                                        setLessonData({ ...lessonData, blocks: updatedBlocks });
+                                      }
+                                    };
+                                    input.click();
+                                  }}
+                                >
+                                  <Upload className="w-6 h-6" />
+                                  <span className="text-sm font-medium">Upload Video</span>
+                                  <span className="text-xs text-gray-500">MP4, MOV, AVI</span>
+                                </Button>
+
+                                <Button
+                                  variant="outline"
+                                  className="h-auto p-4 flex flex-col items-center gap-2 text-cyan-600 border-cyan-200 hover:bg-cyan-50"
+                                  onClick={() => {
+                                    const url = prompt('Enter video URL (YouTube, Vimeo, direct link):');
+                                    if (url) {
+                                      const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
+                                        b.id === block.id ? { 
+                                          ...b, 
+                                          content: { 
+                                            ...b.content, 
+                                            videoUrl: url,
+                                            sourceType: 'link',
+                                            title: 'External Video'
+                                          } 
+                                        } : b
+                                      );
+                                      setLessonData({ ...lessonData, blocks: updatedBlocks });
+                                    }
+                                  }}
+                                >
+                                  <Globe className="w-6 h-6" />
+                                  <span className="text-sm font-medium">External Link</span>
+                                  <span className="text-xs text-gray-500">YouTube, Vimeo, etc.</span>
+                                </Button>
+                              </div>
+                            </div>
+
+                            {/* Video Preview */}
+                            {block.content?.videoUrl && (
+                              <div className="space-y-3">
+                                <div className="aspect-video bg-gray-100 rounded-lg overflow-hidden">
+                                  <video
+                                    src={block.content.videoUrl}
+                                    controls
+                                    className="w-full h-full object-cover"
+                                    preload="metadata"
+                                  />
+                                </div>
+                                
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    <Badge variant="secondary" className="text-xs">
+                                      {block.content.sourceType === 'upload' ? 'Uploaded' : 'External Link'}
+                                    </Badge>
+                                    <span className="text-sm text-gray-600">
+                                      {block.content.title || 'Video'}
+                                    </span>
+                                  </div>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                      const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
+                                        b.id === block.id ? { 
+                                          ...b, 
+                                          content: {} 
+                                        } : b
+                                      );
+                                      setLessonData({ ...lessonData, blocks: updatedBlocks });
+                                    }}
+                                    className="text-red-600 hover:text-red-700"
+                                  >
+                                    <X className="w-4 h-4 mr-1" />
+                                    Remove
+                                  </Button>
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Video Settings */}
+                            {block.content?.videoUrl && (
+                              <div className="space-y-3 p-3 bg-white rounded border border-gray-200">
+                                <h4 className="font-medium text-gray-800">Video Settings</h4>
+                                
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="text-sm font-medium text-gray-700 mb-1 block">
+                                      Title
+                                    </label>
+                                    <Input
+                                      value={block.content.title || ''}
+                                      onChange={(e) => {
+                                        const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
+                                          b.id === block.id ? { 
+                                            ...b, 
+                                            content: { 
+                                              ...b.content, 
+                                              title: e.target.value 
+                                            } 
+                                          } : b
+                                        );
+                                        setLessonData({ ...lessonData, blocks: updatedBlocks });
+                                      }}
+                                      placeholder="Enter video title"
+                                      className="text-sm"
+                                    />
+                                  </div>
+                                  
+                                  <div>
+                                    <label className="text-sm font-medium text-gray-700 mb-1 block">
+                                      CEFR Level
+                                    </label>
+                                    <Select
+                                      value={block.content.level || 'A2'}
+                                      onValueChange={(value) => {
+                                        const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
+                                          b.id === block.id ? { 
+                                            ...b, 
+                                            content: { 
+                                              ...b.content, 
+                                              level: value 
+                                            } 
+                                          } : b
+                                        );
+                                        setLessonData({ ...lessonData, blocks: updatedBlocks });
+                                      }}
+                                    >
+                                      <SelectTrigger className="text-sm">
+                                        <SelectValue />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        <SelectItem value="A1">A1 - Beginner</SelectItem>
+                                        <SelectItem value="A2">A2 - Elementary</SelectItem>
+                                        <SelectItem value="B1">B1 - Intermediate</SelectItem>
+                                        <SelectItem value="B2">B2 - Upper Intermediate</SelectItem>
+                                        <SelectItem value="C1">C1 - Advanced</SelectItem>
+                                        <SelectItem value="C2">C2 - Proficiency</SelectItem>
+                                      </SelectContent>
+                                    </Select>
+                                  </div>
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-gray-700 mb-1 block">
+                                    Description
+                                  </label>
+                                  <Textarea
+                                    value={block.content.description || ''}
+                                    onChange={(e) => {
+                                      const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
+                                        b.id === block.id ? { 
+                                          ...b, 
+                                          content: { 
+                                            ...b.content, 
+                                            description: e.target.value 
+                                          } 
+                                        } : b
+                                      );
+                                      setLessonData({ ...lessonData, blocks: updatedBlocks });
+                                    }}
+                                    placeholder="Describe the video content and learning objectives"
+                                    className="text-sm"
+                                    rows={3}
+                                  />
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
                     )}
                     
                     {/* Podcast CI Block */}
