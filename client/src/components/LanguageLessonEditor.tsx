@@ -70,9 +70,9 @@ interface LanguageLessonEditorProps {
 const CONTENT_BLOCKS = [
   // Input Blocks - Comprehensible Input Core
   {
-    id: 'video-upload',
-    title: 'Video Upload',
-    description: 'Upload video files or add video links',
+    id: 'video-ci',
+    title: 'Video CI',
+    description: 'Short video with subtitles',
     icon: Video,
     color: 'bg-emerald-500',
     category: 'Input Blocks'
@@ -565,6 +565,19 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
       blocks: [...prev.blocks, newBlock]
     }));
 
+    // Open comprehensive Video CI generator for video-ci blocks
+    if (blockType === 'video-ci') {
+      // Remove the empty block we just added since the generator will handle creation
+      setLessonData(prev => ({
+        ...prev,
+        blocks: prev.blocks.filter(block => block.id !== newBlock.id)
+      }));
+      
+      // Open the comprehensive generator
+      setShowVideoCIGenerator(true);
+      return;
+    }
+
     setSelectedContentType(blockType);
     
     toast({
@@ -887,64 +900,44 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                     </div>
                   )}
 
-                  {/* Video Upload Controls */}
-                  {selectedContentType === 'video-upload' && (
+                  {/* Video CI - Uses Comprehensive Generator */}
+                  {selectedContentType === 'video-ci' && (
                     <div className="border-t border-emerald-200 pt-4">
-                      <h4 className="font-medium text-emerald-800 mb-3 flex items-center gap-2">
-                        <Video className="w-4 h-4" />
-                        Video Upload Settings
-                      </h4>
-                      
-                      <div className="space-y-3">
-                        <div>
-                          <label className="text-sm font-medium text-gray-700 mb-2 block">
-                            Video Source
-                          </label>
-                          <Select defaultValue="upload">
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="upload">📁 Upload Video File</SelectItem>
-                              <SelectItem value="youtube">📺 YouTube URL</SelectItem>
-                              <SelectItem value="vimeo">🎬 Vimeo URL</SelectItem>
-                              <SelectItem value="direct">🔗 Direct Video URL</SelectItem>
-                            </SelectContent>
-                          </Select>
+                      <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                        <div className="flex items-center gap-2 mb-3">
+                          <Video className="w-5 h-5 text-emerald-600" />
+                          <h4 className="font-medium text-emerald-800">Video CI Generator</h4>
                         </div>
                         
-                        <div>
-                          <label className="text-sm font-medium text-gray-700 mb-2 block">
-                            Video Title
-                          </label>
-                          <Input 
-                            placeholder="Enter video title..."
-                            className="text-sm"
-                          />
-                        </div>
+                        <p className="text-sm text-emerald-700 mb-4">
+                          Create comprehensive CI videos with multiple scenes, AI-generated visuals, and synchronized audio narration.
+                        </p>
                         
-                        <div>
-                          <label className="text-sm font-medium text-gray-700 mb-2 block">
-                            Description (Optional)
-                          </label>
-                          <Textarea 
-                            placeholder="Brief description of the video content..."
-                            className="text-sm"
-                            rows={3}
-                          />
-                        </div>
+                        <Button 
+                          onClick={() => setShowVideoCIGenerator(true)}
+                          className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                        >
+                          <Video className="w-4 h-4 mr-2" />
+                          Open Video CI Generator
+                        </Button>
                         
-                        <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
-                          <div className="flex items-center gap-2 mb-2">
-                            <Upload className="w-4 h-4 text-emerald-600" />
-                            <span className="text-sm font-medium text-emerald-800">Supported Formats</span>
+                        <div className="mt-3 text-xs text-emerald-600">
+                          <div className="flex items-center gap-1 mb-1">
+                            <CheckCircle className="w-3 h-3" />
+                            <span>Multi-scene project setup</span>
                           </div>
-                          <ul className="text-xs text-emerald-700 space-y-1">
-                            <li>• MP4, WebM, AVI, MOV video files</li>
-                            <li>• YouTube and Vimeo URLs</li>
-                            <li>• Direct video links (MP4, WebM)</li>
-                            <li>• Max file size: 100MB</li>
-                          </ul>
+                          <div className="flex items-center gap-1 mb-1">
+                            <CheckCircle className="w-3 h-3" />
+                            <span>AI-powered scene generation</span>
+                          </div>
+                          <div className="flex items-center gap-1 mb-1">
+                            <CheckCircle className="w-3 h-3" />
+                            <span>Luma Labs video creation</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <CheckCircle className="w-3 h-3" />
+                            <span>Audio synchronization</span>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -1327,124 +1320,6 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                         isEditing={true}
                         blockId={block.id}
                       />
-                    )}
-                    
-                    {/* Video Upload Block */}
-                    {block.type === 'video-upload' && (
-                      <div className="border border-emerald-200 rounded-lg p-4 bg-emerald-50">
-                        <div className="flex items-center justify-between mb-4">
-                          <div className="flex items-center gap-2">
-                            <Video className="w-5 h-5 text-emerald-600" />
-                            <h4 className="font-medium text-emerald-800">Video Upload</h4>
-                          </div>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleDeleteBlock(block.id)}
-                            className="text-gray-400 hover:text-red-500"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                        
-                        {/* Video Upload Interface */}
-                        <div className="space-y-4">
-                          <div>
-                            <label className="text-sm font-medium text-gray-700 mb-2 block">
-                              Video Source
-                            </label>
-                            <div className="flex gap-2">
-                              <Select defaultValue="upload">
-                                <SelectTrigger className="w-40">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="upload">📁 File Upload</SelectItem>
-                                  <SelectItem value="youtube">📺 YouTube</SelectItem>
-                                  <SelectItem value="vimeo">🎬 Vimeo</SelectItem>
-                                  <SelectItem value="direct">🔗 Direct URL</SelectItem>
-                                </SelectContent>
-                              </Select>
-                              <Input 
-                                placeholder="Enter video URL or choose file..."
-                                className="flex-1"
-                                value={block.content?.videoUrl || ''}
-                                onChange={(e) => {
-                                  const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
-                                    b.id === block.id ? { ...b, content: { ...b.content, videoUrl: e.target.value } } : b
-                                  );
-                                  setLessonData({ ...lessonData, blocks: updatedBlocks });
-                                }}
-                              />
-                              <Button variant="outline" size="sm">
-                                <Upload className="w-4 h-4 mr-1" />
-                                Browse
-                              </Button>
-                            </div>
-                          </div>
-                          
-                          <div>
-                            <label className="text-sm font-medium text-gray-700 mb-2 block">
-                              Video Title
-                            </label>
-                            <Input 
-                              placeholder="Enter video title..."
-                              value={block.content?.title || ''}
-                              onChange={(e) => {
-                                const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
-                                  b.id === block.id ? { ...b, content: { ...b.content, title: e.target.value } } : b
-                                );
-                                setLessonData({ ...lessonData, blocks: updatedBlocks });
-                              }}
-                            />
-                          </div>
-                          
-                          <div>
-                            <label className="text-sm font-medium text-gray-700 mb-2 block">
-                              Description (Optional)
-                            </label>
-                            <Textarea 
-                              placeholder="Brief description of the video content..."
-                              rows={3}
-                              value={block.content?.description || ''}
-                              onChange={(e) => {
-                                const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
-                                  b.id === block.id ? { ...b, content: { ...b.content, description: e.target.value } } : b
-                                );
-                                setLessonData({ ...lessonData, blocks: updatedBlocks });
-                              }}
-                            />
-                          </div>
-                          
-                          {/* Video Preview */}
-                          {block.content?.videoUrl && (
-                            <div>
-                              <label className="text-sm font-medium text-gray-700 mb-2 block">
-                                Video Preview
-                              </label>
-                              <div className="aspect-video bg-gray-100 rounded-lg overflow-hidden">
-                                <video 
-                                  controls 
-                                  className="w-full h-full"
-                                  src={block.content.videoUrl}
-                                >
-                                  Your browser does not support the video tag.
-                                </video>
-                              </div>
-                            </div>
-                          )}
-                          
-                          <div className="bg-emerald-100 border border-emerald-200 rounded-lg p-3 text-sm">
-                            <div className="flex items-center gap-2 mb-1">
-                              <Upload className="w-4 h-4 text-emerald-600" />
-                              <span className="font-medium text-emerald-800">Supported Formats</span>
-                            </div>
-                            <p className="text-emerald-700">
-                              MP4, WebM, AVI, MOV files • YouTube/Vimeo URLs • Direct video links • Max 100MB
-                            </p>
-                          </div>
-                        </div>
-                      </div>
                     )}
                     
                     {/* Podcast CI Block */}
