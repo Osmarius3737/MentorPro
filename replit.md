@@ -202,6 +202,7 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **July 11, 2025**: Fixed video caching issue where different video content blocks showed same video - added cache-busting parameters and unique video keys to ensure each video block displays its own unique content
 - **July 11, 2025**: Consolidated Video CI generators - removed duplicate simple Video CI generator and unified all Video CI creation to use only the comprehensive multi-step generator for consistent user experience
 - **July 11, 2025**: Consolidated Video CI generators - removed duplicate Video CI generator from AI sidebar, now only uses the comprehensive VideoCIComprehensiveGenerator for all Video CI creation to ensure consistent workflow and feature set
+- **July 11, 2025**: Simplified AI Generator sidebar - removed all complex controls (topic input, GPT model selection, difficulty level, language) when video-ci is selected, now shows only clean "Video CI Generator" section with direct access to comprehensive generator
 - **June 29, 2025**: Removed Character Monologue block and added Text Content and File Upload blocks to Input Blocks
 - **June 29, 2025**: Added functionality for text content creation with editable textarea in lesson content area
 - **June 29, 2025**: Implemented file upload block supporting PDF, DOC, TXT and other document formats
