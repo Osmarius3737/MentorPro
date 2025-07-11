@@ -27,6 +27,7 @@ interface PictureTalkData {
   title: string;
   imageUrl?: string;
   imageName?: string;
+  imagePrompt?: string;
   mode: 'describe' | 'qa' | 'story' | 'free-talk';
   language: string;
   level: string;
@@ -102,6 +103,40 @@ export const PictureTalkContentBlock: React.FC<PictureTalkContentBlockProps> = (
       }));
     } catch (error) {
       console.error('Image upload error:', error);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const generateImage = async () => {
+    if (!pictureTalkData.imagePrompt?.trim()) return;
+
+    setIsGenerating(true);
+    try {
+      const response = await fetch('/api/ai/generate-image', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          prompt: pictureTalkData.imagePrompt,
+          context: `Generate an image for language learning conversation practice. Focus: ${pictureTalkData.focusArea}, Level: ${pictureTalkData.level}`
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to generate image');
+      }
+
+      const result = await response.json();
+      setPictureTalkData(prev => ({
+        ...prev,
+        imageUrl: result.url,
+        imageName: `AI Generated: ${pictureTalkData.imagePrompt}`
+      }));
+    } catch (error) {
+      console.error('Image generation error:', error);
     } finally {
       setIsGenerating(false);
     }
@@ -386,22 +421,61 @@ export const PictureTalkContentBlock: React.FC<PictureTalkContentBlockProps> = (
             </Select>
           </div>
 
-          {/* Image Upload */}
+          {/* Image Upload or Generate */}
           <div>
-            <Label htmlFor="image">Upload Image</Label>
-            <div className="mt-2 flex items-center gap-4">
-              <Input
-                id="image"
-                type="file"
-                accept="image/*"
-                onChange={handleImageUpload}
-                disabled={isGenerating}
-              />
-              {pictureTalkData.imageUrl && (
-                <Badge variant="secondary" className="bg-green-100 text-green-800">
-                  Image uploaded
-                </Badge>
-              )}
+            <Label htmlFor="image">Image Source</Label>
+            <div className="mt-2 space-y-3">
+              <div className="flex items-center gap-4">
+                <Input
+                  id="image"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  disabled={isGenerating}
+                />
+                {pictureTalkData.imageUrl && (
+                  <Badge variant="secondary" className="bg-green-100 text-green-800">
+                    Image uploaded
+                  </Badge>
+                )}
+              </div>
+              
+              {/* AI Image Generation */}
+              <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-4">
+                <h4 className="font-medium text-purple-800 mb-3 flex items-center gap-2">
+                  <Sparkles className="w-4 h-4" />
+                  AI Image Generation
+                </h4>
+                <div className="space-y-3">
+                  <div>
+                    <Label htmlFor="imagePrompt">Describe the image you want to generate</Label>
+                    <Input
+                      id="imagePrompt"
+                      placeholder="e.g., A busy street market, people walking in a park, family having dinner..."
+                      value={pictureTalkData.imagePrompt || ''}
+                      onChange={(e) => setPictureTalkData(prev => ({ ...prev, imagePrompt: e.target.value }))}
+                      disabled={isGenerating}
+                    />
+                  </div>
+                  <Button 
+                    onClick={generateImage}
+                    disabled={isGenerating || !pictureTalkData.imagePrompt?.trim()}
+                    className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white"
+                  >
+                    {isGenerating ? (
+                      <>
+                        <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                        Generating Image...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-4 h-4 mr-2" />
+                        Generate AI Image
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
             </div>
           </div>
 

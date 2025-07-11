@@ -1089,6 +1089,104 @@ export async function registerSimpleRoutes(app: Express) {
           };
         }
 
+      } else if (type === 'picture-talk' || preset === 'picture-talk') {
+        // Generate Picture Talk content with AI image
+        console.log('Generating Picture Talk content...');
+        
+        const pictureTalkPrompt = `Create a comprehensive Picture Talk lesson for language learning about "${topic}" at ${difficulty || 'intermediate'} level${language ? ` in ${language}` : ''}.
+
+        Picture Talk is a language learning methodology where students engage in structured conversations about images to develop vocabulary, speaking skills, and cultural understanding.
+
+        Generate:
+        1. A detailed image description prompt for AI image generation
+        2. Learning objectives
+        3. Key vocabulary words
+        4. Sample conversation starters
+        5. Educational focus areas
+
+        Return JSON format:
+        {
+          "title": "Engaging Picture Talk title",
+          "imagePrompt": "Detailed prompt for AI image generation showing ${topic} scene with educational context",
+          "mode": "describe",
+          "language": "${language || 'English'}",
+          "level": "${difficulty || 'intermediate'}",
+          "focusArea": "vocabulary",
+          "interactionStyle": "encouraging",
+          "vocabulary": ["word1", "word2", "word3", "word4", "word5"],
+          "conversationStarters": ["What do you see in this image?", "Can you describe the colors/objects?", "What is happening here?"],
+          "learningObjectives": "What students will learn from this Picture Talk session",
+          "summary": "Brief description of the Picture Talk activity"
+        }`;
+
+        const completion = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            { role: "system", content: "You are an expert in Picture Talk methodology and language learning. Create engaging Picture Talk lessons that use visual context to promote natural language acquisition." },
+            { role: "user", content: pictureTalkPrompt }
+          ],
+          max_tokens: 1000,
+          temperature: 0.7,
+          response_format: { type: "json_object" }
+        });
+
+        try {
+          let responseContent = completion.choices[0].message.content || '{}';
+          responseContent = responseContent
+            .replace(/```json\s*/g, '')
+            .replace(/```\s*/g, '')
+            .trim();
+          
+          const pictureTalkData = JSON.parse(responseContent);
+          
+          // Generate the image using enhanced image service
+          let imageUrl = null;
+          try {
+            console.log(`Generating Picture Talk image: ${pictureTalkData.imagePrompt}`);
+            
+            imageUrl = await enhancedImageService.generateAndSaveComicImage(
+              pictureTalkData.imagePrompt,
+              'realistic',
+              'colorful'
+            );
+            
+            console.log(`Generated Picture Talk image URL: ${imageUrl}`);
+          } catch (imageError) {
+            console.error('Failed to generate Picture Talk image:', imageError);
+            imageUrl = null;
+          }
+          
+          result = {
+            title: pictureTalkData.title || `${topic} Picture Talk`,
+            imageUrl: imageUrl,
+            imagePrompt: pictureTalkData.imagePrompt,
+            mode: pictureTalkData.mode || 'describe',
+            language: pictureTalkData.language || language || 'English',
+            level: pictureTalkData.level || difficulty || 'intermediate',
+            focusArea: pictureTalkData.focusArea || 'vocabulary',
+            interactionStyle: pictureTalkData.interactionStyle || 'encouraging',
+            vocabulary: pictureTalkData.vocabulary || [],
+            conversationStarters: pictureTalkData.conversationStarters || [],
+            learningObjectives: pictureTalkData.learningObjectives || '',
+            summary: pictureTalkData.summary || '',
+            type: 'picture-talk'
+          };
+        } catch (parseError) {
+          console.error('Failed to parse Picture Talk JSON:', parseError);
+          result = { 
+            title: `${topic} Picture Talk`,
+            imagePrompt: topic,
+            mode: 'describe',
+            language: language || 'English',
+            level: difficulty || 'intermediate',
+            focusArea: 'vocabulary',
+            interactionStyle: 'encouraging',
+            vocabulary: [],
+            type: 'picture-talk',
+            error: 'Failed to generate Picture Talk content'
+          };
+        }
+
       } else {
         // Fallback: generate basic content
         result = {
@@ -1126,7 +1224,7 @@ export async function registerSimpleRoutes(app: Express) {
       
       res.json({ 
         success: true, 
-        imageUrl: permanentImageUrl 
+        url: permanentImageUrl 
       });
     } catch (error) {
       console.error('Image regeneration error:', error);
