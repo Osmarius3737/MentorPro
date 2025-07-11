@@ -3,7 +3,7 @@ import { useRoute, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import VideoCIComprehensiveGenerator from '@/components/VideoCIComprehensiveGenerator';
+import { VideoCIGenerator } from '@/components/VideoCIGenerator';
 import { VideoCIPlayer } from '@/components/VideoCIPlayer';
 import { 
   ArrowLeft, 
@@ -170,10 +170,9 @@ export default function VideoCICreator() {
                 </p>
               </CardHeader>
               <CardContent>
-                <VideoCIComprehensiveGenerator 
+                <VideoCIGenerator 
                   onGenerate={handleGenerate}
-                  onClose={() => navigate('/courses')}
-                  language="english"
+                  isGenerating={isGenerating}
                 />
               </CardContent>
             </Card>
