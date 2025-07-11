@@ -692,137 +692,47 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
           </div>
 
           <div className="flex-1 overflow-y-auto">
-            {/* Generator Selection */}
+            {/* Video CI Generator Section Only */}
             <div className="p-4">
-              {/* Content Type Selector */}
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Content Type
-                </label>
-                <Select value={selectedContentType} onValueChange={setSelectedContentType}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Choose content type to generate" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <div className="px-2 py-1 text-xs font-medium text-gray-500 uppercase tracking-wide">
-                      Input Blocks
-                    </div>
-                    {getBlocksByCategory('Input Blocks').map((block) => (
-                      <SelectItem key={block.id} value={block.id}>
-                        <div className="flex items-center space-x-2">
-                          <div className={`w-3 h-3 rounded ${block.color}`}></div>
-                          <span>{block.title}</span>
-                        </div>
-                      </SelectItem>
-                    ))}
-                    <div className="px-2 py-1 text-xs font-medium text-gray-500 uppercase tracking-wide mt-2">
-                      Practice Blocks
-                    </div>
-                    {getBlocksByCategory('Practice Blocks').map((block) => (
-                      <SelectItem key={block.id} value={block.id}>
-                        <div className="flex items-center space-x-2">
-                          <div className={`w-3 h-3 rounded ${block.color}`}></div>
-                          <span>{block.title}</span>
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              {selectedContentType && (
-                <div className="mb-4 p-3 bg-emerald-50 rounded-lg border border-emerald-200">
-                  <div className="flex items-center space-x-2 mb-2">
-                    <div className="w-4 h-4 bg-emerald-500 rounded flex items-center justify-center">
-                      <span className="text-white text-xs">✓</span>
-                    </div>
-                    <span className="text-sm font-medium text-emerald-800">
-                      Selected: {CONTENT_BLOCKS.find((b: any) => b.id === selectedContentType)?.title}
-                    </span>
+              {/* Video CI Generator */}
+              <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <Video className="w-5 h-5 text-emerald-600" />
+                  <h4 className="font-medium text-emerald-800">Video CI Generator</h4>
+                </div>
+                
+                <p className="text-sm text-emerald-700 mb-4">
+                  Create comprehensive CI videos with multiple scenes, AI-generated visuals, and synchronized audio narration.
+                </p>
+                
+                <Button 
+                  onClick={() => setShowVideoCIGenerator(true)}
+                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                >
+                  <Video className="w-4 h-4 mr-2" />
+                  Open Video CI Generator
+                </Button>
+                
+                <div className="mt-3 text-xs text-emerald-600">
+                  <div className="flex items-center gap-1 mb-1">
+                    <CheckCircle className="w-3 h-3" />
+                    <span>Multi-scene project setup</span>
                   </div>
-                  <p className="text-xs text-emerald-700">
-                    {CONTENT_BLOCKS.find((b: any) => b.id === selectedContentType)?.description}
-                  </p>
+                  <div className="flex items-center gap-1 mb-1">
+                    <CheckCircle className="w-3 h-3" />
+                    <span>AI-powered scene generation</span>
+                  </div>
+                  <div className="flex items-center gap-1 mb-1">
+                    <CheckCircle className="w-3 h-3" />
+                    <span>Luma Labs video creation</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <CheckCircle className="w-3 h-3" />
+                    <span>Audio synchronization</span>
+                  </div>
                 </div>
-              )}
-
-              {/* Topic Input */}
-              {selectedContentType && (
-                <div className="mb-4">
-                  <label className="text-sm font-medium text-gray-700 mb-2 block">
-                    Topic for {CONTENT_BLOCKS.find((b: any) => b.id === selectedContentType)?.title.toLowerCase()}
-                  </label>
-                  <Input
-                    placeholder="Enter topic..."
-                    value={aiTopic}
-                    onChange={(e) => setAiTopic(e.target.value)}
-                    className="w-full"
-                  />
-                </div>
-              )}
-
-              {/* Model Selection */}
-              <div className="mb-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-gray-700">GPT-3.5 Turbo</span>
-                  <ChevronDown className="w-4 h-4 text-gray-400" />
-                </div>
-                <p className="text-xs text-gray-500 mt-1">Low cost, fast generation</p>
               </div>
-
-              {/* Content Options */}
-              {selectedContentType && (
-                <div className="space-y-4">
-                  {(selectedContentType === 'flashcards' || selectedContentType === 'adaptive-quiz') && (
-                    <div>
-                      <label className="text-sm font-medium text-gray-700 mb-2 block">
-                        {selectedContentType === 'flashcards' ? 'Number of Flashcards' : 'Number of Questions'}
-                      </label>
-                      <Select value={numberOfCards} onValueChange={setNumberOfCards}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="3">3 {selectedContentType === 'flashcards' ? 'cards' : 'questions'}</SelectItem>
-                          <SelectItem value="5">5 {selectedContentType === 'flashcards' ? 'cards' : 'questions'}</SelectItem>
-                          <SelectItem value="10">10 {selectedContentType === 'flashcards' ? 'cards' : 'questions'}</SelectItem>
-                          <SelectItem value="15">15 {selectedContentType === 'flashcards' ? 'cards' : 'questions'}</SelectItem>
-                          <SelectItem value="20">20 {selectedContentType === 'flashcards' ? 'cards' : 'questions'}</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
-
-                  <div>
-                  <label className="text-sm font-medium text-gray-700 mb-2 block">
-                    Difficulty Level
-                  </label>
-                  <Select value={difficultyLevel} onValueChange={setDifficultyLevel}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Beginner">Beginner</SelectItem>
-                      <SelectItem value="Intermediate">Intermediate</SelectItem>
-                      <SelectItem value="Advanced">Advanced</SelectItem>
-                      <SelectItem value="Mixed Levels">Mixed Levels</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-2 block">
-                      Language
-                    </label>
-                    <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="english">English</SelectItem>
-                        <SelectItem value="spanish">Spanish</SelectItem>
-                        <SelectItem value="french">French</SelectItem>
-                        <SelectItem value="german">German</SelectItem>
+            </div>
                         <SelectItem value="italian">Italian</SelectItem>
                         <SelectItem value="portuguese">Portuguese</SelectItem>
                         <SelectItem value="polish">Polish</SelectItem>
