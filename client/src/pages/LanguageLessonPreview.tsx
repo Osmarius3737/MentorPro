@@ -492,6 +492,7 @@ const LanguageLessonPreview = () => {
                         </div>
                       </div>
                       
+                      
                       {/* Learning Details */}
                       <div className="grid grid-cols-2 gap-4 mb-3">
                         <div>
@@ -535,11 +536,12 @@ const LanguageLessonPreview = () => {
                     <div className="aspect-video bg-gradient-to-br from-emerald-50 to-cyan-50 rounded-lg border-2 border-emerald-300 overflow-hidden">
                       {block.content?.finalVideoUrl || block.content?.videoUrl ? (
                         <video 
+                          key={`${block.id}-${block.content.finalVideoUrl || block.content.videoUrl}`}
                           controls 
                           className="w-full h-full"
                           poster={block.content.thumbnailUrl}
                         >
-                          <source src={block.content.finalVideoUrl || block.content.videoUrl} type="video/mp4" />
+                          <source src={`${block.content.finalVideoUrl || block.content.videoUrl}?v=${block.id}`} type="video/mp4" />
                           Your browser does not support the video tag.
                         </video>
                       ) : block.content?.videoStatus === 'pending' ? (
