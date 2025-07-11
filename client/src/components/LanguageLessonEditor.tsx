@@ -942,7 +942,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                   >
                     <div className="flex items-center space-x-2">
                       <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${block.color}`}>
-                        {block.icon}
+                        <block.icon className="w-4 h-4 text-white" />
                       </div>
                       <div>
                         <h4 className="text-sm font-medium text-gray-900">{block.title}</h4>
@@ -973,7 +973,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                   >
                     <div className="flex items-center space-x-2">
                       <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${block.color}`}>
-                        {block.icon}
+                        <block.icon className="w-4 h-4 text-white" />
                       </div>
                       <div>
                         <h4 className="text-sm font-medium text-gray-900">{block.title}</h4>
