@@ -70,10 +70,10 @@ interface LanguageLessonEditorProps {
 const CONTENT_BLOCKS = [
   // Input Blocks - Comprehensible Input Core
   {
-    id: 'video-ci',
-    title: 'Video CI',
-    description: 'Short video with subtitles',
-    icon: Video,
+    id: 'video-upload',
+    title: 'Video Upload',
+    description: 'Upload your own video files',
+    icon: Upload,
     color: 'bg-emerald-500',
     category: 'Input Blocks'
   },
@@ -385,6 +385,12 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
         description: "Please select a content type and enter a topic",
         variant: "destructive"
       });
+      return;
+    }
+
+    // Special handling for Video CI - open comprehensive generator
+    if (selectedContentType === 'video-ci') {
+      setShowVideoCIGenerator(true);
       return;
     }
 
