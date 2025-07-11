@@ -200,6 +200,7 @@ MentorLMS is a comprehensive educational platform that enables users to create, 
 - **July 11, 2025**: Fixed Video preview runtime error - added missing Video icon import to LanguageLessonPreview component resolving "Can't find variable: Video" error when clicking on video previews
 - **July 11, 2025**: Fixed Video CI content display in lesson preview - updated LanguageLessonPreview to properly handle comprehensive video format with finalVideoUrl, scenes display, and correct video content rendering instead of showing placeholder
 - **July 11, 2025**: Fixed video caching issue where different video content blocks showed same video - added cache-busting parameters and unique video keys to ensure each video block displays its own unique content
+- **July 11, 2025**: Consolidated Video CI generators - AI Generator now only shows "Open Video CI Generator" for comprehensive video creation, while Input Blocks Video CI provides upload/link interface for external videos with video player, settings, and metadata management
 - **July 11, 2025**: Consolidated Video CI generators - removed duplicate Video CI generator from AI sidebar, now only uses the comprehensive VideoCIComprehensiveGenerator for all Video CI creation to ensure consistent workflow and feature set
 - **June 29, 2025**: Removed Character Monologue block and added Text Content and File Upload blocks to Input Blocks
 - **June 29, 2025**: Added functionality for text content creation with editable textarea in lesson content area
