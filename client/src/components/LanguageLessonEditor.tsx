@@ -645,7 +645,6 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   };
 
   return (
-    <>
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="bg-white border-b border-gray-200 px-6 py-3">
@@ -902,51 +901,49 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                       </div>
                     </div>
                   )}
-                </div>
-              )}
 
-              {/* Video CI - Uses Comprehensive Generator */}
-              {selectedContentType === 'video-ci' && (
-                <div className="border-t border-emerald-200 pt-4">
-                  <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
-                    <div className="flex items-center gap-2 mb-3">
-                      <Video className="w-5 h-5 text-emerald-600" />
-                      <h4 className="font-medium text-emerald-800">Video CI Generator</h4>
+                  {/* Video CI - Uses Comprehensive Generator */}
+                  {selectedContentType === 'video-ci' && (
+                    <div className="border-t border-emerald-200 pt-4">
+                      <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                        <div className="flex items-center gap-2 mb-3">
+                          <Video className="w-5 h-5 text-emerald-600" />
+                          <h4 className="font-medium text-emerald-800">Video CI Generator</h4>
+                        </div>
+                        
+                        <p className="text-sm text-emerald-700 mb-4">
+                          Create comprehensive CI videos with multiple scenes, AI-generated visuals, and synchronized audio narration.
+                        </p>
+                        
+                        <Button 
+                          onClick={() => setShowVideoCIGenerator(true)}
+                          className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                        >
+                          <Video className="w-4 h-4 mr-2" />
+                          Open Video CI Generator
+                        </Button>
+                        
+                        <div className="mt-3 text-xs text-emerald-600">
+                          <div className="flex items-center gap-1 mb-1">
+                            <CheckCircle className="w-3 h-3" />
+                            <span>Multi-scene project setup</span>
+                          </div>
+                          <div className="flex items-center gap-1 mb-1">
+                            <CheckCircle className="w-3 h-3" />
+                            <span>AI-powered scene generation</span>
+                          </div>
+                          <div className="flex items-center gap-1 mb-1">
+                            <CheckCircle className="w-3 h-3" />
+                            <span>Luma Labs video creation</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <CheckCircle className="w-3 h-3" />
+                            <span>Audio synchronization</span>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    
-                    <p className="text-sm text-emerald-700 mb-4">
-                      Create comprehensive CI videos with multiple scenes, AI-generated visuals, and synchronized audio narration.
-                    </p>
-                    
-                    <Button 
-                      onClick={() => setShowVideoCIGenerator(true)}
-                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
-                    >
-                      <Video className="w-4 h-4 mr-2" />
-                      Open Video CI Generator
-                    </Button>
-                    
-                    <div className="mt-3 text-xs text-emerald-600">
-                      <div className="flex items-center gap-1 mb-1">
-                        <CheckCircle className="w-3 h-3" />
-                        <span>Multi-scene project setup</span>
-                      </div>
-                      <div className="flex items-center gap-1 mb-1">
-                        <CheckCircle className="w-3 h-3" />
-                        <span>AI-powered scene generation</span>
-                      </div>
-                      <div className="flex items-center gap-1 mb-1">
-                        <CheckCircle className="w-3 h-3" />
-                        <span>Luma Labs video creation</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <CheckCircle className="w-3 h-3" />
-                        <span>Audio synchronization</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
+                  )}
 
                   {/* Podcast CI Controls */}
                   {selectedContentType === 'podcast-ci' && (
@@ -2300,7 +2297,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
           language={selectedLanguage}
         />
       )}
-    </>
+    </div>
   );
 };
 
