@@ -289,6 +289,74 @@ export const creditPurchases = pgTable("credit_purchases", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+// Mentor Notes - główna tabela do przechowywania notatek użytkowników
+export const mentorNotes = pgTable("mentor_notes", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  title: text("title").notNull(),
+  originalFileName: text("original_file_name"), // Nazwa oryginalnego pliku
+  fileType: text("file_type").notNull(), // pdf, doc, docx, txt, image, etc.
+  fileSize: integer("file_size"), // Rozmiar pliku w bajtach
+  filePath: text("file_path"), // Ścieżka do zapisanego pliku
+  
+  // Przetworzone treści
+  extractedText: text("extracted_text"), // Tekst wyciągnięty z pliku (OCR/parser)
+  processedContent: jsonb("processed_content"), // Struktura treści po przetworzeniu AI
+  
+  // Metadane
+  processingStatus: text("processing_status").notNull().default("pending"), // pending, processing, completed, failed
+  processingError: text("processing_error"), // Ewentualne błędy przetwarzania
+  
+  // Opcje udostępniania
+  isPublic: boolean("is_public").notNull().default(false),
+  isSharedWithCommunity: boolean("is_shared_with_community").notNull().default(false),
+  
+  // Tagi i kategoryzacja
+  tags: text("tags").array().default([]),
+  subject: text("subject"), // Przedmiot/dziedzina
+  difficulty: text("difficulty").default("intermediate"), // beginner, intermediate, advanced
+  language: text("language").default("pl"), // Język notatek
+  
+  // Statystyki
+  viewCount: integer("view_count").notNull().default(0),
+  downloadCount: integer("download_count").notNull().default(0),
+  convertedToCoursesCount: integer("converted_to_courses_count").notNull().default(0),
+  
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Tabela konwersji notatek na kursy
+export const noteToCourseMappings = pgTable("note_to_course_mappings", {
+  id: serial("id").primaryKey(),
+  noteId: integer("note_id").notNull().references(() => mentorNotes.id),
+  courseId: integer("course_id").notNull().references(() => courses.id),
+  conversionType: text("conversion_type").notNull(), // auto, manual, hybrid
+  conversionSettings: jsonb("conversion_settings"), // Ustawienia konwersji (liczba sekcji, rodzaj treści, etc.)
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Tabela ocen i komentarzy do notatek
+export const noteReviews = pgTable("note_reviews", {
+  id: serial("id").primaryKey(),
+  noteId: integer("note_id").notNull().references(() => mentorNotes.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  rating: integer("rating").notNull(), // 1-5
+  comment: text("comment"),
+  isHelpful: boolean("is_helpful").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Tabela ulubionych notatek
+export const userFavoriteNotes = pgTable("user_favorite_notes", {
+  userId: varchar("user_id").notNull().references(() => users.id),
+  noteId: integer("note_id").notNull().references(() => mentorNotes.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (t) => ({
+  pk: primaryKey(t.userId, t.noteId),
+}));
+
 // Zod schemas for insertions
 export const insertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
@@ -424,6 +492,40 @@ export const insertCourseNoteSchema = createInsertSchema(courseNotes).omit({
   createdAt: true,
   updatedAt: true,
 });
+
+// Mentor Notes schemas
+export const insertMentorNoteSchema = createInsertSchema(mentorNotes).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  processingStatus: true,
+  viewCount: true,
+  downloadCount: true,
+  convertedToCoursesCount: true,
+});
+
+export const insertNoteToCourseMappingSchema = createInsertSchema(noteToCourseMappings).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertNoteReviewSchema = createInsertSchema(noteReviews).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertUserFavoriteNoteSchema = createInsertSchema(userFavoriteNotes).omit({
+  createdAt: true,
+});
+
+// Typy TypeScript
+export type MentorNote = typeof mentorNotes.$inferSelect;
+export type InsertMentorNote = z.infer<typeof insertMentorNoteSchema>;
+export type NoteToCourseMappingType = typeof noteToCourseMappings.$inferSelect;
+export type InsertNoteToCourseMappingType = z.infer<typeof insertNoteToCourseMappingSchema>;
+export type NoteReview = typeof noteReviews.$inferSelect;
+export type InsertNoteReview = z.infer<typeof insertNoteReviewSchema>;
 
 export const insertCourseFlashcardSchema = createInsertSchema(courseFlashcards).omit({
   id: true,
