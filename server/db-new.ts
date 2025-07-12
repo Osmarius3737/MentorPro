@@ -7,14 +7,13 @@ const { Pool } = pg;
 // Use Replit PostgreSQL environment variables
 console.log('Connecting to Replit PostgreSQL database...');
 
-// Use PostgreSQL credentials with SSL support
 const config = {
   host: process.env.PGHOST || 'localhost',
   port: parseInt(process.env.PGPORT || '5432'),
   database: process.env.PGDATABASE || 'replit',
   user: process.env.PGUSER || 'replit',
   password: process.env.PGPASSWORD || '',
-  ssl: process.env.PGHOST && process.env.PGHOST !== 'localhost' ? { rejectUnauthorized: false } : false,
+  ssl: process.env.PGHOST && process.env.PGHOST !== 'localhost' ? { rejectUnauthorized: false, require: true } : false,
   max: 10,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 10000,

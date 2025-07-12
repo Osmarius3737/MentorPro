@@ -41,19 +41,11 @@ app.use((req, res, next) => {
   try {
     // Initialize database tables
     const { createTables } = await import('./db-init');
-    try {
     await createTables();
-  } catch (error) {
-    console.error('Database initialization failed, continuing without database:', error);
-  }
 
     // Create sample lessons if none exist
-    try {
-      const { createSampleLessons } = await import('./create-sample-lessons');
-      await createSampleLessons();
-    } catch (error) {
-      console.error('Sample lessons creation failed, continuing without samples:', error);
-    }
+    const { createSampleLessons } = await import('./create-sample-lessons');
+    await createSampleLessons();
 
     // Fix course ownership for demo user
     const { fixCourseOwnership } = await import('./fix-course-ownership');
