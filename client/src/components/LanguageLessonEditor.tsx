@@ -746,8 +746,8 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                 </div>
               )}
 
-              {/* Topic Input */}
-              {selectedContentType && (
+              {/* Topic Input - Exclude Video CI */}
+              {selectedContentType && selectedContentType !== 'video-ci' && (
                 <div className="mb-4">
                   <label className="text-sm font-medium text-gray-700 mb-2 block">
                     Topic for {CONTENT_BLOCKS.find((b: any) => b.id === selectedContentType)?.title.toLowerCase()}
@@ -761,17 +761,19 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                 </div>
               )}
 
-              {/* Model Selection */}
-              <div className="mb-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-gray-700">GPT-3.5 Turbo</span>
-                  <ChevronDown className="w-4 h-4 text-gray-400" />
+              {/* Model Selection - Exclude Video CI */}
+              {selectedContentType && selectedContentType !== 'video-ci' && (
+                <div className="mb-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium text-gray-700">GPT-3.5 Turbo</span>
+                    <ChevronDown className="w-4 h-4 text-gray-400" />
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">Low cost, fast generation</p>
                 </div>
-                <p className="text-xs text-gray-500 mt-1">Low cost, fast generation</p>
-              </div>
+              )}
 
-              {/* Content Options */}
-              {selectedContentType && (
+              {/* Content Options - Exclude Video CI */}
+              {selectedContentType && selectedContentType !== 'video-ci' && (
                 <div className="space-y-4">
                   {(selectedContentType === 'flashcards' || selectedContentType === 'adaptive-quiz') && (
                     <div>
