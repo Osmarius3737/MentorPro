@@ -1,9 +1,15 @@
 import { pool } from './db-new';
 
 async function createTables() {
-  const client = await pool.connect();
-  
+  // Check if database is available
+  if (!process.env.DATABASE_URL && !process.env.PGHOST) {
+    console.warn('⚠️  No database configuration found. Skipping table creation.');
+    return;
+  }
+
+  let client;
   try {
+    client = await pool.connect();
     console.log('Creating database tables...');
     
     // Create sessions table for authentication
@@ -139,7 +145,9 @@ async function createTables() {
     console.error('❌ Error creating database tables:', error);
     throw error;
   } finally {
-    client.release();
+    if (client) {
+      client.release();
+    }
   }
 }
 

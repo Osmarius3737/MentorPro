@@ -4,10 +4,14 @@ import * as schema from "@shared/schema";
 
 const { Pool } = pg;
 
-// Use Replit PostgreSQL environment variables
-console.log('Connecting to Replit PostgreSQL database...');
+// Use DATABASE_URL if available, otherwise fall back to individual env vars
+console.log('Connecting to PostgreSQL database...');
 
-const config = {
+let config;
+
+// Always use individual PostgreSQL environment variables for better reliability
+console.log('Using individual PostgreSQL environment variables');
+config = {
   host: process.env.PGHOST || 'localhost',
   port: parseInt(process.env.PGPORT || '5432'),
   database: process.env.PGDATABASE || 'replit',

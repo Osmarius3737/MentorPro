@@ -24,7 +24,32 @@ const upload = multer({ dest: 'uploads/' });
 
 export async function registerSimpleRoutes(app: Express) {
   const apiRouter = Router();
-  const storage = simpleDbStorage;
+  
+  // Test database connection before registering routes
+  let storage;
+  try {
+    storage = simpleDbStorage;
+    // Test if storage is working
+    await storage.getAllCourses();
+  } catch (error) {
+    console.error('Database not available during route registration:', error);
+    
+    // Register minimal routes that don't require database
+    apiRouter.get("/health", (req, res) => {
+      res.json({ status: "healthy", database: "unavailable" });
+    });
+    
+    apiRouter.get("/status", (req, res) => {
+      res.json({ 
+        status: "server_running", 
+        database: "unavailable",
+        message: "Database connection failed, limited functionality available" 
+      });
+    });
+    
+    app.use("/api", apiRouter);
+    return;
+  }
 
   // Serve uploaded images and audio as static files
   app.use('/uploads/images', express.static(path.join(process.cwd(), 'uploads/images')));
