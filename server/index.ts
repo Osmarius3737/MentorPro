@@ -39,19 +39,25 @@ app.use((req, res, next) => {
 
 (async () => {
   try {
-    // Initialize database tables
-    const { createTables } = await import('./db-init');
-    await createTables();
+    // Add health check endpoint first (without database dependencies)
+    app.get('/health', (req, res) => {
+      res.status(200).json({ 
+        status: 'healthy', 
+        timestamp: new Date().toISOString(),
+        uptime: process.uptime()
+      });
+    });
 
-    // Create sample lessons if none exist
-    const { createSampleLessons } = await import('./create-sample-lessons');
-    await createSampleLessons();
+    // Add API root endpoint for deployment health checks (not the main root)
+    app.get('/api', (req, res) => {
+      res.status(200).json({ 
+        message: 'MentorLMS API is running',
+        status: 'healthy',
+        timestamp: new Date().toISOString()
+      });
+    });
 
-    // Fix course ownership for demo user
-    const { fixCourseOwnership } = await import('./fix-course-ownership');
-    await fixCourseOwnership();
-
-    // Set up authentication
+    // Set up authentication (doesn't require database to be ready)
     await setupAuth(app);
 
     // Serve uploads directory for static files (videos, audio, images)
@@ -69,8 +75,26 @@ app.use((req, res, next) => {
       }
     }));
 
-    // Register routes
-    await registerSimpleRoutes(app);
+    // Register routes (some may fail if database isn't ready, but server will still start)
+    try {
+      await registerSimpleRoutes(app);
+    } catch (error) {
+      console.error("Warning: Failed to register some routes, database may not be ready:", error);
+      
+      // Register minimal API routes if database registration fails
+      const apiRouter = express.Router();
+      apiRouter.get("/health", (req, res) => {
+        res.json({ status: "ok", timestamp: new Date().toISOString() });
+      });
+      apiRouter.get("/status", (req, res) => {
+        res.json({ 
+          status: "server_running", 
+          database: "unavailable",
+          message: "Database connection failed, limited functionality available" 
+        });
+      });
+      app.use("/api", apiRouter);
+    }
 
     // User endpoint - use the one from auth.ts
     app.get("/api/auth/user", requireAuth, async (req, res) => {
@@ -94,7 +118,11 @@ app.use((req, res, next) => {
       const message = err.message || "Internal Server Error";
 
       res.status(status).json({ message });
-      throw err;
+      
+      // Log error but don't throw in production
+      if (process.env.NODE_ENV !== 'production') {
+        throw err;
+      }
     });
 
     // Create HTTP server
@@ -116,8 +144,43 @@ app.use((req, res, next) => {
     const port = 5000;
     server.listen(port, "0.0.0.0", () => {
       log(`serving on port ${port}`);
+      
+      // Initialize database after server is listening
+      initializeDatabaseAfterStartup();
     });
   } catch (error) {
     console.error("Failed to start server:", error);
+    process.exit(1);
   }
 })();
+
+// Database initialization function that runs after server starts
+async function initializeDatabaseAfterStartup() {
+  try {
+    console.log("Initializing database after server startup...");
+    
+    // Check if DATABASE_URL is set
+    if (!process.env.DATABASE_URL && !process.env.PGHOST) {
+      console.warn("⚠️  No DATABASE_URL or PGHOST found. Database features will be limited.");
+      return;
+    }
+
+    // Initialize database tables
+    const { createTables } = await import('./db-init');
+    await createTables();
+
+    // Create sample lessons if none exist
+    const { createSampleLessons } = await import('./create-sample-lessons');
+    await createSampleLessons();
+
+    // Fix course ownership for demo user
+    const { fixCourseOwnership } = await import('./fix-course-ownership');
+    await fixCourseOwnership();
+
+    console.log("✅ Database initialization completed successfully!");
+    
+  } catch (error) {
+    console.error("❌ Database initialization failed, but server will continue running:", error);
+    console.log("📝 Database-dependent features may not work until database is available");
+  }
+}
