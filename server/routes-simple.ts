@@ -2709,5 +2709,14 @@ Return ONLY a JSON object with this structure:
     }
   });
 
+  // Import and register Mentor Notes API
+  try {
+    const { default: mentorNotesRouter } = await import('./mentor-notes-api');
+    apiRouter.use('/mentor-notes', mentorNotesRouter);
+    console.log('✅ Mentor Notes API registered successfully');
+  } catch (error) {
+    console.error('❌ Error registering Mentor Notes API:', error);
+  }
+
   app.use("/api", apiRouter);
 }

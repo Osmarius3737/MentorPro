@@ -55,6 +55,7 @@ import AdvancedCourseCreator from "@/components/AdvancedCourseCreator";
 import AnalogicalLanguageLessonEditor from "@/components/AnalogicalLanguageLessonEditor";
 import AdvancedAIDemo from "@/pages/AdvancedAIDemo";
 import VideoCICreator from "@/pages/VideoCICreator";
+import MentorNotes from "@/pages/MentorNotes";
 
 import NotFound from "@/pages/not-found";
 
@@ -438,6 +439,14 @@ function App() {
               </Route>
 
               <Route path="/ai-demo" component={AdvancedAIDemo} />
+
+              <Route path="/mentor-notes">
+                {() => (
+                  <ProtectedRoute>
+                    <MentorNotes />
+                  </ProtectedRoute>
+                )}
+              </Route>
 
               <Route component={NotFound} />
             </Switch>
