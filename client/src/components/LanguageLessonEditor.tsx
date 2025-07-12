@@ -733,7 +733,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                 </div>
               </div>
             </div>
-                  )}
+          )}
 
                   {/* Picture Talk Controls */}
                   {selectedContentType === 'picture-talk' && (
@@ -964,3 +964,256 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                         className="min-h-[100px]"
                         value={block.content || ''}
                         onChange={(e) => {
+                          const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
+                            b.id === block.id ? { ...b, content: e.target.value } : b
+                          );
+                          setLessonData({ ...lessonData, blocks: updatedBlocks });
+                        }}
+                      />
+                    )}
+                    
+                    {block.type === 'flashcards' && (
+                      <div className="space-y-3">
+                        {block.content?.flashcards?.map((flashcard: any, idx: number) => (
+                          <div key={idx} className="bg-gray-50 rounded-lg p-4">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-sm font-medium text-gray-600">Card {idx + 1}</span>
+                              <Badge variant="outline" className="text-xs">
+                                {flashcard.difficulty || 'medium'}
+                              </Badge>
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                              <div>
+                                <p className="text-xs text-gray-500 mb-1">Front</p>
+                                <p className="text-sm">{flashcard.front}</p>
+                              </div>
+                              <div>
+                                <p className="text-xs text-gray-500 mb-1">Back</p>
+                                <p className="text-sm">{flashcard.back}</p>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    
+                    {block.type === 'quiz' && (
+                      <div className="space-y-3">
+                        {block.content?.questions?.map((question: any, idx: number) => (
+                          <div key={idx} className="bg-gray-50 rounded-lg p-4">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-sm font-medium text-gray-600">Question {idx + 1}</span>
+                              <Badge variant="outline" className="text-xs">
+                                {question.difficulty || 'medium'}
+                              </Badge>
+                            </div>
+                            <p className="text-sm font-medium mb-2">{question.question}</p>
+                            <div className="space-y-1">
+                              {question.options?.map((option: string, optIdx: number) => (
+                                <div key={optIdx} className="flex items-center space-x-2">
+                                  <div className={`w-4 h-4 rounded-full border-2 ${
+                                    optIdx === question.correctAnswer 
+                                      ? 'bg-green-500 border-green-500' 
+                                      : 'border-gray-300'
+                                  }`} />
+                                  <span className="text-sm">{option}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    
+                    {block.type === 'comic-strip' && (
+                      <div className="space-y-3">
+                        {block.content?.panels?.map((panel: any, idx: number) => (
+                          <div key={idx} className="bg-gray-50 rounded-lg p-4">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-sm font-medium text-gray-600">Panel {idx + 1}</span>
+                            </div>
+                            {panel.imageUrl && (
+                              <img 
+                                src={panel.imageUrl} 
+                                alt={`Panel ${idx + 1}`}
+                                className="w-full h-48 object-cover rounded-lg mb-2"
+                              />
+                            )}
+                            <p className="text-sm">{panel.dialogue}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    
+                    {block.type === 'podcast-ci' && (
+                      <div className="space-y-3">
+                        <div className="bg-gray-50 rounded-lg p-4">
+                          <p className="text-sm font-medium mb-2">{block.content?.title}</p>
+                          <p className="text-sm text-gray-600 mb-3">{block.content?.description}</p>
+                          {block.content?.audioUrl && (
+                            <audio controls className="w-full">
+                              <source src={block.content.audioUrl} type="audio/mpeg" />
+                              Your browser does not support the audio element.
+                            </audio>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                    
+                    {block.type === 'video-ci' && (
+                      <VideoCIContentBlock 
+                        content={block.content} 
+                        onContentChange={(newContent) => {
+                          const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
+                            b.id === block.id ? { ...b, content: newContent } : b
+                          );
+                          setLessonData({ ...lessonData, blocks: updatedBlocks });
+                        }}
+                      />
+                    )}
+                    
+                    {block.type === 'picture-talk' && (
+                      <PictureTalkContentBlock 
+                        content={block.content} 
+                        onContentChange={(newContent) => {
+                          const updatedBlocks = lessonData.blocks.map((b: ContentBlock) => 
+                            b.id === block.id ? { ...b, content: newContent } : b
+                          );
+                          setLessonData({ ...lessonData, blocks: updatedBlocks });
+                        }}
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right Panel - Content Library */}
+        <div className={`${isContentLibraryCollapsed ? 'w-12' : 'w-80'} transition-all duration-200 bg-white border-l border-gray-200 flex flex-col`}>
+          <div className="p-4 border-b border-gray-100 flex items-center justify-between">
+            {!isContentLibraryCollapsed && (
+              <h2 className="text-lg font-semibold text-gray-900">Content Library</h2>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsContentLibraryCollapsed(!isContentLibraryCollapsed)}
+              className="text-gray-500 hover:text-gray-700"
+            >
+              {isContentLibraryCollapsed ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </Button>
+          </div>
+          
+          {!isContentLibraryCollapsed && (
+            <div className="p-4 flex-1 overflow-y-auto">
+              <div className="space-y-6">
+                {/* Input Blocks */}
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                    <BookOpen className="w-4 h-4 text-emerald-600" />
+                    Input Blocks (5)
+                  </h3>
+                  <div className="grid grid-cols-1 gap-3">
+                    {CONTENT_BLOCKS.filter(block => 
+                      ['video-ci', 'podcast-ci', 'picture-talk', 'comic-strip', 'text-content'].includes(block.id)
+                    ).map((block) => (
+                      <div
+                        key={block.id}
+                        className={`p-3 rounded-lg border-2 cursor-pointer transition-all ${
+                          selectedContentType === block.id 
+                            ? 'border-emerald-500 bg-emerald-50' 
+                            : 'border-gray-200 hover:border-emerald-300 bg-white'
+                        }`}
+                        onClick={() => handleContentBlockSelect(block.id)}
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center gap-2">
+                            {block.id === 'video-ci' && <Video className="w-4 h-4 text-emerald-600" />}
+                            {block.id === 'podcast-ci' && <Music className="w-4 h-4 text-emerald-600" />}
+                            {block.id === 'picture-talk' && <FileText className="w-4 h-4 text-emerald-600" />}
+                            {block.id === 'comic-strip' && <Layers className="w-4 h-4 text-purple-600" />}
+                            {block.id === 'text-content' && <Type className="w-4 h-4 text-emerald-600" />}
+                            <span className="text-sm font-medium">{block.title}</span>
+                          </div>
+                          <PlusCircle className="w-4 h-4 text-gray-400" />
+                        </div>
+                        <p className="text-xs text-gray-600 leading-relaxed">
+                          {block.description}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                
+                {/* Practice Blocks */}
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                    <Gamepad2 className="w-4 h-4 text-blue-600" />
+                    Practice Blocks (2)
+                  </h3>
+                  <div className="grid grid-cols-1 gap-3">
+                    {CONTENT_BLOCKS.filter(block => 
+                      ['flashcards', 'quiz'].includes(block.id)
+                    ).map((block) => (
+                      <div
+                        key={block.id}
+                        className={`p-3 rounded-lg border-2 cursor-pointer transition-all ${
+                          selectedContentType === block.id 
+                            ? 'border-blue-500 bg-blue-50' 
+                            : 'border-gray-200 hover:border-blue-300 bg-white'
+                        }`}
+                        onClick={() => handleContentBlockSelect(block.id)}
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center gap-2">
+                            {block.id === 'flashcards' && <Zap className="w-4 h-4 text-blue-600" />}
+                            {block.id === 'quiz' && <Brain className="w-4 h-4 text-blue-600" />}
+                            <span className="text-sm font-medium">{block.title}</span>
+                          </div>
+                          <PlusCircle className="w-4 h-4 text-gray-400" />
+                        </div>
+                        <p className="text-xs text-gray-600 leading-relaxed">
+                          {block.description}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+      
+      {/* Video CI Generator Modal */}
+      {showVideoCIGenerator && (
+        <VideoCIComprehensiveGenerator 
+          isOpen={showVideoCIGenerator}
+          onClose={() => setShowVideoCIGenerator(false)}
+          onVideoGenerated={(videoData) => {
+            // Add the generated video to lesson blocks
+            const newBlock: ContentBlock = {
+              id: `video-ci-${Date.now()}`,
+              type: 'video-ci',
+              title: 'Video CI',
+              content: videoData
+            };
+            
+            setLessonData(prev => ({
+              ...prev,
+              blocks: [...prev.blocks, newBlock]
+            }));
+            
+            setShowVideoCIGenerator(false);
+            toast({
+              title: "Video Generated",
+              description: "Your Video CI content has been added to the lesson.",
+            });
+          }}
+        />
+      )}
+    </div>
+  );
+};
