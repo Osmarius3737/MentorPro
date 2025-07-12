@@ -80,8 +80,8 @@ const MentorNotes: React.FC = () => {
   const [uploadOpen, setUploadOpen] = useState(false);
   const [selectedNote, setSelectedNote] = useState<MentorNote | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterSubject, setFilterSubject] = useState('');
-  const [filterDifficulty, setFilterDifficulty] = useState('');
+  const [filterSubject, setFilterSubject] = useState('all');
+  const [filterDifficulty, setFilterDifficulty] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -95,8 +95,8 @@ const MentorNotes: React.FC = () => {
         page: currentPage.toString(),
         limit: '12',
         ...(searchTerm && { search: searchTerm }),
-        ...(filterSubject && { subject: filterSubject }),
-        ...(filterDifficulty && { difficulty: filterDifficulty })
+        ...(filterSubject && filterSubject !== 'all' && { subject: filterSubject }),
+        ...(filterDifficulty && filterDifficulty !== 'all' && { difficulty: filterDifficulty })
       });
       
       const response = await fetch(`/api/mentor-notes?${params}`);
@@ -442,7 +442,7 @@ const MentorNotes: React.FC = () => {
                   <SelectValue placeholder="Wszystkie przedmioty" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Wszystkie przedmioty</SelectItem>
+                  <SelectItem value="all">Wszystkie przedmioty</SelectItem>
                   <SelectItem value="matematyka">Matematyka</SelectItem>
                   <SelectItem value="fizyka">Fizyka</SelectItem>
                   <SelectItem value="chemia">Chemia</SelectItem>
@@ -456,7 +456,7 @@ const MentorNotes: React.FC = () => {
                   <SelectValue placeholder="Wszystkie poziomy" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Wszystkie poziomy</SelectItem>
+                  <SelectItem value="all">Wszystkie poziomy</SelectItem>
                   <SelectItem value="beginner">Początkujący</SelectItem>
                   <SelectItem value="intermediate">Średniozaawansowany</SelectItem>
                   <SelectItem value="advanced">Zaawansowany</SelectItem>

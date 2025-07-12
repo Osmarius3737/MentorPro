@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import multer from 'multer';
 import { z } from 'zod';
-import { db } from './db';
+import { db } from './db-new';
 import { 
   mentorNotes, 
   noteToCourseMappings, 
