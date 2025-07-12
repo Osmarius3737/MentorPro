@@ -1136,8 +1136,8 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                 </div>
               )}
 
-              {/* Generate Button */}
-              {selectedContentType && (
+              {/* Generate Button - Exclude Video CI (uses comprehensive generator) */}
+              {selectedContentType && selectedContentType !== 'video-ci' && (
                 <>
                   <Button
                     onClick={handleGenerateContent}
