@@ -989,10 +989,10 @@ const LanguageLessonPreview = () => {
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
       <div className="max-w-7xl mx-auto p-4 sm:p-6">
         
-        {/* Header */}
-        <div className="mb-6">
-          <div className="flex items-center gap-4 mb-4">
-            <Button variant="outline" onClick={() => navigate(`/courses/${course?.id}`)}>
+        {/* Enhanced Header */}
+        <div className="mb-8">
+          <div className="flex items-center gap-4 mb-6">
+            <Button variant="outline" onClick={() => navigate(`/courses/${course?.id}`)} className="hover:bg-emerald-50">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to Course
             </Button>
@@ -1002,26 +1002,132 @@ const LanguageLessonPreview = () => {
             </div>
           </div>
           
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">{lesson.title}</h1>
-              <div className="flex items-center gap-4 text-sm text-gray-600">
-                <span>Interactive Lesson</span>
-                <span>•</span>
-                <span>0 / 1 completed</span>
+          <div className="bg-white rounded-2xl p-6 shadow-lg border border-emerald-100">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h1 className="text-4xl font-bold text-gray-900 mb-3">{lesson.title}</h1>
+                <div className="flex items-center gap-4 text-sm text-gray-600">
+                  <div className="flex items-center gap-2">
+                    <BookOpen className="h-4 w-4" />
+                    <span>Interactive Lesson</span>
+                  </div>
+                  <span>•</span>
+                  <div className="flex items-center gap-2">
+                    <Trophy className="h-4 w-4" />
+                    <span>{completedBlocks.size} / {lesson.content.blocks.length} completed</span>
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <Badge variant="secondary" className="bg-emerald-100 text-emerald-800 px-3 py-1">
+                  {course?.lessonTheme === 'language-learning' ? 'Language Learning' : 'Standard'}
+                </Badge>
+                <Button className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700">
+                  <Zap className="h-4 w-4 mr-2" />
+                  AI Assistant
+                </Button>
               </div>
             </div>
-            <Button className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700">
-              <Zap className="h-4 w-4 mr-2" />
-              AI Assistant
-            </Button>
+            
+            {/* Enhanced Progress Bar */}
+            <div className="mt-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium text-gray-700">Progress</span>
+                <span className="text-sm text-gray-600">{Math.round(progressPercentage)}%</span>
+              </div>
+              <Progress value={progressPercentage} className="h-2 bg-emerald-100">
+                <div 
+                  className="h-full bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full transition-all duration-500"
+                  style={{ width: `${progressPercentage}%` }}
+                />
+              </Progress>
+            </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           
-          {/* Sidebar */}
+          {/* Enhanced Sidebar */}
           <div className="lg:col-span-1 space-y-6">
+            
+            {/* Lesson Overview Card */}
+            <Card className="bg-white border-emerald-200 shadow-lg">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <BookOpen className="h-5 w-5 text-emerald-600" />
+                  Lesson Overview
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="bg-emerald-50 rounded-lg p-3 text-center">
+                    <div className="text-2xl font-bold text-emerald-600">{lesson.content.blocks.length}</div>
+                    <div className="text-xs text-emerald-700">Content Blocks</div>
+                  </div>
+                  <div className="bg-teal-50 rounded-lg p-3 text-center">
+                    <div className="text-2xl font-bold text-teal-600">{completedBlocks.size}</div>
+                    <div className="text-xs text-teal-700">Completed</div>
+                  </div>
+                </div>
+                
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-gray-600">Progress</span>
+                    <span className="font-semibold text-emerald-600">{Math.round(progressPercentage)}%</span>
+                  </div>
+                  <Progress value={progressPercentage} className="h-2 bg-emerald-100" />
+                </div>
+                
+                <Button 
+                  onClick={handleMarkComplete}
+                  className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700"
+                  disabled={completedBlocks.size === lesson.content.blocks.length}
+                >
+                  <CheckCircle2 className="h-4 w-4 mr-2" />
+                  {completedBlocks.size === lesson.content.blocks.length ? 'Completed!' : 'Mark Complete'}
+                </Button>
+              </CardContent>
+            </Card>
+            
+            {/* Content Navigation Card */}
+            <Card className="bg-white border-emerald-200 shadow-lg">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Layers className="h-5 w-5 text-emerald-600" />
+                  Content Navigation
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {lesson.content.blocks.map((block, index) => (
+                  <div
+                    key={block.id}
+                    className={`flex items-center gap-3 p-3 rounded-lg transition-all cursor-pointer ${
+                      currentBlockIndex === index 
+                        ? 'bg-emerald-100 border-2 border-emerald-300' 
+                        : 'bg-gray-50 hover:bg-emerald-50 border border-gray-200'
+                    }`}
+                    onClick={() => setCurrentBlockIndex(index)}
+                  >
+                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                      completedBlocks.has(index) 
+                        ? 'bg-emerald-500 text-white' 
+                        : currentBlockIndex === index 
+                        ? 'bg-emerald-200 text-emerald-800' 
+                        : 'bg-gray-200 text-gray-600'
+                    }`}>
+                      {completedBlocks.has(index) ? '✓' : index + 1}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-medium text-gray-900 truncate">{block.title}</div>
+                      <div className="text-xs text-gray-500 capitalize">{block.type.replace('-', ' ')}</div>
+                    </div>
+                    {currentBlockIndex === index && (
+                      <ChevronRight className="h-4 w-4 text-emerald-600" />
+                    )}
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
             
             {/* Lesson Progress */}
             <Card className="bg-white/90 backdrop-blur-sm border-emerald-200 shadow-lg">
