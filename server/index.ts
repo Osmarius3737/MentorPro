@@ -142,6 +142,35 @@ app.use((req, res, next) => {
     // this serves both the API and the client.
     // It is the only port that is not firewalled.
     const port = 5000;
+    
+    // Add error handling for port conflicts
+    server.on('error', (err: any) => {
+      if (err.code === 'EADDRINUSE') {
+        console.error(`❌ Port ${port} is already in use. Attempting to kill existing processes...`);
+        
+        // Try to kill existing processes and retry
+        import('child_process').then(({ exec }) => {
+          exec(`pkill -f "tsx.*server" || pkill -f "node.*server" || true`, (error) => {
+            if (error) {
+              console.error('Failed to kill existing processes:', error);
+              process.exit(1);
+            } else {
+              console.log('✅ Killed existing processes, retrying server startup...');
+              setTimeout(() => {
+                server.listen(port, "0.0.0.0", () => {
+                  log(`serving on port ${port}`);
+                  initializeDatabaseAfterStartup();
+                });
+              }, 2000);
+            }
+          });
+        });
+      } else {
+        console.error('Server error:', err);
+        process.exit(1);
+      }
+    });
+    
     server.listen(port, "0.0.0.0", () => {
       log(`serving on port ${port}`);
       
