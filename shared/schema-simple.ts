@@ -163,6 +163,63 @@ export const storedImages = pgTable("stored_images", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+// Mentor Notes - main notes table
+export const mentorNotes = pgTable("mentor_notes", {
+  id: varchar("id", { length: 255 }).primaryKey(), // UUID
+  title: varchar("title", { length: 255 }).notNull(),
+  ownerId: varchar("owner_id", { length: 255 }).notNull().references(() => users.id),
+  tags: text("tags").array().default([]),
+  isPublic: boolean("is_public").notNull().default(false),
+  originalFileName: varchar("original_file_name", { length: 255 }),
+  fileType: varchar("file_type", { length: 50 }),
+  fileSize: integer("file_size"),
+  filePath: varchar("file_path", { length: 500 }),
+  processingStatus: varchar("processing_status", { length: 50 }).default("pending"), // pending, processing, completed, failed
+  ocrText: text("ocr_text"), // extracted text from OCR
+  aiAnalysis: json("ai_analysis"), // AI analysis results
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Mentor Notes pages (for canvas-based drawing)
+export const mentorNotePages = pgTable("mentor_note_pages", {
+  id: varchar("id", { length: 255 }).primaryKey(), // UUID
+  noteId: varchar("note_id", { length: 255 }).notNull().references(() => mentorNotes.id),
+  pageNumber: integer("page_number").notNull(),
+  canvasData: json("canvas_data"), // serialized canvas data (fabric.js objects)
+  textBlocks: json("text_blocks"), // extracted text blocks
+  metadata: json("metadata"), // keywords, topics, etc.
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// AI-generated content from notes
+export const mentorNoteAiContent = pgTable("mentor_note_ai_content", {
+  id: varchar("id", { length: 255 }).primaryKey(), // UUID
+  noteId: varchar("note_id", { length: 255 }).notNull().references(() => mentorNotes.id),
+  pageId: varchar("page_id", { length: 255 }).references(() => mentorNotePages.id),
+  contentType: varchar("content_type", { length: 50 }).notNull(), // flashcard, quiz, summary
+  content: json("content").notNull(), // structured content based on type
+  prompt: text("prompt"), // original prompt used for generation
+  model: varchar("model", { length: 100 }).default("gpt-4"), // AI model used
+  tokensUsed: integer("tokens_used").default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Social features for notes
+export const mentorNotesSocial = pgTable("mentor_notes_social", {
+  id: varchar("id", { length: 255 }).primaryKey(), // UUID
+  noteId: varchar("note_id", { length: 255 }).notNull().references(() => mentorNotes.id),
+  likes: integer("likes").default(0),
+  views: integer("views").default(0),
+  shares: integer("shares").default(0),
+  comments: json("comments").default([]),
+  followers: text("followers").array().default([]), // user IDs
+  forkedFrom: varchar("forked_from", { length: 255 }).references(() => mentorNotes.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 export const insertCourseSchema = createInsertSchema(courses);
 export const insertLessonSchema = createInsertSchema(lessons);
 export const insertEnrollmentSchema = createInsertSchema(enrollments);
@@ -170,10 +227,22 @@ export const insertAchievementSchema = createInsertSchema(achievements);
 export const insertUserAchievementSchema = createInsertSchema(userAchievements);
 export const insertUserStatsSchema = createInsertSchema(userStats);
 export const insertStoredImageSchema = createInsertSchema(storedImages);
+export const insertMentorNoteSchema = createInsertSchema(mentorNotes);
+export const insertMentorNotePageSchema = createInsertSchema(mentorNotePages);
+export const insertMentorNoteAiContentSchema = createInsertSchema(mentorNoteAiContent);
+export const insertMentorNotesSocialSchema = createInsertSchema(mentorNotesSocial);
 
 // Create types
 export type User = typeof users.$inferSelect;
+export type MentorNote = typeof mentorNotes.$inferSelect;
+export type MentorNotePage = typeof mentorNotePages.$inferSelect;
+export type MentorNoteAiContent = typeof mentorNoteAiContent.$inferSelect;
+export type MentorNotesSocial = typeof mentorNotesSocial.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
+export type InsertMentorNote = z.infer<typeof insertMentorNoteSchema>;
+export type InsertMentorNotePage = z.infer<typeof insertMentorNotePageSchema>;
+export type InsertMentorNoteAiContent = z.infer<typeof insertMentorNoteAiContentSchema>;
+export type InsertMentorNotesSocial = z.infer<typeof insertMentorNotesSocialSchema>;
 export type Category = typeof categories.$inferSelect;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
 export type Course = typeof courses.$inferSelect;

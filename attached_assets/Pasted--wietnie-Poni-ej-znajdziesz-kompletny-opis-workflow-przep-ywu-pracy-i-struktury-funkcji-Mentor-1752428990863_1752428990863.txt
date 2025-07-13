@@ -1,0 +1,181 @@
+Świetnie! Poniżej znajdziesz **kompletny opis workflow (przepływu pracy) i struktury funkcji "Mentor Notes"** – zarówno z perspektywy użytkownika, jak i architektury systemu. Dzięki temu funkcję łatwiej będzie zbudować i utrzymać w spójnej strukturze z resztą aplikacji **Mentor**.
+
+---
+
+## 🌀 **WORKFLOW – PRZEPŁYW UŻYTKOWNIKA W MENTOR NOTES**
+
+### 🔵 1. **Wejście do funkcji**
+
+* Użytkownik wchodzi do zakładki **Mentor Notes**
+* Widzi listę swoich notatek i przycisk: **„+ Nowa notatka”** lub **„Załaduj dokument”**
+
+---
+
+### 🟣 2. **Tworzenie nowej notatki (od zera)**
+
+1. Użytkownik klika „+ Nowa notatka”
+2. Otwiera się **interaktywny edytor (Canvas)**:
+
+   * Tryby: ✏️ Rysuj | 🖊️ Pisz | 📌 Wklej | 🖼️ Obraz
+   * Stronicowanie: \[Strona 1/5]
+3. Użytkownik pisze/ręcznie rysuje/oznacza ważne pojęcia
+4. **(Opcjonalnie)** AI analizuje w tle i proponuje:
+
+   * „Stworzyć quiz z tej strony?”
+   * „Wygenerować fiszki?”
+   * „Zamienić tę stronę na lekcję?”
+
+---
+
+### 🟤 3. **Upload notatek lub zdjęć (OCR workflow)**
+
+1. Użytkownik klika **„Wgraj plik”**
+2. System akceptuje: `.pdf`, `.jpg`, `.png`, `.docx`
+3. OCR analizuje treść (strona po stronie)
+4. AI wykrywa strukturę (nagłówki, listy, pytania)
+5. System proponuje:
+
+   * „Zamień ten dokument w kurs”
+   * „Podziel na lekcje i wygeneruj quizy”
+   * „Streszczenie z każdego rozdziału?”
+
+---
+
+### 🟢 4. **Eksport lub publikacja**
+
+* Użytkownik może:
+
+  * Zapisać notatkę prywatnie
+  * Wyeksportować jako PDF / fiszki / kurs
+  * Opublikować dla społeczności z tagami (#biochemia, #histologia)
+  * Połączyć z istniejącym kursem jako dodatkowy materiał
+
+---
+
+## 🧩 STRUKTURA DANYCH I FUNKCJI MENTOR NOTES
+
+---
+
+### 🏗️ **Struktura danych notatki (`Note`)**
+
+```ts
+Note {
+  id: UUID
+  title: string
+  ownerId: UUID
+  createdAt: datetime
+  updatedAt: datetime
+  pages: NotePage[]
+  tags: string[]
+  isPublic: boolean
+  aiGeneratedContent: {
+    flashcards: Flashcard[]
+    quizzes: Quiz[]
+    summaries: Summary[]
+  }
+}
+```
+
+---
+
+### 📄 **Struktura jednej strony (`NotePage`)**
+
+```ts
+NotePage {
+  pageNumber: number
+  canvasData: JSON // serialized warstwy rysunku (np. fabric.js objects)
+  textBlocks: string[] // wyciągnięty tekst/OCR
+  metadata: {
+    keywords: string[]
+    topics: string[]
+  }
+}
+```
+
+---
+
+### 🧠 **Struktura treści generowanej przez AI**
+
+```ts
+Flashcard {
+  question: string
+  answer: string
+}
+
+Quiz {
+  question: string
+  options: string[]
+  correctAnswer: string
+  explanation?: string
+}
+
+Summary {
+  pageRef: number[]
+  text: string
+}
+```
+
+---
+
+### 🌐 **Struktura społecznościowa**
+
+```ts
+NoteMeta {
+  likes: number
+  views: number
+  comments: Comment[]
+  followers: UUID[]
+  forkedFrom?: UUID // kopia notatki innego użytkownika
+}
+```
+
+---
+
+## ⚙️ SYSTEM BACKEND: ARCHITEKTURA
+
+```
++------------+           +-------------+         +------------------+
+|  Frontend  |  <--->    |  API Layer  |  <--->  |  Database + AI   |
++------------+           +-------------+         +------------------+
+       |                        |                        |
+       | Canvas UI              | Save note, fetch AI    |
+       | OCR preview            | API: /note/generate    |
+       | AI suggestions         | API: /note/summary     |
+       v                        v                        v
+
+   +--------------+     +----------------+      +----------------------+
+   | React Canvas | --> | NodeJS Server  | -->  | PostgreSQL (Notes)   |
+   | (fabric.js)  |     | + PromptRouter |      | S3 (note uploads)    |
+   +--------------+     +----------------+      | GPT / Vision APIs    |
+                                                +----------------------+
+```
+
+---
+
+## 🛠️ KLUCZOWE FUNKCJE I USŁUGI
+
+| Funkcja                    | Komponent                        |
+| -------------------------- | -------------------------------- |
+| Rysowanie / notowanie      | React Canvas (Fabric.js)         |
+| OCR z obrazu / PDF         | Tesseract.js / Google Vision API |
+| NLP podział dokumentu      | GPT + RegEx klasyfikacja         |
+| Generacja fiszek / quizów  | Prompt → OpenAI                  |
+| Zapis + eksport            | PDF Generator, JSON Export       |
+| Społeczność + komentowanie | Profile, Feed, Meta-data         |
+
+---
+
+## 🔮 Przyszłe rozszerzenia
+
+* **Styl notowania użytkownika**: AI uczy się, jak robisz notatki i stosuje ten styl
+* **Wersje kolaboracyjne** (jak Google Docs)
+* **Automatyczne nagrywanie wykładu + AI-notes**
+* **Tryb „Testuj mnie z tej notatki”** – dynamiczna sesja quizowa z feedbackiem
+
+---
+
+Jeśli chcesz, mogę teraz:
+
+* narysować **schemat blokowy workflow**,
+* przygotować **UI mockup interfejsu**,
+* rozpisać **prompty GPT** dla poszczególnych działań (fiszki, quizy, streszczenia).

@@ -36,8 +36,35 @@ import {
   MoreHorizontal,
   FileImage,
   FileType,
-  File
+  File,
+  Pen,
+  Lightbulb,
+  Folder,
+  Settings,
+  Palette,
+  Layers,
+  Wand2,
+  PenTool,
+  Notebook,
+  Library,
+  Award,
+  BookMarked,
+  Edit,
+  Grid,
+  List,
+  ChevronLeft,
+  ChevronRight,
+  Calendar,
+  Loader2,
+  CheckCircle,
+  AlertCircle,
+  Tag,
+  User,
+  MessageSquare,
+  SortAsc,
+  SortDesc
 } from 'lucide-react';
+import MentorNotesCanvasSimple from '@/components/MentorNotesCanvasSimple';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { apiRequest } from '@/lib/queryClient';
@@ -83,6 +110,13 @@ const MentorNotes: React.FC = () => {
   const [filterSubject, setFilterSubject] = useState('all');
   const [filterDifficulty, setFilterDifficulty] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [showCanvas, setShowCanvas] = useState(false);
+  const [canvasNoteId, setCanvasNoteId] = useState<string | null>(null);
+  const [canvasData, setCanvasData] = useState<any>(null);
+  const [showAIPanel, setShowAIPanel] = useState(false);
+  const [aiGeneratedContent, setAIGeneratedContent] = useState<any>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -222,6 +256,107 @@ const MentorNotes: React.FC = () => {
     });
   };
 
+  // Open Canvas Editor
+  const handleOpenCanvas = (noteId: string) => {
+    setCanvasNoteId(noteId);
+    setShowCanvas(true);
+  };
+
+  // Create new empty note for Canvas
+  const handleCreateEmptyNote = async () => {
+    try {
+      const response = await apiRequest('/api/mentor-notes', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: `Nowa notatka ${new Date().toLocaleString()}`,
+          tags: [],
+          isPublic: false
+        })
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        handleOpenCanvas(data.id);
+        queryClient.invalidateQueries({ queryKey: ['mentor-notes'] });
+        toast({
+          title: "Sukces",
+          description: "Utworzono nową notatkę",
+        });
+      }
+    } catch (error) {
+      console.error('Error creating empty note:', error);
+      toast({
+        title: "Błąd",
+        description: "Nie udało się utworzyć notatki",
+        variant: "destructive"
+      });
+    }
+  };
+
+  // Save Canvas data
+  const handleSaveCanvas = async (canvasData: any) => {
+    if (!canvasNoteId) return;
+    
+    try {
+      const response = await apiRequest(`/api/mentor-notes/${canvasNoteId}/pages`, {
+        method: 'POST',
+        body: JSON.stringify({
+          pageNumber: 1,
+          canvasData,
+          textBlocks: [],
+          metadata: {}
+        })
+      });
+      
+      if (response.ok) {
+        toast({
+          title: "Zapisano",
+          description: "Notatka została zapisana",
+        });
+      }
+    } catch (error) {
+      console.error('Error saving canvas:', error);
+      toast({
+        title: "Błąd",
+        description: "Nie udało się zapisać notatki",
+        variant: "destructive"
+      });
+    }
+  };
+
+  // Handle AI Suggestion
+  const handleAISuggestion = async (selectedText: string) => {
+    if (!canvasNoteId) return;
+    
+    try {
+      const response = await apiRequest(`/api/mentor-notes/${canvasNoteId}/ai-generate`, {
+        method: 'POST',
+        body: JSON.stringify({
+          contentType: 'flashcard',
+          prompt: `Wygeneruj fiszki z tego tekstu: ${selectedText}`,
+          pageId: null
+        })
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        setAIGeneratedContent(data);
+        setShowAIPanel(true);
+        toast({
+          title: "AI Sugestie",
+          description: "Wygenerowano treści AI",
+        });
+      }
+    } catch (error) {
+      console.error('Error generating AI content:', error);
+      toast({
+        title: "Błąd",
+        description: "Nie udało się wygenerować treści AI",
+        variant: "destructive"
+      });
+    }
+  };
+
   const getFileIcon = (fileType: string) => {
     if (fileType.includes('pdf')) return <FileText className="w-4 h-4 text-red-500" />;
     if (fileType.includes('image')) return <FileImage className="w-4 h-4 text-blue-500" />;
@@ -304,6 +439,15 @@ const MentorNotes: React.FC = () => {
                   Prześlij Notatki
                 </Button>
               </DialogTrigger>
+              
+            <Button 
+              size="lg" 
+              onClick={handleCreateEmptyNote}
+              className="bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-700 hover:to-cyan-700"
+            >
+              <PenTool className="w-5 h-5 mr-2" />
+              Utwórz Notatkę Canvas
+            </Button>
               <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-2">
@@ -495,6 +639,10 @@ const MentorNotes: React.FC = () => {
                           <Eye className="w-4 h-4 mr-2" />
                           Podgląd
                         </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleOpenCanvas(note.id.toString())}>
+                          <PenTool className="w-4 h-4 mr-2" />
+                          Edytuj Canvas
+                        </DropdownMenuItem>
                         {note.processingStatus === 'completed' && (
                           <DropdownMenuItem onClick={() => handleConvertToCourse(note)}>
                             <BookOpen className="w-4 h-4 mr-2" />
@@ -556,6 +704,15 @@ const MentorNotes: React.FC = () => {
                     >
                       <Eye className="w-4 h-4 mr-2" />
                       Podgląd
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      onClick={() => handleOpenCanvas(note.id.toString())}
+                      className="flex-1 bg-gradient-to-r from-emerald-50 to-cyan-50 hover:from-emerald-100 hover:to-cyan-100 border-emerald-200 text-emerald-700"
+                    >
+                      <PenTool className="w-4 h-4 mr-2" />
+                      Canvas
                     </Button>
                     {note.processingStatus === 'completed' && (
                       <Button 
@@ -758,6 +915,82 @@ const MentorNotes: React.FC = () => {
                     Zamień na kurs
                   </Button>
                 )}
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* Canvas Editor Modal */}
+      {showCanvas && canvasNoteId && (
+        <Dialog open={showCanvas} onOpenChange={setShowCanvas}>
+          <DialogContent className="max-w-[95vw] max-h-[95vh] w-full h-full p-0">
+            <div className="h-full w-full">
+              <MentorNotesCanvasSimple
+                noteId={canvasNoteId}
+                initialCanvasData={canvasData}
+                onSave={handleSaveCanvas}
+                onAISuggestion={handleAISuggestion}
+                readOnly={false}
+              />
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* AI Generated Content Panel */}
+      {showAIPanel && aiGeneratedContent && (
+        <Dialog open={showAIPanel} onOpenChange={setShowAIPanel}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Wand2 className="w-5 h-5 text-purple-600" />
+                AI Wygenerowane Treści
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="bg-gradient-to-r from-purple-50 to-blue-50 p-4 rounded-lg">
+                <h3 className="font-semibold text-purple-800 mb-2">Typ treści: {aiGeneratedContent.contentType}</h3>
+                <div className="space-y-2">
+                  {aiGeneratedContent.content.flashcards && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      {aiGeneratedContent.content.flashcards.map((card: any, index: number) => (
+                        <div key={index} className="bg-white p-3 rounded-lg shadow-sm">
+                          <p className="font-medium text-sm">{card.question}</p>
+                          <p className="text-xs text-gray-600 mt-1">{card.answer}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {aiGeneratedContent.content.questions && (
+                    <div className="space-y-2">
+                      {aiGeneratedContent.content.questions.map((question: any, index: number) => (
+                        <div key={index} className="bg-white p-3 rounded-lg shadow-sm">
+                          <p className="font-medium text-sm">{question.question}</p>
+                          <div className="mt-1 space-y-1">
+                            {question.options?.map((option: string, optIndex: number) => (
+                              <p key={optIndex} className={cn(
+                                "text-xs",
+                                optIndex === question.correct ? "text-green-700 font-medium" : "text-gray-600"
+                              )}>
+                                {String.fromCharCode(65 + optIndex)}. {option}
+                              </p>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {aiGeneratedContent.content.summary && (
+                    <div className="bg-white p-4 rounded-lg shadow-sm">
+                      <p className="text-sm">{aiGeneratedContent.content.summary}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className="flex items-center justify-between text-sm text-gray-500">
+                <span>Tokeny użyte: {aiGeneratedContent.tokensUsed}</span>
+                <span>Model: {aiGeneratedContent.model || 'gpt-4'}</span>
               </div>
             </div>
           </DialogContent>
