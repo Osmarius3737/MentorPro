@@ -1,0 +1,168 @@
+Poniżej znajdziesz **szczegółowy, krok po kroku plan** budowy modułu **Mentor Notes** — interaktywnego notatnika z AI odpowiadającego na styl GoodNotes, ale ze wbudowanymi quizami, fiszkami i pełną integracją z platformą Mentor.
+
+---
+
+## **Faza 0: Przygotowania i założenia**
+
+1. **Zdefiniuj MVP**
+
+   * Podstawowa obsługa rysika i tekstu
+   * Upload PDF/JPG + OCR
+   * Generowanie fiszek i quizów z zaznaczonego fragmentu
+2. **Wybór technologii**
+
+   * **Front-end**: React (z Canvas API lub biblioteka typu Fabric.js)
+   * **Back-end**: Node.js/Express (lub Python/Flask)
+   * **Baza danych**: PostgreSQL (strukturalne notatki + meta) + S3‑like storage na pliki
+   * **AI + OCR**:
+
+     * OCR: Tesseract.js (lżejsze) lub Google Vision API
+     * NLP/Generacja: OpenAI GPT-4
+
+---
+
+## **Faza 1: Podstawowy notatnik (Canvas)**
+
+1. **Canvas Setup**
+
+   * Zaimplementuj komponent Canvas, który wspiera:
+
+     * Rysowanie piórem (pointer events)
+     * Dodawanie bloków tekstowych
+     * Wklejanie obrazów
+   * Użyj np. [Fabric.js](http://fabricjs.com/) lub własnej warstwy na `<canvas>`.
+2. **Narzędzia UI**
+
+   * Pasek narzędzi: pióro (różne grubości), gumka, tekst, kolory, wyróżnienie, tagi.
+   * Stronicowanie: przełączanie między „kartkami” notatnika.
+3. **Serializacja**
+
+   * Zapis i odczyt notatek w bazie: JSON zawierający warstwy (paths, text, images).
+
+---
+
+## **Faza 2: Upload & OCR**
+
+1. **Upload pliku**
+
+   * Obsłuż upload PDF, JPG, PNG, DOCX.
+   * Zapis surowego pliku w storage.
+2. **OCR pipeline**
+
+   * Wywołanie OCR (np. Tesseract.js na serwerze lub Google Vision).
+   * Parsowanie wyniku na: strony, fragmenty tekstu, układ (nagłówki, paragrafy).
+3. **Prezentacja wyniku**
+
+   * W oknie Canvas pokaż rozpoznany tekst jako warstwę overlay (do edycji lub zatwierdzenia).
+
+---
+
+## **Faza 3: Analiza i podział na moduły**
+
+1. **Segmentacja dokumentu**
+
+   * NLP do detekcji nagłówków (RegEx + ML): rozbij PDF na sekcje/rozdziały.
+2. **Tagowanie**
+
+   * Automatyczne przypisywanie tagów tematycznych (via GPT lub keyword extraction).
+3. **Struktura kursu**
+
+   * Zbuduj obiekt `CourseDraft` z listą `Module { title, pages[] }`.
+
+---
+
+## **Faza 4: Generacja treści edukacyjnych**
+
+1. **Prompt engineering**
+
+   * Przygotuj szablony promptów:
+
+     * Fiszki: „Wygeneruj 10 fiszek typu Q\&A z tego tekstu…”
+     * Quiz: „Stwórz 5 pytań wielokrotnego wyboru z kluczami…”
+     * Streszczenie: „Podsumuj ten fragment w 5 punktach…”
+2. **Integracja z OpenAI**
+
+   * Endpointy “/generate/flashcards”, “/generate/quiz”, “/generate/summary”.
+   * Obsługa rate‑limitów, kolejkowanie zadań (BullMQ).
+3. **Wyświetlenie wyników**
+
+   * Wyniki wrzuć do edytora kursu: edytowalne karty fiszek/quizy.
+
+---
+
+## **Faza 5: Interakcja “on‑the‑fly”**
+
+1. **AI w czasie rzeczywistym**
+
+   * Dodaj przycisk „💡 Sugestie AI” widoczny na każdej stronie notatnika.
+   * Po kliknięciu prompt generuje fiszki/quizy tylko z bieżącej strony.
+2. **Asystent konwersacyjny**
+
+   * Wbuduj Chat‑widget: „Zapytaj AI o wyjaśnienie tej notatki.”
+   * Przekaż AI fragment tekstu + kontekst notatnika.
+
+---
+
+## **Faza 6: Społeczność i wersjonowanie**
+
+1. **Baza notatek użytkownika**
+
+   * Każda notatka to obiekt z metadanymi: autor, tagi, data, public/private.
+2. **Wersjonowanie**
+
+   * Zapewnij historię zmian (Git‑like diff JSON).
+3. **Funkcje społecznościowe**
+
+   * Lajki, komentarze, obserwacja notatek innych.
+   * Feed aktywności: nowe notatki, popularne konwersje AI.
+
+---
+
+## **Faza 7: Gamifikacja i monetyzacja**
+
+1. **MentorCoins**
+
+   * Nagrody za upload, generację, ocenianie notatek.
+2. **Unlock funkcji premium**
+
+   * Za monety: zaawansowane style notowania, dodatkowe quizy, eksport SCORM.
+
+---
+
+## **Faza 8: Testy i optymalizacja**
+
+1. **Testy użytkowników (UX)**
+
+   * Zbierz feedback na interfejs Canvas i proces generacji.
+2. **Optymalizacja performance**
+
+   * Lazy‑loading stron, batch‑owa analiza OCR, cache promptów.
+3. **Bezpieczeństwo**
+
+   * Walidacja plików, zabezpieczenie endpointów AI, RLS w bazie.
+
+---
+
+## **Faza 9: Deployment & Monitoring**
+
+1. **CI/CD**
+
+   * Pipeline: build front‑end, testy, push na staging → produkcję.
+2. **Monitoring**
+
+   * Logi API, wykorzystanie AI, błędy OCR, metryki użytkowania.
+3. **Iteracja**
+
+   * W oparciu o dane użycia: dodawaj nowe tryby konwersji, ulepszaj UI, skaluj infrastrukturę.
+
+---
+
+## **Faza 10: Rozwój długoterminowy**
+
+* **Live Lecture Capture**: nagrywanie audio/video + auto‑notatki.
+* **Personalizacja stylu**: AI uczy się Twojej struktury notatek.
+* **Integracje z LMS**: eksport kursów do Moodle, Canvas, SCORM.
+
+---
+
+**Tak zbudowane Mentor Notes** stanie się potężnym, kompleksowym notatnikiem-narzędziem do nauki — łączącym intuicyjne rysowanie i pisanie z zaawansowaną sztuczną inteligencją i społecznością uczących się.
