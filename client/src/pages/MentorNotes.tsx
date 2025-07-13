@@ -358,7 +358,8 @@ const MentorNotes: React.FC = () => {
     }
   };
 
-  const getFileIcon = (fileType: string) => {
+  const getFileIcon = (fileType: string | null) => {
+    if (!fileType) return <File className="w-4 h-4 text-gray-500" />;
     if (fileType.includes('pdf')) return <FileText className="w-4 h-4 text-red-500" />;
     if (fileType.includes('image')) return <FileImage className="w-4 h-4 text-blue-500" />;
     if (fileType.includes('document')) return <FileType className="w-4 h-4 text-blue-700" />;
