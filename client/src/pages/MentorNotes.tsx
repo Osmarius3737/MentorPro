@@ -265,13 +265,14 @@ const MentorNotes: React.FC = () => {
   // Create new empty note for Canvas
   const handleCreateEmptyNote = async () => {
     try {
-      const response = await apiRequest('/api/mentor-notes', {
+      const formData = new FormData();
+      formData.append('title', `Nowa notatka ${new Date().toLocaleString()}`);
+      formData.append('tags', JSON.stringify([]));
+      formData.append('isPublic', 'false');
+      
+      const response = await fetch('/api/mentor-notes', {
         method: 'POST',
-        body: JSON.stringify({
-          title: `Nowa notatka ${new Date().toLocaleString()}`,
-          tags: [],
-          isPublic: false
-        })
+        body: formData
       });
       
       if (response.ok) {
