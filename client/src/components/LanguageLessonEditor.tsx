@@ -705,7 +705,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                   </SelectTrigger>
                   <SelectContent>
                     <div className="px-2 py-1 text-xs font-medium text-gray-500 uppercase tracking-wide">
-                      Input Blocks
+                      AI Generated Blocks
                     </div>
                     {getBlocksByCategory('Input Blocks').map((block) => (
                       <SelectItem key={block.id} value={block.id}>
@@ -916,7 +916,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                         </p>
                         
                         <Button 
-                          onClick={() => setShowVideoCIGenerator(true)}
+                          onClick={() => handleAddContentBlock('video-ci')}
                           className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
                           <Video className="w-4 h-4 mr-2" />
@@ -1965,7 +1965,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                   className="w-full justify-between p-2 h-auto"
                 >
                   <div className="flex items-center space-x-2">
-                    <span className="font-medium text-gray-700">Input Blocks</span>
+                    <span className="font-medium text-gray-700">AI Generated Blocks</span>
                     <Badge variant="secondary" className="text-xs">
                       {getBlocksByCategory('Input Blocks').length}
                     </Badge>
