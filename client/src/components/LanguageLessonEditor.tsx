@@ -874,8 +874,8 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                       </div>
                       
                       <div className="text-xs text-purple-700 bg-purple-100 p-2 rounded">
-                        <div className="font-medium mb-1">Parallel Generation System:</div>
-                        <div>All panels generated simultaneously for 4x faster speed</div>
+                        <div className="font-medium mb-1">True IMG2IMG Pipeline:</div>
+                        <div>Each panel uses previous image as base via OpenAI Variations API</div>
                       </div>
                       
                       <div className="grid grid-cols-1 gap-3">
@@ -1609,11 +1609,11 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                                 New: Coherent Comic Generation System
                               </div>
                               <div className="text-xs text-purple-700 space-y-1">
-                                <div>• All panels generated in parallel for 4x faster speed</div>
-                                <div>• Enhanced prompts ensure character consistency</div>
-                                <div>• Sequential narrative with identical character designs</div>
-                                <div>• Optimized for speed while maintaining visual continuity</div>
-                                <div>• Replaces slow OpenAI Variations API (3-4 min/panel)</div>
+                                <div>• First panel: Generated from scratch (txt2img)</div>
+                                <div>• Subsequent panels: OpenAI Variations API (true img2img)</div>
+                                <div>• Each panel uses previous image as base for variations</div>
+                                <div>• Ensures perfect visual continuity and character consistency</div>
+                                <div>• Enhanced prompt fallback if variations fail</div>
                               </div>
                             </div>
                             
