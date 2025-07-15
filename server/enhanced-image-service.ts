@@ -85,61 +85,141 @@ export class EnhancedImageService {
     try {
       console.log(`Generating ${sceneDescriptions.length} comic panels with coherent style`);
       
-      // Generate all panels in parallel for much faster generation
-      // OpenAI Variations API is too slow (3-4 minutes per panel)
-      // Using enhanced prompts with character consistency for better performance
+      const panelImages: string[] = [];
+      let baseImageUrl: string | null = null;
       
-      const panelPromises = sceneDescriptions.map(async (sceneDescription, i) => {
+      for (let i = 0; i < sceneDescriptions.length; i++) {
+        const sceneDescription = sceneDescriptions[i];
+        const isFirstPanel = i === 0;
+        
         console.log(`Generating panel ${i + 1}/${sceneDescriptions.length}: ${sceneDescription}`);
         
-        let panelPrompt: string;
-        if (i === 0) {
-          // First panel: Establish characters and setting
-          panelPrompt = `${promptStyle} style comic panel: ${sceneDescription}. ${theme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality, comic book style, first panel of a comic strip, establish main characters and setting for the story`;
+        if (isFirstPanel) {
+          // First panel: Generate from scratch (txt2img)
+          const firstPanelPrompt = `${promptStyle} style comic panel: ${sceneDescription}. ${theme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality, comic book style, consistent character design`;
+          
+          const imageResponse = await this.openai.images.generate({
+            model: "dall-e-3",
+            prompt: firstPanelPrompt,
+            n: 1,
+            size: "1024x1024",
+            quality: "standard"
+          });
+          
+          const temporaryUrl = imageResponse.data?.[0]?.url;
+          if (!temporaryUrl) {
+            throw new Error('No image URL received from DALL-E for first panel');
+          }
+          
+          // Save first panel
+          const storedImage = await ImageStorage.saveImageFromUrl(temporaryUrl);
+          const imageRecord: InsertStoredImage = {
+            id: storedImage.id,
+            originalUrl: temporaryUrl,
+            filename: storedImage.filename,
+            mimeType: storedImage.mimeType,
+            size: storedImage.size,
+            lessonId: lessonId || null,
+            blockId: blockId || null
+          };
+          
+          await simpleDbStorage.saveImageRecord(imageRecord);
+          
+          const permanentUrl = ImageStorage.getImageUrl(storedImage.filename);
+          panelImages.push(permanentUrl);
+          baseImageUrl = permanentUrl;
+          
+          console.log(`First panel generated: ${permanentUrl}`);
+          
         } else {
-          // Subsequent panels: Maintain character consistency
-          panelPrompt = `${promptStyle} style comic panel: ${sceneDescription}. ${theme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality, comic book style, panel ${i + 1} of ${sceneDescriptions.length}, SAME CHARACTERS as previous panels, consistent art style, sequential comic narrative, continue the same story with identical character designs and consistent artistic style throughout the comic series`;
+          // Subsequent panels: Use img2img based on previous panel
+          // Since DALL-E doesn't support img2img, we'll use variations API
+          // This creates a new image based on the previous one
+          
+          try {
+            // Try to use variations API first (true img2img approach)
+            const baseImagePath = baseImageUrl?.replace('/uploads/images/', '');
+            const baseImageFullPath = `uploads/images/${baseImagePath}`;
+            
+            // Read the base image file
+            const fs = await import('fs');
+            const baseImageBuffer = fs.readFileSync(baseImageFullPath);
+            
+            // Create variation based on previous image
+            const variationResponse = await this.openai.images.createVariation({
+              image: baseImageBuffer,
+              n: 1,
+              size: "1024x1024"
+            });
+            
+            const temporaryUrl = variationResponse.data?.[0]?.url;
+            if (!temporaryUrl) {
+              throw new Error('No variation URL received');
+            }
+            
+            console.log(`Generated variation for panel ${i + 1} based on previous image`);
+            
+            // Save the variation
+            const storedImage = await ImageStorage.saveImageFromUrl(temporaryUrl);
+            const imageRecord: InsertStoredImage = {
+              id: storedImage.id,
+              originalUrl: temporaryUrl,
+              filename: storedImage.filename,
+              mimeType: storedImage.mimeType,
+              size: storedImage.size,
+              lessonId: lessonId || null,
+              blockId: blockId || null
+            };
+            
+            await simpleDbStorage.saveImageRecord(imageRecord);
+            
+            const permanentUrl = ImageStorage.getImageUrl(storedImage.filename);
+            panelImages.push(permanentUrl);
+            baseImageUrl = permanentUrl;
+            
+            console.log(`Panel ${i + 1} generated via variation: ${permanentUrl}`);
+            
+          } catch (variationError) {
+            console.log(`Variation failed for panel ${i + 1}, falling back to enhanced prompt: ${variationError.message}`);
+            
+            // Fallback: Enhanced prompt with explicit continuity instructions
+            const continuationPrompt = `${promptStyle} style comic panel: ${sceneDescription}. ${theme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality, comic book style, consistent character design, same art style as previous panel, sequential comic narrative, continue the same story with same characters and setting`;
+            
+            const imageResponse = await this.openai.images.generate({
+              model: "dall-e-3",
+              prompt: continuationPrompt,
+              n: 1,
+              size: "1024x1024",
+              quality: "standard"
+            });
+            
+            const temporaryUrl = imageResponse.data?.[0]?.url;
+            if (!temporaryUrl) {
+              throw new Error(`No image URL received from DALL-E for panel ${i + 1}`);
+            }
+            
+            // Save panel
+            const storedImage = await ImageStorage.saveImageFromUrl(temporaryUrl);
+            const imageRecord: InsertStoredImage = {
+              id: storedImage.id,
+              originalUrl: temporaryUrl,
+              filename: storedImage.filename,
+              mimeType: storedImage.mimeType,
+              size: storedImage.size,
+              lessonId: lessonId || null,
+              blockId: blockId || null
+            };
+            
+            await simpleDbStorage.saveImageRecord(imageRecord);
+            
+            const permanentUrl = ImageStorage.getImageUrl(storedImage.filename);
+            panelImages.push(permanentUrl);
+            baseImageUrl = permanentUrl;
+            
+            console.log(`Panel ${i + 1} generated via enhanced prompt: ${permanentUrl}`);
+          }
         }
-        
-        const imageResponse = await this.openai.images.generate({
-          model: "dall-e-3",
-          prompt: panelPrompt,
-          n: 1,
-          size: "1024x1024",
-          quality: "standard"
-        });
-        
-        const temporaryUrl = imageResponse.data?.[0]?.url;
-        if (!temporaryUrl) {
-          throw new Error(`No image URL received from DALL-E for panel ${i + 1}`);
-        }
-        
-        // Save panel
-        const storedImage = await ImageStorage.saveImageFromUrl(temporaryUrl);
-        const imageRecord: InsertStoredImage = {
-          id: storedImage.id,
-          originalUrl: temporaryUrl,
-          filename: storedImage.filename,
-          mimeType: storedImage.mimeType,
-          size: storedImage.size,
-          lessonId: lessonId || null,
-          blockId: blockId || null
-        };
-        
-        await simpleDbStorage.saveImageRecord(imageRecord);
-        
-        const permanentUrl = ImageStorage.getImageUrl(storedImage.filename);
-        console.log(`Panel ${i + 1} generated: ${permanentUrl}`);
-        
-        return { index: i, url: permanentUrl };
-      });
-      
-      // Wait for all panels to complete and sort by index
-      const completedPanels = await Promise.all(panelPromises);
-      completedPanels.sort((a, b) => a.index - b.index);
-      
-      // Extract URLs in correct order
-      const panelImages = completedPanels.map(panel => panel.url);
+      }
       
       console.log(`Generated ${panelImages.length} coherent comic panels`);
       return panelImages;
