@@ -896,34 +896,67 @@ export async function registerSimpleRoutes(app: Express) {
           console.log('Cleaned comic JSON:', responseContent);
           const comicScenario = JSON.parse(responseContent);
           
-          // Generate images for all comic panels
+          // Generate coherent comic panels using img2img pipeline
           const panelsWithImages = [];
           
-          for (let i = 0; i < comicScenario.panels?.length; i++) {
-            const panel = comicScenario.panels[i];
-            let imageUrl = null;
+          try {
+            console.log('Generating coherent comic panels using img2img pipeline');
             
-            try {
-              console.log(`Generating and saving image for panel ${i + 1}: ${panel.description}`);
+            // Extract scene descriptions for image generation
+            const sceneDescriptions = comicScenario.panels?.map((panel: any) => panel.description) || [];
+            
+            // Generate all panel images using the new coherent pipeline
+            const panelImageUrls = await enhancedImageService.generateComicPanels(
+              comicStyle,
+              sceneDescriptions,
+              comicTheme
+            );
+            
+            // Combine generated images with panel data
+            for (let i = 0; i < comicScenario.panels?.length; i++) {
+              const panel = comicScenario.panels[i];
+              const imageUrl = panelImageUrls[i] || null;
               
-              // Use enhanced image service to generate and save permanently
-              imageUrl = await enhancedImageService.generateAndSaveComicImage(
-                panel.description,
-                comicStyle,
-                comicTheme
-              );
-              
-              console.log(`Permanent image URL for panel ${i + 1}: ${imageUrl}`);
-            } catch (imageError) {
-              console.error(`Failed to generate image for panel ${i + 1}:`, imageError);
-              imageUrl = null;
+              panelsWithImages.push({
+                ...panel,
+                imageUrl: imageUrl,
+                panelNumber: i + 1
+              });
             }
             
-            panelsWithImages.push({
-              ...panel,
-              imageUrl: imageUrl,
-              panelNumber: i + 1
-            });
+            console.log(`Generated ${panelsWithImages.length} coherent comic panels`);
+            
+          } catch (imageError) {
+            console.error('Failed to generate coherent comic panels:', imageError);
+            
+            // Fallback to individual panel generation
+            console.log('Falling back to individual panel generation...');
+            
+            for (let i = 0; i < comicScenario.panels?.length; i++) {
+              const panel = comicScenario.panels[i];
+              let imageUrl = null;
+              
+              try {
+                console.log(`Generating fallback image for panel ${i + 1}: ${panel.description}`);
+                
+                imageUrl = await enhancedImageService.generateAndSaveComicImage(
+                  panel.description,
+                  comicStyle,
+                  comicTheme
+                );
+                
+                console.log(`Fallback image URL for panel ${i + 1}: ${imageUrl}`);
+              } catch (fallbackError) {
+                console.error(`Failed to generate fallback image for panel ${i + 1}:`, fallbackError);
+                imageUrl = null;
+              }
+              
+              panelsWithImages.push({
+                ...panel,
+                imageUrl: imageUrl,
+                panelNumber: i + 1
+              });
+            }
           }
 
           result = {

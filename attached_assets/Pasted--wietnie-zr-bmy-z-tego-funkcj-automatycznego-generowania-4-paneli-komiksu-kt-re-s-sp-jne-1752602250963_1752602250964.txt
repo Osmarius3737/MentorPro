@@ -1,0 +1,129 @@
+Świetnie — zróbmy z tego **funkcję automatycznego generowania 4+ paneli komiksu**, które są **spójne stylowo i fabularnie**, bazując na **pierwszym panelu**, a kolejne powstają metodą `image-to-image`.
+
+To będzie **półautomatyczny pipeline**, który:
+
+1. generuje pierwszy panel od zera (txt2img),
+2. potem generuje kolejne na jego podstawie, z nowymi scenami (img2img),
+3. i wszystko robi w jednej sesji.
+
+---
+
+## 🧭 ARCHITEKTURA FUNKCJI: „generateComicPanels()”
+
+### ✅ Wejście użytkownika:
+
+* `promptStyle`: opis stylu komiksu (np. „cel-shaded fantasy comic, dark outlines”)
+* `sceneDescriptions[]`: tablica z 4+ opisami scen/paneli
+* `strength` (opcjonalne): siła modyfikacji w img2img (0.3–0.5)
+* `seed` (opcjonalne): do spójności
+
+---
+
+## 🛠️ KROK PO KROKU: co robi funkcja
+
+### 🔹 1. Generuj **pierwszy panel** przez `txt2img`
+
+```ts
+const firstImage = await generateTxt2Img({
+  prompt: `${promptStyle}, ${sceneDescriptions[0]}`,
+  seed,
+})
+```
+
+Zapisz go jako `baseImage`.
+
+---
+
+### 🔹 2. Generuj **kolejne panele przez `img2img`**
+
+Dla każdej sceny `sceneDescriptions[1..N]`:
+
+```ts
+const nextImage = await generateImg2Img({
+  baseImage, // obrazek z poprzedniego kroku
+  prompt: `${promptStyle}, ${sceneDescriptions[i]}`,
+  strength: 0.4, // kontroluje jak bardzo zmienić
+  seed,
+})
+```
+
+Zapisuj do tablicy `comicPanels[]`.
+
+---
+
+### 🔹 3. Zwróć lub wyświetl wszystkie wygenerowane panele
+
+Na końcu masz:
+
+```ts
+return [panel1, panel2, panel3, panel4]
+```
+
+---
+
+## 📦 PRZYKŁAD W PSEUDOKODZIE (JS/TS z API Stable Diffusion)
+
+```ts
+async function generateComicPanels(promptStyle, sceneDescriptions, strength = 0.4, seed = undefined) {
+  const comicPanels = []
+
+  // 1. Generate first panel
+  const firstPrompt = `${promptStyle}, ${sceneDescriptions[0]}`
+  const panel1 = await txt2img(firstPrompt, seed)
+  comicPanels.push(panel1)
+
+  // 2. Use first panel as base image for img2img
+  let baseImage = panel1
+
+  for (let i = 1; i < sceneDescriptions.length; i++) {
+    const scenePrompt = `${promptStyle}, ${sceneDescriptions[i]}`
+    const newPanel = await img2img(baseImage, scenePrompt, strength, seed)
+    comicPanels.push(newPanel)
+    baseImage = newPanel // optional: you can base each on the previous
+  }
+
+  return comicPanels
+}
+```
+
+---
+
+## 🖼️ PRZYKŁADOWE WEJŚCIE
+
+```js
+generateComicPanels(
+  "cel-shaded dark fantasy comic, thick black outlines, dynamic lighting",
+  [
+    "A young mage finds a glowing book in a ruined tower",
+    "He opens the book and light bursts out",
+    "A demonic figure appears behind him",
+    "He raises his staff to defend himself"
+  ]
+)
+```
+
+---
+
+## 🔌 INTEGRACJA Z FRONTEM (Mentor)
+
+* w edytorze komiksów: użytkownik wpisuje *opis sceny każdego panelu* w oddzielnym polu
+* wybiera styl komiksu (albo z presetów)
+* naciska **„Wygeneruj komiks”**
+* backend odpala `generateComicPanels()`, generuje i zwraca wszystkie obrazki
+* frontend pokazuje je jako siatkę 2x2 (lub pasek poziomy)
+
+---
+
+## 🔄 BONUS: Możesz dodać dwa tryby generacji
+
+| Tryb                       | Opis                                                         |
+| -------------------------- | ------------------------------------------------------------ |
+| 🔁 „Na bazie pierwszego”   | Wszystkie kolejne panele to img2img na bazie panelu 1        |
+| ➡️ „Na bazie poprzedniego” | Każdy panel powstaje na bazie poprzedniego — płynna ciągłość |
+| 🎨 „Każdy osobno”          | Wszystkie generowane przez `txt2img` (mniej spójne)          |
+
+---
+
+## ❓Chcesz przykład implementacji w React + backend (np. Node lub Python z API Stability)?
+
+Mogę go dla Ciebie rozpisać krok po kroku.

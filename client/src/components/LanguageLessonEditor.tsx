@@ -865,7 +865,18 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                   {/* Comic-specific options */}
                   {selectedContentType === 'comic-strip' && (
                     <div className="space-y-4 mt-4 p-4 bg-purple-50 rounded-lg border border-purple-200">
-                      <h4 className="text-sm font-medium text-purple-800">Comic Settings</h4>
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-sm font-medium text-purple-800">Comic Settings</h4>
+                        <div className="flex items-center gap-1 text-xs text-purple-600 bg-purple-100 px-2 py-1 rounded">
+                          <div className="w-1.5 h-1.5 bg-purple-500 rounded-full"></div>
+                          IMG2IMG Pipeline
+                        </div>
+                      </div>
+                      
+                      <div className="text-xs text-purple-700 bg-purple-100 p-2 rounded">
+                        <div className="font-medium mb-1">Enhanced Coherent Generation:</div>
+                        <div>First panel created from scratch, subsequent panels maintain visual continuity</div>
+                      </div>
                       
                       <div className="grid grid-cols-1 gap-3">
                         <div>
@@ -1591,6 +1602,20 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                           </div>
                           
                           <div className="space-y-4">
+                            {/* New IMG2IMG System Notice */}
+                            <div className="bg-gradient-to-r from-purple-100 to-pink-100 border border-purple-200 rounded-lg p-3">
+                              <div className="flex items-center gap-2 text-sm font-medium text-purple-800 mb-2">
+                                <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                                New: Coherent Comic Generation System
+                              </div>
+                              <div className="text-xs text-purple-700 space-y-1">
+                                <div>• First panel: Generated from scratch (txt2img)</div>
+                                <div>• Subsequent panels: Based on previous panel (img2img style)</div>
+                                <div>• Ensures visual continuity and character consistency</div>
+                                <div>• Automatic fallback to individual generation if needed</div>
+                              </div>
+                            </div>
+                            
                             {/* Interactive Mode Selection */}
                             <div className="grid grid-cols-2 gap-3">
                               <div>
