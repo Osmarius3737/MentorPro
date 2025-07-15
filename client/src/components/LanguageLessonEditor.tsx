@@ -552,36 +552,61 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   };
 
   const handleAddContentBlock = async (blockType: string) => {
+    // Only handle Practice Blocks - AI Generated Blocks are handled in AI Generator only
+    const block = CONTENT_BLOCKS.find(b => b.id === blockType);
+    if (!block || block.category === 'Input Blocks') {
+      return; // Don't handle AI Generated Blocks here
+    }
+
     const newBlock = {
       id: `block-${Date.now()}`,
       type: blockType,
-      title: `New ${CONTENT_BLOCKS.find(b => b.id === blockType)?.title || 'Block'}`,
-      content: blockType === 'text-content' ? '' : {}
+      title: `New ${block.title}`,
+      content: {}
     };
 
-    // Add the block first
+    // Add the block
     setLessonData(prev => ({
       ...prev,
       blocks: [...prev.blocks, newBlock]
     }));
 
-    // Open comprehensive Video CI generator for video-ci blocks
-    if (blockType === 'video-ci') {
-      // Remove the empty block we just added since the generator will handle creation
-      setLessonData(prev => ({
-        ...prev,
-        blocks: prev.blocks.filter(block => block.id !== newBlock.id)
-      }));
-      
-      // Open the comprehensive generator
-      setShowVideoCIGenerator(true);
-      return;
-    }
-
     setSelectedContentType(blockType);
     
     toast({
       title: "Block Added",
+      description: `${newBlock.title} has been added to your lesson`,
+    });
+  };
+
+  const handleAIGeneratedBlock = async (blockType: string) => {
+    // Handle AI Generated Blocks only
+    const block = CONTENT_BLOCKS.find(b => b.id === blockType);
+    if (!block || block.category !== 'Input Blocks') {
+      return; // Only handle AI Generated Blocks
+    }
+
+    // Special handling for Video CI
+    if (blockType === 'video-ci') {
+      setShowVideoCIGenerator(true);
+      return;
+    }
+
+    const newBlock = {
+      id: `block-${Date.now()}`,
+      type: blockType,
+      title: `New ${block.title}`,
+      content: blockType === 'text-content' ? '' : {}
+    };
+
+    // Add the block
+    setLessonData(prev => ({
+      ...prev,
+      blocks: [...prev.blocks, newBlock]
+    }));
+
+    toast({
+      title: "AI Block Added",
       description: `${newBlock.title} has been added to your lesson`,
     });
   };
@@ -1111,7 +1136,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                     </p>
                     
                     <Button 
-                      onClick={() => handleAddContentBlock('video-ci')}
+                      onClick={() => handleAIGeneratedBlock('video-ci')}
                       className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
                       <Video className="w-4 h-4 mr-2" />
@@ -1957,61 +1982,8 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
           </div>
 
           <div className="flex-1 overflow-y-auto">
-            {/* Input Blocks Category */}
+            {/* Practice Blocks Category */}
             <div className="p-4">
-              <div className="mb-4">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => toggleCategory('Input Blocks')}
-                  className="w-full justify-between p-2 h-auto"
-                >
-                  <div className="flex items-center space-x-2">
-                    <span className="font-medium text-gray-700">AI Generated Blocks</span>
-                    <Badge variant="secondary" className="text-xs">
-                      {getBlocksByCategory('Input Blocks').length}
-                    </Badge>
-                  </div>
-                  {showLibraryCategories['Input Blocks'] ? (
-                    <ChevronUp className="w-4 h-4" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4" />
-                  )}
-                </Button>
-              </div>
-
-              {showLibraryCategories['Input Blocks'] && (
-                <div className="space-y-3 mb-6">
-                  {getBlocksByCategory('Input Blocks').map((block) => {
-                    const IconComponent = block.icon;
-                    const isSelected = selectedContentType === block.id;
-                    
-                    return (
-                      <div
-                        key={block.id}
-                        className={`p-3 rounded-lg border cursor-pointer transition-all ${
-                          isSelected 
-                            ? 'border-emerald-200 bg-emerald-50' 
-                            : 'border-gray-200 hover:border-gray-300 bg-white'
-                        }`}
-                        onClick={() => handleAddContentBlock(block.id)}
-                      >
-                        <div className="flex items-start space-x-3">
-                          <div className={`p-2 rounded-lg ${block.color}`}>
-                            <IconComponent className="w-4 h-4 text-white" />
-                          </div>
-                          <div className="flex-1">
-                            <h4 className="font-medium text-gray-900 text-sm">{block.title}</h4>
-                            <p className="text-xs text-gray-500 mt-1">Click to add block</p>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Practice Blocks Category */}
               <div className="mb-4">
                 <Button
                   variant="ghost"
