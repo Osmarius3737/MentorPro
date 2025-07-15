@@ -928,6 +928,13 @@ export async function registerSimpleRoutes(app: Express) {
             
           } catch (imageError) {
             console.error('Failed to generate coherent comic panels:', imageError);
+            console.error('Image error details:', {
+              message: imageError.message,
+              stack: imageError.stack,
+              comicStyle,
+              comicTheme,
+              sceneDescriptions: sceneDescriptions?.length || 0
+            });
             
             // Fallback to individual panel generation
             console.log('Falling back to individual panel generation...');
@@ -972,6 +979,7 @@ export async function registerSimpleRoutes(app: Express) {
           };
         } catch (parseError) {
           console.error('Failed to parse comic scenario JSON:', parseError);
+          console.error('Raw comic response:', scenarioCompletion.choices[0].message.content);
           result = { 
             scenario: "Comic generation failed",
             panels: [],
