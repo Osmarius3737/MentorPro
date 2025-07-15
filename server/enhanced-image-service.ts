@@ -177,6 +177,13 @@ export class EnhancedImageService {
       
     } catch (error: any) {
       console.error('Error generating comic panels:', error);
+      console.error('Error details:', {
+        message: error.message,
+        stack: error.stack,
+        promptStyle,
+        sceneDescriptions,
+        theme
+      });
       throw new Error(`Failed to generate comic panels: ${error.message}`);
     }
   }
