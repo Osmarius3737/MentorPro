@@ -115,8 +115,8 @@ export default function CreateCourse() {
   if (courseData && createdCourse) {
     switch (courseData.lessonTheme) {
       case 'language-learning':
-        // Redirect to the standard course editor which will handle language-learning theme
-        navigate(`/courses/${(createdCourse as any).id}/edit`);
+        // Redirect to the language course creator
+        navigate(`/course-creator?courseId=${(createdCourse as any).id}`);
         break;
       
       case 'pixel-rpg':
