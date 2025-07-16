@@ -1,6 +1,6 @@
 import { pool, db } from './db-new';
-import { users, categories, courses, lessons, enrollments, storedImages } from '../shared/schema-simple';
-import type { User, InsertUser, Category, InsertCategory, Course, InsertCourse, Lesson, InsertLesson, Enrollment, InsertEnrollment, StoredImage, InsertStoredImage } from '../shared/schema-simple';
+import { users, categories, courses, lessons, enrollments, storedImages, languages, userLanguageProgress, lingqWords, userVocabulary, lessonProgress } from '../shared/schema-simple';
+import type { User, InsertUser, Category, InsertCategory, Course, InsertCourse, Lesson, InsertLesson, Enrollment, InsertEnrollment, StoredImage, InsertStoredImage, Language, InsertLanguage, UserLanguageProgress, InsertUserLanguageProgress, LingqWord, InsertLingqWord, UserVocabulary, InsertUserVocabulary, LessonProgress, InsertLessonProgress } from '../shared/schema-simple';
 import { eq, sql, and } from 'drizzle-orm';
 
 export class SimpleDbStorage {
@@ -587,6 +587,206 @@ export class SimpleDbStorage {
     } catch (error) {
       console.error('Error deleting image record:', error);
       return false;
+    }
+  }
+
+  // Language methods
+  async getAllLanguages(): Promise<Language[]> {
+    try {
+      const rawQuery = `
+        SELECT id, name, native_name, flag, direction, family, total_speakers, difficulty_level, created_at, updated_at
+        FROM languages 
+        ORDER BY name
+      `;
+      
+      const client = await pool.connect();
+      const result = await client.query(rawQuery);
+      client.release();
+      
+      return result.rows.map(row => ({
+        id: row.id,
+        name: row.name,
+        nativeName: row.native_name,
+        flag: row.flag,
+        direction: row.direction,
+        family: row.family,
+        totalSpeakers: row.total_speakers,
+        difficultyLevel: row.difficulty_level,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at
+      }));
+    } catch (error) {
+      console.error('Error getting languages:', error);
+      return [];
+    }
+  }
+
+  async createLanguage(languageData: InsertLanguage): Promise<Language> {
+    try {
+      const result = await db.insert(languages).values(languageData).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error creating language:', error);
+      throw new Error('Failed to create language');
+    }
+  }
+
+  // User language progress methods
+  async getUserLanguageProgress(userId: string): Promise<UserLanguageProgress[]> {
+    try {
+      return await db.select().from(userLanguageProgress).where(eq(userLanguageProgress.userId, userId));
+    } catch (error) {
+      console.error('Error getting user language progress:', error);
+      return [];
+    }
+  }
+
+  async getUserLanguageProgressForLanguage(userId: string, languageId: string): Promise<UserLanguageProgress | undefined> {
+    try {
+      const result = await db.select().from(userLanguageProgress)
+        .where(and(eq(userLanguageProgress.userId, userId), eq(userLanguageProgress.languageId, languageId)))
+        .limit(1);
+      return result[0];
+    } catch (error) {
+      console.error('Error getting user language progress for language:', error);
+      return undefined;
+    }
+  }
+
+  async createUserLanguageProgress(progressData: InsertUserLanguageProgress): Promise<UserLanguageProgress> {
+    try {
+      const result = await db.insert(userLanguageProgress).values(progressData).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error creating user language progress:', error);
+      throw new Error('Failed to create user language progress');
+    }
+  }
+
+  async updateUserLanguageProgress(userId: string, languageId: string, progressData: Partial<UserLanguageProgress>): Promise<UserLanguageProgress | undefined> {
+    try {
+      const result = await db.update(userLanguageProgress)
+        .set({ ...progressData, updatedAt: new Date() })
+        .where(and(eq(userLanguageProgress.userId, userId), eq(userLanguageProgress.languageId, languageId)))
+        .returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error updating user language progress:', error);
+      return undefined;
+    }
+  }
+
+  // LingQ words methods
+  async getUserLingqWords(userId: string, languageId: string): Promise<LingqWord[]> {
+    try {
+      return await db.select().from(lingqWords)
+        .where(and(eq(lingqWords.userId, userId), eq(lingqWords.languageId, languageId)))
+        .orderBy(lingqWords.createdAt);
+    } catch (error) {
+      console.error('Error getting user LingQ words:', error);
+      return [];
+    }
+  }
+
+  async createLingqWord(wordData: InsertLingqWord): Promise<LingqWord> {
+    try {
+      const result = await db.insert(lingqWords).values(wordData).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error creating LingQ word:', error);
+      throw new Error('Failed to create LingQ word');
+    }
+  }
+
+  async updateLingqWord(wordId: number, wordData: Partial<LingqWord>): Promise<LingqWord | undefined> {
+    try {
+      const result = await db.update(lingqWords)
+        .set({ ...wordData, updatedAt: new Date() })
+        .where(eq(lingqWords.id, wordId))
+        .returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error updating LingQ word:', error);
+      return undefined;
+    }
+  }
+
+  async deleteLingqWord(wordId: number): Promise<boolean> {
+    try {
+      await db.delete(lingqWords).where(eq(lingqWords.id, wordId));
+      return true;
+    } catch (error) {
+      console.error('Error deleting LingQ word:', error);
+      return false;
+    }
+  }
+
+  // User vocabulary methods
+  async getUserVocabulary(userId: string): Promise<UserVocabulary[]> {
+    try {
+      return await db.select().from(userVocabulary).where(eq(userVocabulary.userId, userId));
+    } catch (error) {
+      console.error('Error getting user vocabulary:', error);
+      return [];
+    }
+  }
+
+  async createUserVocabulary(vocabularyData: InsertUserVocabulary): Promise<UserVocabulary> {
+    try {
+      const result = await db.insert(userVocabulary).values(vocabularyData).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error creating user vocabulary:', error);
+      throw new Error('Failed to create user vocabulary');
+    }
+  }
+
+  async updateUserVocabulary(vocabularyId: number, vocabularyData: Partial<UserVocabulary>): Promise<UserVocabulary | undefined> {
+    try {
+      const result = await db.update(userVocabulary)
+        .set({ ...vocabularyData, updatedAt: new Date() })
+        .where(eq(userVocabulary.id, vocabularyId))
+        .returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error updating user vocabulary:', error);
+      return undefined;
+    }
+  }
+
+  // Lesson progress methods
+  async getLessonProgress(userId: string, lessonId: number): Promise<LessonProgress | undefined> {
+    try {
+      const result = await db.select().from(lessonProgress)
+        .where(and(eq(lessonProgress.userId, userId), eq(lessonProgress.lessonId, lessonId)))
+        .limit(1);
+      return result[0];
+    } catch (error) {
+      console.error('Error getting lesson progress:', error);
+      return undefined;
+    }
+  }
+
+  async createLessonProgress(progressData: InsertLessonProgress): Promise<LessonProgress> {
+    try {
+      const result = await db.insert(lessonProgress).values(progressData).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error creating lesson progress:', error);
+      throw new Error('Failed to create lesson progress');
+    }
+  }
+
+  async updateLessonProgress(userId: string, lessonId: number, progressData: Partial<LessonProgress>): Promise<LessonProgress | undefined> {
+    try {
+      const result = await db.update(lessonProgress)
+        .set({ ...progressData, updatedAt: new Date() })
+        .where(and(eq(lessonProgress.userId, userId), eq(lessonProgress.lessonId, lessonId)))
+        .returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error updating lesson progress:', error);
+      return undefined;
     }
   }
 

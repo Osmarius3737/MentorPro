@@ -2750,6 +2750,182 @@ Return ONLY a JSON object with this structure:
     }
   });
 
+  // Language progress endpoints
+  apiRouter.get("/languages", async (req: Request, res: Response) => {
+    try {
+      const languages = await storage.getAllLanguages();
+      res.json(languages);
+    } catch (error) {
+      console.error('Get languages error:', error);
+      res.status(500).json({ success: false, error: 'Failed to get languages' });
+    }
+  });
+
+  apiRouter.get("/languages/:userId/progress", async (req: Request, res: Response) => {
+    try {
+      const userId = req.params.userId;
+      const progress = await storage.getUserLanguageProgress(userId);
+      res.json(progress);
+    } catch (error) {
+      console.error('Get user language progress error:', error);
+      res.status(500).json({ success: false, error: 'Failed to get user language progress' });
+    }
+  });
+
+  apiRouter.get("/languages/:userId/progress/:languageId", async (req: Request, res: Response) => {
+    try {
+      const { userId, languageId } = req.params;
+      const progress = await storage.getUserLanguageProgressForLanguage(userId, languageId);
+      res.json(progress);
+    } catch (error) {
+      console.error('Get user language progress for language error:', error);
+      res.status(500).json({ success: false, error: 'Failed to get user language progress for language' });
+    }
+  });
+
+  apiRouter.post("/languages/:userId/progress", async (req: Request, res: Response) => {
+    try {
+      const userId = req.params.userId;
+      const progressData = req.body;
+      const newProgress = await storage.createUserLanguageProgress({
+        userId,
+        ...progressData
+      });
+      res.json({ success: true, data: newProgress });
+    } catch (error) {
+      console.error('Create user language progress error:', error);
+      res.status(500).json({ success: false, error: 'Failed to create user language progress' });
+    }
+  });
+
+  apiRouter.put("/languages/:userId/progress/:languageId", async (req: Request, res: Response) => {
+    try {
+      const { userId, languageId } = req.params;
+      const updateData = req.body;
+      const updatedProgress = await storage.updateUserLanguageProgress(userId, languageId, updateData);
+      res.json({ success: true, data: updatedProgress });
+    } catch (error) {
+      console.error('Update user language progress error:', error);
+      res.status(500).json({ success: false, error: 'Failed to update user language progress' });
+    }
+  });
+
+  // LingQ words endpoints
+  apiRouter.get("/lingq-words/:userId/:languageId", async (req: Request, res: Response) => {
+    try {
+      const { userId, languageId } = req.params;
+      const words = await storage.getUserLingqWords(userId, languageId);
+      res.json(words);
+    } catch (error) {
+      console.error('Get user LingQ words error:', error);
+      res.status(500).json({ success: false, error: 'Failed to get user LingQ words' });
+    }
+  });
+
+  apiRouter.post("/lingq-words", async (req: Request, res: Response) => {
+    try {
+      const wordData = req.body;
+      const newWord = await storage.createLingqWord(wordData);
+      res.json({ success: true, data: newWord });
+    } catch (error) {
+      console.error('Create LingQ word error:', error);
+      res.status(500).json({ success: false, error: 'Failed to create LingQ word' });
+    }
+  });
+
+  apiRouter.put("/lingq-words/:wordId", async (req: Request, res: Response) => {
+    try {
+      const wordId = parseInt(req.params.wordId);
+      const updateData = req.body;
+      const updatedWord = await storage.updateLingqWord(wordId, updateData);
+      res.json({ success: true, data: updatedWord });
+    } catch (error) {
+      console.error('Update LingQ word error:', error);
+      res.status(500).json({ success: false, error: 'Failed to update LingQ word' });
+    }
+  });
+
+  apiRouter.delete("/lingq-words/:wordId", async (req: Request, res: Response) => {
+    try {
+      const wordId = parseInt(req.params.wordId);
+      const deleted = await storage.deleteLingqWord(wordId);
+      res.json({ success: deleted });
+    } catch (error) {
+      console.error('Delete LingQ word error:', error);
+      res.status(500).json({ success: false, error: 'Failed to delete LingQ word' });
+    }
+  });
+
+  // User vocabulary endpoints
+  apiRouter.get("/vocabulary/:userId", async (req: Request, res: Response) => {
+    try {
+      const userId = req.params.userId;
+      const vocabulary = await storage.getUserVocabulary(userId);
+      res.json(vocabulary);
+    } catch (error) {
+      console.error('Get user vocabulary error:', error);
+      res.status(500).json({ success: false, error: 'Failed to get user vocabulary' });
+    }
+  });
+
+  apiRouter.post("/vocabulary", async (req: Request, res: Response) => {
+    try {
+      const vocabularyData = req.body;
+      const newVocabulary = await storage.createUserVocabulary(vocabularyData);
+      res.json({ success: true, data: newVocabulary });
+    } catch (error) {
+      console.error('Create user vocabulary error:', error);
+      res.status(500).json({ success: false, error: 'Failed to create user vocabulary' });
+    }
+  });
+
+  apiRouter.put("/vocabulary/:vocabularyId", async (req: Request, res: Response) => {
+    try {
+      const vocabularyId = parseInt(req.params.vocabularyId);
+      const updateData = req.body;
+      const updatedVocabulary = await storage.updateUserVocabulary(vocabularyId, updateData);
+      res.json({ success: true, data: updatedVocabulary });
+    } catch (error) {
+      console.error('Update user vocabulary error:', error);
+      res.status(500).json({ success: false, error: 'Failed to update user vocabulary' });
+    }
+  });
+
+  // Lesson progress endpoints
+  apiRouter.get("/lesson-progress/:userId/:lessonId", async (req: Request, res: Response) => {
+    try {
+      const { userId, lessonId } = req.params;
+      const progress = await storage.getLessonProgress(userId, parseInt(lessonId));
+      res.json(progress);
+    } catch (error) {
+      console.error('Get lesson progress error:', error);
+      res.status(500).json({ success: false, error: 'Failed to get lesson progress' });
+    }
+  });
+
+  apiRouter.post("/lesson-progress", async (req: Request, res: Response) => {
+    try {
+      const progressData = req.body;
+      const newProgress = await storage.createLessonProgress(progressData);
+      res.json({ success: true, data: newProgress });
+    } catch (error) {
+      console.error('Create lesson progress error:', error);
+      res.status(500).json({ success: false, error: 'Failed to create lesson progress' });
+    }
+  });
+
+  apiRouter.put("/lesson-progress/:userId/:lessonId", async (req: Request, res: Response) => {
+    try {
+      const { userId, lessonId } = req.params;
+      const updateData = req.body;
+      const updatedProgress = await storage.updateLessonProgress(userId, parseInt(lessonId), updateData);
+      res.json({ success: true, data: updatedProgress });
+    } catch (error) {
+      console.error('Update lesson progress error:', error);
+      res.status(500).json({ success: false, error: 'Failed to update lesson progress' });
+    }
+  });
+
   // Import and register Mentor Notes API
   try {
     const { default: mentorNotesRouter } = await import('./mentor-notes-api');

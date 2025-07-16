@@ -1,0 +1,117 @@
+Świetnie, zaczynamy od fundamentów. Oto jak wdrożyć **językowy kontekst kursu** i zapisywać **progres użytkownika per język**.
+
+---
+
+## 🛠️ Krok 1: Kursy językowe przypisane do języka
+
+### 🔧 Backend — model `Course`
+
+Rozszerz model `Course`:
+
+```ts
+Course {
+  id: string
+  title: string
+  type: "standard" | "language"
+  languageId?: string → Language.id // tylko jeśli type === "language"
+  createdBy: string → User.id
+}
+```
+
+### 🧩 Model `Language`
+
+Dodaj tabelę lub enum:
+
+```ts
+Language {
+  id: string // np. "es", "fr", "de"
+  name: string // np. "Spanish"
+  icon: string // emoji albo URL do flagi
+}
+```
+
+### UI: wybór języka przy tworzeniu kursu
+
+Po wyborze „Language Learning” → dodaj `Select Language`:
+
+```jsx
+<select name="language">
+  <option value="es">🇪🇸 Spanish</option>
+  <option value="fr">🇫🇷 French</option>
+  ...
+</select>
+```
+
+---
+
+## 🧠 Krok 2: Model postępu użytkownika per język
+
+Dodaj nowy model:
+
+### 📊 `UserLanguageProgress`
+
+```ts
+UserLanguageProgress {
+  userId: string
+  languageId: string
+  knownWords: number
+  lingqsCreated: number
+  wordsRead: number
+  minutesListened: number
+  updatedAt: datetime
+}
+```
+
+🟢 Każdy nowy kliknięty LingQ → `lingqsCreated++`
+🟢 Słowo oznaczone jako „znane” → `knownWords++`
+🟢 Lekcja przeczytana → `wordsRead += wordCount(lesson.content)`
+
+---
+
+## 📋 Krok 3: Widok w Dashboardzie
+
+W `Dashboard` dodaj sekcję:
+
+### 🔍 Twoja nauka języków:
+
+```plaintext
+🇫🇷 French — 320 znanych słów, 12 do powtórki  
+🇩🇪 German — 80 słów w nauce, 5 lekcji przeczytanych  
+[Zobacz słówka] [Rozpocznij powtórkę]
+```
+
+### Przykładowy kod frontend:
+
+```tsx
+<UserLanguages>
+  {userLanguageProgress.map(lang => (
+    <Card key={lang.languageId}>
+      <h2>{getFlag(lang.languageId)} {getLanguageName(lang.languageId)}</h2>
+      <p>{lang.knownWords} znanych słów</p>
+      <p>{lang.lingqsCreated - lang.knownWords} w trakcie nauki</p>
+      <ProgressBar value={lang.wordsRead} max={expectedWords} />
+    </Card>
+  ))}
+</UserLanguages>
+```
+
+---
+
+## 🧪 Testowanie działania:
+
+1. Tworzysz kurs „French A1”, wybierasz `languageId: "fr"`
+2. Użytkownik klika słowo "chien" → zapisuje się do `LingQWord`
+3. Zwiększa się `lingqsCreated` i `wordsRead`
+4. Dashboard pokazuje dane tylko dla `"fr"`
+
+---
+
+## 🔜 Co dalej?
+
+Chcesz teraz:
+
+* kod modelu `UserLanguageProgress` i jego update logic?
+* komponent dashboardu (np. `LanguageStatsCard`)?
+* czy może teraz przejść do integracji klikalnych słów?
+
+Powiedz, który element wdrażamy jako następny.

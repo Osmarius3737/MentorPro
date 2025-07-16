@@ -56,6 +56,7 @@ import AnalogicalLanguageLessonEditor from "@/components/AnalogicalLanguageLesso
 import AdvancedAIDemo from "@/pages/AdvancedAIDemo";
 import VideoCICreator from "@/pages/VideoCICreator";
 import MentorNotes from "@/pages/MentorNotes";
+import LanguageProgressPage from "@/pages/LanguageProgressPage";
 
 import NotFound from "@/pages/not-found";
 
@@ -444,6 +445,14 @@ function App() {
                 {() => (
                   <ProtectedRoute>
                     <MentorNotes />
+                  </ProtectedRoute>
+                )}
+              </Route>
+
+              <Route path="/language-progress">
+                {() => (
+                  <ProtectedRoute>
+                    <LanguageProgressPage />
                   </ProtectedRoute>
                 )}
               </Route>
