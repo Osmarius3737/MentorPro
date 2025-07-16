@@ -2,12 +2,15 @@ import { ImageStorage } from './image-storage';
 import { simpleDbStorage } from './db-storage-simple';
 import type { InsertStoredImage } from '../shared/schema-simple';
 import OpenAI from 'openai';
+import { ControlNetService } from './controlnet-service.js';
 
 export class EnhancedImageService {
   private openai: OpenAI;
+  private controlNetService: ControlNetService;
 
   constructor() {
     this.openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    this.controlNetService = new ControlNetService(this.openai);
   }
 
   /**
@@ -279,6 +282,36 @@ export class EnhancedImageService {
    */
   imageExists(filename: string): boolean {
     return ImageStorage.imageExists(filename);
+  }
+
+  /**
+   * Generate coherent comic panels with ControlNet for true img2img continuity
+   */
+  async generateCoherentComicPanels(
+    topic: string,
+    difficulty: string,
+    language: string,
+    style: string,
+    layout: string,
+    theme: string,
+    interactionMode: string,
+    educationalFocus: string,
+    lessonId?: string,
+    blockId?: string
+  ): Promise<any> {
+    // Use ControlNet service for true img2img comic generation
+    return await this.controlNetService.generateCoherentComic({
+      topic,
+      difficulty,
+      language,
+      comicStyle: style,
+      comicLayout: layout,
+      comicTheme: theme,
+      comicInteractionMode: interactionMode,
+      comicEducationalFocus: educationalFocus,
+      lessonId,
+      blockId
+    });
   }
 }
 
