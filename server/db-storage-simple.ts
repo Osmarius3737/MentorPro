@@ -677,13 +677,19 @@ export class SimpleDbStorage {
   }
 
   // LingQ words methods
-  async getUserLingqWords(userId: string, languageId: string): Promise<LingqWord[]> {
+  async getUserLingqWords(userId: string, languageId?: string): Promise<LingqWord[]> {
     try {
-      return await db.select().from(lingqWords)
-        .where(and(eq(lingqWords.userId, userId), eq(lingqWords.languageId, languageId)))
-        .orderBy(lingqWords.createdAt);
+      if (languageId) {
+        return await db.select().from(lingqWords)
+          .where(and(eq(lingqWords.userId, userId), eq(lingqWords.languageId, languageId)))
+          .orderBy(lingqWords.createdAt);
+      } else {
+        return await db.select().from(lingqWords)
+          .where(eq(lingqWords.userId, userId))
+          .orderBy(lingqWords.createdAt);
+      }
     } catch (error) {
-      console.error('Error getting user LingQ words:', error);
+      console.error('Error getting user vocabulary words:', error);
       return [];
     }
   }

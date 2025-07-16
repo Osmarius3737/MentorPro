@@ -1,0 +1,150 @@
+Świetnie, widzę że masz już zaczątek **Language Learning Dashboard** — bardzo dobry kierunek! Teraz czas ustrukturyzować go tak, by wyświetlał **rzeczywisty progres dla każdego języka** i działał jak LingQ-owy odpowiednik, ale spójny z ogólną estetyką Mentora.
+
+---
+
+## ✅ Cel Language Learning Dashboardu
+
+Pokazywać **indywidualny postęp użytkownika** w **konkretnych językach**, w oparciu o:
+
+* znane słowa
+* słówka w trakcie nauki
+* czas nauki
+* aktywność dzienną i streaki
+* poziom i ilość lekcji/kursów
+
+---
+
+## 🎯 Propozycja struktury dashboardu
+
+---
+
+### 1. **Header (podsumowanie globalne)**
+
+Zawiera sumaryczne dane z wszystkich języków:
+
+| Pole                   | Opis                                                     |
+| ---------------------- | -------------------------------------------------------- |
+| **Languages Learning** | liczba języków z rozpoczętym kursem                      |
+| **Total Words Known**  | suma słów ze statusem `4` (znane) we wszystkich językach |
+| **Study Time**         | suma czasu spędzonego w lekcjach lub fiszkach            |
+| **Best Streak**        | najdłuższy ciąg dni aktywnej nauki                       |
+
+✔️ Te dane możesz obliczyć z `UserLanguageProgress` i `UserActivity`.
+
+---
+
+### 2. **Sekcja "Languages Overview"** (kluczowa!)
+
+Wyświetla osobno każdy język, z osobną kartą:
+
+#### 🧩 Struktura karty języka:
+
+```
+🇪🇸 Spanish
+
+🔤 Words Known:         152
+🕓 Study Time:          28m
+🗂️ Words in Progress:   67
+📘 Lessons Completed:   12
+📊 Current Level:       A2
+🔥 Current Streak:      6 days
+
+[🔁 Review Words]   [📋 View Vocabulary]   [➡️ Continue Course]
+```
+
+#### 🟣 UI: Layout siatkowy (np. 2 kolumny x 3 rzędy)
+
+Możesz użyć komponentów `Card`, `Badge`, `ProgressBar`, itp.
+
+---
+
+### 3. **Recent Activity (lepiej podzielone)**
+
+Zamiast samych „words known”, pokaż **działania przypisane do języka**:
+
+| Data       | Język        | Działanie                            |
+| ---------- | ------------ | ------------------------------------ |
+| 16.07.2025 | 🇫🇷 French  | Oznaczyłeś 12 słów jako znane        |
+| 15.07.2025 | 🇪🇸 Spanish | Ukończono lekcję: "Comida y familia" |
+| 15.07.2025 | 🇩🇪 German  | Dodano 5 nowych fiszek do nauki      |
+
+🧠 Dane te można trzymać w tabeli `UserActivityLog` z polami:
+
+```ts
+{
+  userId: string,
+  languageId?: string,
+  actionType: "lesson_completed" | "word_learned" | "review_done",
+  actionData: JSON,
+  timestamp: datetime
+}
+```
+
+---
+
+### 4. **Zakładki lub filtry: Overview | Progress | Vocabulary | Languages**
+
+Pozwól użytkownikowi:
+
+* sortować wg języka
+* zobaczyć wykresy progresu (słowa znane / czas nauki)
+* wejść do widoku listy słówek i fiszek
+
+---
+
+## 🖼 Mockup layoutu (tekstowo)
+
+```
+📊 Language Learning Dashboard
+
+---------------------------
+| 12 Languages | 0 Words  |
+| 0m Studied   | 🔥 5-day |
+---------------------------
+
+🇪🇸 Spanish:
+  - 152 words known
+  - 12 lessons completed
+  - 🔁 8 words to review
+  - [View Vocab] [Review Now]
+
+🇫🇷 French:
+  - 90 words known
+  - 6 lessons completed
+  - 🔁 0 words to review
+  - [View Vocab] [Review Now]
+
+...
+
+🕓 Recent Activity:
+✔️ Marked 12 new words as known [🇪🇸 Spanish]  
+✔️ Completed lesson: Les animaux [🇫🇷 French]
+✔️ Reviewed 10 flashcards [🇩🇪 German]
+```
+
+---
+
+## ✍️ Backend potrzebny do obsługi tego:
+
+### 📄 `UserLanguageProgress`
+
+→ dla danych globalnych i kart językowych
+
+### 📄 `LingQWord`
+
+→ do obliczania liczby znanych i aktywnych słów
+
+### 📄 `UserActivityLog`
+
+→ do „Recent Activity” i śledzenia streaków
+
+---
+
+## 🔜 Co mogę teraz przygotować?
+
+* Przykład komponentu dashboardowego `LanguageProgressCard`
+* Struktura `UserLanguageProgress` i update logic (np. z funkcji kliknięcia słowa)
+* Przykładowe zapytania do dashboardu
+* Albo mockup graficzny jeśli chcesz konkretny UI
+
+Co chcesz jako następne?

@@ -75,10 +75,10 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
     enabled: !!userId,
   });
 
-  // Fetch LingQ words for selected language
+  // Fetch vocabulary words for all languages
   const { data: lingqWords = [], isLoading: wordsLoading } = useQuery<LingqWord[]>({
-    queryKey: ['/api/lingq-words', userId, selectedLanguage],
-    enabled: !!userId && !!selectedLanguage,
+    queryKey: ['/api/vocabulary-words'],
+    enabled: !!userId,
   });
 
   // Mutation for creating language progress
@@ -99,12 +99,12 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
     },
   });
 
-  // Mutation for creating LingQ word
+  // Mutation for creating vocabulary word
   const createWordMutation = useMutation({
     mutationFn: (data: { userId: string; languageId: string; word: string; translation: string; definition: string }) => 
-      apiRequest('/api/lingq-words', 'POST', data),
+      apiRequest('/api/vocabulary-words', 'POST', data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/lingq-words', userId, selectedLanguage] });
+      queryClient.invalidateQueries({ queryKey: ['/api/vocabulary-words'] });
       setNewWord({ word: '', translation: '', definition: '' });
     },
   });
@@ -329,7 +329,7 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
                           </div>
                           <div className="text-center">
                             <p className="text-2xl font-bold text-green-600">{progress.lingqsCreated}</p>
-                            <p className="text-sm text-gray-600">LingQs Created</p>
+                            <p className="text-sm text-gray-600">Vocab Cards</p>
                           </div>
                           <div className="text-center">
                             <p className="text-2xl font-bold text-purple-600">{progress.wordsRead}</p>
@@ -353,7 +353,7 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
           <Card>
             <CardHeader>
               <CardTitle>Vocabulary Management</CardTitle>
-              <CardDescription>Manage your LingQ words and vocabulary</CardDescription>
+              <CardDescription>Track and manage your vocabulary learning progress</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
@@ -404,15 +404,15 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
                 {selectedLanguage && (
                   <div className="space-y-3">
                     <h3 className="font-medium">
-                      Your Words ({lingqWords?.length || 0})
+                      Your Vocabulary ({lingqWords?.filter(word => word.languageId === selectedLanguage).length || 0})
                     </h3>
                     <div className="space-y-2">
                       {wordsLoading ? (
-                        <p className="text-gray-600">Loading words...</p>
+                        <p className="text-gray-600">Loading vocabulary...</p>
                       ) : !lingqWords || lingqWords.length === 0 ? (
-                        <p className="text-gray-600">No words yet. Start adding some!</p>
+                        <p className="text-gray-600">No vocabulary yet. Start adding some words!</p>
                       ) : (
-                        lingqWords.map((word) => (
+                        lingqWords.filter(word => word.languageId === selectedLanguage).map((word) => (
                           <div key={word.id} className="flex items-center justify-between p-3 border rounded-lg">
                             <div>
                               <p className="font-medium">{word.word}</p>

@@ -2810,49 +2810,63 @@ Return ONLY a JSON object with this structure:
     }
   });
 
-  // LingQ words endpoints
-  apiRouter.get("/lingq-words/:userId/:languageId", async (req: Request, res: Response) => {
+  // Vocabulary word endpoints
+  apiRouter.get("/vocabulary-words", async (req: Request, res: Response) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ success: false, error: 'User not authenticated' });
+      }
+      const words = await storage.getUserLingqWords(userId);
+      res.json(words);
+    } catch (error) {
+      console.error('Get user vocabulary words error:', error);
+      res.status(500).json({ success: false, error: 'Failed to get user vocabulary words' });
+    }
+  });
+
+  apiRouter.get("/vocabulary-words/:userId/:languageId", async (req: Request, res: Response) => {
     try {
       const { userId, languageId } = req.params;
       const words = await storage.getUserLingqWords(userId, languageId);
       res.json(words);
     } catch (error) {
-      console.error('Get user LingQ words error:', error);
-      res.status(500).json({ success: false, error: 'Failed to get user LingQ words' });
+      console.error('Get user vocabulary words error:', error);
+      res.status(500).json({ success: false, error: 'Failed to get user vocabulary words' });
     }
   });
 
-  apiRouter.post("/lingq-words", async (req: Request, res: Response) => {
+  apiRouter.post("/vocabulary-words", async (req: Request, res: Response) => {
     try {
       const wordData = req.body;
       const newWord = await storage.createLingqWord(wordData);
       res.json({ success: true, data: newWord });
     } catch (error) {
-      console.error('Create LingQ word error:', error);
-      res.status(500).json({ success: false, error: 'Failed to create LingQ word' });
+      console.error('Create vocabulary word error:', error);
+      res.status(500).json({ success: false, error: 'Failed to create vocabulary word' });
     }
   });
 
-  apiRouter.put("/lingq-words/:wordId", async (req: Request, res: Response) => {
+  apiRouter.put("/vocabulary-words/:wordId", async (req: Request, res: Response) => {
     try {
       const wordId = parseInt(req.params.wordId);
       const updateData = req.body;
       const updatedWord = await storage.updateLingqWord(wordId, updateData);
       res.json({ success: true, data: updatedWord });
     } catch (error) {
-      console.error('Update LingQ word error:', error);
-      res.status(500).json({ success: false, error: 'Failed to update LingQ word' });
+      console.error('Update vocabulary word error:', error);
+      res.status(500).json({ success: false, error: 'Failed to update vocabulary word' });
     }
   });
 
-  apiRouter.delete("/lingq-words/:wordId", async (req: Request, res: Response) => {
+  apiRouter.delete("/vocabulary-words/:wordId", async (req: Request, res: Response) => {
     try {
       const wordId = parseInt(req.params.wordId);
       const deleted = await storage.deleteLingqWord(wordId);
       res.json({ success: deleted });
     } catch (error) {
-      console.error('Delete LingQ word error:', error);
-      res.status(500).json({ success: false, error: 'Failed to delete LingQ word' });
+      console.error('Delete vocabulary word error:', error);
+      res.status(500).json({ success: false, error: 'Failed to delete vocabulary word' });
     }
   });
 
