@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { useLocation } from 'wouter';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -42,6 +43,7 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
   console.log('🎯 SimpleCourseCreator component loaded!');
   
   const { toast } = useToast();
+  const [, navigate] = useLocation();
   const [step, setStep] = useState<'type' | 'details'>('type');
   const [selectedType, setSelectedType] = useState<string>('');
   const [formData, setFormData] = useState({
@@ -66,6 +68,11 @@ export default function SimpleCourseCreator({ onComplete, onCancel }: SimpleCour
   const [hashtagInput, setHashtagInput] = useState('');
 
   const handleTypeSelect = (typeId: string) => {
+    if (typeId === 'language-learning') {
+      // Direct redirect to the new language course creator
+      navigate('/course-creator');
+      return;
+    }
     setSelectedType(typeId);
     setStep('details');
   };
