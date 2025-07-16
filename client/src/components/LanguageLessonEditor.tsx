@@ -211,7 +211,6 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   const [comicTheme, setComicTheme] = useState('colorful');
   const [comicInteractionMode, setComicInteractionMode] = useState('story');
   const [comicEducationalFocus, setComicEducationalFocus] = useState('vocabulary');
-  const [comicFastMode, setComicFastMode] = useState(false);
   const [showVideoCIGenerator, setShowVideoCIGenerator] = useState(false);
 
   const { toast } = useToast();
@@ -407,7 +406,6 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
         requestData.comicTheme = comicTheme;
         requestData.comicInteractionMode = comicInteractionMode;
         requestData.comicEducationalFocus = comicEducationalFocus;
-        requestData.comicFastMode = comicFastMode;
       }
 
       // Add specific parameters based on content type
@@ -875,24 +873,9 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                         </div>
                       </div>
                       
-                      <div className="space-y-2">
-                        <div className="text-xs text-purple-700 bg-purple-100 p-2 rounded">
-                          <div className="font-medium mb-1">Generation Mode:</div>
-                          <div>IMG2IMG: Better continuity but slower (60-80s)</div>
-                          <div>Fast Mode: Quick generation (30-40s)</div>
-                        </div>
-                        
-                        <div className="flex items-center space-x-2">
-                          <label className="text-sm font-medium text-purple-700">
-                            <input
-                              type="checkbox"
-                              checked={comicFastMode}
-                              onChange={(e) => setComicFastMode(e.target.checked)}
-                              className="mr-2"
-                            />
-                            Fast Mode (DALL-E only)
-                          </label>
-                        </div>
+                      <div className="text-xs text-purple-700 bg-purple-100 p-2 rounded">
+                        <div className="font-medium mb-1">True IMG2IMG Pipeline:</div>
+                        <div>Each panel uses previous image as base via OpenAI Variations API</div>
                       </div>
                       
                       <div className="grid grid-cols-1 gap-3">
