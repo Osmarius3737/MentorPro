@@ -11,7 +11,9 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowLeft, BookOpen, Globe, Plus } from 'lucide-react';
+import { ArrowLeft, BookOpen, Globe, Plus, Languages, Target, Clock, Hash } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const languageOptions = [
   { id: 'en', name: 'English', flag: '🇺🇸' },
@@ -28,10 +30,32 @@ const languageOptions = [
   { id: 'fa', name: 'Persian', flag: '🇮🇷' },
 ];
 
+const difficultyLevels = [
+  { id: 'beginner', name: 'Beginner', description: 'No prior knowledge required' },
+  { id: 'elementary', name: 'Elementary', description: 'Basic understanding of language' },
+  { id: 'intermediate', name: 'Intermediate', description: 'Comfortable with basic conversations' },
+  { id: 'advanced', name: 'Advanced', description: 'Fluent in most situations' },
+  { id: 'expert', name: 'Expert', description: 'Native-level proficiency' },
+];
+
+const focusAreaOptions = [
+  { id: 'speaking', name: 'Speaking', icon: '🗣️' },
+  { id: 'listening', name: 'Listening', icon: '👂' },
+  { id: 'reading', name: 'Reading', icon: '📖' },
+  { id: 'writing', name: 'Writing', icon: '✍️' },
+  { id: 'grammar', name: 'Grammar', icon: '📝' },
+  { id: 'vocabulary', name: 'Vocabulary', icon: '📚' },
+  { id: 'pronunciation', name: 'Pronunciation', icon: '🔊' },
+  { id: 'culture', name: 'Culture', icon: '🌍' },
+];
+
 const formSchema = z.object({
   title: z.string().min(1, 'Title is required').max(200, 'Title must be less than 200 characters'),
   description: z.string().min(1, 'Description is required').max(1000, 'Description must be less than 1000 characters'),
-  languageId: z.string().min(1, 'Language is required'),
+  languageId: z.string().min(1, 'Target language is required'),
+  nativeLanguage: z.string().min(1, 'Native language is required'),
+  difficultyLevel: z.string().min(1, 'Difficulty level is required'),
+  focusAreas: z.array(z.string()).min(1, 'At least one focus area is required'),
   estimatedTime: z.number().min(1, 'Estimated time must be at least 1 hour').max(1000, 'Estimated time must be less than 1000 hours'),
   hashtags: z.string().optional(),
 });
@@ -54,6 +78,9 @@ export default function LanguageCourseCreator() {
       title: '',
       description: '',
       languageId: preselectedLanguage || '',
+      nativeLanguage: 'en',
+      difficultyLevel: 'beginner',
+      focusAreas: [],
       estimatedTime: 10,
       hashtags: '',
     },
@@ -77,6 +104,11 @@ export default function LanguageCourseCreator() {
         published: false,
         lessonTheme: 'language-learning',
         hashtags: data.hashtags ? data.hashtags.split(',').map(tag => tag.trim()).filter(Boolean) : [],
+        metadata: {
+          nativeLanguage: data.nativeLanguage,
+          difficultyLevel: data.difficultyLevel,
+          focusAreas: data.focusAreas,
+        },
       };
       return apiRequest('/api/courses', {
         method: 'POST',
@@ -96,50 +128,54 @@ export default function LanguageCourseCreator() {
   const selectedLanguage = languageOptions.find(lang => lang.id === form.watch('languageId'));
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 to-teal-50">
+    <div className="min-h-screen bg-gray-50">
       <div className="container mx-auto px-4 py-8">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex items-center space-x-4 mb-8">
+        <div className="max-w-2xl mx-auto">
+          {/* Header */}
+          <div className="mb-8">
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
               onClick={() => setLocation('/dashboard')}
-              className="flex items-center space-x-2"
+              className="mb-4 text-gray-600 hover:text-gray-900"
             >
-              <ArrowLeft className="h-4 w-4" />
-              <span>Back to Dashboard</span>
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Dashboard
             </Button>
-            <div className="flex items-center space-x-2">
-              <Globe className="h-6 w-6 text-emerald-600" />
-              <h1 className="text-3xl font-bold text-gray-900">Create Language Course</h1>
+            <div className="text-center">
+              <h1 className="text-2xl font-semibold text-gray-900 mb-2">Create Course</h1>
+              <div className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-sm font-medium">
+                <Globe className="h-4 w-4 mr-1" />
+                Language Learning
+              </div>
             </div>
           </div>
 
-          <Card className="border-0 shadow-lg">
-            <CardHeader className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white">
-              <CardTitle className="flex items-center space-x-2">
-                <BookOpen className="h-5 w-5" />
-                <span>New Language Course</span>
-              </CardTitle>
-              <CardDescription className="text-emerald-100">
-                Create an immersive language learning experience with AI-powered content generation
-              </CardDescription>
-            </CardHeader>
+          {/* Form Card */}
+          <Card className="border-0 shadow-sm bg-white">
             <CardContent className="p-8">
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                  {/* Course Details Section */}
+                  <div className="space-y-6">
+                    <div className="bg-emerald-500 text-white p-4 rounded-lg">
+                      <div className="flex items-center space-x-2">
+                        <Globe className="h-5 w-5" />
+                        <h2 className="text-lg font-medium">Course Details</h2>
+                      </div>
+                    </div>
+
                     <FormField
                       control={form.control}
                       name="title"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Course Title</FormLabel>
+                          <FormLabel className="text-sm font-medium text-gray-700">Course Title *</FormLabel>
                           <FormControl>
                             <Input
-                              placeholder="e.g., Beginner Spanish Conversation"
+                              placeholder="Enter course title"
                               {...field}
-                              className="h-12"
+                              className="border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
                             />
                           </FormControl>
                           <FormMessage />
@@ -149,80 +185,17 @@ export default function LanguageCourseCreator() {
 
                     <FormField
                       control={form.control}
-                      name="languageId"
+                      name="description"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Target Language</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                              <SelectTrigger className="h-12">
-                                <SelectValue placeholder="Select a language">
-                                  {selectedLanguage && (
-                                    <div className="flex items-center space-x-2">
-                                      <span className="text-lg">{selectedLanguage.flag}</span>
-                                      <span>{selectedLanguage.name}</span>
-                                    </div>
-                                  )}
-                                </SelectValue>
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {languageOptions.map((language) => (
-                                <SelectItem key={language.id} value={language.id}>
-                                  <div className="flex items-center space-x-2">
-                                    <span className="text-lg">{language.flag}</span>
-                                    <span>{language.name}</span>
-                                  </div>
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  <FormField
-                    control={form.control}
-                    name="description"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Course Description</FormLabel>
-                        <FormControl>
-                          <Textarea
-                            placeholder="Describe what students will learn in this course..."
-                            className="min-h-[120px]"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormDescription>
-                          Provide a detailed description of the course content, learning objectives, and target audience.
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <FormField
-                      control={form.control}
-                      name="estimatedTime"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Estimated Time (hours)</FormLabel>
+                          <FormLabel className="text-sm font-medium text-gray-700">Course Description *</FormLabel>
                           <FormControl>
-                            <Input
-                              type="number"
-                              placeholder="10"
+                            <Textarea
+                              placeholder="Describe what students will learn..."
+                              className="min-h-[100px] border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
                               {...field}
-                              onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
-                              className="h-12"
                             />
                           </FormControl>
-                          <FormDescription>
-                            How many hours will it take to complete this course?
-                          </FormDescription>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -233,24 +206,161 @@ export default function LanguageCourseCreator() {
                       name="hashtags"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Hashtags (optional)</FormLabel>
-                          <FormControl>
-                            <Input
-                              placeholder="beginner, conversation, travel"
-                              {...field}
-                              className="h-12"
-                            />
-                          </FormControl>
-                          <FormDescription>
-                            Separate hashtags with commas to help students find your course
-                          </FormDescription>
+                          <FormLabel className="text-sm font-medium text-gray-700">Hashtags (Optional)</FormLabel>
+                          <div className="flex items-center space-x-2">
+                            <FormControl>
+                              <Input
+                                placeholder="Enter hashtag"
+                                className="border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
+                                {...field}
+                              />
+                            </FormControl>
+                            <Button type="button" variant="outline" size="sm" className="text-emerald-600 border-emerald-300">
+                              Add
+                            </Button>
+                          </div>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
                   </div>
 
-                  <div className="flex justify-end space-x-4 pt-6">
+                  {/* Language Learning Details Section */}
+                  <div className="space-y-6">
+                    <div className="bg-gray-100 p-4 rounded-lg">
+                      <div className="flex items-center space-x-2">
+                        <Languages className="h-5 w-5 text-gray-700" />
+                        <h2 className="text-lg font-medium text-gray-900">Language Learning Details</h2>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <FormField
+                        control={form.control}
+                        name="languageId"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-sm font-medium text-gray-700">Target Language *</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                              <FormControl>
+                                <SelectTrigger className="border-gray-300 focus:border-emerald-500 focus:ring-emerald-500">
+                                  <SelectValue placeholder="Select language">
+                                    {selectedLanguage && (
+                                      <div className="flex items-center space-x-2">
+                                        <span className="text-lg">{selectedLanguage.flag}</span>
+                                        <span>{selectedLanguage.name}</span>
+                                      </div>
+                                    )}
+                                  </SelectValue>
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {languageOptions.map((language) => (
+                                  <SelectItem key={language.id} value={language.id}>
+                                    <div className="flex items-center space-x-2">
+                                      <span className="text-lg">{language.flag}</span>
+                                      <span>{language.name}</span>
+                                    </div>
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="nativeLanguage"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-sm font-medium text-gray-700">Native Language *</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                              <FormControl>
+                                <SelectTrigger className="border-gray-300 focus:border-emerald-500 focus:ring-emerald-500">
+                                  <SelectValue placeholder="Select language" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {languageOptions.map((language) => (
+                                  <SelectItem key={language.id} value={language.id}>
+                                    <div className="flex items-center space-x-2">
+                                      <span className="text-lg">{language.flag}</span>
+                                      <span>{language.name}</span>
+                                    </div>
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <FormField
+                      control={form.control}
+                      name="difficultyLevel"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-medium text-gray-700">Difficulty Level *</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                              <SelectTrigger className="border-gray-300 focus:border-emerald-500 focus:ring-emerald-500">
+                                <SelectValue placeholder="Select level" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {difficultyLevels.map((level) => (
+                                <SelectItem key={level.id} value={level.id}>
+                                  <div>
+                                    <div className="font-medium">{level.name}</div>
+                                    <div className="text-sm text-gray-500">{level.description}</div>
+                                  </div>
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="focusAreas"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-medium text-gray-700">Focus Areas *</FormLabel>
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            {focusAreaOptions.map((area) => (
+                              <div key={area.id} className="flex items-center space-x-2">
+                                <Checkbox
+                                  id={area.id}
+                                  checked={field.value.includes(area.id)}
+                                  onCheckedChange={(checked) => {
+                                    const newValue = checked
+                                      ? [...field.value, area.id]
+                                      : field.value.filter((val) => val !== area.id);
+                                    field.onChange(newValue);
+                                  }}
+                                />
+                                <label htmlFor={area.id} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                                  <span className="mr-1">{area.icon}</span>
+                                  {area.name}
+                                </label>
+                              </div>
+                            ))}
+                          </div>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  {/* Submit Button */}
+                  <div className="flex justify-end space-x-4 pt-6 border-t">
                     <Button
                       type="button"
                       variant="outline"
@@ -261,7 +371,7 @@ export default function LanguageCourseCreator() {
                     </Button>
                     <Button
                       type="submit"
-                      className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700"
+                      className="bg-emerald-600 hover:bg-emerald-700"
                       disabled={createCourseMutation.isPending}
                     >
                       {createCourseMutation.isPending ? (
