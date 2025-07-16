@@ -38,7 +38,8 @@ import {
   Loader2,
   ShoppingCart,
   Brain,
-  FileText
+  FileText,
+  Languages
 } from 'lucide-react';
 
 const Navbar = () => {
@@ -69,6 +70,7 @@ const Navbar = () => {
     { label: 'Home', path: '/', icon: <School className="w-4 h-4 mr-2" /> },
     { label: 'Explore', path: '/explore', icon: <Compass className="w-4 h-4 mr-2" /> },
     { label: 'Dashboard', path: '/dashboard', icon: <Book className="w-4 h-4 mr-2" /> },
+    { label: 'Language Progress', path: '/language-progress', icon: <Languages className="w-4 h-4 mr-2" /> },
     { label: 'Manage Courses', path: '/courses/manage', icon: <Settings className="w-4 h-4 mr-2" /> },
     { label: 'Create Course', path: '/create-course', icon: <PlusCircle className="w-4 h-4 mr-2" /> },
     { label: 'Mentor Notes', path: '/mentor-notes', icon: <Brain className="w-4 h-4 mr-2" /> },
