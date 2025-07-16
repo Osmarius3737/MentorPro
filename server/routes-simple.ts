@@ -2775,7 +2775,7 @@ Return ONLY a JSON object with this structure:
           language: session.language,
           level: session.level,
           topic: session.topic,
-          initialMessage: session.conversationHistory[0]
+          conversationHistory: session.conversationHistory
         }
       });
     } catch (error) {

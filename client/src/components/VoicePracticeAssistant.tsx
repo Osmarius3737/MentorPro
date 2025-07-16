@@ -83,11 +83,13 @@ const VoicePracticeAssistant: React.FC<VoicePracticeProps> = ({ onClose }) => {
       }
       
       const data = await response.json();
-      setSession(data.session);
-      
-      // Play initial AI message
-      if (data.session.initialMessage?.audioUrl) {
-        playAudio(data.session.initialMessage.audioUrl);
+      if (data.session) {
+        setSession(data.session);
+        
+        // Play initial AI message
+        if (data.session.initialMessage?.audioUrl) {
+          playAudio(data.session.initialMessage.audioUrl);
+        }
       }
       
       toast({
@@ -479,8 +481,14 @@ const VoicePracticeAssistant: React.FC<VoicePracticeProps> = ({ onClose }) => {
             </CardHeader>
             <CardContent>
               <div className="space-y-4 max-h-96 overflow-y-auto">
-                {session.conversationHistory.map((message) => (
-                  <div
+                {session?.conversationHistory?.length === 0 ? (
+                  <div className="text-center py-8 text-gray-500">
+                    <MessageSquare className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+                    <p>Start practicing by recording your voice or typing a message!</p>
+                  </div>
+                ) : (
+                  session?.conversationHistory?.map((message) => (
+                    <div
                     key={message.id}
                     className={`p-4 rounded-lg ${
                       message.role === 'user' 
@@ -540,7 +548,8 @@ const VoicePracticeAssistant: React.FC<VoicePracticeProps> = ({ onClose }) => {
                       </div>
                     )}
                   </div>
-                ))}
+                  ))
+                )}
               </div>
             </CardContent>
           </Card>
