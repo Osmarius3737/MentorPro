@@ -186,7 +186,7 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
   }
 
   return (
-    <div className="max-w-7xl mx-auto p-6 space-y-6">
+    <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold text-gray-900">Language Learning Dashboard</h1>
         <div className="flex items-center space-x-2">
