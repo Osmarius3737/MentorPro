@@ -1,5 +1,5 @@
 
-import { createContext, useContext, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, ReactNode, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { User } from '@shared/schema-simple';
 import { getQueryFn } from '@/lib/queryClient';

@@ -56,7 +56,6 @@ import AnalogicalLanguageLessonEditor from "@/components/AnalogicalLanguageLesso
 import AdvancedAIDemo from "@/pages/AdvancedAIDemo";
 import VideoCICreator from "@/pages/VideoCICreator";
 import MentorNotes from "@/pages/MentorNotes";
-import VoicePractice from "@/pages/VoicePractice";
 
 import NotFound from "@/pages/not-found";
 
@@ -445,13 +444,6 @@ function App() {
                 {() => (
                   <ProtectedRoute>
                     <MentorNotes />
-                  </ProtectedRoute>
-                )}
-              </Route>
-              <Route path="/voice-practice">
-                {() => (
-                  <ProtectedRoute>
-                    <VoicePractice />
                   </ProtectedRoute>
                 )}
               </Route>
