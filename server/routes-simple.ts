@@ -66,6 +66,18 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
 
+  // Get language courses for a specific language
+  apiRouter.get("/courses/language/:languageId", async (req: Request, res: Response) => {
+    try {
+      const languageId = req.params.languageId;
+      const courses = await storage.getLanguageCourses(languageId);
+      res.json(courses);
+    } catch (error) {
+      console.error('Get language courses error:', error);
+      res.status(500).json({ success: false, error: 'Failed to get language courses' });
+    }
+  });
+
   apiRouter.get("/courses/:id", async (req: Request, res: Response) => {
     try {
       const courseId = parseInt(req.params.id);
