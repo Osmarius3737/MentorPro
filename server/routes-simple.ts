@@ -10,6 +10,7 @@ import { simpleDbStorage } from "./db-storage-simple";
 import { generateAISuggestions, handleAdvancedGeneration as handleAdvancedAI, analyzeContentQuality } from "./ai-advanced";
 import { CreditSystem, getUserCredits, getCostEstimates } from "./credit-system-complete";
 import { enhancedImageService } from "./enhanced-image-service";
+import { voicePracticeService } from "./voice-practice-service";
 import Stripe from "stripe";
 import { requireAuth } from "./auth";
 
@@ -2747,6 +2748,134 @@ Return ONLY a JSON object with this structure:
         success: false, 
         error: 'Failed to generate audio: ' + error.message 
       });
+    }
+  });
+
+  // Voice Practice API endpoints
+  apiRouter.post('/voice-practice/start', requireAuth, async (req, res) => {
+    try {
+      const { language, level, topic, mode } = req.body;
+      
+      if (!language || !level || !topic || !mode) {
+        return res.status(400).json({ error: 'Missing required fields: language, level, topic, mode' });
+      }
+
+      const session = await voicePracticeService.startVoicePracticeSession({
+        userId: req.user.id,
+        language,
+        level,
+        topic,
+        mode
+      });
+
+      res.json({
+        success: true,
+        session: {
+          id: session.id,
+          language: session.language,
+          level: session.level,
+          topic: session.topic,
+          initialMessage: session.conversationHistory[0]
+        }
+      });
+    } catch (error) {
+      console.error('Voice practice start error:', error);
+      res.status(500).json({ error: 'Failed to start voice practice session' });
+    }
+  });
+
+  apiRouter.post('/voice-practice/process', requireAuth, upload.single('audio'), async (req, res) => {
+    try {
+      const { sessionId, textInput, language, level, topic, mode } = req.body;
+      
+      if (!sessionId) {
+        return res.status(400).json({ error: 'Session ID is required' });
+      }
+
+      const audioBuffer = req.file ? fs.readFileSync(req.file.path) : undefined;
+      
+      // Clean up uploaded file
+      if (req.file) {
+        fs.unlinkSync(req.file.path);
+      }
+
+      const response = await voicePracticeService.processVoiceInput({
+        sessionId,
+        userId: req.user.id,
+        language,
+        level,
+        topic,
+        mode,
+        audioBuffer,
+        textInput
+      });
+
+      res.json({
+        success: true,
+        message: response
+      });
+    } catch (error) {
+      console.error('Voice practice process error:', error);
+      res.status(500).json({ error: 'Failed to process voice input' });
+    }
+  });
+
+  apiRouter.get('/voice-practice/session/:sessionId', requireAuth, async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const session = await voicePracticeService.getSession(sessionId);
+      
+      if (!session) {
+        return res.status(404).json({ error: 'Session not found' });
+      }
+
+      res.json({
+        success: true,
+        session: {
+          id: session.id,
+          language: session.language,
+          level: session.level,
+          topic: session.topic,
+          conversationHistory: session.conversationHistory
+        }
+      });
+    } catch (error) {
+      console.error('Voice practice session get error:', error);
+      res.status(500).json({ error: 'Failed to get session' });
+    }
+  });
+
+  apiRouter.get('/voice-practice/analytics/:sessionId', requireAuth, async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const analytics = await voicePracticeService.getSessionAnalytics(sessionId);
+      
+      if (!analytics) {
+        return res.status(404).json({ error: 'Analytics not found' });
+      }
+
+      res.json({
+        success: true,
+        analytics
+      });
+    } catch (error) {
+      console.error('Voice practice analytics error:', error);
+      res.status(500).json({ error: 'Failed to get analytics' });
+    }
+  });
+
+  apiRouter.delete('/voice-practice/session/:sessionId', requireAuth, async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      await voicePracticeService.endSession(sessionId);
+      
+      res.json({
+        success: true,
+        message: 'Session ended successfully'
+      });
+    } catch (error) {
+      console.error('Voice practice end error:', error);
+      res.status(500).json({ error: 'Failed to end session' });
     }
   });
 
