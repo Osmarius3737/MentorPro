@@ -912,12 +912,16 @@ export async function registerSimpleRoutes(app: Express) {
               ? await enhancedImageService.generateComicPanelsFast(
                   comicStyle,
                   sceneDescriptions,
-                  comicTheme
+                  comicTheme,
+                  undefined, // lessonId - not available in this context
+                  undefined  // blockId - not available in this context
                 )
               : await enhancedImageService.generateComicPanels(
                   comicStyle,
                   sceneDescriptions,
-                  comicTheme
+                  comicTheme,
+                  undefined, // lessonId - not available in this context
+                  undefined  // blockId - not available in this context
                 );
             
             // Combine generated images with panel data
@@ -957,7 +961,9 @@ export async function registerSimpleRoutes(app: Express) {
                 imageUrl = await enhancedImageService.generateAndSaveComicImage(
                   panel.description,
                   comicStyle,
-                  comicTheme
+                  comicTheme,
+                  undefined, // lessonId - not available in this context
+                  undefined  // blockId - not available in this context
                 );
                 
                 console.log(`Fallback image URL for panel ${i + 1}: ${imageUrl}`);
