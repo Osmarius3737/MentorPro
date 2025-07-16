@@ -869,13 +869,13 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                         <h4 className="text-sm font-medium text-purple-800">Comic Settings</h4>
                         <div className="flex items-center gap-1 text-xs text-purple-600 bg-purple-100 px-2 py-1 rounded">
                           <div className="w-1.5 h-1.5 bg-purple-500 rounded-full"></div>
-                          IMG2IMG Pipeline
+                          ControlNet IMG2IMG
                         </div>
                       </div>
                       
                       <div className="text-xs text-purple-700 bg-purple-100 p-2 rounded">
-                        <div className="font-medium mb-1">True IMG2IMG Pipeline:</div>
-                        <div>Each panel uses previous image as base via OpenAI Variations API</div>
+                        <div className="font-medium mb-1">ControlNet + Stable Diffusion:</div>
+                        <div>First panel: DALL-E txt2img, subsequent panels: ControlNet img2img with OpenAI Variations fallback</div>
                       </div>
                       
                       <div className="grid grid-cols-1 gap-3">
@@ -1609,11 +1609,12 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                                 New: Coherent Comic Generation System
                               </div>
                               <div className="text-xs text-purple-700 space-y-1">
-                                <div>• First panel: Generated from scratch (txt2img)</div>
-                                <div>• Subsequent panels: OpenAI Variations API (true img2img)</div>
-                                <div>• Each panel uses previous image as base for variations</div>
+                                <div>• First panel: DALL-E txt2img generation</div>
+                                <div>• Subsequent panels: ControlNet img2img with OpenPose/Canny control</div>
+                                <div>• Uses Replicate API for Stable Diffusion + ControlNet</div>
                                 <div>• Ensures perfect visual continuity and character consistency</div>
-                                <div>• Enhanced prompt fallback if variations fail</div>
+                                <div>• OpenAI Variations fallback if ControlNet unavailable</div>
+                                <div>• Enhanced prompt fallback for maximum reliability</div>
                               </div>
                             </div>
                             

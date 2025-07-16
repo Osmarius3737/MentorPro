@@ -1,0 +1,148 @@
+Super — skoro chcesz **podłączyć Stable Diffusion + ControlNet do Twojej aplikacji Mentor**, żeby tworzyć **komiksy z powtarzalnym stylem i postaciami**, to poniżej masz **pełen plan integracji** z dwoma możliwymi podejściami:
+
+---
+
+## 🧭 CELE INTEGRACJI
+
+✅ W aplikacji **Mentor > Comic Generator** chcesz:
+
+1. Wygenerować pierwszy panel komiksu z promptu (`txt2img`)
+2. Wygenerować kolejne panele, które:
+
+   * zachowują styl
+   * zachowują postać (ubiór, wygląd)
+   * różnią się tylko np. **pozą, miną, akcją**
+3. Obsłużyć to z poziomu frontendu Mentora (React), z backendem (Node lub Python) i API/hostowaną usługą
+
+---
+
+## 🔧 OPCJA A: PODPIĘCIE DO WŁASNEGO SERWERA Z ControlNet (lokalnie lub zdalnie)
+
+### 1. 🔌 Zainstaluj Stable Diffusion z ControlNet
+
+Najłatwiej z GUI:
+
+* [AUTOMATIC1111 Web UI](https://github.com/AUTOMATIC1111/stable-diffusion-webui) + [ControlNet Extension](https://github.com/Mikubill/sd-webui-controlnet)
+* Lub [ComfyUI](https://github.com/comfyanonymous/ComfyUI) — nowsze, modularne
+
+Zainstaluj modele:
+
+* `stable-diffusion-v1.5` lub `sdXL`
+* ControlNet weights, np.:
+
+  * `control_sd15_openpose.pth` — do pozy ciała
+  * `control_sd15_canny.pth` — do konturów
+  * `control_sd15_depth.pth` — do głębi sceny
+
+---
+
+### 2. 🌐 Uruchom REST API
+
+AUTOMATIC1111 ma wbudowane API: `http://localhost:7860`
+
+Możesz wysyłać JSON przez POST:
+
+```http
+POST /controlnet/img2img
+```
+
+### 3. 🧩 W Mentorskim backendzie (Node / Python):
+
+#### Przykład w Node.js:
+
+```ts
+const axios = require('axios')
+
+async function generateControlNetImage({baseImage, prompt, poseImage}) {
+  const payload = {
+    init_images: [baseImage],
+    prompt: prompt,
+    alwayson_scripts: {
+      controlnet: {
+        args: [
+          {
+            input_image: poseImage,
+            module: "openpose",
+            model: "control_sd15_openpose",
+            weight: 1.0,
+            resize_mode: "Scale to Fit"
+          }
+        ]
+      }
+    }
+  }
+
+  const res = await axios.post('http://localhost:7860/sdapi/v1/img2img', payload)
+  return res.data.images[0]
+}
+```
+
+➡️ Przekazujesz:
+
+* `baseImage` — pierwszy wygenerowany panel
+* `poseImage` — stickman, rysunek pozy (np. z darmowego narzędzia)
+* `prompt` — nowa scena
+
+---
+
+### 4. 🔁 Integracja w Mentorze (frontend):
+
+#### UX Flow:
+
+1. Użytkownik wpisuje pierwszy prompt i generuje panel 1.
+2. Użytkownik wybiera „Kontynuuj komiks”.
+3. Wpisuje kolejny prompt + wybiera **pozę** (np. z biblioteki póz albo rysuje stickmana).
+4. System wywołuje backend → backend używa ControlNet img2img → zwraca nowy panel.
+
+---
+
+## ⚙️ OPCJA B: API zdalne (bez hostowania)
+
+Jeśli nie chcesz hostować ControlNet, możesz użyć:
+
+### 🔸 Replicate API
+
+ControlNet OpenPose API:
+
+* [https://replicate.com/thibaud/controlnet-openpose](https://replicate.com/thibaud/controlnet-openpose)
+* Możesz przesłać obraz + prompt + kontrolkę pozy
+
+```ts
+const replicate = require("replicate")
+
+const output = await replicate.run(
+  "thibaud/controlnet-openpose",
+  {
+    input: {
+      image: baseImage,
+      prompt: "A young mage raising his staff in battle",
+      pose_image: poseImage
+    }
+  }
+)
+```
+
+➡️ Ten flow jest identyczny jak przy własnym serwerze, tylko wolniejszy i płatny za request.
+
+---
+
+## ✅ PODSUMOWANIE: co potrzebujesz
+
+| Krok                | Narzędzie / API                       |
+| ------------------- | ------------------------------------- |
+| Generacja 1. panelu | OpenAI DALL·E / SD txt2img            |
+| Kontrola kolejnych  | ControlNet (OpenPose / Canny / Depth) |
+| Backend             | Node.js (axios) lub Python (requests) |
+| Frontend (Mentor)   | React: `ComicEditor > Add Panel`      |
+
+---
+
+## 🎁 BONUS
+
+Jeśli chcesz, mogę Ci przygotować:
+
+* kompletny komponent backendowy `generateComicPanelViaControlNet()`
+* albo kod dla `React`: formularz dodawania kolejnego panelu + wybór pozy
+* albo bibliotekę póz/stickmanów do szybkiej integracji
+
+Daj znać, którą część chcesz jako pierwszą.
