@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { BulkCourseManager } from '@/components/BulkCourseManager';
 import { CourseNotesFlashcards } from '@/components/CourseNotesFlashcards';
+import LanguageProgressDashboard from '@/components/LanguageProgressDashboard';
 import {
   BookOpen,
   Book,
@@ -23,7 +24,8 @@ import {
   Trophy,
   Target,
   FileEdit,
-  Settings
+  Settings,
+  Languages
 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
@@ -217,9 +219,10 @@ const ImprovedDashboard = () => {
         </div>
 
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="courses">My Courses</TabsTrigger>
+            <TabsTrigger value="languages">Language Progress</TabsTrigger>
             <TabsTrigger value="manage">Manage Courses</TabsTrigger>
             <TabsTrigger value="notes">Study Materials</TabsTrigger>
             <TabsTrigger value="achievements">Achievements</TabsTrigger>
@@ -417,6 +420,12 @@ const ImprovedDashboard = () => {
                   )}
                 </CardContent>
               </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="languages">
+            <div className="bg-white rounded-lg">
+              {user && <LanguageProgressDashboard userId={user.id} />}
             </div>
           </TabsContent>
 
