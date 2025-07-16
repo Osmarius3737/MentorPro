@@ -794,7 +794,9 @@ export async function registerSimpleRoutes(app: Express) {
 
       } else if (type === 'comic-strip' || preset === 'comic') {
         // Enhanced Interactive Comic Generation with educational modes
-        const { comicInteractionMode = 'story', comicEducationalFocus = 'vocabulary' } = req.body;
+        const { comicInteractionMode = 'story', comicEducationalFocus = 'vocabulary', comicFastMode = false } = req.body;
+        
+        console.log(`🔧 Comic Generation Mode: ${comicFastMode ? 'FAST (DALL-E only)' : 'SLOW (IMG2IMG)'}`);
         
         const panelCount = comicLayout === '2x2' ? 4 : comicLayout === '3-panel' ? 3 : comicLayout === '6-panel' ? 6 : 4;
         
@@ -905,12 +907,18 @@ export async function registerSimpleRoutes(app: Express) {
             // Extract scene descriptions for image generation
             const sceneDescriptions = comicScenario.panels?.map((panel: any) => panel.description) || [];
             
-            // Generate all panel images using the new coherent pipeline
-            const panelImageUrls = await enhancedImageService.generateComicPanels(
-              comicStyle,
-              sceneDescriptions,
-              comicTheme
-            );
+            // Generate all panel images using the appropriate pipeline
+            const panelImageUrls = comicFastMode 
+              ? await enhancedImageService.generateComicPanelsFast(
+                  comicStyle,
+                  sceneDescriptions,
+                  comicTheme
+                )
+              : await enhancedImageService.generateComicPanels(
+                  comicStyle,
+                  sceneDescriptions,
+                  comicTheme
+                );
             
             // Combine generated images with panel data
             for (let i = 0; i < comicScenario.panels?.length; i++) {
@@ -933,7 +941,7 @@ export async function registerSimpleRoutes(app: Express) {
               stack: imageError.stack,
               comicStyle,
               comicTheme,
-              sceneDescriptions: sceneDescriptions?.length || 0
+              sceneDescriptions: comicScenario.panels?.length || 0
             });
             
             // Fallback to individual panel generation
