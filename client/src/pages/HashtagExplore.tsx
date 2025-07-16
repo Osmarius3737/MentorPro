@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Search, Tag, TrendingUp, Clock, Users, Filter, Grid, List, BookOpen } from 'lucide-react';
+import { Search, Tag, TrendingUp, Clock, Users, Filter, Grid, List, BookOpen, Globe } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -51,6 +51,7 @@ interface HashtagInfo {
 export default function HashtagExplore() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedHashtags, setSelectedHashtags] = useState<string[]>([]);
+  const [languageFilter, setLanguageFilter] = useState<string>('all');
   const [sortBy, setSortBy] = useState('newest');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
@@ -63,6 +64,12 @@ export default function HashtagExplore() {
   // Fetch popular hashtags
   const { data: popularHashtags = [], isLoading: hashtagsLoading } = useQuery({
     queryKey: ['/api/search/popular-hashtags'],
+    retry: 3,
+  });
+
+  // Fetch available languages
+  const { data: languages = [] } = useQuery({
+    queryKey: ['/api/languages'],
     retry: 3,
   });
 
@@ -84,7 +91,11 @@ export default function HashtagExplore() {
       const matchesHashtags = selectedHashtags.length === 0 || 
         selectedHashtags.every(tag => course.hashtags.includes(tag));
 
-      return matchesSearch && matchesHashtags;
+      // Language filter
+      const matchesLanguage = languageFilter === 'all' || 
+        ((course as any).languageId && (course as any).languageId === languageFilter);
+
+      return matchesSearch && matchesHashtags && matchesLanguage;
     })
     .sort((a: Course, b: Course) => {
       switch (sortBy) {
@@ -119,6 +130,7 @@ export default function HashtagExplore() {
   const clearAllFilters = () => {
     setSearchQuery('');
     setSelectedHashtags([]);
+    setLanguageFilter('all');
     setSortBy('newest');
   };
 
@@ -253,7 +265,7 @@ export default function HashtagExplore() {
             </Card>
 
             {/* Active Filters */}
-            {(selectedHashtags.length > 0 || searchQuery) && (
+            {(selectedHashtags.length > 0 || searchQuery || languageFilter !== 'all') && (
               <Card className="border-0 shadow-xl bg-white/80 backdrop-blur-sm border-l-4 border-l-orange-500">
                 <CardHeader className="pb-4">
                   <CardTitle className="flex items-center gap-2 justify-between">
@@ -287,6 +299,22 @@ export default function HashtagExplore() {
                           size="sm"
                           onClick={() => setSearchQuery('')}
                           className="hover:bg-red-100 h-6 w-6 p-0 rounded-full"
+                        >
+                          ×
+                        </Button>
+                      </div>
+                    )}
+                    {languageFilter !== 'all' && (
+                      <div className="flex items-center gap-2 p-2 bg-green-50 rounded-lg">
+                        <Badge className="bg-gradient-to-r from-green-500 to-emerald-600 text-white">
+                          <Globe className="w-3 h-3 mr-1" />
+                          {languages?.find((lang: any) => lang.id === languageFilter)?.name || 'Language'}
+                        </Badge>
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => setLanguageFilter('all')}
+                          className="hover:bg-green-100 h-6 w-6 p-0 rounded-full"
                         >
                           ×
                         </Button>
@@ -336,6 +364,24 @@ export default function HashtagExplore() {
               </div>
 
               <div className="flex items-center gap-4">
+                {/* Language Filter */}
+                <Select value={languageFilter} onValueChange={setLanguageFilter}>
+                  <SelectTrigger className="w-44 bg-white/80 backdrop-blur-sm border-0 shadow-lg">
+                    <SelectValue placeholder="🌐 All Languages" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">🌐 All Languages</SelectItem>
+                    {Array.isArray(languages) && languages.map((language: any) => (
+                      <SelectItem key={language.id} value={language.id}>
+                        <div className="flex items-center space-x-2">
+                          <span>{language.flag}</span>
+                          <span>{language.name}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
                 {/* Enhanced Sort */}
                 <Select value={sortBy} onValueChange={setSortBy}>
                   <SelectTrigger className="w-44 bg-white/80 backdrop-blur-sm border-0 shadow-lg">

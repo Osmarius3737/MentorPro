@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
+import { useQuery } from '@tanstack/react-query';
 import { 
   Card, 
   CardContent, 
@@ -74,6 +75,7 @@ const CourseManagement = () => {
   const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft'>('all');
+  const [languageFilter, setLanguageFilter] = useState<string>('all');
   const [sortBy, setSortBy] = useState('updated'); // 'updated', 'created', 'enrollments', 'rating'
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [selectedCourses, setSelectedCourses] = useState<Set<number>>(new Set());
@@ -101,6 +103,12 @@ const CourseManagement = () => {
     isLoading,
     error
   } = useCourseStore();
+
+  // Fetch available languages
+  const { data: languages = [] } = useQuery({
+    queryKey: ['/api/languages'],
+    retry: 3,
+  });
 
   // Fetch course statistics
   useEffect(() => {
@@ -300,7 +308,10 @@ const CourseManagement = () => {
                          (statusFilter === 'published' && course.published) ||
                          (statusFilter === 'draft' && !course.published);
     
-    return matchesSearch && matchesStatus;
+    const matchesLanguage = languageFilter === 'all' || 
+                           (course.languageId && course.languageId === languageFilter);
+    
+    return matchesSearch && matchesStatus && matchesLanguage;
   });
 
   const sortedCourses = [...filteredCourses].sort((a, b) => {
@@ -464,6 +475,23 @@ const CourseManagement = () => {
                     <SelectItem value="all">All Courses</SelectItem>
                     <SelectItem value="published">Published</SelectItem>
                     <SelectItem value="draft">Drafts</SelectItem>
+                  </SelectContent>
+                </Select>
+                
+                <Select value={languageFilter} onValueChange={setLanguageFilter}>
+                  <SelectTrigger className="w-[150px]">
+                    <SelectValue placeholder="Language" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Languages</SelectItem>
+                    {Array.isArray(languages) && languages.map((language: any) => (
+                      <SelectItem key={language.id} value={language.id}>
+                        <div className="flex items-center space-x-2">
+                          <span>{language.flag}</span>
+                          <span>{language.name}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
                 
