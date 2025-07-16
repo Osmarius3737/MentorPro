@@ -36,6 +36,20 @@ export const categories = pgTable("categories", {
   courseCount: integer("course_count").notNull().default(0),
 });
 
+// Languages table
+export const languages = pgTable('languages', {
+  id: varchar('id', { length: 10 }).primaryKey(), // e.g., "es", "fr", "de"
+  name: varchar('name', { length: 100 }).notNull(), // e.g., "Spanish"
+  nativeName: varchar('native_name', { length: 100 }).notNull(), // e.g., "Español"
+  flag: varchar('flag', { length: 10 }).notNull(), // e.g., "🇪🇸"
+  direction: varchar('direction', { length: 10 }).default('ltr'), // "ltr" or "rtl"
+  family: varchar('family', { length: 100 }), // e.g., "Indo-European"
+  totalSpeakers: integer('total_speakers'), // number of speakers
+  difficultyLevel: integer('difficulty_level').default(1), // 1-5 difficulty rating
+  createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow(),
+});
+
 // Simple courses table with hashtags instead of categories
 export const courses = pgTable('courses', {
   id: serial('id').primaryKey(),
@@ -45,6 +59,8 @@ export const courses = pgTable('courses', {
   authorId: varchar('author_id', { length: 255 }).notNull(),
   published: boolean('published').notNull().default(false),
   lessonTheme: varchar('lesson_theme', { length: 50 }).default('standard'),
+  type: varchar('type', { length: 50 }).notNull().default('standard'), // "standard" | "language"
+  languageId: varchar('language_id', { length: 10 }).references(() => languages.id), // only if type === "language"
   price: integer('price').notNull().default(0),
   estimatedTime: varchar('estimated_time', { length: 100 }).default('30 minutes'),
   thumbnail: text('thumbnail').default(''),
@@ -81,16 +97,19 @@ export const enrollments = pgTable("enrollments", {
 export const userVocabulary = pgTable("user_vocabulary", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id", { length: 255 }).notNull().references(() => users.id),
-  lessonId: integer("lesson_id").notNull().references(() => lessons.id),
+  languageId: varchar("language_id", { length: 10 }).references(() => languages.id),
+  lessonId: integer("lesson_id").references(() => lessons.id),
   word: varchar("word", { length: 100 }).notNull(),
   translation: text("translation"),
   definition: text("definition"),
   status: varchar("status", { length: 20 }).default("new"), // new, learning, known
+  confidence: integer("confidence").default(1), // 1-5 confidence level
   timesEncountered: integer("times_encountered").default(1),
   timesReviewed: integer("times_reviewed").default(0),
   lastReviewed: timestamp("last_reviewed"),
   nextReview: timestamp("next_review"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
 // Lesson progress tracking
@@ -103,6 +122,41 @@ export const lessonProgress = pgTable("lesson_progress", {
   timeSpent: integer("time_spent").default(0), // seconds
   completed: boolean("completed").default(false),
   completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// User language progress tracking
+export const userLanguageProgress = pgTable("user_language_progress", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id", { length: 255 }).notNull().references(() => users.id),
+  languageId: varchar("language_id", { length: 10 }).notNull().references(() => languages.id),
+  knownWords: integer("known_words").notNull().default(0),
+  lingqsCreated: integer("lingqs_created").notNull().default(0),
+  wordsRead: integer("words_read").notNull().default(0),
+  minutesListened: integer("minutes_listened").notNull().default(0),
+  lessonsCompleted: integer("lessons_completed").notNull().default(0),
+  currentStreak: integer("current_streak").notNull().default(0),
+  longestStreak: integer("longest_streak").notNull().default(0),
+  lastActivityAt: timestamp("last_activity_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// LingQ words - interactive vocabulary learning
+export const lingqWords = pgTable("lingq_words", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id", { length: 255 }).notNull().references(() => users.id),
+  languageId: varchar("language_id", { length: 10 }).notNull().references(() => languages.id),
+  word: varchar("word", { length: 100 }).notNull(),
+  translation: text("translation"),
+  definition: text("definition"),
+  status: varchar("status", { length: 20 }).default("new"), // new, learning, known
+  timesEncountered: integer("times_encountered").default(1),
+  timesReviewed: integer("times_reviewed").default(0),
+  lastReviewed: timestamp("last_reviewed"),
+  nextReview: timestamp("next_review"),
+  lessonId: integer("lesson_id").references(() => lessons.id), // where the word was first encountered
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -231,6 +285,11 @@ export const insertMentorNoteSchema = createInsertSchema(mentorNotes);
 export const insertMentorNotePageSchema = createInsertSchema(mentorNotePages);
 export const insertMentorNoteAiContentSchema = createInsertSchema(mentorNoteAiContent);
 export const insertMentorNotesSocialSchema = createInsertSchema(mentorNotesSocial);
+export const insertLanguageSchema = createInsertSchema(languages);
+export const insertUserLanguageProgressSchema = createInsertSchema(userLanguageProgress);
+export const insertLingqWordSchema = createInsertSchema(lingqWords);
+export const insertUserVocabularySchema = createInsertSchema(userVocabulary);
+export const insertLessonProgressSchema = createInsertSchema(lessonProgress);
 
 // Create types
 export type User = typeof users.$inferSelect;
@@ -259,3 +318,13 @@ export type UserStats = typeof userStats.$inferSelect;
 export type InsertUserStats = z.infer<typeof insertUserStatsSchema>;
 export type StoredImage = typeof storedImages.$inferSelect;
 export type InsertStoredImage = z.infer<typeof insertStoredImageSchema>;
+export type Language = typeof languages.$inferSelect;
+export type InsertLanguage = z.infer<typeof insertLanguageSchema>;
+export type UserLanguageProgress = typeof userLanguageProgress.$inferSelect;
+export type InsertUserLanguageProgress = z.infer<typeof insertUserLanguageProgressSchema>;
+export type LingqWord = typeof lingqWords.$inferSelect;
+export type InsertLingqWord = z.infer<typeof insertLingqWordSchema>;
+export type UserVocabulary = typeof userVocabulary.$inferSelect;
+export type InsertUserVocabulary = z.infer<typeof insertUserVocabularySchema>;
+export type LessonProgress = typeof lessonProgress.$inferSelect;
+export type InsertLessonProgress = z.infer<typeof insertLessonProgressSchema>;
