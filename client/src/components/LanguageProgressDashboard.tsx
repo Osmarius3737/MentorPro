@@ -111,7 +111,7 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
 
   // Set default selected language
   useEffect(() => {
-    if (languages.length > 0 && !selectedLanguage) {
+    if (languages && languages.length > 0 && !selectedLanguage) {
       setSelectedLanguage(languages[0].id);
     }
   }, [languages, selectedLanguage]);
@@ -149,7 +149,7 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
   };
 
   const getProgressForLanguage = (languageId: string) => {
-    return userProgress.find(p => p.languageId === languageId);
+    return userProgress?.find(p => p.languageId === languageId);
   };
 
   const getDifficultyColor = (level: number) => {
@@ -211,7 +211,7 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
                 <BookOpen className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{userProgress.length}</div>
+                <div className="text-2xl font-bold">{userProgress?.length || 0}</div>
               </CardContent>
             </Card>
 
@@ -222,7 +222,7 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {userProgress.reduce((total, progress) => total + progress.knownWords, 0)}
+                  {userProgress?.reduce((total, progress) => total + progress.knownWords, 0) || 0}
                 </div>
               </CardContent>
             </Card>
@@ -234,7 +234,7 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {userProgress.reduce((total, progress) => total + progress.minutesListened, 0)}m
+                  {userProgress?.reduce((total, progress) => total + progress.minutesListened, 0) || 0}m
                 </div>
               </CardContent>
             </Card>
@@ -246,7 +246,7 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {Math.max(...userProgress.map(p => p.longestStreak), 0)}
+                  {userProgress?.length ? Math.max(...userProgress.map(p => p.longestStreak), 0) : 0}
                 </div>
               </CardContent>
             </Card>
@@ -259,8 +259,8 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {userProgress.slice(0, 5).map((progress) => {
-                  const language = languages.find(l => l.id === progress.languageId);
+                {userProgress?.slice(0, 5).map((progress) => {
+                  const language = languages?.find(l => l.id === progress.languageId);
                   return (
                     <div key={progress.id} className="flex items-center justify-between p-3 border rounded-lg">
                       <div className="flex items-center space-x-3">
@@ -290,7 +290,7 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
-                {languages.map((language) => {
+                {languages?.map((language) => {
                   const progress = getProgressForLanguage(language.id);
                   return (
                     <div key={language.id} className="border rounded-lg p-4">
@@ -363,7 +363,7 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
                       <SelectValue placeholder="Select language" />
                     </SelectTrigger>
                     <SelectContent>
-                      {languages.map((language) => (
+                      {languages?.map((language) => (
                         <SelectItem key={language.id} value={language.id}>
                           {language.flag} {language.name}
                         </SelectItem>
@@ -404,12 +404,12 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
                 {selectedLanguage && (
                   <div className="space-y-3">
                     <h3 className="font-medium">
-                      Your Words ({lingqWords.length})
+                      Your Words ({lingqWords?.length || 0})
                     </h3>
                     <div className="space-y-2">
                       {wordsLoading ? (
                         <p className="text-gray-600">Loading words...</p>
-                      ) : lingqWords.length === 0 ? (
+                      ) : !lingqWords || lingqWords.length === 0 ? (
                         <p className="text-gray-600">No words yet. Start adding some!</p>
                       ) : (
                         lingqWords.map((word) => (
@@ -448,7 +448,7 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {languages.map((language) => (
+                {languages?.map((language) => (
                   <Card key={language.id} className="hover:shadow-md transition-shadow">
                     <CardHeader className="pb-3">
                       <div className="flex items-center justify-between">
@@ -474,7 +474,7 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
                       </div>
                     </CardContent>
                   </Card>
-                ))}
+                )) || []}
               </div>
             </CardContent>
           </Card>
