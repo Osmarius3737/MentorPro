@@ -36,11 +36,27 @@ export const categories = pgTable("categories", {
   courseCount: integer("course_count").notNull().default(0),
 });
 
-// Simple courses table with hashtags instead of categories
+// Languages table for LingQ-style system
+export const languages = pgTable("languages", {
+  id: varchar("id", { length: 10 }).primaryKey(), // e.g., "en", "es", "fr", "de"
+  name: text("name").notNull(), // e.g., "English", "Spanish", "French"
+  nativeName: text("native_name").notNull(), // e.g., "English", "Español", "Français"
+  flag: text("flag").notNull(), // Unicode flag or emoji
+  direction: varchar("direction", { length: 10 }).notNull().default("ltr"), // ltr or rtl
+  family: text("family"), // Language family
+  totalSpeakers: integer("total_speakers"), // Total speakers
+  difficultyLevel: integer("difficulty_level").notNull().default(1), // 1-5 difficulty
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Language-specific courses table
 export const courses = pgTable('courses', {
   id: serial('id').primaryKey(),
   title: varchar('title', { length: 255 }).notNull(),
   description: text('description').notNull(),
+  languageId: varchar('language_id', { length: 10 }).notNull().references(() => languages.id),
+  level: varchar('level', { length: 5 }).notNull().default('A1'), // A1, A2, B1, B2, C1, C2
   hashtags: text('hashtags').array().default([]),
   authorId: varchar('author_id', { length: 255 }).notNull(),
   published: boolean('published').notNull().default(false),
@@ -55,15 +71,59 @@ export const courses = pgTable('courses', {
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
 
-// Lessons table
+// Lessons table with text content for LingQ-style reading
 export const lessons = pgTable("lessons", {
   id: serial("id").primaryKey(),
   courseId: integer("course_id").notNull().references(() => courses.id),
   title: text("title").notNull(),
-  content: json("content").notNull(),
+  content: json("content").notNull(), // Mixed content blocks (text, audio, exercises)
+  textContent: text("text_content"), // Pure text for word analysis
+  audioUrl: text("audio_url"), // Audio file for listening practice
   order: integer("order").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// LingQ-style words table for vocabulary tracking
+export const lingqWords = pgTable("lingq_words", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id", { length: 255 }).notNull().references(() => users.id),
+  languageId: varchar("language_id", { length: 10 }).notNull().references(() => languages.id),
+  word: text("word").notNull(),
+  status: integer("status").notNull().default(0), // 0=new, 1=recognized, 2=familiar, 3=learned, 4=known
+  translation: text("translation"),
+  context: text("context"), // Sentence where word was found
+  lessonId: integer("lesson_id").references(() => lessons.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// User language statistics (like LingQ progress tracking)
+export const userLanguageStats = pgTable("user_language_stats", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id", { length: 255 }).notNull().references(() => users.id),
+  languageId: varchar("language_id", { length: 10 }).notNull().references(() => languages.id),
+  knownWords: integer("known_words").notNull().default(0),
+  lingqsCreated: integer("lingqs_created").notNull().default(0),
+  wordsRead: integer("words_read").notNull().default(0),
+  minutesListened: integer("minutes_listened").notNull().default(0),
+  streak: integer("streak").notNull().default(0),
+  lastStudied: timestamp("last_studied"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// SRS (Spaced Repetition System) for vocabulary reviews
+export const lingqReviews = pgTable("lingq_reviews", {
+  id: serial("id").primaryKey(),
+  lingqWordId: integer("lingq_word_id").notNull().references(() => lingqWords.id),
+  userId: varchar("user_id", { length: 255 }).notNull().references(() => users.id),
+  reviewDate: timestamp("review_date").notNull().defaultNow(),
+  difficulty: integer("difficulty").notNull().default(1), // 1-5 scale
+  nextReviewDate: timestamp("next_review_date").notNull(),
+  interval: integer("interval").notNull().default(1), // Days until next review
+  repetitions: integer("repetitions").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
 // Enrollments table
@@ -220,6 +280,13 @@ export const mentorNotesSocial = pgTable("mentor_notes_social", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+// Language-related schemas
+export const insertLanguageSchema = createInsertSchema(languages);
+export const insertLingqWordSchema = createInsertSchema(lingqWords);
+export const insertUserLanguageStatsSchema = createInsertSchema(userLanguageStats);
+export const insertLingqReviewSchema = createInsertSchema(lingqReviews);
+
+// Existing schemas  
 export const insertCourseSchema = createInsertSchema(courses);
 export const insertLessonSchema = createInsertSchema(lessons);
 export const insertEnrollmentSchema = createInsertSchema(enrollments);
@@ -234,19 +301,33 @@ export const insertMentorNotesSocialSchema = createInsertSchema(mentorNotesSocia
 
 // Create types
 export type User = typeof users.$inferSelect;
+export type Language = typeof languages.$inferSelect;
+export type LingqWord = typeof lingqWords.$inferSelect;
+export type UserLanguageStats = typeof userLanguageStats.$inferSelect;
+export type LingqReview = typeof lingqReviews.$inferSelect;
 export type MentorNote = typeof mentorNotes.$inferSelect;
 export type MentorNotePage = typeof mentorNotePages.$inferSelect;
 export type MentorNoteAiContent = typeof mentorNoteAiContent.$inferSelect;
 export type MentorNotesSocial = typeof mentorNotesSocial.$inferSelect;
+export type Category = typeof categories.$inferSelect;
+export type Course = typeof courses.$inferSelect;
+export type Lesson = typeof lessons.$inferSelect;
+export type Enrollment = typeof enrollments.$inferSelect;
+
+// Insert types
 export type InsertUser = z.infer<typeof insertUserSchema>;
+export type InsertLanguage = z.infer<typeof insertLanguageSchema>;
+export type InsertLingqWord = z.infer<typeof insertLingqWordSchema>;
+export type InsertUserLanguageStats = z.infer<typeof insertUserLanguageStatsSchema>;
+export type InsertLingqReview = z.infer<typeof insertLingqReviewSchema>;
 export type InsertMentorNote = z.infer<typeof insertMentorNoteSchema>;
 export type InsertMentorNotePage = z.infer<typeof insertMentorNotePageSchema>;
 export type InsertMentorNoteAiContent = z.infer<typeof insertMentorNoteAiContentSchema>;
 export type InsertMentorNotesSocial = z.infer<typeof insertMentorNotesSocialSchema>;
-export type Category = typeof categories.$inferSelect;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
-export type Course = typeof courses.$inferSelect;
 export type InsertCourse = z.infer<typeof insertCourseSchema>;
+export type InsertLesson = z.infer<typeof insertLessonSchema>;
+export type InsertEnrollment = z.infer<typeof insertEnrollmentSchema>;
 export type Lesson = typeof lessons.$inferSelect;
 export type InsertLesson = z.infer<typeof insertLessonSchema>;
 export type Enrollment = typeof enrollments.$inferSelect;

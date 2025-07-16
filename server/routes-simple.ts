@@ -2879,6 +2879,203 @@ Return ONLY a JSON object with this structure:
     }
   });
 
+  // LingQ-style Language Learning API endpoints
+  apiRouter.get('/languages', async (req, res) => {
+    try {
+      const languages = await storage.getAllLanguages();
+      res.json(languages);
+    } catch (error) {
+      console.error('Get languages error:', error);
+      res.status(500).json({ success: false, error: 'Failed to get languages' });
+    }
+  });
+
+  apiRouter.get('/languages/:languageId', async (req, res) => {
+    try {
+      const { languageId } = req.params;
+      const language = await storage.getLanguageById(languageId);
+      
+      if (!language) {
+        return res.status(404).json({ success: false, error: 'Language not found' });
+      }
+      
+      res.json(language);
+    } catch (error) {
+      console.error('Get language error:', error);
+      res.status(500).json({ success: false, error: 'Failed to get language' });
+    }
+  });
+
+  apiRouter.post('/languages', requireAuth, async (req, res) => {
+    try {
+      const languageData = req.body;
+      const newLanguage = await storage.createLanguage(languageData);
+      res.json(newLanguage);
+    } catch (error) {
+      console.error('Create language error:', error);
+      res.status(500).json({ success: false, error: 'Failed to create language' });
+    }
+  });
+
+  // LingQ words management
+  apiRouter.get('/languages/:languageId/words', requireAuth, async (req, res) => {
+    try {
+      const { languageId } = req.params;
+      const userId = req.user.id;
+      
+      const words = await storage.getUserLingqWords(userId, languageId);
+      res.json(words);
+    } catch (error) {
+      console.error('Get LingQ words error:', error);
+      res.status(500).json({ success: false, error: 'Failed to get LingQ words' });
+    }
+  });
+
+  apiRouter.post('/languages/:languageId/words', requireAuth, async (req, res) => {
+    try {
+      const { languageId } = req.params;
+      const userId = req.user.id;
+      const { word, translation, context, lessonId, status = 0 } = req.body;
+
+      if (!word) {
+        return res.status(400).json({ success: false, error: 'Word is required' });
+      }
+
+      const wordData = {
+        userId,
+        languageId,
+        word,
+        translation,
+        context,
+        lessonId,
+        status,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+
+      const newWord = await storage.createLingqWord(wordData);
+      res.json(newWord);
+    } catch (error) {
+      console.error('Create LingQ word error:', error);
+      res.status(500).json({ success: false, error: 'Failed to create LingQ word' });
+    }
+  });
+
+  apiRouter.put('/languages/:languageId/words/:wordId', requireAuth, async (req, res) => {
+    try {
+      const { wordId } = req.params;
+      const updateData = req.body;
+      
+      const updatedWord = await storage.updateLingqWord(parseInt(wordId), updateData);
+      
+      if (!updatedWord) {
+        return res.status(404).json({ success: false, error: 'Word not found' });
+      }
+      
+      res.json(updatedWord);
+    } catch (error) {
+      console.error('Update LingQ word error:', error);
+      res.status(500).json({ success: false, error: 'Failed to update LingQ word' });
+    }
+  });
+
+  apiRouter.delete('/languages/:languageId/words/:wordId', requireAuth, async (req, res) => {
+    try {
+      const { wordId } = req.params;
+      const success = await storage.deleteLingqWord(parseInt(wordId));
+      
+      if (!success) {
+        return res.status(404).json({ success: false, error: 'Word not found' });
+      }
+      
+      res.json({ success: true, message: 'Word deleted successfully' });
+    } catch (error) {
+      console.error('Delete LingQ word error:', error);
+      res.status(500).json({ success: false, error: 'Failed to delete LingQ word' });
+    }
+  });
+
+  // User language statistics
+  apiRouter.get('/languages/:languageId/stats', requireAuth, async (req, res) => {
+    try {
+      const { languageId } = req.params;
+      const userId = req.user.id;
+      
+      const stats = await storage.getUserLanguageStats(userId, languageId);
+      res.json(stats);
+    } catch (error) {
+      console.error('Get language stats error:', error);
+      res.status(500).json({ success: false, error: 'Failed to get language stats' });
+    }
+  });
+
+  apiRouter.post('/languages/:languageId/stats', requireAuth, async (req, res) => {
+    try {
+      const { languageId } = req.params;
+      const userId = req.user.id;
+      const statsData = { ...req.body, userId, languageId };
+      
+      const newStats = await storage.createUserLanguageStats(statsData);
+      res.json(newStats);
+    } catch (error) {
+      console.error('Create language stats error:', error);
+      res.status(500).json({ success: false, error: 'Failed to create language stats' });
+    }
+  });
+
+  apiRouter.put('/languages/:languageId/stats', requireAuth, async (req, res) => {
+    try {
+      const { languageId } = req.params;
+      const userId = req.user.id;
+      const updateData = req.body;
+      
+      const updatedStats = await storage.updateUserLanguageStats(userId, languageId, updateData);
+      
+      if (!updatedStats) {
+        return res.status(404).json({ success: false, error: 'Stats not found' });
+      }
+      
+      res.json(updatedStats);
+    } catch (error) {
+      console.error('Update language stats error:', error);
+      res.status(500).json({ success: false, error: 'Failed to update language stats' });
+    }
+  });
+
+  // Text analysis for LingQ-style functionality
+  apiRouter.post('/languages/:languageId/analyze-text', requireAuth, async (req, res) => {
+    try {
+      const { languageId } = req.params;
+      const { text } = req.body;
+      
+      if (!text) {
+        return res.status(400).json({ success: false, error: 'Text is required' });
+      }
+      
+      // Basic text analysis (can be enhanced with language-specific tokenization)
+      const words = text
+        .toLowerCase()
+        .replace(/[^\w\s]/g, ' ')
+        .split(/\s+/)
+        .filter(word => word.length > 0);
+      
+      const uniqueWords = [...new Set(words)];
+      
+      const analysis = {
+        words,
+        uniqueWords,
+        wordCount: words.length,
+        uniqueWordCount: uniqueWords.length,
+        languageId
+      };
+      
+      res.json(analysis);
+    } catch (error) {
+      console.error('Text analysis error:', error);
+      res.status(500).json({ success: false, error: 'Failed to analyze text' });
+    }
+  });
+
   // Import and register Mentor Notes API
   try {
     const { default: mentorNotesRouter } = await import('./mentor-notes-api');
