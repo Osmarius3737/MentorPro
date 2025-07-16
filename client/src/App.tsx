@@ -57,6 +57,7 @@ import AdvancedAIDemo from "@/pages/AdvancedAIDemo";
 import VideoCICreator from "@/pages/VideoCICreator";
 import MentorNotes from "@/pages/MentorNotes";
 import LanguageProgressPage from "@/pages/LanguageProgressPage";
+import LanguageCourseCreator from "@/pages/LanguageCourseCreator";
 
 import NotFound from "@/pages/not-found";
 
@@ -118,6 +119,13 @@ function App() {
                 {() => (
                   <ProtectedRoute>
                     <CreateCourse />
+                  </ProtectedRoute>
+                )}
+              </Route>
+              <Route path="/course-creator">
+                {() => (
+                  <ProtectedRoute>
+                    <LanguageCourseCreator />
                   </ProtectedRoute>
                 )}
               </Route>

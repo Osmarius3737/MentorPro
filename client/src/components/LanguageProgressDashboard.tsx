@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BookOpen, Clock, Target, TrendingUp, Plus, Search, Star, Globe } from 'lucide-react';
+import { BookOpen, Clock, Target, TrendingUp, Plus, Search, Star, Globe, ArrowRight } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 
 interface Language {
@@ -54,6 +54,22 @@ interface LingqWord {
   updatedAt: string;
 }
 
+interface Course {
+  id: number;
+  title: string;
+  description: string;
+  thumbnail?: string;
+  authorId: string;
+  languageId?: string;
+  type: string;
+  lessonsCount?: number;
+  enrollmentCount: number;
+  rating: number;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 interface LanguageProgressDashboardProps {
   userId: string;
 }
@@ -79,6 +95,12 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
   const { data: lingqWords = [], isLoading: wordsLoading } = useQuery<LingqWord[]>({
     queryKey: ['/api/vocabulary-words'],
     enabled: !!userId,
+  });
+
+  // Fetch language courses for selected language
+  const { data: languageCourses = [], isLoading: coursesLoading } = useQuery<Course[]>({
+    queryKey: ['/api/courses/language', selectedLanguage],
+    enabled: !!selectedLanguage,
   });
 
   // Mutation for creating language progress
@@ -314,9 +336,19 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
                             Start Learning
                           </Button>
                         ) : (
-                          <div className="flex items-center space-x-2">
-                            <Star className="h-4 w-4 text-yellow-500" />
-                            <span className="text-sm">Current streak: {progress.currentStreak}</span>
+                          <div className="flex items-center space-x-3">
+                            <div className="flex items-center space-x-2">
+                              <Star className="h-4 w-4 text-yellow-500" />
+                              <span className="text-sm">Current streak: {progress.currentStreak}</span>
+                            </div>
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => window.location.href = `/course-creator?type=language&language=${language.id}`}
+                            >
+                              <ArrowRight className="h-4 w-4 mr-2" />
+                              Continue Learning
+                            </Button>
                           </div>
                         )}
                       </div>
@@ -324,16 +356,22 @@ const LanguageProgressDashboard: React.FC<LanguageProgressDashboardProps> = ({ u
                       {progress && (
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
                           <div className="text-center">
-                            <p className="text-2xl font-bold text-blue-600">{progress.knownWords}</p>
+                            <p className="text-2xl font-bold text-blue-600">
+                              {lingqWords?.filter(w => w.languageId === language.id && w.status === 'known').length || 0}
+                            </p>
                             <p className="text-sm text-gray-600">Words Known</p>
                           </div>
                           <div className="text-center">
-                            <p className="text-2xl font-bold text-green-600">{progress.lingqsCreated}</p>
+                            <p className="text-2xl font-bold text-green-600">
+                              {lingqWords?.filter(w => w.languageId === language.id).length || 0}
+                            </p>
                             <p className="text-sm text-gray-600">Vocab Cards</p>
                           </div>
                           <div className="text-center">
-                            <p className="text-2xl font-bold text-purple-600">{progress.wordsRead}</p>
-                            <p className="text-sm text-gray-600">Words Read</p>
+                            <p className="text-2xl font-bold text-purple-600">
+                              {lingqWords?.filter(w => w.languageId === language.id && w.status === 'learning').length || 0}
+                            </p>
+                            <p className="text-sm text-gray-600">Learning</p>
                           </div>
                           <div className="text-center">
                             <p className="text-2xl font-bold text-orange-600">{progress.minutesListened}</p>

@@ -226,6 +226,58 @@ export class SimpleDbStorage {
     }
   }
 
+  async getLanguageCourses(languageId: string): Promise<Course[]> {
+    try {
+      const rawQuery = `
+        SELECT 
+          id, 
+          title, 
+          description, 
+          category_id as "categoryId",
+          author_id as "authorId", 
+          price, 
+          estimated_time as "estimatedTime",
+          thumbnail, 
+          published, 
+          rating, 
+          enrollment_count as "enrollmentCount",
+          hashtags, 
+          lesson_theme as "lessonTheme",
+          type,
+          language_id as "languageId",
+          1 as "currentVersion",
+          created_at as "createdAt", 
+          updated_at as "updatedAt"
+        FROM courses 
+        WHERE type = 'language' AND language_id = $1
+        ORDER BY id
+      `;
+      
+      const client = await pool.connect();
+      const result = await client.query(rawQuery, [languageId]);
+      client.release();
+      
+      console.log(`Retrieved ${result.rows.length} language courses for ${languageId} from Neon database`);
+      
+      // Transform the raw data to match the expected Course type
+      const transformedCourses = result.rows.map((row: any) => ({
+        ...row,
+        hashtags: row.hashtags || [],
+        categoryId: row.categoryId || 1,
+        price: row.price || 0,
+        rating: row.rating || 0,
+        enrollmentCount: row.enrollmentCount || 0,
+        currentVersion: 1,
+        lessonTheme: row.lessonTheme || 'standard'
+      }));
+      
+      return transformedCourses;
+    } catch (error) {
+      console.error('Failed to get language courses from Neon database:', error);
+      return [];
+    }
+  }
+
   async getCourseById(id: number): Promise<Course | undefined> {
     try {
       const rawQuery = `
