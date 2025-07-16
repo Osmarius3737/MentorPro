@@ -38,25 +38,12 @@ const difficultyLevels = [
   { id: 'expert', name: 'Expert', description: 'Native-level proficiency' },
 ];
 
-const focusAreaOptions = [
-  { id: 'speaking', name: 'Speaking', icon: '🗣️' },
-  { id: 'listening', name: 'Listening', icon: '👂' },
-  { id: 'reading', name: 'Reading', icon: '📖' },
-  { id: 'writing', name: 'Writing', icon: '✍️' },
-  { id: 'grammar', name: 'Grammar', icon: '📝' },
-  { id: 'vocabulary', name: 'Vocabulary', icon: '📚' },
-  { id: 'pronunciation', name: 'Pronunciation', icon: '🔊' },
-  { id: 'culture', name: 'Culture', icon: '🌍' },
-];
-
 const formSchema = z.object({
   title: z.string().min(1, 'Title is required').max(200, 'Title must be less than 200 characters'),
   description: z.string().min(1, 'Description is required').max(1000, 'Description must be less than 1000 characters'),
   languageId: z.string().min(1, 'Target language is required'),
   nativeLanguage: z.string().min(1, 'Native language is required'),
   difficultyLevel: z.string().min(1, 'Difficulty level is required'),
-  focusAreas: z.array(z.string()).min(1, 'At least one focus area is required'),
-  estimatedTime: z.number().min(1, 'Estimated time must be at least 1 hour').max(1000, 'Estimated time must be less than 1000 hours'),
   hashtags: z.string().optional(),
 });
 
@@ -80,8 +67,6 @@ export default function LanguageCourseCreator() {
       languageId: preselectedLanguage || '',
       nativeLanguage: 'en',
       difficultyLevel: 'beginner',
-      focusAreas: [],
-      estimatedTime: 10,
       hashtags: '',
     },
   });
@@ -107,7 +92,6 @@ export default function LanguageCourseCreator() {
         metadata: {
           nativeLanguage: data.nativeLanguage,
           difficultyLevel: data.difficultyLevel,
-          focusAreas: data.focusAreas,
         },
       };
       return apiRequest('/api/courses', {
@@ -130,41 +114,40 @@ export default function LanguageCourseCreator() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="container mx-auto px-4 py-8">
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-3xl mx-auto">
           {/* Header */}
           <div className="mb-8">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setLocation('/dashboard')}
-              className="mb-4 text-gray-600 hover:text-gray-900"
+              className="mb-6 text-gray-600 hover:text-gray-900"
             >
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to Dashboard
             </Button>
-            <div className="text-center">
-              <h1 className="text-2xl font-semibold text-gray-900 mb-2">Create Course</h1>
-              <div className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-sm font-medium">
-                <Globe className="h-4 w-4 mr-1" />
-                Language Learning
-              </div>
-            </div>
           </div>
 
           {/* Form Card */}
-          <Card className="border-0 shadow-sm bg-white">
-            <CardContent className="p-8">
+          <Card className="border-0 shadow-lg bg-white overflow-hidden">
+            <CardContent className="p-0">
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                  {/* Course Details Section */}
-                  <div className="space-y-6">
-                    <div className="bg-emerald-500 text-white p-4 rounded-lg">
-                      <div className="flex items-center space-x-2">
-                        <Globe className="h-5 w-5" />
-                        <h2 className="text-lg font-medium">Course Details</h2>
-                      </div>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-0">
+                  {/* Course Details Header */}
+                  <div className="bg-emerald-500 text-white p-6 text-center">
+                    <div className="flex items-center justify-center space-x-2 mb-2">
+                      <Globe className="h-5 w-5" />
+                      <h2 className="text-xl font-medium">Course Details</h2>
                     </div>
+                    <div className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-400 text-emerald-50 text-sm font-medium">
+                      <Globe className="h-4 w-4 mr-1" />
+                      Language Learning
+                    </div>
+                  </div>
 
+                  {/* Form Content */}
+                  <div className="p-8 space-y-8">
+                    {/* Course Title */}
                     <FormField
                       control={form.control}
                       name="title"
@@ -175,7 +158,7 @@ export default function LanguageCourseCreator() {
                             <Input
                               placeholder="Enter course title"
                               {...field}
-                              className="border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
+                              className="h-12 border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 text-base"
                             />
                           </FormControl>
                           <FormMessage />
@@ -183,6 +166,7 @@ export default function LanguageCourseCreator() {
                       )}
                     />
 
+                    {/* Course Description */}
                     <FormField
                       control={form.control}
                       name="description"
@@ -192,7 +176,7 @@ export default function LanguageCourseCreator() {
                           <FormControl>
                             <Textarea
                               placeholder="Describe what students will learn..."
-                              className="min-h-[100px] border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
+                              className="min-h-[120px] border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 text-base"
                               {...field}
                             />
                           </FormControl>
@@ -201,6 +185,7 @@ export default function LanguageCourseCreator() {
                       )}
                     />
 
+                    {/* Hashtags */}
                     <FormField
                       control={form.control}
                       name="hashtags"
@@ -211,11 +196,11 @@ export default function LanguageCourseCreator() {
                             <FormControl>
                               <Input
                                 placeholder="Enter hashtag"
-                                className="border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
+                                className="h-12 border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 text-base"
                                 {...field}
                               />
                             </FormControl>
-                            <Button type="button" variant="outline" size="sm" className="text-emerald-600 border-emerald-300">
+                            <Button type="button" variant="outline" size="default" className="text-emerald-600 border-emerald-300 h-12">
                               Add
                             </Button>
                           </div>
@@ -223,71 +208,101 @@ export default function LanguageCourseCreator() {
                         </FormItem>
                       )}
                     />
-                  </div>
 
-                  {/* Language Learning Details Section */}
-                  <div className="space-y-6">
-                    <div className="bg-gray-100 p-4 rounded-lg">
-                      <div className="flex items-center space-x-2">
-                        <Languages className="h-5 w-5 text-gray-700" />
-                        <h2 className="text-lg font-medium text-gray-900">Language Learning Details</h2>
+                    {/* Language Learning Details Section */}
+                    <div className="space-y-6">
+                      <div className="bg-gray-100 p-4 rounded-lg">
+                        <div className="flex items-center justify-center space-x-2">
+                          <Languages className="h-5 w-5 text-gray-700" />
+                          <h2 className="text-lg font-medium text-gray-900">Language Learning Details</h2>
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <FormField
-                        control={form.control}
-                        name="languageId"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-sm font-medium text-gray-700">Target Language *</FormLabel>
-                            <Select onValueChange={field.onChange} value={field.value}>
-                              <FormControl>
-                                <SelectTrigger className="border-gray-300 focus:border-emerald-500 focus:ring-emerald-500">
-                                  <SelectValue placeholder="Select language">
-                                    {selectedLanguage && (
+                      {/* Target and Native Language */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <FormField
+                          control={form.control}
+                          name="languageId"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-sm font-medium text-gray-700">Target Language *</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl>
+                                  <SelectTrigger className="h-12 border-gray-300 focus:border-emerald-500 focus:ring-emerald-500">
+                                    <SelectValue placeholder="Select language">
+                                      {selectedLanguage && (
+                                        <div className="flex items-center space-x-2">
+                                          <span className="text-lg">{selectedLanguage.flag}</span>
+                                          <span>{selectedLanguage.name}</span>
+                                        </div>
+                                      )}
+                                    </SelectValue>
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {languageOptions.map((language) => (
+                                    <SelectItem key={language.id} value={language.id}>
                                       <div className="flex items-center space-x-2">
-                                        <span className="text-lg">{selectedLanguage.flag}</span>
-                                        <span>{selectedLanguage.name}</span>
+                                        <span className="text-lg">{language.flag}</span>
+                                        <span>{language.name}</span>
                                       </div>
-                                    )}
-                                  </SelectValue>
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                {languageOptions.map((language) => (
-                                  <SelectItem key={language.id} value={language.id}>
-                                    <div className="flex items-center space-x-2">
-                                      <span className="text-lg">{language.flag}</span>
-                                      <span>{language.name}</span>
-                                    </div>
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
 
+                        <FormField
+                          control={form.control}
+                          name="nativeLanguage"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-sm font-medium text-gray-700">Native Language *</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl>
+                                  <SelectTrigger className="h-12 border-gray-300 focus:border-emerald-500 focus:ring-emerald-500">
+                                    <SelectValue placeholder="Select language" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {languageOptions.map((language) => (
+                                    <SelectItem key={language.id} value={language.id}>
+                                      <div className="flex items-center space-x-2">
+                                        <span className="text-lg">{language.flag}</span>
+                                        <span>{language.name}</span>
+                                      </div>
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      {/* Difficulty Level */}
                       <FormField
                         control={form.control}
-                        name="nativeLanguage"
+                        name="difficultyLevel"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-sm font-medium text-gray-700">Native Language *</FormLabel>
+                            <FormLabel className="text-sm font-medium text-gray-700">Difficulty Level *</FormLabel>
                             <Select onValueChange={field.onChange} value={field.value}>
                               <FormControl>
-                                <SelectTrigger className="border-gray-300 focus:border-emerald-500 focus:ring-emerald-500">
-                                  <SelectValue placeholder="Select language" />
+                                <SelectTrigger className="h-12 border-gray-300 focus:border-emerald-500 focus:ring-emerald-500">
+                                  <SelectValue placeholder="Select level" />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                {languageOptions.map((language) => (
-                                  <SelectItem key={language.id} value={language.id}>
-                                    <div className="flex items-center space-x-2">
-                                      <span className="text-lg">{language.flag}</span>
-                                      <span>{language.name}</span>
+                                {difficultyLevels.map((level) => (
+                                  <SelectItem key={level.id} value={level.id}>
+                                    <div>
+                                      <div className="font-medium">{level.name}</div>
+                                      <div className="text-sm text-gray-500">{level.description}</div>
                                     </div>
                                   </SelectItem>
                                 ))}
@@ -299,93 +314,35 @@ export default function LanguageCourseCreator() {
                       />
                     </div>
 
-                    <FormField
-                      control={form.control}
-                      name="difficultyLevel"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-sm font-medium text-gray-700">Difficulty Level *</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                              <SelectTrigger className="border-gray-300 focus:border-emerald-500 focus:ring-emerald-500">
-                                <SelectValue placeholder="Select level" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {difficultyLevels.map((level) => (
-                                <SelectItem key={level.id} value={level.id}>
-                                  <div>
-                                    <div className="font-medium">{level.name}</div>
-                                    <div className="text-sm text-gray-500">{level.description}</div>
-                                  </div>
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="focusAreas"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-sm font-medium text-gray-700">Focus Areas *</FormLabel>
-                          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                            {focusAreaOptions.map((area) => (
-                              <div key={area.id} className="flex items-center space-x-2">
-                                <Checkbox
-                                  id={area.id}
-                                  checked={field.value.includes(area.id)}
-                                  onCheckedChange={(checked) => {
-                                    const newValue = checked
-                                      ? [...field.value, area.id]
-                                      : field.value.filter((val) => val !== area.id);
-                                    field.onChange(newValue);
-                                  }}
-                                />
-                                <label htmlFor={area.id} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                                  <span className="mr-1">{area.icon}</span>
-                                  {area.name}
-                                </label>
-                              </div>
-                            ))}
-                          </div>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  {/* Submit Button */}
-                  <div className="flex justify-end space-x-4 pt-6 border-t">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setLocation('/dashboard')}
-                      disabled={createCourseMutation.isPending}
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      type="submit"
-                      className="bg-emerald-600 hover:bg-emerald-700"
-                      disabled={createCourseMutation.isPending}
-                    >
-                      {createCourseMutation.isPending ? (
-                        <>
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                          Creating Course...
-                        </>
-                      ) : (
-                        <>
-                          <Plus className="h-4 w-4 mr-2" />
-                          Create Course
-                        </>
-                      )}
-                    </Button>
+                    {/* Submit Button */}
+                    <div className="flex justify-end space-x-4 pt-6 border-t">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setLocation('/dashboard')}
+                        disabled={createCourseMutation.isPending}
+                        className="h-12 px-6"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="submit"
+                        className="bg-emerald-600 hover:bg-emerald-700 h-12 px-6"
+                        disabled={createCourseMutation.isPending}
+                      >
+                        {createCourseMutation.isPending ? (
+                          <>
+                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                            Creating Course...
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="h-4 w-4 mr-2" />
+                            Create Course
+                          </>
+                        )}
+                      </Button>
+                    </div>
                   </div>
                 </form>
               </Form>
