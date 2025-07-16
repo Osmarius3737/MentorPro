@@ -1,6 +1,6 @@
 import { pool, db } from './db-new';
-import { users, categories, courses, lessons, enrollments, storedImages } from '../shared/schema-simple';
-import type { User, InsertUser, Category, InsertCategory, Course, InsertCourse, Lesson, InsertLesson, Enrollment, InsertEnrollment, StoredImage, InsertStoredImage } from '../shared/schema-simple';
+import { users, categories, courses, lessons, enrollments, storedImages, languages, lingqWords, userLanguageStats } from '../shared/schema-simple';
+import type { User, InsertUser, Category, InsertCategory, Course, InsertCourse, Lesson, InsertLesson, Enrollment, InsertEnrollment, StoredImage, InsertStoredImage, Language, InsertLanguage, LingqWord, InsertLingqWord, UserLanguageStats, InsertUserLanguageStats } from '../shared/schema-simple';
 import { eq, sql, and } from 'drizzle-orm';
 
 export class SimpleDbStorage {
@@ -9,6 +9,9 @@ export class SimpleDbStorage {
   private fallbackCourses = new Map<number, Course>();
   private fallbackLessons = new Map<number, Lesson>();
   private fallbackEnrollments = new Map<string, Enrollment[]>();
+  private fallbackLanguages = new Map<string, Language>();
+  private fallbackLingqWords = new Map<string, LingqWord[]>();
+  private fallbackUserLanguageStats = new Map<string, UserLanguageStats>();
 
   constructor() {
     this.initializeFallbackData();
@@ -587,6 +590,127 @@ export class SimpleDbStorage {
     } catch (error) {
       console.error('Error deleting image record:', error);
       return false;
+    }
+  }
+
+  // Language management methods
+  async getAllLanguages(): Promise<Language[]> {
+    try {
+      const result = await db.select().from(languages);
+      return result;
+    } catch (error) {
+      console.error('Error getting languages:', error);
+      return Array.from(this.fallbackLanguages.values());
+    }
+  }
+
+  async getLanguageById(id: string): Promise<Language | undefined> {
+    try {
+      const result = await db.select().from(languages).where(eq(languages.id, id)).limit(1);
+      return result[0];
+    } catch (error) {
+      console.error('Error getting language by ID:', error);
+      return this.fallbackLanguages.get(id);
+    }
+  }
+
+  async createLanguage(languageData: InsertLanguage): Promise<Language> {
+    try {
+      const result = await db.insert(languages).values(languageData).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error creating language:', error);
+      throw new Error('Failed to create language');
+    }
+  }
+
+  // LingQ word management methods
+  async getUserLingqWords(userId: string, languageId: string): Promise<LingqWord[]> {
+    try {
+      const result = await db.select().from(lingqWords)
+        .where(and(
+          eq(lingqWords.userId, userId),
+          eq(lingqWords.languageId, languageId)
+        ));
+      return result;
+    } catch (error) {
+      console.error('Error getting user LingQ words:', error);
+      return this.fallbackLingqWords.get(`${userId}-${languageId}`) || [];
+    }
+  }
+
+  async createLingqWord(wordData: InsertLingqWord): Promise<LingqWord> {
+    try {
+      const result = await db.insert(lingqWords).values(wordData).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error creating LingQ word:', error);
+      throw new Error('Failed to create LingQ word');
+    }
+  }
+
+  async updateLingqWord(id: number, wordData: Partial<InsertLingqWord>): Promise<LingqWord | undefined> {
+    try {
+      const result = await db.update(lingqWords)
+        .set({ ...wordData, updatedAt: new Date() })
+        .where(eq(lingqWords.id, id))
+        .returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error updating LingQ word:', error);
+      return undefined;
+    }
+  }
+
+  async deleteLingqWord(id: number): Promise<boolean> {
+    try {
+      await db.delete(lingqWords).where(eq(lingqWords.id, id));
+      return true;
+    } catch (error) {
+      console.error('Error deleting LingQ word:', error);
+      return false;
+    }
+  }
+
+  // User language statistics
+  async getUserLanguageStats(userId: string, languageId: string): Promise<UserLanguageStats | undefined> {
+    try {
+      const result = await db.select().from(userLanguageStats)
+        .where(and(
+          eq(userLanguageStats.userId, userId),
+          eq(userLanguageStats.languageId, languageId)
+        ))
+        .limit(1);
+      return result[0];
+    } catch (error) {
+      console.error('Error getting user language stats:', error);
+      return this.fallbackUserLanguageStats.get(`${userId}-${languageId}`);
+    }
+  }
+
+  async createUserLanguageStats(statsData: InsertUserLanguageStats): Promise<UserLanguageStats> {
+    try {
+      const result = await db.insert(userLanguageStats).values(statsData).returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error creating user language stats:', error);
+      throw new Error('Failed to create user language stats');
+    }
+  }
+
+  async updateUserLanguageStats(userId: string, languageId: string, statsData: Partial<InsertUserLanguageStats>): Promise<UserLanguageStats | undefined> {
+    try {
+      const result = await db.update(userLanguageStats)
+        .set({ ...statsData, updatedAt: new Date() })
+        .where(and(
+          eq(userLanguageStats.userId, userId),
+          eq(userLanguageStats.languageId, languageId)
+        ))
+        .returning();
+      return result[0];
+    } catch (error) {
+      console.error('Error updating user language stats:', error);
+      return undefined;
     }
   }
 

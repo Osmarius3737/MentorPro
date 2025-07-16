@@ -1,0 +1,120 @@
+Tak, dokładnie. Aby **Mentor** działał jak **LingQ** (czyli wspierał klikalne słowa, śledzenie postępów słownictwa i SRS), trzeba przebudować **obecną strukturę kursów językowych**, aby:
+
+---
+
+### ✅ 1. **Kursy były ściśle powiązane z językiem docelowym**
+
+Obecnie kursy mogą być „ogólne” — ale jeśli mają obsługiwać słownictwo, tłumaczenia, fiszki i kontekst dla danego języka, muszą być przypisane do konkretnego języka.
+
+#### Nowa struktura:
+
+```ts
+Course {
+  id: string
+  title: string
+  languageId: string → Language.id // Język, którego dotyczy kurs
+  createdBy: string → User.id
+  description: string
+  level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2"
+}
+```
+
+---
+
+### ✅ 2. **Lekcje zawierały czysty tekst (do analizy i klikania słów)**
+
+Nie tylko pytania i fiszki, ale **pełne teksty** — bo system LingQ opiera się na ekspozycji na rzeczywiste zdania.
+
+#### Zmiana:
+
+```ts
+Lesson {
+  id: string
+  courseId: string → Course.id
+  title: string
+  content: string // np. Markdown, HTML albo JSON Text Blocks
+  audioUrl?: string
+}
+```
+
+I dodatkowo: słowa z `Lesson.content` muszą być parsowane po stronie frontendu/backendu i oznaczane jako:
+
+* ✅ znane
+* 🟡 do nauki (LingQ)
+* ❌ niekliknięte (jeszcze nieoznaczone)
+
+---
+
+### ✅ 3. **Użytkownik ma stan słownictwa osobno dla każdego języka**
+
+W LingQ każde słowo, jego status i historia jest osobna dla języka.
+
+Czyli dane słowo „libro” w hiszpańskim może mieć status 3, ale „libro” w włoskim – status 1. Dlatego słownictwo musi być **połączone z użytkownikiem i językiem**.
+
+#### Przykład:
+
+```ts
+LingQWord {
+  userId: string
+  languageId: string
+  word: string
+  status: 1 | 2 | 3 | 4
+  translation: string?
+  context: string?
+}
+```
+
+---
+
+### ✅ 4. **Statystyki i postępy językowe powinny być językowo niezależne**
+
+Obecny system Mentor raczej śledzi ogólne postępy w kursach. Dla językowego systemu trzeba trzymać:
+
+* liczbę znanych słów
+* liczbę utworzonych fiszek
+* przeczytane słowa w lekcjach
+* wysłuchane minuty audio
+* postęp w powtórkach (SRS)
+
+#### Może wyglądać tak:
+
+```ts
+UserLanguageStats {
+  userId: string
+  languageId: string
+  knownWords: number
+  lingqsCreated: number
+  wordsRead: number
+  minutesListened: number
+  lastUpdated: datetime
+}
+```
+
+---
+
+### 🔄 Migracja i podział kursów
+
+Jeśli masz obecnie kursy „Francuski dla początkujących” i „Hiszpański: czasowniki” itd., trzeba będzie:
+
+* nadać im `languageId` (np. `fr`, `es`)
+* zablokować możliwość mieszania wielu języków w jednym kursie
+
+---
+
+## ✍️ Propozycja kolejnych kroków:
+
+1. **Nowy model `Language` + refaktor kursów**
+2. Powiązanie lekcji z tekstem i klikalnymi słowami
+3. System `LingQWord` i `LingQReview`
+4. Komponent frontendowy do „klikania słów”
+5. Statystyki i widok słownictwa użytkownika
+
+---
+
+Mogę też przygotować:
+
+* diagram ERD tej nowej struktury,
+* przykład migracji obecnych danych,
+* albo kod komponentu do „klikalnych słów” z podświetleniem i okienkiem tłumaczenia.
+
+W którą stronę idziemy dalej?
