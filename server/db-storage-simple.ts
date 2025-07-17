@@ -194,6 +194,7 @@ export class SimpleDbStorage {
           enrollment_count as "enrollmentCount",
           hashtags, 
           lesson_theme as "lessonTheme",
+          language_id as "languageId",
           1 as "currentVersion",
           created_at as "createdAt", 
           updated_at as "updatedAt"
@@ -216,7 +217,8 @@ export class SimpleDbStorage {
         rating: row.rating || 0,
         enrollmentCount: row.enrollmentCount || 0,
         currentVersion: 1,
-        lessonTheme: row.lessonTheme || 'standard'
+        lessonTheme: row.lessonTheme || 'standard',
+        languageId: row.languageId || null
       }));
       
       return transformedCourses;
