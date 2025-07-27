@@ -57,6 +57,7 @@ import AdvancedAIDemo from "@/pages/AdvancedAIDemo";
 import VideoCICreator from "@/pages/VideoCICreator";
 import MentorNotes from "@/pages/MentorNotes";
 import LanguageProgressPage from "@/pages/LanguageProgressPage";
+import VocabularyProgressPage from "@/pages/VocabularyProgressPage";
 import LanguageCourseCreator from "@/pages/LanguageCourseCreator";
 
 import NotFound from "@/pages/not-found";
@@ -461,6 +462,13 @@ function App() {
                 {() => (
                   <ProtectedRoute>
                     <LanguageProgressPage />
+                  </ProtectedRoute>
+                )}
+              </Route>
+              <Route path="/vocabulary-progress">
+                {() => (
+                  <ProtectedRoute>
+                    <VocabularyProgressPage />
                   </ProtectedRoute>
                 )}
               </Route>

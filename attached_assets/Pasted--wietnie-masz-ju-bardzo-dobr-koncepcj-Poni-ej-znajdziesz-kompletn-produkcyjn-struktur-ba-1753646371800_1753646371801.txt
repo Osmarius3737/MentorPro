@@ -1,0 +1,150 @@
+Świetnie — masz już bardzo dobrą koncepcję. Poniżej znajdziesz kompletną, **produkcyjną strukturę backend + frontend + przykładowe dane** dla systemu progresji słówek w zależności od języka, zgodnie z Twoją wizją.
+
+---
+
+## ✅ 1. Struktura tabeli: `UserWordProgress`
+
+### 📦 Relacyjna wersja (np. PostgreSQL, MySQL)
+
+```sql
+CREATE TABLE user_word_progress (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id),
+  language_id VARCHAR(10),         -- np. 'fa', 'en'
+  word_id INTEGER,                 -- ID słówka z tabeli words
+  status VARCHAR(10),              -- 'learning' | 'known' | 'due'
+  last_seen DATE,
+  next_review DATE,
+  ease_factor FLOAT DEFAULT 2.5,
+  UNIQUE(user_id, word_id, language_id)
+);
+```
+
+---
+
+## ✅ 2. API Endpoints
+
+### 📥 `GET /api/word-progress/:languageId`
+
+```ts
+// Zwraca wszystkie słówka z postępami dla danego języka i użytkownika
+GET /api/word-progress/fa
+
+[
+  {
+    wordId: 781,
+    status: "learning",
+    nextReview: "2025-07-30",
+    easeFactor: 2.5
+  },
+  ...
+]
+```
+
+---
+
+### 📤 `POST /api/word-progress/update`
+
+```ts
+// Payload np. po zakończeniu quizu/fiszki
+POST /api/word-progress/update
+
+{
+  userId: 123,
+  languageId: "fa",
+  wordId: 781,
+  result: "correct" // lub "wrong"
+}
+```
+
+**Backend oblicza nowy `ease_factor`, `next_review`, `status` zgodnie z algorytmem SM2.**
+
+---
+
+### 📊 `GET /api/dashboard/:languageId`
+
+```ts
+GET /api/dashboard/fa
+
+{
+  knownWords: 128,
+  learningWords: 43,
+  dueWords: 19,
+  xp: 620,        // np. dla systemu poziomów
+  level: 3
+}
+```
+
+---
+
+## ✅ 3. Frontend: Dashboard komponent (React)
+
+Możesz stworzyć coś takiego:
+
+```tsx
+import { Card, CardContent } from "@/components/ui/card";
+import { BarChart, Bar, XAxis, YAxis, Tooltip } from "recharts";
+
+const Dashboard = ({ stats }) => (
+  <div className="grid gap-4 md:grid-cols-2">
+    <Card>
+      <CardContent>
+        <h2 className="text-xl font-bold mb-2">📚 Statystyki</h2>
+        <p>✅ Znane słowa: {stats.knownWords}</p>
+        <p>🧠 W trakcie nauki: {stats.learningWords}</p>
+        <p>⏳ Do powtórki: {stats.dueWords}</p>
+        <p>🔥 XP: {stats.xp} | 🎯 Poziom: {stats.level}</p>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardContent>
+        <h2 className="text-xl font-bold mb-2">📈 Postęp</h2>
+        <BarChart width={300} height={200} data={[
+          { name: "Znane", value: stats.knownWords },
+          { name: "Nauka", value: stats.learningWords },
+          { name: "Powtórka", value: stats.dueWords },
+        ]}>
+          <XAxis dataKey="name" />
+          <YAxis />
+          <Tooltip />
+          <Bar dataKey="value" />
+        </BarChart>
+      </CardContent>
+    </Card>
+  </div>
+);
+```
+
+---
+
+## ✅ 4. Opcjonalne dodatki
+
+### 🔹 System poziomów:
+
+* 1 poziom = 100 XP
+* XP zdobywane za powtórki, poprawne odpowiedzi, quizy
+* API może zwracać `xp` i `level` jak wyżej
+
+### 🔹 Kategorie słówek (np. `food`, `verbs`):
+
+Dodaj do słówka:
+
+```ts
+{
+  id: 781,
+  text: "go",
+  category: "verb",
+  languageId: "en"
+}
+```
+
+Możesz filtrować postęp wg kategorii (np. dashboard "poznanych czasowników").
+
+### 🔹 Ranking trudności:
+
+Na podstawie `średniego ease_factor` lub `błędów użytkownika`. Możesz tworzyć listy najtrudniejszych słówek.
+
+---
+
+### ✏️ Chcesz, żebym przygotował teraz backendowy kod kontrolera, który obsłuży np. `POST /api/word-progress/update` z logiką SM2?
