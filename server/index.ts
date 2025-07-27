@@ -1,5 +1,6 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerSimpleRoutes } from "./routes-simple";
+import { registerWordProgressRoutes } from "./word-progress-routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth, requireAuth } from "./auth";
 
@@ -78,6 +79,7 @@ app.use((req, res, next) => {
     // Register routes (some may fail if database isn't ready, but server will still start)
     try {
       await registerSimpleRoutes(app);
+      registerWordProgressRoutes(app);
     } catch (error) {
       console.error("Warning: Failed to register some routes, database may not be ready:", error);
       
