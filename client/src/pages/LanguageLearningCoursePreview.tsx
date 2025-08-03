@@ -139,8 +139,9 @@ const LanguageLearningCoursePreview = () => {
             description: "Your immersive learning experience begins now.",
           });
 
-          // Refresh enrollments
+          // Refresh enrollments and course data
           fetchEnrolledCourses();
+          fetchCourseWithDetails(courseId); // Refresh course to get updated enrollment count
 
           // Redirect to first lesson
           if (currentLessons && currentLessons.length > 0) {
@@ -157,6 +158,10 @@ const LanguageLearningCoursePreview = () => {
           title: "You're already enrolled",
           description: "Continue your language learning journey!",
         });
+
+        // Refresh enrollments and course data
+        fetchEnrolledCourses();
+        fetchCourseWithDetails(courseId);
 
         if (currentLessons && currentLessons.length > 0) {
           navigate(`/lessons/${currentLessons[0].id}`);

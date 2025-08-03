@@ -571,11 +571,52 @@ export async function registerSimpleRoutes(app: Express) {
   apiRouter.post("/enrollments", async (req: Request, res: Response) => {
     try {
       const { courseId } = req.body;
-      // Simulate successful enrollment
+      
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      const userId = req.user?.id;
+      if (!userId || !courseId) {
+        return res.status(400).json({ message: "User ID and Course ID are required" });
+      }
+
+      // Check if already enrolled
+      const existingEnrollment = await storage.getEnrollmentByCourseAndUser(courseId, userId);
+      if (existingEnrollment) {
+        return res.json({ 
+          success: true, 
+          message: "Already enrolled in course",
+          courseId 
+        });
+      }
+
+      // Get course to update enrollment count
+      const course = await storage.getCourseById(courseId);
+      if (!course) {
+        return res.status(404).json({ message: "Course not found" });
+      }
+
+      // Create enrollment
+      const enrollmentData = {
+        userId,
+        courseId,
+        progress: 0,
+        completed: false,
+      };
+
+      const enrollment = await storage.createEnrollment(enrollmentData);
+
+      // Update course enrollment count
+      await storage.updateCourse(courseId, {
+        enrollmentCount: (course.enrollmentCount || 0) + 1
+      });
+
       res.json({ 
         success: true, 
         message: "Successfully enrolled in course",
-        courseId 
+        courseId,
+        enrollment
       });
     } catch (error) {
       console.error('Error enrolling in course:', error);
