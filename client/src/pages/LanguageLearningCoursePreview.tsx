@@ -38,7 +38,8 @@ import {
   Award,
   TrendingUp,
   Calendar,
-  Flag
+  Flag,
+  Eye
 } from 'lucide-react';
 
 // Type definition for lesson progress
@@ -254,96 +255,36 @@ const LanguageLearningCoursePreview = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Content */}
-          <div className="lg:col-span-2 space-y-6">
+        {/* New 2-column layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+          {/* Left Column - Main Content (60%) */}
+          <div className="lg:col-span-3 space-y-6">
             
-            {/* Course Overview */}
+            {/* Course At a Glance */}
             <Card className="bg-white/80 backdrop-blur-sm border-emerald-200 shadow-lg">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-emerald-800">
-                  <Globe className="h-5 w-5" />
-                  What You'll Learn
+                  <Eye className="h-5 w-5" />
+                  Course At a Glance
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 bg-emerald-100 rounded-lg">
-                      <MessageCircle className="h-5 w-5 text-emerald-600" />
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-gray-800">Conversational Fluency</h4>
-                      <p className="text-sm text-gray-600">Master everyday conversations with native-like confidence</p>
-                    </div>
-                  </div>
+                <div className="space-y-4">
+                  <p className="text-gray-700 leading-relaxed">
+                    This <strong>{currentCourse.title}</strong> course offers a gentle but immersive journey through practical language. 
+                    You'll explore everyday dialogues, real-life recordings, and comic stories to build confidence and fluency naturally — no rote memorization.
+                  </p>
                   
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 bg-teal-100 rounded-lg">
-                      <Volume2 className="h-5 w-5 text-teal-600" />
+                  {/* Sample lesson preview */}
+                  {currentLessons.length > 0 && (
+                    <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                      <h4 className="font-medium text-emerald-800 mb-2">Preview from Lesson 1:</h4>
+                      <div className="text-sm text-emerald-700 space-y-1">
+                        <p>– Cześć! Jak się masz?</p>
+                        <p>– Dobrze, dziękuję. A Ty?</p>
+                      </div>
                     </div>
-                    <div>
-                      <h4 className="font-semibold text-gray-800">Listening Skills</h4>
-                      <p className="text-sm text-gray-600">Understand native speakers in real-world contexts</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 bg-cyan-100 rounded-lg">
-                      <PenTool className="h-5 w-5 text-cyan-600" />
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-gray-800">Reading & Writing</h4>
-                      <p className="text-sm text-gray-600">Develop literacy skills through comprehensible input</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 bg-green-100 rounded-lg">
-                      <Brain className="h-5 w-5 text-green-600" />
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-gray-800">Cultural Understanding</h4>
-                      <p className="text-sm text-gray-600">Learn language through authentic cultural contexts</p>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Course Features */}
-            <Card className="bg-white/80 backdrop-blur-sm border-teal-200 shadow-lg">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-teal-800">
-                  <Sparkles className="h-5 w-5" />
-                  Learning Features
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="text-center p-4 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-lg">
-                    <div className="p-3 bg-emerald-500 rounded-full mx-auto w-fit mb-3">
-                      <Headphones className="h-6 w-6 text-white" />
-                    </div>
-                    <h4 className="font-semibold text-gray-800 mb-2">Audio Immersion</h4>
-                    <p className="text-sm text-gray-600">Native speaker recordings and pronunciation practice</p>
-                  </div>
-                  
-                  <div className="text-center p-4 bg-gradient-to-br from-teal-50 to-cyan-50 rounded-lg">
-                    <div className="p-3 bg-teal-500 rounded-full mx-auto w-fit mb-3">
-                      <FileText className="h-6 w-6 text-white" />
-                    </div>
-                    <h4 className="font-semibold text-gray-800 mb-2">Interactive Content</h4>
-                    <p className="text-sm text-gray-600">Comic strips, stories, and engaging visual content</p>
-                  </div>
-                  
-                  <div className="text-center p-4 bg-gradient-to-br from-cyan-50 to-blue-50 rounded-lg">
-                    <div className="p-3 bg-cyan-500 rounded-full mx-auto w-fit mb-3">
-                      <Trophy className="h-6 w-6 text-white" />
-                    </div>
-                    <h4 className="font-semibold text-gray-800 mb-2">Progress Tracking</h4>
-                    <p className="text-sm text-gray-600">Monitor your fluency development over time</p>
-                  </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -386,8 +327,8 @@ const LanguageLearningCoursePreview = () => {
             </Card>
           </div>
 
-          {/* Sidebar */}
-          <div className="space-y-6">
+          {/* Right Column - Sidebar (40%) */}
+          <div className="lg:col-span-2 space-y-6">
             
             {/* Enrollment Card */}
             <Card className="bg-white/90 backdrop-blur-sm border-emerald-200 shadow-lg sticky top-6">
@@ -466,44 +407,65 @@ const LanguageLearningCoursePreview = () => {
               </CardContent>
             </Card>
 
-            {/* Course Info */}
+            {/* Course Details - Dynamic */}
             <Card className="bg-white/80 backdrop-blur-sm border-teal-200 shadow-lg">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-teal-800">
-                  <Target className="h-5 w-5" />
+                  <BookOpen className="h-5 w-5" />
                   Course Details
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <Award className="h-5 w-5 text-emerald-600" />
+                  <div className="p-2 bg-emerald-100 rounded-lg">
+                    <BookMarked className="h-4 w-4 text-emerald-600" />
+                  </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-800">Skill Level</p>
-                    <p className="text-sm text-gray-600">Beginner to Advanced</p>
+                    <p className="text-sm font-medium text-gray-800">{currentLessons.length} Lessons</p>
+                    <p className="text-sm text-gray-600">Interactive content blocks</p>
                   </div>
                 </div>
                 
                 <div className="flex items-center gap-3">
-                  <Calendar className="h-5 w-5 text-teal-600" />
+                  <div className="p-2 bg-teal-100 rounded-lg">
+                    <Clock className="h-4 w-4 text-teal-600" />
+                  </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-800">Duration</p>
-                    <p className="text-sm text-gray-600">Self-paced learning</p>
+                    <p className="text-sm font-medium text-gray-800">~{Math.round(currentLessons.length * 15)} Minutes</p>
+                    <p className="text-sm text-gray-600">Total course duration</p>
                   </div>
                 </div>
                 
                 <div className="flex items-center gap-3">
-                  <Flag className="h-5 w-5 text-cyan-600" />
+                  <div className="p-2 bg-cyan-100 rounded-lg">
+                    <Users className="h-4 w-4 text-cyan-600" />
+                  </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-800">Language</p>
-                    <p className="text-sm text-gray-600">English instruction</p>
+                    <p className="text-sm font-medium text-gray-800">{currentCourse.enrollmentCount || 0} Students</p>
+                    <p className="text-sm text-gray-600">Active learners enrolled</p>
                   </div>
                 </div>
                 
-                <div className="flex items-center gap-3">
-                  <TrendingUp className="h-5 w-5 text-green-600" />
-                  <div>
-                    <p className="text-sm font-medium text-gray-800">Method</p>
-                    <p className="text-sm text-gray-600">Comprehensible Input</p>
+                {/* Quick access features */}
+                <div className="border-t pt-4">
+                  <h4 className="text-sm font-medium text-gray-800 mb-3">Quick Access</h4>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button variant="outline" size="sm" className="text-xs">
+                      <Volume2 className="h-3 w-3 mr-1" />
+                      Audio
+                    </Button>
+                    <Button variant="outline" size="sm" className="text-xs">
+                      <FileText className="h-3 w-3 mr-1" />
+                      Reading
+                    </Button>
+                    <Button variant="outline" size="sm" className="text-xs">
+                      <MessageCircle className="h-3 w-3 mr-1" />
+                      Vocab
+                    </Button>
+                    <Button variant="outline" size="sm" className="text-xs">
+                      <Trophy className="h-3 w-3 mr-1" />
+                      Games
+                    </Button>
                   </div>
                 </div>
               </CardContent>

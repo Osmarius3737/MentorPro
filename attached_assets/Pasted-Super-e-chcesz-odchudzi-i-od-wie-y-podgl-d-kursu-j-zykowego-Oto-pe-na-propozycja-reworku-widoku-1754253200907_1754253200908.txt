@@ -1,0 +1,97 @@
+Super, że chcesz odchudzić i odświeżyć podgląd kursu językowego. Oto pełna propozycja reworku widoku kursu (Language Course Preview) z myślą o:
+
+* **minimalizmie**,
+* **przejrzystości**,
+* **dynamicznej treści (per-kursowej)**,
+* oraz **konwersji użytkownika**.
+
+---
+
+## ✅ **Sekcje do usunięcia (zgodnie z Twoim założeniem):**
+
+1. **"What You'll Learn"** – powtarzalne, out.
+2. **"Learning Features"** – ogólne, nie muszą być przy każdym kursie.
+
+---
+
+## ✅ **Sekcje do zachowania / edycji:**
+
+### 🔄 Zreworkowana karta „Course Details” – teraz dynamiczna:
+
+Zamiast generycznych danych, automatycznie wstawiaj wartości per kurs z bazy:
+
+```txt
+🎯 Skill Level: Beginner → Upper-Intermediate  
+⏳ Duration: 30 lessons, ~12h total  
+🗣 Language of Instruction: Polish  
+🎓 Method: TPRS + CI (Comprehensible Input)
+📦 Format: Text, Audio, Comics
+```
+
+---
+
+### ✨ Nowa sekcja: „Course At a Glance” (zamiast usuniętych bloków)
+
+Dynamicznie generowany opis kursu, np.:
+
+> This **Polish for Persian Speakers** course offers a gentle but immersive journey through practical language. You'll explore everyday dialogues, real-life recordings, and comic stories to build confidence and fluency naturally — no rote memorization.
+
+**💡 Tips:**
+
+* Wstawiać 2–3 zdania generowane przez AI z promptu np. `Generate a concise, friendly summary of this course in ~40 words`.
+
+---
+
+### ✅ Sekcja „Start Your Language Journey” (CTA)
+
+Zachowaj, ale zmień tytuł na coś bardziej specyficznego:
+
+```txt
+🎯 Ready to Learn Polish?
+Join 100+ learners and begin today.
+✅ Lifetime access
+✅ 100% Free
+✅ Desktop + Mobile
+
+[🟩 Enroll Now – Free]
+```
+
+---
+
+## 📚 Nowy układ wizualny:
+
+**📘 Header (title + rating):**
+
+* Duży nagłówek z nazwą kursu i flagą języka
+* Ocena, liczba uczniów i liczba lekcji jako ikony obok (minimalnie)
+
+**🧾 Treść główna (grid 2 kolumny)**:
+
+* **Lewa kolumna (60%)**:
+
+  * „Course at a Glance” (tekst)
+  * „Course Curriculum” (z listą lekcji – później możesz dodać preview pierwszej)
+
+* **Prawa kolumna (40%)**:
+
+  * „Course Details”
+  * „Start Learning CTA”
+
+---
+
+## 📌 BONUS – inne sugestie:
+
+1. **Dodaj znacznik poziomu CEFR (jeśli możliwe)** – np. A1–B1
+
+2. **Dodaj avatar autora / edytora kursu**, np. „by @langmaster\_jp”
+
+3. **Dodaj 1–2 przykładowe zdania z kursu jako „Preview”** – np. lekcja 1:
+
+   > – Cześć! Jak się masz?
+   > – Dobrze, dziękuję. A Ty?
+
+4. **Wersja mobilna** – CTA i „Course Details” na górę, a tekst niżej
+
+---
+
+Jeśli chcesz, mogę przygotować **figma-style mockup layoutu** lub wygenerować kod JSX / HTML+Tailwind do nowego layoutu. Daj znać.
