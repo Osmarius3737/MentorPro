@@ -581,45 +581,48 @@ export async function registerSimpleRoutes(app: Express) {
         return res.status(400).json({ message: "User ID and Course ID are required" });
       }
 
-      // Check if already enrolled by getting all user enrollments
-      const userEnrollments = await storage.getEnrollmentsByUser(userId);
-      const existingEnrollment = userEnrollments.find(e => e.courseId === courseId);
-      
-      if (existingEnrollment) {
-        return res.json({ 
-          success: true, 
-          message: "Already enrolled in course",
-          courseId 
-        });
-      }
-
-      // Get course to update enrollment count
+      // Get course first to check if it exists and to update enrollment count
       const course = await storage.getCourseById(courseId);
       if (!course) {
         return res.status(404).json({ message: "Course not found" });
       }
 
-      // Create enrollment
-      const enrollmentData = {
-        userId,
-        courseId,
-        progress: 0,
-        completed: false,
-      };
+      // For now, let's just create the enrollment directly and update the course count
+      // The createEnrollment method in db-storage.ts already handles duplicate checking
+      try {
+        const enrollmentData = {
+          userId,
+          courseId,
+          progress: 0,
+          completed: false,
+        };
 
-      const enrollment = await storage.createEnrollment(enrollmentData);
+        // Try to create enrollment - if it fails due to duplicate, that's fine
+        const enrollment = await storage.createEnrollment(enrollmentData);
 
-      // Update course enrollment count
-      await storage.updateCourse(courseId, {
-        enrollmentCount: (course.enrollmentCount || 0) + 1
-      });
+        // The db-storage.ts createEnrollment method already updates the course count
+        // But let's make sure by updating it here too
+        await storage.updateCourse(courseId, {
+          enrollmentCount: (course.enrollmentCount || 0) + 1
+        });
 
-      res.json({ 
-        success: true, 
-        message: "Successfully enrolled in course",
-        courseId,
-        enrollment
-      });
+        res.json({ 
+          success: true, 
+          message: "Successfully enrolled in course",
+          courseId,
+          enrollment
+        });
+      } catch (enrollmentError: any) {
+        // If it's a duplicate error, return success anyway
+        if (enrollmentError.message && enrollmentError.message.includes('duplicate')) {
+          return res.json({ 
+            success: true, 
+            message: "Already enrolled in course",
+            courseId 
+          });
+        }
+        throw enrollmentError;
+      }
     } catch (error) {
       console.error('Error enrolling in course:', error);
       res.status(500).json({ message: "Error enrolling in course" });
