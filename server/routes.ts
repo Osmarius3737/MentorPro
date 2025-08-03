@@ -1202,6 +1202,139 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Video CI prompt generation with Style Anchor support
+  apiRouter.post("/ai/generate-ci-video-prompts", async (req: Request, res: Response) => {
+    try {
+      const { 
+        projectTitle, 
+        targetLanguage, 
+        nativeLanguage,
+        difficultyLevel,
+        theme,
+        learningObjectives,
+        videoStyle,
+        styleAnchor,
+        characterConsistency,
+        cinematicStyle,
+        colorPalette,
+        scenes 
+      } = req.body;
+
+      if (!projectTitle || !scenes || scenes.length === 0) {
+        return res.status(400).json({ error: 'Project title and scenes are required' });
+      }
+
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(500).json({ 
+          error: 'OpenAI API key is not configured',
+          simulatedResponse: {
+            prompts: scenes.map((scene: any, index: number) => 
+              `Scene ${index + 1}: ${scene.dialogue} - ${videoStyle} style`
+            )
+          }
+        });
+      }
+
+      // Build comprehensive style anchor prompt
+      let masterStylePrompt = '';
+      
+      if (styleAnchor) {
+        masterStylePrompt += `STYLE ANCHOR (apply to ALL scenes): ${styleAnchor}. `;
+      }
+      
+      if (characterConsistency) {
+        masterStylePrompt += `CHARACTER CONSISTENCY: ${characterConsistency} appears in every scene. `;
+      }
+      
+      if (cinematicStyle) {
+        masterStylePrompt += `CAMERA STYLE: ${cinematicStyle}. `;
+      }
+      
+      if (colorPalette) {
+        masterStylePrompt += `COLOR PALETTE: ${colorPalette}. `;
+      }
+
+      // Generate enhanced prompts for each scene
+      const { generateContent } = await import('./ai-content');
+      const prompts = [];
+      const visualContexts = [];
+
+      for (let i = 0; i < scenes.length; i++) {
+        const scene = scenes[i];
+        const scenePrompt = `
+Scene ${i + 1} of ${scenes.length} — Language Learning Video
+Project: ${projectTitle}
+Target Language: ${targetLanguage}
+CEFR Level: ${difficultyLevel}
+Theme: ${theme}
+
+DIALOGUE: "${scene.dialogue}"
+MOOD: ${scene.mood}
+CAMERA: ${scene.camera}
+DURATION: ${scene.duration}s
+VISUAL CONTEXT: ${scene.visualContext}
+
+${masterStylePrompt}
+
+CRITICAL INSTRUCTIONS:
+1. This is scene ${i + 1} of a continuous ${scenes.length}-scene video
+2. Use the EXACT same style anchor settings as all other scenes
+3. Maintain visual continuity with previous scenes
+4. Include the consistent character in the same clothing/appearance
+5. Keep the same lighting, color palette, and camera style
+6. Create a 5-second comprehensible input scene in ${targetLanguage}
+7. Make it educational and appropriate for ${difficultyLevel} level
+
+Generate a detailed Luma Labs video prompt for this scene that maintains perfect visual consistency with the other scenes.
+`;
+
+        try {
+          const mockReq = { 
+            body: { 
+              prompt: scenePrompt, 
+              contentType: 'text',
+              options: { 
+                length: 'medium',
+                style: 'cinematic',
+                complexity: difficultyLevel.toLowerCase()
+              }
+            } 
+          };
+          
+          const mockRes = {
+            json: (data: any) => data,
+            status: (code: number) => ({ json: (data: any) => data })
+          };
+          
+          const response = await generateContent(mockReq as any, mockRes as any);
+          prompts.push((response as any)?.content || scenePrompt);
+          visualContexts.push(scene.visualContext);
+        } catch (error) {
+          console.error('Error generating scene prompt:', error);
+          prompts.push(scenePrompt);
+          visualContexts.push(scene.visualContext);
+        }
+      }
+
+      res.json({
+        success: true,
+        prompts,
+        visualContexts,
+        styleAnchor: masterStylePrompt,
+        metadata: {
+          projectTitle,
+          totalScenes: scenes.length,
+          targetLanguage,
+          difficultyLevel
+        }
+      });
+
+    } catch (error) {
+      console.error("Error in generate-ci-video-prompts endpoint:", error);
+      res.status(500).json({ error: 'Server error generating video prompts' });
+    }
+  });
+
   // Adjust content difficulty
   apiRouter.post("/ai/adjust-difficulty", async (req: Request, res: Response) => {
     try {

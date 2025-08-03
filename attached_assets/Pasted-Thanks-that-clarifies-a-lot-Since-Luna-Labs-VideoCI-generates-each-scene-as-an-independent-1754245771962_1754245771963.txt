@@ -1,0 +1,109 @@
+Thanks, that clarifies a lot. Since **Luna Labs (VideoCI)** generates each scene as an **independent clip**, here’s a strategic workaround plan tailored to that system:
+
+---
+
+## ✅ GOAL:
+
+**Make multiple independently generated clips feel like one unified movie**, despite being created separately.
+
+---
+
+## 🔧 WORKAROUND STRATEGY FOR LUNA (VideoCI + Luna AI)
+
+### 1. 🔒 **“Anchor Style” Strategy (Hard Lock the Style Prompt)**
+
+Each individual scene must **repeat the same detailed style prompt** in full. Never rely on the model remembering or inferring style — **copy-paste it** into every scene.
+
+#### Example Anchor Style (copy to each scene):
+
+```text
+Visual style: dark cinematic realism, overcast lighting, handheld camera motion, realistic shadows and depth, muted color palette of steel blue and ash gray. Inspired by The Revenant and Tarkovsky's Stalker. Use film grain and soft lens blur.
+```
+
+#### Scene Prompt Example:
+
+```text
+Scene 1 of 5 — (0–5s)
+A lone traveler walks through a snowy forest, breath visible in the cold air.
+
+Visual style: [copy full style prompt from above]
+```
+
+Then repeat **identical style paragraph** in every prompt.
+
+---
+
+### 2. 🧠 **Enforce Continuity Across Prompts**
+
+To make scenes feel connected, include **bridging elements** in each prompt, even if the model can't see the others:
+
+* Use same **main character design**:
+
+  > “A man in a long dark coat with a scar under his eye appears in every scene.”
+
+* Repeat location descriptors:
+
+  > “Same foggy forest as in previous scene.”
+
+* Use fixed camera direction or transitions:
+
+  > “Camera continues tracking from the previous left-to-right pan.”
+
+Even if it’s not real memory, **illusion of memory** helps the model stay consistent.
+
+---
+
+### 3. 🖼️ **Upload a Style Reference to Luna (if supported)**
+
+If your Luna AI instance supports **style reference image/video**, upload a single reference and tell it in every scene:
+
+```text
+Use this uploaded reference for all scenes to match visual tone, lighting, and texture.
+```
+
+If it doesn’t — skip this and rely even more on prompt repetition.
+
+---
+
+### 4. 🎥 **Join & Style-Match Clips in Postproduction**
+
+Since you’ll get 5 small clips:
+
+1. **Merge them in timeline** using Premiere / DaVinci / CapCut / etc.
+2. Apply a **global color LUT** or **film grain overlay** to create cohesion.
+3. Add:
+
+   * **Smooth transitions (fade, pan, whip)**
+   * **Background music or ambient sound**
+   * **Letterboxing** (to match aspect ratio and hide small discrepancies)
+
+This alone can trick the viewer into thinking it's one consistent film.
+
+---
+
+### 5. ♻️ Optional: Generate "Style Preview" Clip First
+
+Before generating scenes:
+
+* Prompt Luna to create a **5s test video of your desired style**.
+* Use frames from this as **visual anchors** or screenshots in each future prompt.
+
+This creates a **manual style loop** that you can control.
+
+---
+
+## 🧭 Summary Plan
+
+| Step | Action                                                                         |
+| ---- | ------------------------------------------------------------------------------ |
+| 1    | Write a strong "anchor style" block (copy-paste to all 5 prompts)              |
+| 2    | Mention repeated characters, environment, and camera direction in every prompt |
+| 3    | Use a reference image or generated frame if possible                           |
+| 4    | Join scenes in post, apply global LUTs and transitions                         |
+| 5    | (Optional) Create a visual style preview clip before splitting into 5          |
+
+---
+
+### 🚀 Want Help?
+
+If you send me your actual 5 scene descriptions, I’ll rewrite them with full **style anchoring + continuity**, so you can drop them directly into Luna and get more consistent outputs.
