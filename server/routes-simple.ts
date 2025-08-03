@@ -598,7 +598,7 @@ export async function registerSimpleRoutes(app: Express) {
         };
 
         // Try to create enrollment - if it fails due to duplicate, that's fine
-        const enrollment = await storage.createEnrollment(enrollmentData);
+        const enrollment = await storage.createEnrollment(userId, courseId);
 
         // The db-storage.ts createEnrollment method already updates the course count
         // But let's make sure by updating it here too
