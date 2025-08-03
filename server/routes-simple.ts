@@ -560,8 +560,17 @@ export async function registerSimpleRoutes(app: Express) {
   // Enrollment endpoints
   apiRouter.get("/enrollments", async (req: Request, res: Response) => {
     try {
-      // Return empty array for now - all courses are accessible
-      res.json([]);
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(400).json({ message: "User ID is required" });
+      }
+
+      const enrollments = await storage.getUserEnrollments(userId);
+      res.json(enrollments);
     } catch (error) {
       console.error('Error fetching enrollments:', error);
       res.status(500).json({ message: "Error fetching enrollments" });

@@ -425,7 +425,7 @@ export class SimpleDbStorage {
       console.log('updateCourse called with ID:', id, 'Data:', courseData);
       
       // Remove fields that don't exist in the database schema
-      const { currentVersion, id: courseId, createdAt, updatedAt, rating, enrollmentCount, ...validCourseData } = courseData as any;
+      const { currentVersion, id: courseId, createdAt, updatedAt, rating, ...validCourseData } = courseData as any;
       
       console.log('Filtered data for update:', validCourseData);
       
