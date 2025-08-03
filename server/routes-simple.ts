@@ -581,8 +581,10 @@ export async function registerSimpleRoutes(app: Express) {
         return res.status(400).json({ message: "User ID and Course ID are required" });
       }
 
-      // Check if already enrolled
-      const existingEnrollment = await storage.getEnrollmentByCourseAndUser(courseId, userId);
+      // Check if already enrolled by getting all user enrollments
+      const userEnrollments = await storage.getEnrollmentsByUser(userId);
+      const existingEnrollment = userEnrollments.find(e => e.courseId === courseId);
+      
       if (existingEnrollment) {
         return res.json({ 
           success: true, 
