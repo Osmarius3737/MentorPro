@@ -77,8 +77,20 @@ export default function VideoCIComprehensiveGenerator({
   language = 'english' 
 }: VideoCIComprehensiveGeneratorProps) {
   const { toast } = useToast();
-  const [currentStep, setCurrentStep] = useState<'setup' | 'scenes' | 'generation' | 'editing' | 'final'>('setup');
-  const [progress, setProgress] = useState(0);
+  const [currentStep, setCurrentStep] = useState<'setup' | 'scenes' | 'preview-prompts' | 'generation' | 'editing' | 'final'>('setup');
+  const getProgress = () => {
+    switch (currentStep) {
+      case 'setup': return 10;
+      case 'scenes': return 25;
+      case 'preview-prompts': return 40;
+      case 'generation': return 60;
+      case 'editing': return 80;
+      case 'final': return 100;
+      default: return 0;
+    }
+  };
+  
+  const progress = getProgress();
   const [isGenerating, setIsGenerating] = useState(false);
   
   // Project setup
@@ -96,6 +108,10 @@ export default function VideoCIComprehensiveGenerator({
 
   // Advanced settings
   const [videoStyle, setVideoStyle] = useState('realistic');
+  const [styleAnchor, setStyleAnchor] = useState('');
+  const [characterConsistency, setCharacterConsistency] = useState('');
+  const [cinematicStyle, setCinematicStyle] = useState('');
+  const [colorPalette, setColorPalette] = useState('');
   const [includeSubtitles, setIncludeSubtitles] = useState(true);
   const [includeTTS, setIncludeTTS] = useState(true);
   const [backgroundMusic, setBackgroundMusic] = useState(false);
@@ -362,6 +378,10 @@ export default function VideoCIComprehensiveGenerator({
           theme: project.theme,
           learningObjectives: project.learningObjectives,
           videoStyle,
+          styleAnchor,
+          characterConsistency,
+          cinematicStyle,
+          colorPalette,
           scenes: project.scenes.map(scene => ({
             dialogue: scene.dialogue,
             mood: scene.mood,
@@ -832,6 +852,70 @@ export default function VideoCIComprehensiveGenerator({
                     </div>
                   </div>
                   
+                  {/* Style Consistency Section */}
+                  <div className="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Palette className="w-4 h-4 text-amber-600" />
+                      <span className="font-medium text-amber-800">Style Consistency</span>
+                    </div>
+                    
+                    <div className="space-y-3">
+                      <div>
+                        <Label htmlFor="styleAnchor" className="text-sm font-medium">
+                          Style Anchor (Apply to all scenes)
+                        </Label>
+                        <Textarea
+                          id="styleAnchor"
+                          value={styleAnchor}
+                          onChange={(e) => setStyleAnchor(e.target.value)}
+                          placeholder="e.g., dark cinematic realism, overcast lighting, handheld camera, muted steel blue and ash gray colors, film grain"
+                          rows={2}
+                          className="text-sm"
+                        />
+                      </div>
+                      
+                      <div>
+                        <Label htmlFor="characterConsistency" className="text-sm font-medium">
+                          Character Description
+                        </Label>
+                        <Input
+                          id="characterConsistency"
+                          value={characterConsistency}
+                          onChange={(e) => setCharacterConsistency(e.target.value)}
+                          placeholder="e.g., A young woman with short brown hair, wearing a blue jacket"
+                          className="text-sm"
+                        />
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <Label htmlFor="cinematicStyle" className="text-sm font-medium">
+                            Camera Style
+                          </Label>
+                          <Input
+                            id="cinematicStyle"
+                            value={cinematicStyle}
+                            onChange={(e) => setCinematicStyle(e.target.value)}
+                            placeholder="e.g., tracking shots, medium close-ups"
+                            className="text-sm"
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="colorPalette" className="text-sm font-medium">
+                            Color Palette
+                          </Label>
+                          <Input
+                            id="colorPalette"
+                            value={colorPalette}
+                            onChange={(e) => setColorPalette(e.target.value)}
+                            placeholder="e.g., warm earth tones, golden hour"
+                            className="text-sm"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
                   <div className="flex items-center gap-4">
                     <label className="flex items-center gap-2">
                       <input
@@ -1115,8 +1199,119 @@ export default function VideoCIComprehensiveGenerator({
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back
               </Button>
+              <Button type="button" onClick={() => setCurrentStep('preview-prompts')} disabled={project.scenes.length === 0}>
+                Preview Prompts
+                <Eye className="w-4 h-4 ml-2" />
+              </Button>
+            </div>
+          </div>
+        );
+
+      case 'preview-prompts':
+        return (
+          <div className="space-y-6">
+            <div className="text-center">
+              <h3 className="text-lg font-semibold mb-2">Style Preview</h3>
+              <p className="text-gray-600">Review style consistency settings before generating videos</p>
+            </div>
+
+            {/* Style Anchor Summary */}
+            <Card className="p-4 bg-amber-50 border-amber-200">
+              <div className="flex items-center gap-2 mb-3">
+                <Palette className="w-4 h-4 text-amber-600" />
+                <h4 className="font-medium text-amber-800">Active Style Anchor</h4>
+              </div>
+              
+              <div className="space-y-2 text-sm">
+                {styleAnchor && (
+                  <div>
+                    <span className="font-medium">Style:</span> {styleAnchor}
+                  </div>
+                )}
+                {characterConsistency && (
+                  <div>
+                    <span className="font-medium">Character:</span> {characterConsistency}
+                  </div>
+                )}
+                {cinematicStyle && (
+                  <div>
+                    <span className="font-medium">Camera:</span> {cinematicStyle}
+                  </div>
+                )}
+                {colorPalette && (
+                  <div>
+                    <span className="font-medium">Colors:</span> {colorPalette}
+                  </div>
+                )}
+                {!styleAnchor && !characterConsistency && !cinematicStyle && !colorPalette && (
+                  <p className="text-gray-600 italic">No style anchor set - videos will use default style</p>
+                )}
+              </div>
+            </Card>
+
+            {/* Scene Preview */}
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <h4 className="font-medium">Scenes Overview</h4>
+                <Badge variant="outline">{project.scenes.length} scenes</Badge>
+              </div>
+              
+              <div className="space-y-3">
+                {project.scenes.map((scene, index) => (
+                  <Card key={scene.id} className="p-3">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="font-medium text-sm">Scene {index + 1}</span>
+                          <Badge variant="secondary" className="text-xs">{scene.duration}s</Badge>
+                        </div>
+                        <p className="text-sm text-gray-600 mb-1">"{scene.dialogue}"</p>
+                        <p className="text-xs text-gray-500">
+                          {scene.mood} • {scene.camera} • {scene.visualContext}
+                        </p>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+
+            {/* Generation Settings Summary */}
+            <Card className="p-4 bg-emerald-50 border-emerald-200">
+              <div className="flex items-center gap-2 mb-3">
+                <Settings className="w-4 h-4 text-emerald-600" />
+                <h4 className="font-medium text-emerald-800">Generation Settings</h4>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span className="font-medium">Language:</span> {project.language}
+                </div>
+                <div>
+                  <span className="font-medium">Level:</span> {project.cefrLevel}
+                </div>
+                <div>
+                  <span className="font-medium">Style:</span> {videoStyle}
+                </div>
+                <div>
+                  <span className="font-medium">Voice:</span> {voiceStyle}
+                </div>
+                <div>
+                  <span className="font-medium">Subtitles:</span> {includeSubtitles ? 'Yes' : 'No'}
+                </div>
+                <div>
+                  <span className="font-medium">TTS:</span> {includeTTS ? 'Yes' : 'No'}
+                </div>
+              </div>
+            </Card>
+
+            <div className="flex justify-between">
+              <Button type="button" variant="outline" onClick={() => setCurrentStep('scenes')}>
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Scenes
+              </Button>
               <Button type="button" onClick={generatePrompts} disabled={isGenerating}>
-                {isGenerating ? 'Generating...' : 'Generate Prompts'}
+                {isGenerating ? 'Generating Prompts...' : 'Generate Video Prompts'}
                 <Sparkles className="w-4 h-4 ml-2" />
               </Button>
             </div>
@@ -1208,7 +1403,7 @@ export default function VideoCIComprehensiveGenerator({
                           type="button"
                           variant="ghost"
                           size="sm"
-                          onClick={() => checkSceneStatus(scene.id, scene.generationId)}
+                          onClick={() => scene.generationId && checkSceneStatus(scene.id, scene.generationId)}
                           disabled={isGenerating}
                         >
                           <RefreshCw className="w-4 h-4" />
