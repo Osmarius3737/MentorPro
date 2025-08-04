@@ -229,7 +229,10 @@ const CoursePreview = () => {
   // CRITICAL DEBUG BOX - ALWAYS VISIBLE BEFORE ANY EARLY RETURNS
   const debugBoxAlwaysVisible = (
     <div className="max-w-4xl mx-auto p-4 sm:p-6">
-      <Card className="mb-4 border-4 border-red-500 bg-red-50">
+      <div className="fixed top-0 left-0 w-full h-32 bg-red-600 text-white z-50 flex items-center justify-center text-4xl font-bold">
+        ⚠️ COURSE PREVIEW COMPONENT IS RENDERING ⚠️
+      </div>
+      <Card className="mb-4 border-4 border-red-500 bg-red-50 mt-32">
         <CardContent className="p-4">
           <h3 className="text-lg font-bold text-red-800 mb-2">🚨 CRITICAL DEBUG INFO 🚨</h3>
           <div className="text-sm space-y-1">
