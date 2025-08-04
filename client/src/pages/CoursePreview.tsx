@@ -97,8 +97,24 @@ const CoursePreview = () => {
     courseId: courseId,
     authorIdString: String(currentCourse?.authorId),
     userIdString: String(user?.id),
-    stringComparison: String(currentCourse?.authorId) === String(user?.id)
+    stringComparison: String(currentCourse?.authorId) === String(user?.id),
+    isAuthenticated: isAuthenticated
   });
+
+  // Always show debug in console for troubleshooting
+  useEffect(() => {
+    if (currentCourse && courseId) {
+      console.log('🔍 COURSE PREVIEW DEBUG:', {
+        courseId,
+        courseName: currentCourse.title,
+        authorId: currentCourse.authorId,
+        userId: user?.id,
+        isAuthenticated,
+        isCreator,
+        isLanguageCourse
+      });
+    }
+  }, [currentCourse, user, isAuthenticated, isCreator, isLanguageCourse, courseId]);
 
   // Fetch enrolled users if current user is the creator
   useEffect(() => {
@@ -386,18 +402,24 @@ const CoursePreview = () => {
       {/* Action buttons section */}
       <Card className="mb-8 border-border/40 shadow-sm overflow-hidden bg-white">
         <CardContent className="p-6">
-          {/* Debug: Show enrollment status */}
-          <div className="mb-4 p-3 bg-gray-50 rounded border text-sm">
-            <strong>Debug Info:</strong><br/>
-            Authenticated: {isAuthenticated ? 'YES' : 'NO'}<br/>
-            Enrolled: {isJoined ? 'YES' : 'NO'}<br/>
-            Course ID: {courseId}<br/>
-            User ID: {user?.id} (type: {typeof user?.id})<br/>
-            Course Author ID: {currentCourse?.authorId} (type: {typeof currentCourse?.authorId})<br/>
-            Total Enrollments: {enrolledCourses.length}<br/>
-            Is Creator: {isCreator ? 'YES' : 'NO'}<br/>
-            <strong>Language Course: {isLanguageCourse ? 'YES' : 'NO'}</strong><br/>
-            Course Theme: {currentCourse?.lessonTheme || 'Not set'}
+          {/* Debug: Show enrollment status - ALWAYS VISIBLE */}
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded text-sm">
+            <strong>🔍 DEBUG INFO (Always Visible):</strong><br/>
+            Authenticated: {isAuthenticated ? '✅ YES' : '❌ NO'}<br/>
+            User Loading: {!user && isAuthenticated ? 'LOADING...' : 'LOADED'}<br/>
+            Enrolled: {isJoined ? '✅ YES' : '❌ NO'}<br/>
+            Course ID: {courseId || 'NOT SET'}<br/>
+            User ID: {user?.id || 'NOT SET'} (type: {typeof user?.id})<br/>
+            Course Author ID: {currentCourse?.authorId || 'NOT SET'} (type: {typeof currentCourse?.authorId})<br/>
+            Course Loaded: {currentCourse ? '✅ YES' : '❌ NO'}<br/>
+            Total Enrollments: {enrolledCourses?.length || 0}<br/>
+            <strong>Is Creator: {isCreator ? '✅ YES' : '❌ NO'}</strong><br/>
+            <strong>Language Course: {isLanguageCourse ? '✅ YES' : '❌ NO'}</strong><br/>
+            Course Theme: {currentCourse?.lessonTheme || 'Not set'}<br/>
+            <strong>String Comparison: {currentCourse && user ? 
+              `"${currentCourse.authorId}" === "${user.id}" = ${String(currentCourse.authorId) === String(user.id) ? '✅' : '❌'}` 
+              : 'Cannot compare - missing data'}
+            </strong>
           </div>
           
           {/* THREE CLEAR STATES FOR COURSE PREVIEW */}
