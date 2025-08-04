@@ -389,7 +389,7 @@ const CoursePreview = () => {
             Is Creator: {isCreator ? 'YES' : 'NO'}
           </div>
           
-          {/* THREE CLEAR STATES */}
+          {/* THREE CLEAR STATES FOR COURSE PREVIEW */}
           
           {/* STATE 1: COURSE CREATOR VIEW */}
           {isAuthenticated && isCreator ? (
@@ -428,9 +428,9 @@ const CoursePreview = () => {
               </div>
             </div>
           
-          /* STATE 2: ENROLLED STUDENT VIEW */
           ) : isAuthenticated && isJoined ? (
-            <>
+            <div className="space-y-4">
+              {/* STATE 2: ENROLLED STUDENT VIEW */}
               <div className="mb-4">
                 <div className="flex justify-between items-center mb-2">
                   <h3 className="font-medium">Your Progress</h3>
@@ -481,44 +481,64 @@ const CoursePreview = () => {
                   Clear All Enrollments
                 </Button>
               </div>
-            </>
+            </div>
+          
           ) : (
             <div className="space-y-4">
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <h3 className="font-semibold text-blue-900 mb-2">Ready to start learning?</h3>
-                <p className="text-blue-700 text-sm mb-3">
-                  Join this course to access all lessons and create personal study materials.
-                </p>
-              </div>
-              <Button 
-                className="w-full py-6 text-lg bg-green-600 hover:bg-green-700 transition-all font-semibold" 
-                onClick={handleJoinCourse}
-                disabled={joining}
-              >
-                {joining ? (
-                  <>
-                    <div className="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-white border-r-transparent"></div>
-                    Enrolling in Course...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="mr-2 h-5 w-5" />
-                    Enroll in Course - FREE
-                  </>
-                )}
-              </Button>
+              {/* STATE 3: NOT ENROLLED (AUTHENTICATED OR UNAUTHENTICATED) */}
+              {!isAuthenticated ? (
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                  <h3 className="font-semibold text-yellow-900 mb-2">Sign in to enroll</h3>
+                  <p className="text-yellow-700 text-sm mb-3">
+                    Please sign in to join this course and access all lessons.
+                  </p>
+                </div>
+              ) : (
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <h3 className="font-semibold text-blue-900 mb-2">Ready to start learning?</h3>
+                  <p className="text-blue-700 text-sm mb-3">
+                    Join this course to access all lessons and create personal study materials.
+                  </p>
+                </div>
+              )}
               
-              {/* Navigation to test enrollment */}
+              {!isAuthenticated ? (
+                <Button 
+                  className="w-full py-6 text-lg bg-primary hover:bg-primary/90 transition-all font-semibold" 
+                  onClick={() => navigate('/auth/login')}
+                >
+                  <UserIcon className="mr-2 h-5 w-5" />
+                  Sign In to Enroll
+                </Button>
+              ) : (
+                <Button 
+                  className="w-full py-6 text-lg bg-green-600 hover:bg-green-700 transition-all font-semibold" 
+                  onClick={handleJoinCourse}
+                  disabled={joining}
+                >
+                  {joining ? (
+                    <>
+                      <div className="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-white border-r-transparent"></div>
+                      Enrolling in Course...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="mr-2 h-5 w-5" />
+                      Enroll in Course - FREE
+                    </>
+                  )}
+                </Button>
+              )}
+              
               <Button 
                 variant="outline"
                 className="w-full" 
                 onClick={() => {
-                  // Navigate to a different course to test enrollment
                   const nextCourseId = courseId === 1 ? 3 : 1;
                   navigate(`/courses/${nextCourseId}`);
                 }}
               >
-                🔧 Visit Different Course (Test Enrollment)
+                🔧 Visit Different Course (Test)
               </Button>
             </div>
           )}
