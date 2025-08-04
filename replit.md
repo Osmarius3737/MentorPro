@@ -6,6 +6,12 @@ MentorLMS is a comprehensive educational platform designed for creating, sharing
 ## User Preferences
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+**January 4, 2025**: Debugged and fixed application startup failure
+- Issue: Port 5000 was already in use by leftover processes from previous runs
+- Resolution: Killed existing tsx/node server processes and restarted the workflow
+- Result: Application now starts successfully with all features working (database connection, routes, initialization)
+
 ## System Architecture
 
 ### Frontend
