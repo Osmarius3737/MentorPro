@@ -357,6 +357,80 @@ export const userFavoriteNotes = pgTable("user_favorite_notes", {
   pk: primaryKey(t.userId, t.noteId),
 }));
 
+// Course ratings and reviews for enrolled users
+export const courseReviews = pgTable("course_reviews", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  courseId: integer("course_id").notNull().references(() => courses.id),
+  rating: integer("rating").notNull(), // 1-5 stars
+  review: text("review"),
+  isRecommended: boolean("is_recommended").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// User achievements and badges
+export const userAchievements = pgTable("user_achievements", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  courseId: integer("course_id").references(() => courses.id),
+  achievementType: text("achievement_type").notNull(), // streak, completion, perfect_score, etc.
+  achievementValue: integer("achievement_value"), // days for streak, score for perfect, etc.
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  badgeIcon: text("badge_icon").notNull(),
+  badgeColor: text("badge_color").notNull(),
+  earnedAt: timestamp("earned_at").notNull().defaultNow(),
+});
+
+// User study streaks and statistics
+export const userStudyStats = pgTable("user_study_stats", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  courseId: integer("course_id").notNull().references(() => courses.id),
+  currentStreak: integer("current_streak").notNull().default(0),
+  longestStreak: integer("longest_streak").notNull().default(0),
+  totalStudyDays: integer("total_study_days").notNull().default(0),
+  totalLessonsCompleted: integer("total_lessons_completed").notNull().default(0),
+  totalQuizzesCompleted: integer("total_quizzes_completed").notNull().default(0),
+  averageScore: integer("average_score").notNull().default(0),
+  lastStudyDate: timestamp("last_study_date"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Course feedback to author from enrolled users
+export const courseFeedback = pgTable("course_feedback", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  courseId: integer("course_id").notNull().references(() => courses.id),
+  feedbackType: text("feedback_type").notNull(), // suggestion, bug_report, content_request
+  subject: text("subject").notNull(),
+  message: text("message").notNull(),
+  priority: text("priority").notNull().default("medium"), // low, medium, high
+  status: text("status").notNull().default("open"), // open, in_progress, resolved
+  authorResponse: text("author_response"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Spaced repetition schedule for vocabulary/concepts
+export const spacedRepetitionItems = pgTable("spaced_repetition_items", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  courseId: integer("course_id").notNull().references(() => courses.id),
+  lessonId: integer("lesson_id").references(() => lessons.id),
+  itemType: text("item_type").notNull(), // word, concept, quiz_question
+  itemData: jsonb("item_data").notNull(), // stores the actual content
+  easeFactor: integer("ease_factor").notNull().default(250), // SM-2 algorithm
+  interval: integer("interval").notNull().default(1), // days
+  repetitions: integer("repetitions").notNull().default(0),
+  nextReview: timestamp("next_review").notNull(),
+  lastReviewed: timestamp("last_reviewed"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 // Zod schemas for insertions
 export const insertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
@@ -517,6 +591,37 @@ export const insertNoteReviewSchema = createInsertSchema(noteReviews).omit({
 
 export const insertUserFavoriteNoteSchema = createInsertSchema(userFavoriteNotes).omit({
   createdAt: true,
+});
+
+// New schemas for enrolled course features
+export const insertCourseReviewSchema = createInsertSchema(courseReviews).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertUserAchievementSchema = createInsertSchema(userAchievements).omit({
+  id: true,
+  earnedAt: true,
+});
+
+export const insertUserStudyStatsSchema = createInsertSchema(userStudyStats).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCourseFeedbackSchema = createInsertSchema(courseFeedback).omit({
+  id: true,
+  status: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertSpacedRepetitionItemSchema = createInsertSchema(spacedRepetitionItems).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
 });
 
 // Typy TypeScript
