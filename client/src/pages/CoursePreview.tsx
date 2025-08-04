@@ -81,6 +81,16 @@ const CoursePreview = () => {
   // Check if current user is the course creator
   const isCreator = currentCourse && user && currentCourse.authorId === user.id;
 
+  // Debug logging for creator detection
+  console.log('Creator detection debug:', {
+    currentCourse: currentCourse,
+    courseAuthorId: currentCourse?.authorId,
+    userId: user?.id,
+    isCreator,
+    authorIdType: typeof currentCourse?.authorId,
+    userIdType: typeof user?.id
+  });
+
   // Fetch enrolled users if current user is the creator
   useEffect(() => {
     const fetchEnrolledUsers = async () => {
@@ -372,7 +382,8 @@ const CoursePreview = () => {
             <strong>Debug Info:</strong><br/>
             Enrolled: {isJoined ? 'YES' : 'NO'}<br/>
             Course ID: {courseId}<br/>
-            User ID: {user?.id}<br/>
+            User ID: {user?.id} (type: {typeof user?.id})<br/>
+            Course Author ID: {currentCourse?.authorId} (type: {typeof currentCourse?.authorId})<br/>
             Total Enrollments: {enrolledCourses.length}<br/>
             Is Creator: {isCreator ? 'YES' : 'NO'}
           </div>
