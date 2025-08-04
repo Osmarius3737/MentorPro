@@ -39,7 +39,9 @@ import {
   TrendingUp,
   Calendar,
   Flag,
-  Eye
+  Eye,
+  Settings,
+  BarChart3
 } from 'lucide-react';
 
 // Type definition for lesson progress
@@ -70,6 +72,7 @@ const LanguageLearningCoursePreview = () => {
   const [userStats, setUserStats] = useState<any>(null);
   const [achievements, setAchievements] = useState<any[]>([]);
   const [isEnrolled, setIsEnrolled] = useState(false);
+  const [enrolledUsers, setEnrolledUsers] = useState<any[]>([]);
 
   const { 
     currentCourse, 
@@ -98,6 +101,21 @@ const LanguageLearningCoursePreview = () => {
 
   // Course completion percentage
   const completionPercentage = progressDetails?.progress || 0;
+
+  // Check if current user is the course creator
+  const isCreator = Boolean(
+    currentCourse?.authorId && 
+    user?.id && 
+    String(currentCourse.authorId) === String(user.id)
+  );
+
+  console.log('🔍 CREATOR DETECTION DEBUG:', {
+    currentCourse: currentCourse?.title,
+    authorId: currentCourse?.authorId,
+    userId: user?.id,
+    isCreator,
+    isAuthenticated
+  });
 
   // Check enrollment status and fetch user data
   useEffect(() => {
@@ -148,7 +166,28 @@ const LanguageLearningCoursePreview = () => {
     return () => {
       clearCurrentCourse();
     };
-  }, [courseId, isAuthenticated, user, fetchCourseWithDetails, fetchLessonsForCourse, fetchEnrolledCourses]);
+  }, [courseId, isAuthenticated, fetchCourseWithDetails, fetchLessonsForCourse, fetchEnrolledCourses, clearCurrentCourse]);
+
+  // Fetch enrolled users if current user is the creator
+  useEffect(() => {
+    const fetchEnrolledUsers = async () => {
+      if (isCreator && courseId !== null) {
+        try {
+          const response = await fetch(`/api/enrollments/course/${courseId}/users`, {
+            credentials: 'include',
+          });
+          if (response.ok) {
+            const enrollments = await response.json();
+            setEnrolledUsers(enrollments);
+          }
+        } catch (error) {
+          console.error('Error fetching enrolled users:', error);
+        }
+      }
+    };
+
+    fetchEnrolledUsers();
+  }, [isCreator, courseId]);
 
   const handleJoinCourse = async () => {
     if (!isAuthenticated) {
@@ -263,45 +302,145 @@ const LanguageLearningCoursePreview = () => {
     );
   }
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
-      <div className="max-w-6xl mx-auto p-4 sm:p-6 animate-in fade-in duration-500">
-        
-        {/* Language Learning Header */}
-        <div className="mb-8 text-center">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="p-3 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full">
-              <Languages className="h-8 w-8 text-white" />
+  // STATE 1: Course Creator View
+  if (isCreator) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
+        <div className="max-w-6xl mx-auto p-4 sm:p-6 animate-in fade-in duration-500">
+          
+          {/* Creator Header */}
+          <div className="mb-8 text-center">
+            <div className="flex items-center justify-center gap-3 mb-4">
+              <div className="p-3 bg-gradient-to-r from-purple-500 to-emerald-600 rounded-full">
+                <Languages className="h-8 w-8 text-white" />
+              </div>
+              <Badge variant="outline" className="bg-purple-100 text-purple-700 border-purple-300 px-4 py-2 text-sm">
+                Course Creator Dashboard
+              </Badge>
             </div>
-            <Badge variant="outline" className="bg-emerald-100 text-emerald-700 border-emerald-300 px-4 py-2 text-sm">
-              Language Learning Experience
-            </Badge>
-          </div>
-          
-          <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
-            {currentCourse.title}
-          </h1>
-          
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto mb-6">
-            {currentCourse.description}
-          </p>
+            
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-purple-600 to-emerald-600 bg-clip-text text-transparent">
+              {currentCourse.title}
+            </h1>
+            
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto mb-6">
+              Manage your language learning course
+            </p>
 
-          {/* Course Stats */}
-          <div className="flex items-center justify-center gap-6 text-sm text-gray-600">
-            <div className="flex items-center gap-1">
-              <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-              <span>4.8 rating</span>
+            {/* Creator Actions */}
+            <div className="flex items-center justify-center gap-4 mb-6">
+              <Button asChild className="bg-purple-600 hover:bg-purple-700">
+                <Link href={`/courses/${courseId}/edit`}>
+                  <Settings className="h-4 w-4 mr-2" />
+                  Edit Course
+                </Link>
+              </Button>
+              <Button variant="outline" asChild>
+                <Link href={`/courses/${courseId}/analytics`}>
+                  <BarChart3 className="h-4 w-4 mr-2" />
+                  View Analytics
+                </Link>
+              </Button>
             </div>
-            <div className="flex items-center gap-1">
-              <Users className="h-4 w-4" />
-              <span>{currentCourse.enrollmentCount || 0} students</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <BookOpen className="h-4 w-4" />
-              <span>{currentLessons.length} lessons</span>
-            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Course Stats */}
+            <Card className="bg-white/80 backdrop-blur-sm border-purple-200 shadow-lg">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-purple-800">
+                  <BarChart3 className="h-5 w-5" />
+                  Course Statistics
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-600">Total Students</span>
+                    <span className="font-bold text-purple-600">{enrolledUsers.length}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-600">Total Lessons</span>
+                    <span className="font-bold text-purple-600">{currentLessons.length}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-600">Course Rating</span>
+                    <span className="font-bold text-purple-600">4.8 ⭐</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Enrolled Students */}
+            <Card className="lg:col-span-2 bg-white/80 backdrop-blur-sm border-purple-200 shadow-lg">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-purple-800">
+                  <Users className="h-5 w-5" />
+                  Enrolled Students ({enrolledUsers.length})
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3 max-h-64 overflow-y-auto">
+                  {enrolledUsers.length === 0 ? (
+                    <p className="text-gray-500 text-center py-4">No students enrolled yet</p>
+                  ) : (
+                    enrolledUsers.map((enrollment, index) => (
+                      <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <Avatar className="h-8 w-8">
+                            <AvatarFallback className="bg-purple-100 text-purple-600">
+                              {enrollment.user?.username?.[0]?.toUpperCase() || 'U'}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <p className="font-medium">{enrollment.user?.username || 'Anonymous'}</p>
+                            <p className="text-sm text-gray-500">
+                              Enrolled {new Date(enrollment.enrolledAt).toLocaleDateString()}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm font-medium text-purple-600">
+                            {enrollment.progress || 0}% Complete
+                          </p>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  // STATE 2: Enrolled User View  
+  if (isJoined || isEnrolled) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
+        <div className="max-w-6xl mx-auto p-4 sm:p-6 animate-in fade-in duration-500">
+          
+          {/* Enrolled User Header */}
+          <div className="mb-8 text-center">
+            <div className="flex items-center justify-center gap-3 mb-4">
+              <div className="p-3 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full">
+                <Languages className="h-8 w-8 text-white" />
+              </div>
+              <Badge variant="outline" className="bg-emerald-100 text-emerald-700 border-emerald-300 px-4 py-2 text-sm">
+                Language Learning Experience
+              </Badge>
+            </div>
+            
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
+              {currentCourse.title}
+            </h1>
+            
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto mb-6">
+              {currentCourse.description}
+            </p>
+          </div>
 
         {/* New 2-column layout */}
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
@@ -587,6 +726,223 @@ const LanguageLearningCoursePreview = () => {
                       <Trophy className="h-3 w-3 mr-1" />
                       Games
                     </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+    );
+  }
+
+  // STATE 3: Non-enrolled User View (Default)
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
+      <div className="max-w-6xl mx-auto p-4 sm:p-6 animate-in fade-in duration-500">
+        
+        {/* Non-enrolled User Header */}
+        <div className="mb-8 text-center">
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <div className="p-3 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full">
+              <Languages className="h-8 w-8 text-white" />
+            </div>
+            <Badge variant="outline" className="bg-emerald-100 text-emerald-700 border-emerald-300 px-4 py-2 text-sm">
+              Language Learning Experience
+            </Badge>
+          </div>
+          
+          <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
+            {currentCourse.title}
+          </h1>
+          
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto mb-6">
+            {currentCourse.description}
+          </p>
+
+          {/* Course Stats */}
+          <div className="flex items-center justify-center gap-6 text-sm text-gray-600">
+            <div className="flex items-center gap-1">
+              <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+              <span>4.8 rating</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <Users className="h-4 w-4" />
+              <span>{currentCourse.enrollmentCount || 0} students</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <BookOpen className="h-4 w-4" />
+              <span>{currentLessons.length} lessons</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Non-enrolled User Content */}
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+          {/* Left Column - Course Preview */}
+          <div className="lg:col-span-3 space-y-6">
+            
+            {/* Course At a Glance */}
+            <Card className="bg-white/80 backdrop-blur-sm border-emerald-200 shadow-lg">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-emerald-800">
+                  <Eye className="h-5 w-5" />
+                  Course At a Glance
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <p className="text-gray-700 leading-relaxed">
+                    This <strong>{currentCourse.title}</strong> course offers a gentle but immersive journey through practical language. 
+                    You'll explore everyday dialogues, real-life recordings, and comic stories to build confidence and fluency naturally — no rote memorization.
+                  </p>
+                  
+                  {/* Sample lesson preview */}
+                  {currentLessons.length > 0 && (
+                    <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                      <h4 className="font-medium text-emerald-800 mb-2">Preview from Lesson 1:</h4>
+                      <div className="text-sm text-emerald-700 space-y-1">
+                        <p>– Cześć! Jak się masz?</p>
+                        <p>– Dobrze, dziękuję. A Ty?</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Course Curriculum Preview */}
+            <Card className="bg-white/80 backdrop-blur-sm border-cyan-200 shadow-lg">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-cyan-800">
+                  <BookMarked className="h-5 w-5" />
+                  Course Curriculum
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {currentLessons.slice(0, 5).map((lesson, index) => (
+                    <div key={lesson.id} className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg">
+                      <div className="flex items-center justify-center w-8 h-8 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full text-white text-sm font-bold">
+                        {index + 1}
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-medium text-gray-800">{lesson.title}</h4>
+                        <p className="text-sm text-gray-600">Interactive lesson with comprehensible input</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Lock className="h-4 w-4 text-gray-400" />
+                        <span className="text-sm text-gray-600">15 min</span>
+                      </div>
+                    </div>
+                  ))}
+                  
+                  {currentLessons.length > 5 && (
+                    <div className="text-center p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-lg">
+                      <p className="text-sm text-gray-600">
+                        + {currentLessons.length - 5} more lessons to explore
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Right Column - Enrollment */}
+          <div className="lg:col-span-2 space-y-6">
+            
+            {/* Enrollment Card */}
+            <Card className="bg-white/90 backdrop-blur-sm border-emerald-200 shadow-lg sticky top-6">
+              <CardContent className="p-6">
+                <div className="space-y-4">
+                  <div className="text-center">
+                    <div className="p-4 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full mx-auto w-fit mb-3">
+                      <Languages className="h-8 w-8 text-white" />
+                    </div>
+                    <h3 className="font-semibold text-gray-800 mb-2">Start Your Language Journey</h3>
+                    <p className="text-sm text-gray-600">Join thousands of learners mastering this language</p>
+                  </div>
+                  
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-gray-600">Course Access</span>
+                      <span className="font-semibold text-emerald-600">FREE</span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-gray-600">Lifetime Access</span>
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-gray-600">Mobile & Desktop</span>
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    </div>
+                  </div>
+                  
+                  <Button 
+                    className="w-full py-6 text-lg bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 transition-all font-semibold" 
+                    onClick={handleJoinCourse}
+                    disabled={joining}
+                  >
+                    {joining ? (
+                      <>
+                        <div className="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-white border-r-transparent"></div>
+                        Enrolling...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="mr-2 h-5 w-5" />
+                        Enroll Now - Free
+                      </>
+                    )}
+                  </Button>
+                  
+                  {!isAuthenticated && (
+                    <p className="text-xs text-center text-gray-500">
+                      Sign in required to enroll
+                    </p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Course Details */}
+            <Card className="bg-white/80 backdrop-blur-sm border-teal-200 shadow-lg">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-teal-800">
+                  <BookOpen className="h-5 w-5" />
+                  Course Details
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-emerald-100 rounded-lg">
+                    <BookMarked className="h-4 w-4 text-emerald-600" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-gray-800">{currentLessons.length} Lessons</p>
+                    <p className="text-sm text-gray-600">Interactive content blocks</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-teal-100 rounded-lg">
+                    <Clock className="h-4 w-4 text-teal-600" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-gray-800">~{Math.round(currentLessons.length * 15)} Minutes</p>
+                    <p className="text-sm text-gray-600">Total course duration</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-cyan-100 rounded-lg">
+                    <Users className="h-4 w-4 text-cyan-600" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-gray-800">{currentCourse.enrollmentCount || 0} Students</p>
+                    <p className="text-sm text-gray-600">Active learners enrolled</p>
                   </div>
                 </div>
               </CardContent>
