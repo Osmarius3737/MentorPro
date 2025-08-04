@@ -389,33 +389,18 @@ const CoursePreview = () => {
             Is Creator: {isCreator ? 'YES' : 'NO'}
           </div>
           
-          {!isAuthenticated ? (
-            // Not authenticated - show sign in prompt
-            <div className="space-y-4">
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <h3 className="font-semibold text-blue-900 mb-2">Sign in to continue</h3>
-                <p className="text-blue-700 text-sm mb-3">
-                  Please sign in to access course features and see if you're the creator of this course.
-                </p>
-              </div>
-              <Button 
-                className="w-full py-6 text-lg bg-primary hover:bg-primary/90 transition-all font-semibold" 
-                onClick={() => navigate('/auth/login')}
-              >
-                <UserIcon className="mr-2 h-5 w-5" />
-                Sign In
-              </Button>
-            </div>
-          ) : isCreator ? (
-            // Creator view
+          {/* THREE CLEAR STATES */}
+          
+          {/* STATE 1: COURSE CREATOR VIEW */}
+          {isAuthenticated && isCreator ? (
             <div className="space-y-4">
               <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
                 <h3 className="font-semibold text-purple-900 mb-2 flex items-center">
                   <Star className="h-4 w-4 mr-2" />
-                  Course Creator
+                  Course Creator Dashboard
                 </h3>
                 <p className="text-purple-700 text-sm mb-3">
-                  You are the creator of this course. Manage your course content and track student progress.
+                  You are the creator of this course. Manage content and track student progress.
                 </p>
               </div>
               
@@ -431,7 +416,6 @@ const CoursePreview = () => {
                   variant="outline"
                   className="flex-1 py-4" 
                   onClick={() => {
-                    // Navigate to analytics or insights page (would be implemented later)
                     toast({
                       title: "Analytics coming soon",
                       description: "Course analytics and insights will be available soon.",
@@ -443,7 +427,9 @@ const CoursePreview = () => {
                 </Button>
               </div>
             </div>
-          ) : isJoined ? (
+          
+          /* STATE 2: ENROLLED STUDENT VIEW */
+          ) : isAuthenticated && isJoined ? (
             <>
               <div className="mb-4">
                 <div className="flex justify-between items-center mb-2">
