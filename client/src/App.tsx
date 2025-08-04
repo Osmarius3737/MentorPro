@@ -15,6 +15,7 @@ import CourseDetail from "@/pages/CourseDetail";
 import CoursePreview from "@/pages/CoursePreview";
 import CoursePreviewPage from "@/pages/CoursePreviewPage";
 import LanguageLearningCoursePreview from "@/pages/LanguageLearningCoursePreview";
+import EnrolledLanguageCoursePreview from "@/pages/EnrolledLanguageCoursePreview";
 import StandardCoursePreview from "@/pages/StandardCoursePreview";
 import LanguageLessonPreview from "@/pages/LanguageLessonPreview";
 import GalaxyCoursePreview from "@/pages/GalaxyCoursePreview";
@@ -59,6 +60,7 @@ import MentorNotes from "@/pages/MentorNotes";
 import LanguageProgressPage from "@/pages/LanguageProgressPage";
 import VocabularyProgressPage from "@/pages/VocabularyProgressPage";
 import LanguageCourseCreator from "@/pages/LanguageCourseCreator";
+import EnrolledCourseDemo from "@/pages/EnrolledCourseDemo";
 
 import NotFound from "@/pages/not-found";
 
@@ -92,6 +94,13 @@ function App() {
               </Route>
               <Route path="/courses/:id" component={CoursePreview} />
               <Route path="/language-courses/:id" component={LanguageLearningCoursePreview} />
+              <Route path="/enrolled-language-courses/:id">
+                {() => (
+                  <ProtectedRoute>
+                    <EnrolledLanguageCoursePreview />
+                  </ProtectedRoute>
+                )}
+              </Route>
               <Route path="/standard-courses/:id" component={StandardCoursePreview} />
               <Route path="/galaxy/:courseId" component={GalaxyCoursePreview} />
               <Route path="/galaxy-lesson/:lessonId" component={GalaxyLessonView} />
@@ -472,6 +481,7 @@ function App() {
                   </ProtectedRoute>
                 )}
               </Route>
+              <Route path="/enrolled-course-demo" component={EnrolledCourseDemo} />
 
               <Route component={NotFound} />
             </Switch>

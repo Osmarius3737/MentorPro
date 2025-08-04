@@ -1,6 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerSimpleRoutes } from "./routes-simple";
 import { registerWordProgressRoutes } from "./word-progress-routes";
+import { enrolledCourseRoutes } from "./enrolled-course-routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth, requireAuth } from "./auth";
 
@@ -80,6 +81,7 @@ app.use((req, res, next) => {
     try {
       await registerSimpleRoutes(app);
       registerWordProgressRoutes(app);
+      app.use('/api', enrolledCourseRoutes);
     } catch (error) {
       console.error("Warning: Failed to register some routes, database may not be ready:", error);
       
@@ -199,6 +201,10 @@ async function initializeDatabaseAfterStartup() {
     // Initialize database tables
     const { createTables } = await import('./db-init');
     await createTables();
+    
+    // Create enrolled course feature tables
+    const { createEnrolledCourseTables } = await import('./create-enrolled-course-tables');
+    await createEnrolledCourseTables();
 
     // Create sample lessons if none exist
     const { createSampleLessons } = await import('./create-sample-lessons');
