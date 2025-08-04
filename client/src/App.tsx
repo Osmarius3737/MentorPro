@@ -13,6 +13,7 @@ import HashtagExplore from "@/pages/HashtagExplore";
 import CourseManagement from "@/pages/CourseManagement";
 import CourseDetail from "@/pages/CourseDetail";
 import CoursePreview from "@/pages/CoursePreview";
+import CoursePreviewTest from "@/pages/CoursePreviewTest";
 import CoursePreviewPage from "@/pages/CoursePreviewPage";
 import LanguageLearningCoursePreview from "@/pages/LanguageLearningCoursePreview";
 import EnrolledLanguageCoursePreview from "@/pages/EnrolledLanguageCoursePreview";
@@ -93,6 +94,7 @@ function App() {
                 )}
               </Route>
               <Route path="/courses/:id" component={CoursePreview} />
+              <Route path="/courses/:courseId/test" component={CoursePreviewTest} />
               <Route path="/language-courses/:id" component={LanguageLearningCoursePreview} />
               <Route path="/enrolled-language-courses/:id">
                 {() => (
