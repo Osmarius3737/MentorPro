@@ -705,7 +705,7 @@ const CoursePreview = () => {
 
         {isJoined ? (
           <>
-            <div className="theme-container mb-8" data-course-theme={currentCourse.theme}>
+            <div className="theme-container mb-8" data-course-theme={currentCourse.lessonTheme}>
               <ThemeRenderer 
                 course={currentCourse}
                 lessons={currentLessons}
@@ -714,7 +714,7 @@ const CoursePreview = () => {
                   completedLessons: progressDetails?.lessonProgress?.filter(p => p.completed).map(p => p.lessonId) || [],
                   currentLessonId: undefined
                 }}
-                unlockAllLessons={currentCourse.authorId === user?.id}
+                unlockAllLessons={String(currentCourse.authorId) === String(user?.id)}
               />
             </div>
             
