@@ -61,7 +61,6 @@ import LanguageProgressPage from "@/pages/LanguageProgressPage";
 import VocabularyProgressPage from "@/pages/VocabularyProgressPage";
 import LanguageCourseCreator from "@/pages/LanguageCourseCreator";
 import EnrolledCourseDemo from "@/pages/EnrolledCourseDemo";
-import Profile from "@/pages/Profile";
 
 import NotFound from "@/pages/not-found";
 
@@ -423,7 +422,7 @@ function App() {
               <Route path="/profile">
                 {() => (
                   <ProtectedRoute>
-                    <Profile />
+                    <SocialProfile />
                   </ProtectedRoute>
                 )}
               </Route>
