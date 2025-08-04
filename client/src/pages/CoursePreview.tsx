@@ -81,7 +81,12 @@ const CoursePreview = () => {
 
   // Check if current user is the course creator
   // Convert both to strings to avoid type comparison issues
-  const isCreator = currentCourse && user && String(currentCourse.authorId) === String(user.id);
+  // Only return true if both values exist and match
+  const isCreator = Boolean(
+    currentCourse?.authorId && 
+    user?.id && 
+    String(currentCourse.authorId) === String(user.id)
+  );
 
   // Check if this is a language learning course
   const isLanguageCourse = currentCourse?.lessonTheme === 'language-learning';
@@ -241,6 +246,9 @@ const CoursePreview = () => {
               `"${currentCourse.authorId}" === "${user.id}" = ${String(currentCourse.authorId) === String(user.id) ? '✅' : '❌'}` 
               : 'Cannot compare'}
             </div>
+            <div><strong>Boolean Check Result:</strong> {Boolean(currentCourse?.authorId && user?.id && String(currentCourse.authorId) === String(user.id)) ? '✅ CREATOR' : '❌ NOT CREATOR'}</div>
+            <div><strong>Course Author Exists:</strong> {currentCourse?.authorId ? '✅ YES' : '❌ NO'}</div>
+            <div><strong>User ID Exists:</strong> {user?.id ? '✅ YES' : '❌ NO'}</div>
           </div>
         </CardContent>
       </Card>
