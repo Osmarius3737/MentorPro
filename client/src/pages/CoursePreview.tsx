@@ -80,7 +80,8 @@ const CoursePreview = () => {
   const completionPercentage = progressDetails?.progress || 0;
 
   // Check if current user is the course creator
-  const isCreator = currentCourse && user && currentCourse.authorId === user.id;
+  // Convert both to strings to avoid type comparison issues
+  const isCreator = currentCourse && user && String(currentCourse.authorId) === String(user.id);
 
   // Check if this is a language learning course
   const isLanguageCourse = currentCourse?.lessonTheme === 'language-learning';
@@ -92,7 +93,11 @@ const CoursePreview = () => {
     userId: user?.id,
     isCreator,
     authorIdType: typeof currentCourse?.authorId,
-    userIdType: typeof user?.id
+    userIdType: typeof user?.id,
+    courseId: courseId,
+    authorIdString: String(currentCourse?.authorId),
+    userIdString: String(user?.id),
+    stringComparison: String(currentCourse?.authorId) === String(user?.id)
   });
 
   // Fetch enrolled users if current user is the creator
