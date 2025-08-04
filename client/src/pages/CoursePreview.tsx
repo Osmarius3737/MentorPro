@@ -380,6 +380,7 @@ const CoursePreview = () => {
           {/* Debug: Show enrollment status */}
           <div className="mb-4 p-3 bg-gray-50 rounded border text-sm">
             <strong>Debug Info:</strong><br/>
+            Authenticated: {isAuthenticated ? 'YES' : 'NO'}<br/>
             Enrolled: {isJoined ? 'YES' : 'NO'}<br/>
             Course ID: {courseId}<br/>
             User ID: {user?.id} (type: {typeof user?.id})<br/>
@@ -388,7 +389,24 @@ const CoursePreview = () => {
             Is Creator: {isCreator ? 'YES' : 'NO'}
           </div>
           
-          {isCreator ? (
+          {!isAuthenticated ? (
+            // Not authenticated - show sign in prompt
+            <div className="space-y-4">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <h3 className="font-semibold text-blue-900 mb-2">Sign in to continue</h3>
+                <p className="text-blue-700 text-sm mb-3">
+                  Please sign in to access course features and see if you're the creator of this course.
+                </p>
+              </div>
+              <Button 
+                className="w-full py-6 text-lg bg-primary hover:bg-primary/90 transition-all font-semibold" 
+                onClick={() => navigate('/auth/login')}
+              >
+                <UserIcon className="mr-2 h-5 w-5" />
+                Sign In
+              </Button>
+            </div>
+          ) : isCreator ? (
             // Creator view
             <div className="space-y-4">
               <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
