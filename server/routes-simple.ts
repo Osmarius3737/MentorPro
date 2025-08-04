@@ -638,6 +638,49 @@ export async function registerSimpleRoutes(app: Express) {
     }
   });
 
+  // Enrolled user course features
+  apiRouter.get("/users/:userId/courses/:courseId/stats", async (req: Request, res: Response) => {
+    try {
+      const { userId, courseId } = req.params;
+      
+      if (!req.isAuthenticated() || req.user?.id !== userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      // Get user study stats for this course
+      const stats = await storage.getUserStudyStats(userId, parseInt(courseId));
+      res.json(stats || {
+        currentStreak: 0,
+        longestStreak: 0,
+        totalStudyDays: 0,
+        totalLessonsCompleted: 0,
+        totalQuizzesCompleted: 0,
+        averageScore: 0,
+        lastStudyDate: null
+      });
+    } catch (error) {
+      console.error('Error fetching user stats:', error);
+      res.status(500).json({ message: "Error fetching stats" });
+    }
+  });
+
+  apiRouter.get("/users/:userId/courses/:courseId/achievements", async (req: Request, res: Response) => {
+    try {
+      const { userId, courseId } = req.params;
+      
+      if (!req.isAuthenticated() || req.user?.id !== userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      // Get user achievements for this course
+      const achievements = await storage.getUserAchievements(userId, parseInt(courseId));
+      res.json(achievements || []);
+    } catch (error) {
+      console.error('Error fetching achievements:', error);
+      res.status(500).json({ message: "Error fetching achievements" });
+    }
+  });
+
   // Credit system endpoints
   apiRouter.get("/credits/balance", getUserCredits);
   apiRouter.get("/credits/cost-estimates", getCostEstimates);

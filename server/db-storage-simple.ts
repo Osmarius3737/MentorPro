@@ -565,6 +565,64 @@ export class SimpleDbStorage {
     }
   }
 
+  // Enrolled user features methods
+  async getUserStudyStats(userId: string, courseId: number): Promise<any> {
+    try {
+      // For now, return mock data since we don't have the tables set up yet
+      // This would normally query the user_study_stats table
+      return {
+        currentStreak: Math.floor(Math.random() * 10) + 1,
+        longestStreak: Math.floor(Math.random() * 20) + 5,
+        totalStudyDays: Math.floor(Math.random() * 30) + 10,
+        totalLessonsCompleted: Math.floor(Math.random() * 5),
+        totalQuizzesCompleted: Math.floor(Math.random() * 10),
+        averageScore: Math.floor(Math.random() * 30) + 70,
+        lastStudyDate: new Date().toISOString()
+      };
+    } catch (error) {
+      console.error('Error getting user study stats:', error);
+      return null;
+    }
+  }
+
+  async getUserAchievements(userId: string, courseId: number): Promise<any[]> {
+    try {
+      // For now, return mock achievements since we don't have the tables set up yet
+      // This would normally query the user_achievements table
+      const mockAchievements = [
+        {
+          id: 1,
+          title: "First Steps",
+          description: "Complete your first lesson",
+          badgeIcon: "🚀",
+          badgeColor: "emerald",
+          earnedAt: new Date().toISOString()
+        },
+        {
+          id: 2,
+          title: "Streak Master",
+          description: "Study for 3 days in a row",
+          badgeIcon: "🔥",
+          badgeColor: "orange",
+          earnedAt: new Date().toISOString()
+        },
+        {
+          id: 3,
+          title: "Vocabulary Pro",
+          description: "Learn 50 new words",
+          badgeIcon: "📚",
+          badgeColor: "blue",
+          earnedAt: new Date().toISOString()
+        }
+      ];
+      
+      return mockAchievements.slice(0, Math.floor(Math.random() * 3) + 1);
+    } catch (error) {
+      console.error('Error getting user achievements:', error);
+      return [];
+    }
+  }
+
   // Image storage methods
   async saveImageRecord(imageData: InsertStoredImage): Promise<StoredImage> {
     try {
