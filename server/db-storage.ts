@@ -420,6 +420,10 @@ export class DbStorage implements IStorage {
     return db.select().from(enrollments).where(eq(enrollments.userId, userId));
   }
 
+  async getEnrollmentsByCourse(courseId: number): Promise<Enrollment[]> {
+    return db.select().from(enrollments).where(eq(enrollments.courseId, courseId));
+  }
+
   async getEnrollmentByCourseAndUser(courseId: number, userId: string): Promise<Enrollment | undefined> {
     const result = await db.select()
       .from(enrollments)

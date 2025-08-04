@@ -26,8 +26,6 @@ export class EnrollmentService {
       const enrollmentData: InsertEnrollment = {
         userId,
         courseId,
-        progress: 0,
-        completed: false,
       };
 
       const enrollment = await storage.createEnrollment(enrollmentData);
@@ -64,6 +62,18 @@ export class EnrollmentService {
       return await storage.getEnrollmentsByUser(userId);
     } catch (error) {
       console.error("Error getting user enrollments:", error);
+      return [];
+    }
+  }
+
+  /**
+   * Gets all enrollments for a specific course
+   */
+  async getEnrollmentsByCourse(courseId: number): Promise<Enrollment[]> {
+    try {
+      return await storage.getEnrollmentsByCourse(courseId);
+    } catch (error) {
+      console.error("Error getting course enrollments:", error);
       return [];
     }
   }
