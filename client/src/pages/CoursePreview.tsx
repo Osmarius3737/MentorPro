@@ -24,7 +24,8 @@ import {
   ArrowRight,
   Sparkles,
   Palette,
-  Brain
+  Brain,
+  Globe
 } from 'lucide-react';
 
 // Type definition for lesson progress
@@ -80,6 +81,9 @@ const CoursePreview = () => {
 
   // Check if current user is the course creator
   const isCreator = currentCourse && user && currentCourse.authorId === user.id;
+
+  // Check if this is a language learning course
+  const isLanguageCourse = currentCourse?.lessonTheme === 'language-learning';
 
   // Debug logging for creator detection
   console.log('Creator detection debug:', {
@@ -386,7 +390,9 @@ const CoursePreview = () => {
             User ID: {user?.id} (type: {typeof user?.id})<br/>
             Course Author ID: {currentCourse?.authorId} (type: {typeof currentCourse?.authorId})<br/>
             Total Enrollments: {enrolledCourses.length}<br/>
-            Is Creator: {isCreator ? 'YES' : 'NO'}
+            Is Creator: {isCreator ? 'YES' : 'NO'}<br/>
+            <strong>Language Course: {isLanguageCourse ? 'YES' : 'NO'}</strong><br/>
+            Course Theme: {currentCourse?.lessonTheme || 'Not set'}
           </div>
           
           {/* THREE CLEAR STATES FOR COURSE PREVIEW */}
@@ -394,23 +400,45 @@ const CoursePreview = () => {
           {/* STATE 1: COURSE CREATOR VIEW */}
           {isAuthenticated && isCreator ? (
             <div className="space-y-4">
-              <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-                <h3 className="font-semibold text-purple-900 mb-2 flex items-center">
-                  <Star className="h-4 w-4 mr-2" />
-                  Course Creator Dashboard
-                </h3>
-                <p className="text-purple-700 text-sm mb-3">
-                  You are the creator of this course. Manage content and track student progress.
-                </p>
-              </div>
+              {isLanguageCourse ? (
+                <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                  <h3 className="font-semibold text-emerald-900 mb-2 flex items-center">
+                    <Star className="h-4 w-4 mr-2" />
+                    Language Course Creator
+                  </h3>
+                  <p className="text-emerald-700 text-sm mb-3">
+                    You created this language learning course. Manage lessons and track learner progress.
+                  </p>
+                  <div className="flex gap-2 text-xs text-emerald-600 mt-2">
+                    <Badge variant="secondary" className="bg-emerald-100 text-emerald-800">
+                      <Brain className="h-3 w-3 mr-1" />
+                      Language Learning
+                    </Badge>
+                    <Badge variant="secondary" className="bg-cyan-100 text-cyan-800">
+                      <Globe className="h-3 w-3 mr-1" />
+                      Interactive Content
+                    </Badge>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                  <h3 className="font-semibold text-purple-900 mb-2 flex items-center">
+                    <Star className="h-4 w-4 mr-2" />
+                    Course Creator Dashboard
+                  </h3>
+                  <p className="text-purple-700 text-sm mb-3">
+                    You are the creator of this course. Manage content and track student progress.
+                  </p>
+                </div>
+              )}
               
               <div className="flex gap-3">
                 <Button 
-                  className="flex-1 py-4 bg-primary hover:bg-primary/90" 
+                  className={`flex-1 py-4 ${isLanguageCourse ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-primary hover:bg-primary/90'}`}
                   onClick={() => navigate(`/courses/${courseId}/edit`)}
                 >
                   <Sparkles className="mr-2 h-4 w-4" />
-                  Edit Course
+                  {isLanguageCourse ? 'Edit Language Course' : 'Edit Course'}
                 </Button>
                 <Button 
                   variant="outline"
@@ -418,7 +446,7 @@ const CoursePreview = () => {
                   onClick={() => {
                     toast({
                       title: "Analytics coming soon",
-                      description: "Course analytics and insights will be available soon.",
+                      description: `${isLanguageCourse ? 'Language learning' : 'Course'} analytics and insights will be available soon.`,
                     });
                   }}
                 >
@@ -431,20 +459,44 @@ const CoursePreview = () => {
           ) : isAuthenticated && isJoined ? (
             <div className="space-y-4">
               {/* STATE 2: ENROLLED STUDENT VIEW */}
-              <div className="mb-4">
-                <div className="flex justify-between items-center mb-2">
-                  <h3 className="font-medium">Your Progress</h3>
-                  <span className="text-sm text-muted-foreground">{Math.round(completionPercentage)}% Complete</span>
+              {isLanguageCourse ? (
+                <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                  <h3 className="font-semibold text-emerald-900 mb-2 flex items-center">
+                    <BookOpen className="h-4 w-4 mr-2" />
+                    Language Learning Progress
+                  </h3>
+                  <p className="text-emerald-700 text-sm mb-3">
+                    Continue your language learning journey with interactive lessons and personalized content.
+                  </p>
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="text-sm font-medium text-emerald-800">Your Progress</span>
+                    <span className="text-sm text-emerald-600">{Math.round(completionPercentage)}% Complete</span>
+                  </div>
+                  <Progress value={completionPercentage} className="h-2 bg-emerald-100" />
                 </div>
-                <Progress value={completionPercentage} className="h-2" />
-              </div>
+              ) : (
+                <div className="mb-4">
+                  <div className="flex justify-between items-center mb-2">
+                    <h3 className="font-medium">Your Progress</h3>
+                    <span className="text-sm text-muted-foreground">{Math.round(completionPercentage)}% Complete</span>
+                  </div>
+                  <Progress value={completionPercentage} className="h-2" />
+                </div>
+              )}
 
               <Button 
-                className="w-full py-6 text-lg bg-primary hover:bg-primary/90 transition-all" 
+                className={`w-full py-6 text-lg transition-all ${
+                  isLanguageCourse 
+                    ? 'bg-emerald-600 hover:bg-emerald-700' 
+                    : 'bg-primary hover:bg-primary/90'
+                }`}
                 onClick={handleJoinCourse}
               >
                 <PlayCircle className="mr-2 h-5 w-5" />
-                {completionPercentage > 0 ? 'Continue Learning' : 'Start Learning'}
+                {completionPercentage > 0 ? 
+                  (isLanguageCourse ? 'Continue Language Learning' : 'Continue Learning') : 
+                  (isLanguageCourse ? 'Start Language Learning' : 'Start Learning')
+                }
               </Button>
               
               {/* Debug: Leave course to test enrollment */}
@@ -487,44 +539,102 @@ const CoursePreview = () => {
             <div className="space-y-4">
               {/* STATE 3: NOT ENROLLED (AUTHENTICATED OR UNAUTHENTICATED) */}
               {!isAuthenticated ? (
-                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                  <h3 className="font-semibold text-yellow-900 mb-2">Sign in to enroll</h3>
-                  <p className="text-yellow-700 text-sm mb-3">
-                    Please sign in to join this course and access all lessons.
+                <div className={`rounded-lg p-4 ${
+                  isLanguageCourse 
+                    ? 'bg-cyan-50 border border-cyan-200' 
+                    : 'bg-yellow-50 border border-yellow-200'
+                }`}>
+                  <h3 className={`font-semibold mb-2 ${
+                    isLanguageCourse ? 'text-cyan-900' : 'text-yellow-900'
+                  }`}>
+                    {isLanguageCourse ? 'Sign in to start your language journey' : 'Sign in to enroll'}
+                  </h3>
+                  <p className={`text-sm mb-3 ${
+                    isLanguageCourse ? 'text-cyan-700' : 'text-yellow-700'
+                  }`}>
+                    {isLanguageCourse 
+                      ? 'Please sign in to access interactive language lessons and track your progress.'
+                      : 'Please sign in to join this course and access all lessons.'
+                    }
                   </p>
+                  {isLanguageCourse && (
+                    <div className="flex gap-2 text-xs text-cyan-600 mt-2">
+                      <Badge variant="secondary" className="bg-cyan-100 text-cyan-800">
+                        <Globe className="h-3 w-3 mr-1" />
+                        Language Learning
+                      </Badge>
+                      <Badge variant="secondary" className="bg-emerald-100 text-emerald-800">
+                        <Brain className="h-3 w-3 mr-1" />
+                        Interactive Content
+                      </Badge>
+                    </div>
+                  )}
                 </div>
               ) : (
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                  <h3 className="font-semibold text-blue-900 mb-2">Ready to start learning?</h3>
-                  <p className="text-blue-700 text-sm mb-3">
-                    Join this course to access all lessons and create personal study materials.
+                <div className={`rounded-lg p-4 ${
+                  isLanguageCourse 
+                    ? 'bg-emerald-50 border border-emerald-200' 
+                    : 'bg-blue-50 border border-blue-200'
+                }`}>
+                  <h3 className={`font-semibold mb-2 ${
+                    isLanguageCourse ? 'text-emerald-900' : 'text-blue-900'
+                  }`}>
+                    {isLanguageCourse ? 'Ready to learn a new language?' : 'Ready to start learning?'}
+                  </h3>
+                  <p className={`text-sm mb-3 ${
+                    isLanguageCourse ? 'text-emerald-700' : 'text-blue-700'
+                  }`}>
+                    {isLanguageCourse 
+                      ? 'Join this course to access interactive language lessons, practice materials, and track your progress.'
+                      : 'Join this course to access all lessons and create personal study materials.'
+                    }
                   </p>
+                  {isLanguageCourse && (
+                    <div className="flex gap-2 text-xs text-emerald-600 mt-2">
+                      <Badge variant="secondary" className="bg-emerald-100 text-emerald-800">
+                        <Globe className="h-3 w-3 mr-1" />
+                        Language Learning
+                      </Badge>
+                      <Badge variant="secondary" className="bg-cyan-100 text-cyan-800">
+                        <Brain className="h-3 w-3 mr-1" />
+                        AI-Powered Content
+                      </Badge>
+                    </div>
+                  )}
                 </div>
               )}
               
               {!isAuthenticated ? (
                 <Button 
-                  className="w-full py-6 text-lg bg-primary hover:bg-primary/90 transition-all font-semibold" 
+                  className={`w-full py-6 text-lg transition-all font-semibold ${
+                    isLanguageCourse 
+                      ? 'bg-cyan-600 hover:bg-cyan-700' 
+                      : 'bg-primary hover:bg-primary/90'
+                  }`}
                   onClick={() => navigate('/auth/login')}
                 >
                   <UserIcon className="mr-2 h-5 w-5" />
-                  Sign In to Enroll
+                  {isLanguageCourse ? 'Sign In to Start Learning' : 'Sign In to Enroll'}
                 </Button>
               ) : (
                 <Button 
-                  className="w-full py-6 text-lg bg-green-600 hover:bg-green-700 transition-all font-semibold" 
+                  className={`w-full py-6 text-lg transition-all font-semibold ${
+                    isLanguageCourse 
+                      ? 'bg-emerald-600 hover:bg-emerald-700' 
+                      : 'bg-green-600 hover:bg-green-700'
+                  }`}
                   onClick={handleJoinCourse}
                   disabled={joining}
                 >
                   {joining ? (
                     <>
                       <div className="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-white border-r-transparent"></div>
-                      Enrolling in Course...
+                      {isLanguageCourse ? 'Joining Language Course...' : 'Enrolling in Course...'}
                     </>
                   ) : (
                     <>
                       <Sparkles className="mr-2 h-5 w-5" />
-                      Enroll in Course - FREE
+                      {isLanguageCourse ? 'Start Language Learning - FREE' : 'Enroll in Course - FREE'}
                     </>
                   )}
                 </Button>
