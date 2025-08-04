@@ -221,45 +221,79 @@ const CoursePreview = () => {
     }
   };
 
+  // CRITICAL DEBUG BOX - ALWAYS VISIBLE BEFORE ANY EARLY RETURNS
+  const debugBoxAlwaysVisible = (
+    <div className="max-w-4xl mx-auto p-4 sm:p-6">
+      <Card className="mb-4 border-4 border-red-500 bg-red-50">
+        <CardContent className="p-4">
+          <h3 className="text-lg font-bold text-red-800 mb-2">🚨 CRITICAL DEBUG INFO 🚨</h3>
+          <div className="text-sm space-y-1">
+            <div><strong>Course ID:</strong> {courseId || 'NOT SET'}</div>
+            <div><strong>User ID:</strong> {user?.id || 'NOT SET'}</div>
+            <div><strong>Is Authenticated:</strong> {isAuthenticated ? '✅ YES' : '❌ NO'}</div>
+            <div><strong>Is Loading:</strong> {isLoading ? '⏳ YES' : '✅ NO'}</div>
+            <div><strong>Course Loaded:</strong> {currentCourse ? '✅ YES' : '❌ NO'}</div>
+            <div><strong>Has Error:</strong> {error ? '❌ YES' : '✅ NO'}</div>
+            <div><strong>Is Creator:</strong> {isCreator ? '✅ YES' : '❌ NO'}</div>
+            <div><strong>Is Language Course:</strong> {isLanguageCourse ? '✅ YES' : '❌ NO'}</div>
+            <div><strong>Author ID:</strong> {currentCourse?.authorId || 'NOT SET'}</div>
+            <div><strong>String Match:</strong> {currentCourse && user ? 
+              `"${currentCourse.authorId}" === "${user.id}" = ${String(currentCourse.authorId) === String(user.id) ? '✅' : '❌'}` 
+              : 'Cannot compare'}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
   // Loading state UI
   if (isLoading) {
     return (
-      <div className="max-w-4xl mx-auto p-4 sm:p-6">
-        <div className="animate-pulse">
-          <div className="h-10 bg-primary/10 rounded-xl w-3/4 mb-6"></div>
-          <div className="h-6 bg-primary/10 rounded-xl w-1/2 mb-8"></div>
-          <div className="grid grid-cols-1 gap-6">
-            <div className="h-[300px] bg-primary/10 rounded-xl mb-6"></div>
-            <div className="h-20 bg-primary/10 rounded-xl mb-4"></div>
-            <div className="h-20 bg-primary/10 rounded-xl"></div>
+      <>
+        {debugBoxAlwaysVisible}
+        <div className="max-w-4xl mx-auto p-4 sm:p-6">
+          <div className="animate-pulse">
+            <div className="h-10 bg-primary/10 rounded-xl w-3/4 mb-6"></div>
+            <div className="h-6 bg-primary/10 rounded-xl w-1/2 mb-8"></div>
+            <div className="grid grid-cols-1 gap-6">
+              <div className="h-[300px] bg-primary/10 rounded-xl mb-6"></div>
+              <div className="h-20 bg-primary/10 rounded-xl mb-4"></div>
+              <div className="h-20 bg-primary/10 rounded-xl"></div>
+            </div>
           </div>
         </div>
-      </div>
+      </>
     );
   }
 
   // Error state UI
   if (error || !currentCourse) {
     return (
-      <div className="max-w-4xl mx-auto p-4 sm:p-6">
-        <Card className="text-center p-8 border-border/50 shadow-md">
-          <CardContent className="pt-6 flex flex-col items-center">
-            <AlertCircle className="h-16 w-16 text-red-500 mb-4" />
-            <h1 className="text-2xl font-bold mb-2">Oops! Course Not Found</h1>
-            <p className="text-muted-foreground mb-6">
-              We couldn't find the course you're looking for.
-            </p>
-            <Button asChild>
-              <Link href="/explore">Back to Courses</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <>
+        {debugBoxAlwaysVisible}
+        <div className="max-w-4xl mx-auto p-4 sm:p-6">
+          <Card className="text-center p-8 border-border/50 shadow-md">
+            <CardContent className="pt-6 flex flex-col items-center">
+              <AlertCircle className="h-16 w-16 text-red-500 mb-4" />
+              <h1 className="text-2xl font-bold mb-2">Oops! Course Not Found</h1>
+              <p className="text-muted-foreground mb-6">
+                We couldn't find the course you're looking for.
+              </p>
+              <Button asChild>
+                <Link href="/explore">Back to Courses</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-4 sm:p-6 animate-in fade-in duration-500">
+    <>
+      {debugBoxAlwaysVisible}
+      <div className="max-w-4xl mx-auto p-4 sm:p-6 animate-in fade-in duration-500">
       {/* Course header with category and badge */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-3">
@@ -808,7 +842,8 @@ const CoursePreview = () => {
           <CourseNotesFlashcards courseId={courseId} userId={user.id} />
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
 
