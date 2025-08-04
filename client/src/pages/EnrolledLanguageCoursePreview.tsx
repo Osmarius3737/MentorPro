@@ -131,6 +131,9 @@ const EnrolledLanguageCoursePreview = () => {
   const [match, params] = useRoute('/enrolled-language-courses/:id');
   const [, navigate] = useLocation();
   const courseId = match ? parseInt(params.id) : null;
+
+  // CRITICAL DEBUG: Check if this component is rendering
+  console.log('🔴 ENROLLED LANGUAGE COURSE PREVIEW RENDERING', { match, params, courseId });
   const { toast } = useToast();
   const { user, isAuthenticated } = useAuth();
   

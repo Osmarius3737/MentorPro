@@ -46,6 +46,9 @@ const CoursePreview = () => {
   const [match, params] = useRoute('/courses/:id');
   const [, navigate] = useLocation();
   const courseId = match ? parseInt(params.id) : null;
+
+  // CRITICAL DEBUG: Log when this component is instantiated
+  console.log('🟢 COURSE PREVIEW COMPONENT INSTANTIATED', { match, params, courseId, url: window.location.href });
   const { toast } = useToast();
   const { user, isAuthenticated } = useAuth();
   const [joining, setJoining] = useState(false);

@@ -60,6 +60,9 @@ const LanguageLearningCoursePreview = () => {
   const [match, params] = useRoute('/language-courses/:id');
   const [, navigate] = useLocation();
   const courseId = match ? parseInt(params.id) : null;
+
+  // CRITICAL DEBUG: Check if this component is rendering  
+  console.log('🟡 LANGUAGE LEARNING COURSE PREVIEW RENDERING', { match, params, courseId });
   const { toast } = useToast();
   const { user, isAuthenticated } = useAuth();
   const [joining, setJoining] = useState(false);
