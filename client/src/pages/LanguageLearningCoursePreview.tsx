@@ -63,6 +63,10 @@ const LanguageLearningCoursePreview = () => {
   const { toast } = useToast();
   const { user, isAuthenticated } = useAuth();
   const [joining, setJoining] = useState(false);
+  const [enrollmentData, setEnrollmentData] = useState<EnrolledCourseWithProgress | null>(null);
+  const [userStats, setUserStats] = useState<any>(null);
+  const [achievements, setAchievements] = useState<any[]>([]);
+  const [isEnrolled, setIsEnrolled] = useState(false);
 
   const { 
     currentCourse, 
@@ -92,20 +96,56 @@ const LanguageLearningCoursePreview = () => {
   // Course completion percentage
   const completionPercentage = progressDetails?.progress || 0;
 
+  // Check enrollment status and fetch user data
   useEffect(() => {
+    const checkEnrollmentAndFetchData = async () => {
+      if (courseId && isAuthenticated && user) {
+        try {
+          // Check enrollment status
+          const enrollmentResponse = await apiRequest('/api/enrollments');
+          const userEnrollments = enrollmentResponse || [];
+          const courseEnrollment = userEnrollments.find((e: any) => e.courseId === courseId);
+          
+          setIsEnrolled(!!courseEnrollment);
+          setEnrollmentData(courseEnrollment);
+
+          if (courseEnrollment) {
+            // Fetch user stats for this course
+            try {
+              const statsResponse = await apiRequest(`/api/users/${user.id}/courses/${courseId}/stats`);
+              setUserStats(statsResponse);
+            } catch (error) {
+              console.log('Stats not available yet');
+            }
+
+            // Fetch user achievements for this course
+            try {
+              const achievementsResponse = await apiRequest(`/api/users/${user.id}/courses/${courseId}/achievements`);
+              setAchievements(achievementsResponse || []);
+            } catch (error) {
+              console.log('Achievements not available yet');
+            }
+          }
+        } catch (error) {
+          console.error('Error checking enrollment:', error);
+        }
+      }
+    };
+
     if (courseId) {
       fetchCourseWithDetails(courseId);
       fetchLessonsForCourse(courseId);
-
+      
       if (isAuthenticated) {
         fetchEnrolledCourses();
+        checkEnrollmentAndFetchData();
       }
     }
 
     return () => {
       clearCurrentCourse();
     };
-  }, [courseId, isAuthenticated, fetchCourseWithDetails, fetchLessonsForCourse, fetchEnrolledCourses, clearCurrentCourse]);
+  }, [courseId, isAuthenticated, user, fetchCourseWithDetails, fetchLessonsForCourse, fetchEnrolledCourses]);
 
   const handleJoinCourse = async () => {
     if (!isAuthenticated) {
@@ -339,31 +379,104 @@ const LanguageLearningCoursePreview = () => {
             <Card className="bg-white/90 backdrop-blur-sm border-emerald-200 shadow-lg sticky top-6">
               <CardContent className="p-6">
                 
-                {isJoined ? (
-                  <div className="space-y-4">
-                    <div className="text-center">
-                      <div className="p-4 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full mx-auto w-fit mb-3">
-                        <CheckCircle2 className="h-8 w-8 text-white" />
+                {isEnrolled || isJoined ? (
+                  /* ENROLLED USER DASHBOARD */
+                  <div className="space-y-6">
+                    {/* Welcome back header */}
+                    <div className="text-center space-y-3">
+                      <div className="p-4 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full mx-auto w-fit">
+                        <Trophy className="h-8 w-8 text-white" />
                       </div>
-                      <h3 className="font-semibold text-gray-800 mb-2">You're Enrolled!</h3>
-                      <p className="text-sm text-gray-600">Continue your language journey</p>
+                      <h3 className="font-semibold text-gray-800">Welcome back!</h3>
+                      <p className="text-sm text-gray-600">Continue your language mastery journey</p>
                     </div>
-                    
-                    <div className="space-y-2">
+
+                    {/* Progress Overview */}
+                    <div className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-lg p-4 space-y-3">
                       <div className="flex justify-between items-center">
-                        <span className="text-sm text-gray-600">Progress</span>
-                        <span className="text-sm font-medium text-emerald-600">{Math.round(completionPercentage)}%</span>
+                        <span className="text-sm font-medium text-gray-700">Course Progress</span>
+                        <span className="text-lg font-bold text-emerald-600">{enrollmentData?.progress || completionPercentage || 0}%</span>
                       </div>
-                      <Progress value={completionPercentage} className="h-2" />
+                      <Progress value={enrollmentData?.progress || completionPercentage || 0} className="h-3" />
+                      <div className="flex justify-between text-xs text-gray-600">
+                        <span>{userStats?.totalLessonsCompleted || 0} lessons completed</span>
+                        <span>{currentLessons.length - (userStats?.totalLessonsCompleted || 0)} remaining</span>
+                      </div>
                     </div>
-                    
-                    <Button 
-                      className="w-full py-6 text-lg bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 transition-all" 
-                      onClick={handleJoinCourse}
-                    >
-                      <PlayCircle className="mr-2 h-5 w-5" />
-                      {completionPercentage > 0 ? 'Continue Learning' : 'Start Learning'}
-                    </Button>
+
+                    {/* Study Stats */}
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="bg-white/60 backdrop-blur-sm border border-emerald-100 rounded-lg p-3 text-center">
+                        <div className="flex items-center justify-center mb-2">
+                          <Calendar className="h-4 w-4 text-emerald-600" />
+                        </div>
+                        <p className="text-xl font-bold text-emerald-600">{userStats?.currentStreak || 0}</p>
+                        <p className="text-xs text-gray-600">Day Streak</p>
+                      </div>
+                      <div className="bg-white/60 backdrop-blur-sm border border-teal-100 rounded-lg p-3 text-center">
+                        <div className="flex items-center justify-center mb-2">
+                          <TrendingUp className="h-4 w-4 text-teal-600" />
+                        </div>
+                        <p className="text-xl font-bold text-teal-600">{userStats?.averageScore || 0}%</p>
+                        <p className="text-xs text-gray-600">Avg Score</p>
+                      </div>
+                    </div>
+
+                    {/* Achievements */}
+                    {achievements.length > 0 && (
+                      <div className="space-y-3">
+                        <h4 className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                          <Award className="h-4 w-4 text-amber-500" />
+                          Recent Achievements
+                        </h4>
+                        <div className="flex gap-2 overflow-x-auto">
+                          {achievements.slice(0, 3).map((achievement, index) => (
+                            <div key={index} className="flex-shrink-0 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-lg p-3 min-w-[120px] text-center">
+                              <div className="text-2xl mb-1">{achievement.badgeIcon || '🏆'}</div>
+                              <p className="text-xs font-medium text-gray-700">{achievement.title}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Action Buttons */}
+                    <div className="space-y-3">
+                      <Button 
+                        className="w-full py-6 text-lg bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 transition-all font-semibold" 
+                        onClick={handleJoinCourse}
+                      >
+                        <PlayCircle className="mr-2 h-5 w-5" />
+                        {(enrollmentData?.progress || completionPercentage) > 0 ? 'Continue Learning' : 'Start Learning'}
+                      </Button>
+                      
+                      {/* Quick access tools for enrolled users */}
+                      <div className="grid grid-cols-2 gap-2">
+                        <Button variant="outline" size="sm" className="text-xs py-3">
+                          <Brain className="h-3 w-3 mr-1" />
+                          Review Words
+                        </Button>
+                        <Button variant="outline" size="sm" className="text-xs py-3">
+                          <Flag className="h-3 w-3 mr-1" />
+                          Practice Quiz
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Rate & Review Section (Only for enrolled users) */}
+                    <div className="border-t pt-4 space-y-3">
+                      <h4 className="text-sm font-medium text-gray-700">Share Your Experience</h4>
+                      <div className="grid grid-cols-2 gap-2">
+                        <Button variant="outline" size="sm" className="text-xs">
+                          <Star className="h-3 w-3 mr-1" />
+                          Rate Course
+                        </Button>
+                        <Button variant="outline" size="sm" className="text-xs">
+                          <MessageCircle className="h-3 w-3 mr-1" />
+                          Feedback
+                        </Button>
+                      </div>
+                    </div>
                   </div>
                 ) : (
                   <div className="space-y-4">
