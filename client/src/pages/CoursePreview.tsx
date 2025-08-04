@@ -48,6 +48,7 @@ const CoursePreview = () => {
   const { toast } = useToast();
   const { user, isAuthenticated } = useAuth();
   const [joining, setJoining] = useState(false);
+  const [enrolledUsers, setEnrolledUsers] = useState<any[]>([]);
 
   const { 
     currentCourse, 
@@ -76,6 +77,30 @@ const CoursePreview = () => {
 
   // Course completion percentage
   const completionPercentage = progressDetails?.progress || 0;
+
+  // Check if current user is the course creator
+  const isCreator = currentCourse && user && currentCourse.authorId === user.id;
+
+  // Fetch enrolled users if current user is the creator
+  useEffect(() => {
+    const fetchEnrolledUsers = async () => {
+      if (isCreator && courseId) {
+        try {
+          const response = await fetch(`/api/enrollments/course/${courseId}/users`, {
+            credentials: 'include',
+          });
+          if (response.ok) {
+            const enrollments = await response.json();
+            setEnrolledUsers(enrollments);
+          }
+        } catch (error) {
+          console.error('Error fetching enrolled users:', error);
+        }
+      }
+    };
+
+    fetchEnrolledUsers();
+  }, [isCreator, courseId]);
 
   useEffect(() => {
     if (courseId) {
@@ -280,7 +305,66 @@ const CoursePreview = () => {
         </CardContent>
       </Card>
 
-      {/* Progress and join button */}
+      {/* Enrolled Users Section for Course Creators */}
+      {isCreator && (
+        <Card className="mb-8 border-border/40 shadow-sm overflow-hidden bg-white">
+          <CardContent className="p-6">
+            <h2 className="text-xl font-semibold mb-3 flex items-center">
+              <UserIcon className="h-5 w-5 text-primary mr-2" />
+              Enrolled Students ({enrolledUsers.length})
+            </h2>
+            
+            {enrolledUsers.length > 0 ? (
+              <div className="space-y-3">
+                {enrolledUsers.map((enrollment) => (
+                  <div key={enrollment.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div className="flex items-center">
+                      <Avatar className="h-8 w-8 mr-3">
+                        <AvatarFallback>
+                          {enrollment.userId.charAt(0).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <div className="font-medium text-sm">User ID: {enrollment.userId}</div>
+                        <div className="text-xs text-muted-foreground">
+                          Enrolled: {new Date(enrollment.createdAt).toLocaleDateString()}
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center space-x-4">
+                      <div className="text-right">
+                        <div className="text-sm font-medium">{enrollment.progress}% complete</div>
+                        <div className="text-xs text-muted-foreground">
+                          {enrollment.completed ? (
+                            <span className="text-green-600 flex items-center">
+                              <CheckCircle2 className="h-3 w-3 mr-1" />
+                              Completed
+                            </span>
+                          ) : (
+                            <span className="text-yellow-600 flex items-center">
+                              <PlayCircle className="h-3 w-3 mr-1" />
+                              In Progress
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-8 text-muted-foreground">
+                <UserIcon className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                <p>No students enrolled yet</p>
+                <p className="text-sm">Share your course to get your first students!</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Action buttons section */}
       <Card className="mb-8 border-border/40 shadow-sm overflow-hidden bg-white">
         <CardContent className="p-6">
           {/* Debug: Show enrollment status */}
@@ -289,9 +373,48 @@ const CoursePreview = () => {
             Enrolled: {isJoined ? 'YES' : 'NO'}<br/>
             Course ID: {courseId}<br/>
             User ID: {user?.id}<br/>
-            Total Enrollments: {enrolledCourses.length}
+            Total Enrollments: {enrolledCourses.length}<br/>
+            Is Creator: {isCreator ? 'YES' : 'NO'}
           </div>
-          {isJoined ? (
+          
+          {isCreator ? (
+            // Creator view
+            <div className="space-y-4">
+              <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                <h3 className="font-semibold text-purple-900 mb-2 flex items-center">
+                  <Star className="h-4 w-4 mr-2" />
+                  Course Creator
+                </h3>
+                <p className="text-purple-700 text-sm mb-3">
+                  You are the creator of this course. Manage your course content and track student progress.
+                </p>
+              </div>
+              
+              <div className="flex gap-3">
+                <Button 
+                  className="flex-1 py-4 bg-primary hover:bg-primary/90" 
+                  onClick={() => navigate(`/courses/${courseId}/edit`)}
+                >
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  Edit Course
+                </Button>
+                <Button 
+                  variant="outline"
+                  className="flex-1 py-4" 
+                  onClick={() => {
+                    // Navigate to analytics or insights page (would be implemented later)
+                    toast({
+                      title: "Analytics coming soon",
+                      description: "Course analytics and insights will be available soon.",
+                    });
+                  }}
+                >
+                  <Brain className="mr-2 h-4 w-4" />
+                  View Analytics
+                </Button>
+              </div>
+            </div>
+          ) : isJoined ? (
             <>
               <div className="mb-4">
                 <div className="flex justify-between items-center mb-2">

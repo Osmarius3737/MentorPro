@@ -3,6 +3,7 @@ import { requireAuth } from '../auth';
 import { enrollmentService } from '../enrollment-service';
 import { z } from 'zod';
 import { insertEnrollmentSchema } from '@shared/schema';
+import { storage } from '../storage';
 
 const enrollmentRouter = express.Router();
 
@@ -50,6 +51,40 @@ enrollmentRouter.get('/course/:courseId', requireAuth, async (req: Request, res:
   } catch (error) {
     console.error('Error fetching enrollment:', error);
     return res.status(500).json({ message: 'Failed to fetch enrollment' });
+  }
+});
+
+/**
+ * Get all enrollments for a specific course (for course creators)
+ */
+enrollmentRouter.get('/course/:courseId/users', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const courseId = parseInt(req.params.courseId);
+    if (isNaN(courseId)) {
+      return res.status(400).json({ message: 'Invalid course ID' });
+    }
+    
+    // @ts-ignore - user is added by requireAuth middleware
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ message: 'Authentication required' });
+    }
+    
+    // Check if the user is the creator of the course
+    const course = await storage.getCourseById(courseId);
+    if (!course) {
+      return res.status(404).json({ message: 'Course not found' });
+    }
+    
+    if (course.authorId !== userId) {
+      return res.status(403).json({ message: 'Access denied. Only course creators can view enrollments.' });
+    }
+    
+    const enrollments = await enrollmentService.getEnrollmentsByCourse(courseId);
+    return res.json(enrollments);
+  } catch (error) {
+    console.error('Error fetching course enrollments:', error);
+    return res.status(500).json({ message: 'Failed to fetch course enrollments' });
   }
 });
 
