@@ -1,6 +1,6 @@
 import express, { type Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
+import { simpleDbStorage as storage } from "./db-storage-simple";
 import { requireAuth } from "./auth";
 import { z } from "zod";
 import Stripe from "stripe";
