@@ -286,12 +286,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const courseId = parseInt(req.params.id);
       
+      console.log("🔄 PUBLISH REQUEST:", { courseId, userId: req.user?.id });
+      
       if (isNaN(courseId)) {
         return res.status(400).json({ message: "Invalid course ID" });
       }
 
       // Check if the course exists and user is the author
       const course = await storage.getCourseById(courseId);
+      console.log("📚 COURSE FOUND:", { courseId, published: course?.published, authorId: course?.authorId });
+      
       if (!course) {
         return res.status(404).json({ message: "Course not found" });
       }
@@ -300,10 +304,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Only the course author can publish/unpublish" });
       }
 
+      const newPublishedStatus = !course.published;
+      console.log("🔄 UPDATING COURSE:", { courseId, from: course.published, to: newPublishedStatus });
+
       // Toggle published status
       const updatedCourse = await storage.updateCourse(courseId, { 
-        published: !course.published 
+        published: newPublishedStatus 
       });
+
+      console.log("✅ COURSE UPDATED:", { courseId, updatedCourse: !!updatedCourse, published: updatedCourse?.published });
 
       if (!updatedCourse) {
         return res.status(500).json({ message: "Failed to update course" });
