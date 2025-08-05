@@ -32,8 +32,9 @@ import {
   AvatarImage 
 } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { User } from '@shared/schema-simple';
 import {
-  User,
+  User as UserIcon,
   Shield,
   Edit3,
   CheckSquare,
@@ -49,6 +50,7 @@ import {
   Upload,
   Camera
 } from 'lucide-react';
+import { User } from '@shared/schema-simple';
 
 // Profile form schema
 const profileSchema = z.object({
@@ -70,19 +72,19 @@ const Profile = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   // Fetch current user data
-  const { data: user, isLoading: userLoading } = useQuery({
+  const { data: user, isLoading: userLoading } = useQuery<User | null>({
     queryKey: ['/api/user'],
     retry: false,
   });
 
   // Fetch user's enrolled courses
-  const { data: enrolledCourses = [], isLoading: enrolledLoading } = useQuery({
+  const { data: enrolledCourses = [], isLoading: enrolledLoading } = useQuery<any[]>({
     queryKey: ['/api/users', user?.id, 'enrollments'],
     enabled: !!user?.id,
   });
 
   // Fetch user's created courses
-  const { data: createdCourses = [], isLoading: createdLoading } = useQuery({
+  const { data: createdCourses = [], isLoading: createdLoading } = useQuery<any[]>({
     queryKey: ['/api/courses/author', user?.id],
     enabled: !!user?.id,
   });
@@ -118,7 +120,21 @@ const Profile = () => {
   const updateProfileMutation = useMutation({
     mutationFn: async (data: ProfileFormValues) => {
       if (!user?.id) throw new Error('No user found');
-      return apiRequest('PUT', `/api/users/${user.id}`, data);
+      const response = await fetch(`/api/users/${user.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify(data),
+      });
+      
+      if (!response.ok) {
+        const error = await response.text();
+        throw new Error(error || 'Profile update failed');
+      }
+      
+      return response.json();
     },
     onSuccess: (updatedUser) => {
       toast({
@@ -126,8 +142,12 @@ const Profile = () => {
         description: "Your profile has been successfully updated.",
       });
       setIsEditing(false);
-      // Update the user cache
+      // Update all user-related caches to ensure UI consistency
       queryClient.setQueryData(['/api/user'], updatedUser);
+      queryClient.setQueryData(['/api/auth/user'], updatedUser);
+      // Force refresh of user data across the application
+      queryClient.invalidateQueries({ queryKey: ['/api/user'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
     },
     onError: (error: any) => {
       toast({
@@ -191,7 +211,7 @@ const Profile = () => {
       <Tabs defaultValue="profile" className="w-full">
         <TabsList className="mb-8">
           <TabsTrigger value="profile" className="flex items-center">
-            <User className="mr-2 h-4 w-4" />
+            <UserIcon className="mr-2 h-4 w-4" />
             Profile
           </TabsTrigger>
           <TabsTrigger value="learning" className="flex items-center">
