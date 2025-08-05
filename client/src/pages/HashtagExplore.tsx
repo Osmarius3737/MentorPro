@@ -512,7 +512,11 @@ export default function HashtagExplore() {
 
                       {/* Centered View Course Button */}
                       <div className="text-center mb-4">
-                        <Button variant="outline" className="px-6 py-2.5 text-sm font-medium min-w-[120px]">
+                        <Button 
+                          variant="outline" 
+                          className="px-6 py-2.5 text-sm font-medium min-w-[120px]"
+                          onClick={() => window.location.href = `/language-courses/${course.id}`}
+                        >
                           View Course
                         </Button>
                       </div>
