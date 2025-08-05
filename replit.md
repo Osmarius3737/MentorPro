@@ -7,6 +7,12 @@ MentorLMS is a comprehensive educational platform designed for creating, sharing
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+**August 5, 2025**: Fixed critical user ID collision bug in authentication system
+- Issue: Multiple users were being assigned the same hardcoded ID "123456", causing creator detection failures
+- Root Cause: Demo/fallback authentication code used hardcoded user ID instead of generating unique IDs
+- Resolution: Updated authentication logic to generate unique IDs using randomBytes for all user creation scenarios
+- Impact: Users will now get proper unique IDs, fixing course ownership and authentication issues
+
 **January 4, 2025**: Debugged and fixed application startup failure
 - Issue: Port 5000 was already in use by leftover processes from previous runs
 - Resolution: Killed existing tsx/node server processes and restarted the workflow

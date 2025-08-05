@@ -68,9 +68,10 @@ export async function setupAuth(app: Express) {
           // For development: create a default user if none exists
           if (!user) {
             console.log("User not found, creating demo user");
-            // For demo, create a mock user with fixed credentials
+            // For demo, create a mock user with unique ID
+            const { randomBytes } = await import('crypto');
             const mockUser = {
-              id: '123456',
+              id: randomBytes(8).toString('hex'), // Generate unique ID instead of hardcoded
               email: email,
               password: await hashPassword(password),
               firstName: 'Demo',
@@ -103,8 +104,9 @@ export async function setupAuth(app: Express) {
         } catch (dbError) {
           console.log("Database unavailable, using fallback authentication");
           // Database is unavailable, use fallback authentication
+          const { randomBytes } = await import('crypto');
           const fallbackUser = {
-            id: '123456',
+            id: randomBytes(8).toString('hex'), // Generate unique ID instead of hardcoded
             email: email,
             password: undefined,
             firstName: 'Demo',
