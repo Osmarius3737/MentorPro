@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 import { useForm } from 'react-hook-form';
@@ -52,10 +52,10 @@ import {
 
 // Profile form schema
 const profileSchema = z.object({
-  firstName: z.string().min(1, "First name is required").optional(),
-  lastName: z.string().min(1, "Last name is required").optional(),
-  displayName: z.string().min(1, "Display name is required").optional(),
-  email: z.string().email("Invalid email").optional(),
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
+  displayName: z.string().min(1, "Display name is required"),
+  email: z.string().email("Invalid email"),
   bio: z.string().optional(),
   avatar: z.string().url("Invalid URL").optional().or(z.literal("")),
 });
@@ -64,13 +64,27 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 
 const Profile = () => {
   const [isEditing, setIsEditing] = useState(false);
+  const [profilePicturePreview, setProfilePicturePreview] = useState('');
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   // Fetch current user data
   const { data: user, isLoading: userLoading } = useQuery({
-    queryKey: ['/api/auth/user'],
+    queryKey: ['/api/user'],
     retry: false,
+  });
+
+  // Fetch user's enrolled courses
+  const { data: enrolledCourses = [], isLoading: enrolledLoading } = useQuery({
+    queryKey: ['/api/users', user?.id, 'enrollments'],
+    enabled: !!user?.id,
+  });
+
+  // Fetch user's created courses
+  const { data: createdCourses = [], isLoading: createdLoading } = useQuery({
+    queryKey: ['/api/courses/author', user?.id],
+    enabled: !!user?.id,
   });
 
   // Create form with react-hook-form and zod validation
@@ -90,12 +104,12 @@ const Profile = () => {
   useEffect(() => {
     if (user) {
       form.reset({
-        firstName: user.firstName || '',
+        firstName: user.firstName || 'User',
         lastName: user.lastName || '',
-        displayName: user.displayName || '',
+        displayName: user.displayName || user.firstName || 'User',
         email: user.email || '',
-        bio: user.bio || '',
-        avatar: user.avatar || '',
+        bio: user.bio || 'Learning enthusiast exploring new technologies and skills',
+        avatar: user.avatar || 'https://github.com/shadcn.png',
       });
     }
   }, [user, form]);
@@ -113,7 +127,7 @@ const Profile = () => {
       });
       setIsEditing(false);
       // Update the user cache
-      queryClient.setQueryData(['/api/auth/user'], updatedUser);
+      queryClient.setQueryData(['/api/user'], updatedUser);
     },
     onError: (error: any) => {
       toast({
@@ -127,6 +141,20 @@ const Profile = () => {
   const onSubmit = async (data: ProfileFormValues) => {
     updateProfileMutation.mutate(data);
   };
+
+  const handleImageUrlChange = (url: string) => {
+    setProfilePicturePreview(url);
+    form.setValue('avatar', url);
+  };
+
+  const suggestedAvatars = [
+    'https://github.com/shadcn.png',
+    'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop&crop=face',
+    'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=400&h=400&fit=crop&crop=face',
+    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face',
+    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&h=400&fit=crop&crop=face',
+    'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=400&fit=crop&crop=face',
+  ];
 
   if (userLoading) {
     return (
@@ -200,8 +228,8 @@ const Profile = () => {
                     {user.displayName || `${user.firstName} ${user.lastName}`}
                   </CardTitle>
                   <div className="flex items-center justify-center mt-2 text-muted-foreground">
-                    <Star className="mr-1 h-4 w-4 text-accent-500" />
-                    <span>{user.currency || 0} credits</span>
+                    <Star className="mr-1 h-4 w-4 text-yellow-500" />
+                    <span>{user.currency || user.credits || 0} credits</span>
                   </div>
                 </CardHeader>
                 <CardContent>
@@ -339,26 +367,47 @@ const Profile = () => {
                                 <div className="flex items-center space-x-4">
                                   <Avatar className="h-20 w-20">
                                     <AvatarImage 
-                                      src={field.value || user.avatar || "https://github.com/shadcn.png"} 
+                                      src={profilePicturePreview || field.value || user?.avatar || "https://github.com/shadcn.png"} 
                                       alt="Preview" 
                                     />
                                     <AvatarFallback>
                                       <Camera className="h-8 w-8 text-muted-foreground" />
                                     </AvatarFallback>
                                   </Avatar>
-                                  <div className="flex-1">
+                                  <div className="flex-1 space-y-2">
                                     <Input
                                       placeholder="Enter image URL"
                                       value={field.value || ''}
-                                      onChange={field.onChange}
+                                      onChange={(e) => {
+                                        field.onChange(e);
+                                        handleImageUrlChange(e.target.value);
+                                      }}
                                       disabled={!isEditing}
                                     />
+                                    {isEditing && (
+                                      <div className="grid grid-cols-3 gap-2">
+                                        {suggestedAvatars.map((avatar, index) => (
+                                          <button
+                                            key={index}
+                                            type="button"
+                                            onClick={() => handleImageUrlChange(avatar)}
+                                            className="relative w-full h-12 rounded-md overflow-hidden border-2 border-transparent hover:border-primary transition-colors"
+                                          >
+                                            <img
+                                              src={avatar}
+                                              alt={`Suggested avatar ${index + 1}`}
+                                              className="w-full h-full object-cover"
+                                            />
+                                          </button>
+                                        ))}
+                                      </div>
+                                    )}
                                   </div>
                                 </div>
                               </div>
                             </FormControl>
                             <FormDescription>
-                              Enter a URL to your profile picture
+                              {isEditing ? 'Enter a URL or choose from suggested profile pictures' : 'Your current profile picture'}
                             </FormDescription>
                             <FormMessage />
                           </FormItem>
@@ -424,43 +473,208 @@ const Profile = () => {
         </TabsContent>
         
         <TabsContent value="learning">
-          <Card>
-            <CardHeader>
-              <CardTitle>My Learning Progress</CardTitle>
-              <CardDescription>
-                Track your courses and learning achievements
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="text-center py-8">
-                <BookOpen className="mx-auto h-12 w-12 text-muted-foreground" />
-                <h3 className="mt-2 text-sm font-semibold text-gray-900">No courses yet</h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Start learning by enrolling in a course.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+          <div className="space-y-6">
+            {/* Enrolled Courses */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Enrolled Courses</CardTitle>
+                <CardDescription>
+                  Courses you're currently learning
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {enrolledLoading ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="h-8 w-8 animate-spin" />
+                  </div>
+                ) : enrolledCourses.length > 0 ? (
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {enrolledCourses.map((enrollment: any) => (
+                      <div key={enrollment.id} className="border rounded-lg p-4 space-y-2">
+                        <h4 className="font-semibold">{enrollment.course?.title || 'Course'}</h4>
+                        <p className="text-sm text-muted-foreground">
+                          {enrollment.course?.description || 'No description available'}
+                        </p>
+                        <div className="flex items-center justify-between">
+                          <div className="text-sm">
+                            Progress: {Math.round((enrollment.progress || 0) * 100)}%
+                          </div>
+                          <div className="text-sm text-muted-foreground">
+                            {enrollment.completed ? '✅ Completed' : '📚 In Progress'}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <BookOpen className="mx-auto h-12 w-12 text-muted-foreground" />
+                    <h3 className="mt-2 text-sm font-semibold text-gray-900">No enrolled courses yet</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Start learning by enrolling in a course.
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Created Courses */}
+            <Card>
+              <CardHeader>
+                <CardTitle>My Courses</CardTitle>
+                <CardDescription>
+                  Courses you've created and published
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {createdLoading ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="h-8 w-8 animate-spin" />
+                  </div>
+                ) : createdCourses.length > 0 ? (
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {createdCourses.map((course: any) => (
+                      <div key={course.id} className="border rounded-lg p-4 space-y-2">
+                        <h4 className="font-semibold">{course.title}</h4>
+                        <p className="text-sm text-muted-foreground">
+                          {course.description}
+                        </p>
+                        <div className="flex items-center justify-between">
+                          <div className="text-sm">
+                            {course.enrollmentCount || 0} students
+                          </div>
+                          <div className="text-sm text-muted-foreground">
+                            {course.published ? '🌟 Published' : '📝 Draft'}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <Edit3 className="mx-auto h-12 w-12 text-muted-foreground" />
+                    <h3 className="mt-2 text-sm font-semibold text-gray-900">No courses created yet</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Create your first course to share knowledge with others.
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
         
         <TabsContent value="achievements">
-          <Card>
-            <CardHeader>
-              <CardTitle>Achievements</CardTitle>
-              <CardDescription>
-                Your learning milestones and accomplishments
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="text-center py-8">
-                <Award className="mx-auto h-12 w-12 text-muted-foreground" />
-                <h3 className="mt-2 text-sm font-semibold text-gray-900">No achievements yet</h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Complete courses to unlock achievements.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+          <div className="space-y-6">
+            {/* Learning Statistics */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Learning Statistics</CardTitle>
+                <CardDescription>
+                  Your learning journey at a glance
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="text-center p-4 rounded-lg border">
+                    <div className="text-2xl font-bold text-emerald-600">
+                      {enrolledCourses.length}
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      Enrolled Courses
+                    </div>
+                  </div>
+                  <div className="text-center p-4 rounded-lg border">
+                    <div className="text-2xl font-bold text-blue-600">
+                      {enrolledCourses.filter((e: any) => e.completed).length}
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      Completed
+                    </div>
+                  </div>
+                  <div className="text-center p-4 rounded-lg border">
+                    <div className="text-2xl font-bold text-purple-600">
+                      {createdCourses.length}
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      Courses Created
+                    </div>
+                  </div>
+                  <div className="text-center p-4 rounded-lg border">
+                    <div className="text-2xl font-bold text-yellow-600">
+                      {user?.currency || user?.credits || 0}
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      Credits
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Achievements */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Achievements</CardTitle>
+                <CardDescription>
+                  Your learning milestones and accomplishments
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid gap-4 md:grid-cols-2">
+                  {/* First Course Achievement */}
+                  {enrolledCourses.length > 0 && (
+                    <div className="flex items-center p-4 border rounded-lg bg-emerald-50">
+                      <div className="h-12 w-12 rounded-full bg-emerald-100 flex items-center justify-center mr-4">
+                        <BookOpen className="h-6 w-6 text-emerald-600" />
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-emerald-800">First Steps</h4>
+                        <p className="text-sm text-emerald-600">Enrolled in your first course</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Course Creator Achievement */}
+                  {createdCourses.length > 0 && (
+                    <div className="flex items-center p-4 border rounded-lg bg-blue-50">
+                      <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center mr-4">
+                        <Edit3 className="h-6 w-6 text-blue-600" />
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-blue-800">Course Creator</h4>
+                        <p className="text-sm text-blue-600">Created your first course</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Completion Achievement */}
+                  {enrolledCourses.filter((e: any) => e.completed).length > 0 && (
+                    <div className="flex items-center p-4 border rounded-lg bg-purple-50">
+                      <div className="h-12 w-12 rounded-full bg-purple-100 flex items-center justify-center mr-4">
+                        <CheckSquare className="h-6 w-6 text-purple-600" />
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-purple-800">Achiever</h4>
+                        <p className="text-sm text-purple-600">Completed your first course</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Show placeholder when no achievements */}
+                  {enrolledCourses.length === 0 && createdCourses.length === 0 && (
+                    <div className="col-span-2 text-center py-8">
+                      <Award className="mx-auto h-12 w-12 text-muted-foreground" />
+                      <h3 className="mt-2 text-sm font-semibold text-gray-900">No achievements yet</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Complete courses and create content to unlock achievements.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
         
         <TabsContent value="settings">

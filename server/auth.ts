@@ -305,7 +305,19 @@ export async function setupAuth(app: Express) {
     const user = req.user as SelectUser;
     const { password, ...userWithoutPassword } = user;
     
-    res.status(200).json(userWithoutPassword);
+    // Enhance user data with proper defaults for better UX
+    const enhancedUser = {
+      ...userWithoutPassword,
+      firstName: userWithoutPassword.firstName || 'User',
+      displayName: userWithoutPassword.displayName || userWithoutPassword.firstName || 'User',
+      bio: userWithoutPassword.bio || 'Learning enthusiast exploring new technologies and skills',
+      avatar: userWithoutPassword.avatar || 'https://github.com/shadcn.png',
+      currency: userWithoutPassword.currency || 0,
+      credits: userWithoutPassword.credits || 0,
+      isPublic: userWithoutPassword.isPublic ?? true
+    };
+    
+    res.status(200).json(enhancedUser);
   });
 }
 

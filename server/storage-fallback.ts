@@ -159,7 +159,17 @@ export class FallbackStorage {
     const user = this.users.get(id);
     if (!user) return undefined;
     
-    const updatedUser = { ...user, ...userData, updatedAt: new Date() };
+    // Ensure display name is updated when first/last name changes
+    const updatedUserData = { ...userData };
+    if (userData.firstName || userData.lastName) {
+      const firstName = userData.firstName || user.firstName;
+      const lastName = userData.lastName || user.lastName;
+      if (!userData.displayName) {
+        updatedUserData.displayName = `${firstName} ${lastName}`.trim();
+      }
+    }
+    
+    const updatedUser = { ...user, ...updatedUserData, updatedAt: new Date() };
     this.users.set(id, updatedUser);
     return updatedUser;
   }
