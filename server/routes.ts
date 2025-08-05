@@ -1,6 +1,7 @@
 import express, { type Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
-import { simpleDbStorage as storage } from "./db-storage-simple";
+import { storage } from "./storage";
+import { simpleDbStorage } from "./db-storage-simple";
 import { requireAuth } from "./auth";
 import { z } from "zod";
 import Stripe from "stripe";
@@ -292,8 +293,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid course ID" });
       }
 
-      // Check if the course exists and user is the author
-      const course = await storage.getCourseById(courseId);
+      // Check if the course exists and user is the author using working database connection
+      const course = await simpleDbStorage.getCourseById(courseId);
       console.log("📚 COURSE FOUND:", { courseId, published: course?.published, authorId: course?.authorId });
       
       if (!course) {
@@ -307,8 +308,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const newPublishedStatus = !course.published;
       console.log("🔄 UPDATING COURSE:", { courseId, from: course.published, to: newPublishedStatus });
 
-      // Toggle published status
-      const updatedCourse = await storage.updateCourse(courseId, { 
+      // Toggle published status using working database connection
+      const updatedCourse = await simpleDbStorage.updateCourse(courseId, { 
         published: newPublishedStatus 
       });
 
