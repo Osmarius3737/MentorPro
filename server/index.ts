@@ -1,5 +1,6 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerSimpleRoutes } from "./routes-simple";
+import { registerRoutes } from "./routes";
 import { registerWordProgressRoutes } from "./word-progress-routes";
 import { enrolledCourseRoutes } from "./enrolled-course-routes";
 import { setupVite, serveStatic, log } from "./vite";
@@ -80,6 +81,7 @@ app.use((req, res, next) => {
     // Register routes (some may fail if database isn't ready, but server will still start)
     try {
       await registerSimpleRoutes(app);
+      await registerRoutes(app);
       registerWordProgressRoutes(app);
       app.use('/api', enrolledCourseRoutes);
     } catch (error) {
