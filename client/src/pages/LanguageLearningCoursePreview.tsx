@@ -108,6 +108,7 @@ const LanguageLearningCoursePreview = () => {
 
   // Check if current user is the course creator
   const isCreator = Boolean(
+    isAuthenticated && 
     currentCourse?.authorId && 
     user?.id && 
     String(currentCourse.authorId) === String(user.id)
@@ -118,7 +119,8 @@ const LanguageLearningCoursePreview = () => {
     authorId: currentCourse?.authorId,
     userId: user?.id,
     isCreator,
-    isAuthenticated
+    isAuthenticated,
+    userObject: user
   });
 
   // Check enrollment status and fetch user data
