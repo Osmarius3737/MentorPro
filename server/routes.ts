@@ -281,7 +281,143 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  apiRouter.delete("/courses/:id", async (req: Request, res: Response) => {
+  // Course publishing endpoint
+  apiRouter.patch("/courses/:id/publish", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const courseId = parseInt(req.params.id);
+      
+      if (isNaN(courseId)) {
+        return res.status(400).json({ message: "Invalid course ID" });
+      }
+
+      // Check if the course exists and user is the author
+      const course = await storage.getCourseById(courseId);
+      if (!course) {
+        return res.status(404).json({ message: "Course not found" });
+      }
+
+      if (course.authorId !== req.user?.id) {
+        return res.status(403).json({ message: "Only the course author can publish/unpublish" });
+      }
+
+      // Toggle published status
+      const updatedCourse = await storage.updateCourse(courseId, { 
+        published: !course.published 
+      });
+
+      if (!updatedCourse) {
+        return res.status(500).json({ message: "Failed to update course" });
+      }
+
+      res.status(200).json({ 
+        success: true, 
+        published: updatedCourse.published,
+        message: updatedCourse.published ? "Course published successfully" : "Course unpublished successfully"
+      });
+    } catch (error) {
+      console.error("Course publish error:", error);
+      res.status(500).json({ 
+        message: "Error updating course publish status",
+        details: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  // Course sharing endpoint
+  apiRouter.post("/courses/:id/share", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const courseId = parseInt(req.params.id);
+      
+      if (isNaN(courseId)) {
+        return res.status(400).json({ message: "Invalid course ID" });
+      }
+
+      const course = await storage.getCourseById(courseId);
+      if (!course) {
+        return res.status(404).json({ message: "Course not found" });
+      }
+
+      if (course.authorId !== req.user?.id) {
+        return res.status(403).json({ message: "Only the course author can share" });
+      }
+
+      // Generate shareable URL
+      const shareUrl = `${req.protocol}://${req.get('host')}/courses/${courseId}`;
+      
+      res.status(200).json({ 
+        success: true, 
+        shareUrl,
+        message: "Share URL generated successfully"
+      });
+    } catch (error) {
+      console.error("Course share error:", error);
+      res.status(500).json({ 
+        message: "Error generating share URL",
+        details: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  // Course duplication endpoint
+  apiRouter.post("/courses/:id/duplicate", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const courseId = parseInt(req.params.id);
+      
+      if (isNaN(courseId)) {
+        return res.status(400).json({ message: "Invalid course ID" });
+      }
+
+      const originalCourse = await storage.getCourseById(courseId);
+      if (!originalCourse) {
+        return res.status(404).json({ message: "Course not found" });
+      }
+
+      if (originalCourse.authorId !== req.user?.id) {
+        return res.status(403).json({ message: "Only the course author can duplicate" });
+      }
+
+      // Create duplicate course
+      const duplicateCourseData = {
+        title: `${originalCourse.title} (Copy)`,
+        description: originalCourse.description,
+        categoryId: originalCourse.categoryId,
+        authorId: req.user.id,
+        price: originalCourse.price,
+        estimatedTime: originalCourse.estimatedTime,
+        thumbnail: originalCourse.thumbnail,
+        published: false, // Always start unpublished
+        hashtags: originalCourse.hashtags,
+        lessonTheme: originalCourse.lessonTheme
+      };
+
+      const duplicatedCourse = await storage.createCourse(duplicateCourseData);
+      
+      // Also duplicate all lessons
+      const originalLessons = await storage.getLessonsByCourse(courseId);
+      for (const lesson of originalLessons) {
+        await storage.createLesson({
+          courseId: duplicatedCourse.id,
+          title: lesson.title,
+          content: lesson.content,
+          order: lesson.order
+        });
+      }
+
+      res.status(201).json({ 
+        success: true, 
+        course: duplicatedCourse,
+        message: "Course duplicated successfully"
+      });
+    } catch (error) {
+      console.error("Course duplicate error:", error);
+      res.status(500).json({ 
+        message: "Error duplicating course",
+        details: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  apiRouter.delete("/courses/:id", requireAuth, async (req: Request, res: Response) => {
     try {
       const courseId = parseInt(req.params.id);
 
@@ -289,6 +425,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const course = await storage.getCourseById(courseId);
       if (!course) {
         return res.status(404).json({ message: "Course not found" });
+      }
+
+      // Check if user is the author
+      if (course.authorId !== req.user?.id) {
+        return res.status(403).json({ message: "Only the course author can delete" });
       }
 
       // If course exists, proceed with deletion
