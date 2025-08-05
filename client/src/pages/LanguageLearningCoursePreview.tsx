@@ -41,7 +41,10 @@ import {
   Flag,
   Eye,
   Settings,
-  BarChart3
+  BarChart3,
+  Share,
+  Copy,
+  Trash2
 } from 'lucide-react';
 
 // Type definition for lesson progress
@@ -73,6 +76,7 @@ const LanguageLearningCoursePreview = () => {
   const [achievements, setAchievements] = useState<any[]>([]);
   const [isEnrolled, setIsEnrolled] = useState(false);
   const [enrolledUsers, setEnrolledUsers] = useState<any[]>([]);
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
 
   const { 
     currentCourse, 
@@ -260,6 +264,155 @@ const LanguageLearningCoursePreview = () => {
     }
   };
 
+  // Course action handlers
+  const handlePublishCourse = async () => {
+    if (!courseId || actionLoading) return;
+    
+    setActionLoading('publish');
+    try {
+      const response = await fetch(`/api/courses/${courseId}/publish`, {
+        method: 'PATCH',
+        credentials: 'include'
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        toast({
+          title: "Success",
+          description: result.message
+        });
+        
+        // Refresh course data to get updated published status
+        if (courseId !== null) {
+          await fetchCourseWithDetails(courseId);
+        }
+      } else {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to publish course');
+      }
+    } catch (error) {
+      console.error('Error publishing course:', error);
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : 'Failed to publish course',
+        variant: "destructive"
+      });
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleShareCourse = async () => {
+    if (!courseId || actionLoading) return;
+    
+    setActionLoading('share');
+    try {
+      const response = await fetch(`/api/courses/${courseId}/share`, {
+        method: 'POST',
+        credentials: 'include'
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        
+        // Copy to clipboard
+        await navigator.clipboard.writeText(result.shareUrl);
+        
+        toast({
+          title: "Success",
+          description: "Share URL copied to clipboard!"
+        });
+      } else {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to generate share URL');
+      }
+    } catch (error) {
+      console.error('Error sharing course:', error);
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : 'Failed to share course',
+        variant: "destructive"
+      });
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleDuplicateCourse = async () => {
+    if (!courseId || actionLoading) return;
+    
+    setActionLoading('duplicate');
+    try {
+      const response = await fetch(`/api/courses/${courseId}/duplicate`, {
+        method: 'POST',
+        credentials: 'include'
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        toast({
+          title: "Success",
+          description: "Course duplicated successfully! Redirecting to the new course..."
+        });
+        
+        // Navigate to the new course
+        setTimeout(() => {
+          navigate(`/language-courses/${result.course.id}`);
+        }, 1500);
+      } else {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to duplicate course');
+      }
+    } catch (error) {
+      console.error('Error duplicating course:', error);
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : 'Failed to duplicate course',
+        variant: "destructive"
+      });
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleDeleteCourse = async () => {
+    if (!courseId || actionLoading) return;
+    
+    if (!confirm('Are you sure you want to delete this course? This action cannot be undone.')) {
+      return;
+    }
+    
+    setActionLoading('delete');
+    try {
+      const response = await fetch(`/api/courses/${courseId}`, {
+        method: 'DELETE',
+        credentials: 'include'
+      });
+
+      if (response.ok) {
+        toast({
+          title: "Success",
+          description: "Course deleted successfully!"
+        });
+        
+        // Navigate back to dashboard
+        navigate('/dashboard');
+      } else {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to delete course');
+      }
+    } catch (error) {
+      console.error('Error deleting course:', error);
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : 'Failed to delete course',
+        variant: "destructive"
+      });
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
   // Loading state UI
   if (isLoading) {
     return (
@@ -323,12 +476,27 @@ const LanguageLearningCoursePreview = () => {
               {currentCourse.title}
             </h1>
             
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto mb-6">
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto mb-4">
               Manage your language learning course
             </p>
 
-            {/* Creator Actions */}
+            {/* Course Status Indicator */}
             <div className="flex items-center justify-center gap-4 mb-6">
+              <Badge 
+                variant={currentCourse?.published ? "default" : "secondary"}
+                className={currentCourse?.published ? "bg-green-100 text-green-800 border-green-300" : "bg-gray-100 text-gray-600 border-gray-300"}
+              >
+                {currentCourse?.published ? "📢 Published" : "📝 Draft"}
+              </Badge>
+              {currentCourse?.published && (
+                <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-300">
+                  🌐 Visible on Explore Page
+                </Badge>
+              )}
+            </div>
+
+            {/* Creator Actions */}
+            <div className="flex items-center justify-center gap-2 mb-6 flex-wrap">
               <Button asChild className="bg-purple-600 hover:bg-purple-700">
                 <Link href={`/courses/${courseId}/edit`}>
                   <Settings className="h-4 w-4 mr-2" />
@@ -338,8 +506,58 @@ const LanguageLearningCoursePreview = () => {
               <Button variant="outline" asChild>
                 <Link href={`/courses/${courseId}/analytics`}>
                   <BarChart3 className="h-4 w-4 mr-2" />
-                  View Analytics
+                  Analytics
                 </Link>
+              </Button>
+              <Button 
+                variant="outline"
+                onClick={handlePublishCourse}
+                disabled={actionLoading === 'publish'}
+                className={currentCourse?.published ? "border-green-500 text-green-600" : "border-blue-500 text-blue-600"}
+              >
+                {actionLoading === 'publish' ? (
+                  <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent"></div>
+                ) : (
+                  <Eye className="h-4 w-4 mr-2" />
+                )}
+                {currentCourse?.published ? 'Unpublish' : 'Publish'}
+              </Button>
+              <Button 
+                variant="outline"
+                onClick={handleShareCourse}
+                disabled={actionLoading === 'share'}
+              >
+                {actionLoading === 'share' ? (
+                  <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent"></div>
+                ) : (
+                  <Share className="h-4 w-4 mr-2" />
+                )}
+                Share
+              </Button>
+              <Button 
+                variant="outline"
+                onClick={handleDuplicateCourse}
+                disabled={actionLoading === 'duplicate'}
+              >
+                {actionLoading === 'duplicate' ? (
+                  <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent"></div>
+                ) : (
+                  <Copy className="h-4 w-4 mr-2" />
+                )}
+                Duplicate
+              </Button>
+              <Button 
+                variant="outline"
+                onClick={handleDeleteCourse}
+                disabled={actionLoading === 'delete'}
+                className="border-red-500 text-red-600 hover:bg-red-50"
+              >
+                {actionLoading === 'delete' ? (
+                  <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent"></div>
+                ) : (
+                  <Trash2 className="h-4 w-4 mr-2" />
+                )}
+                Delete
               </Button>
             </div>
           </div>
