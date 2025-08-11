@@ -236,31 +236,31 @@ const Profile = () => {
                   <div className="flex justify-center">
                     <Avatar className="h-36 w-36">
                       <AvatarImage 
-                        src={user.avatar || "https://github.com/shadcn.png"} 
-                        alt={user.displayName || "User"} 
+                        src={user?.avatar || "https://github.com/shadcn.png"} 
+                        alt={user?.displayName || "User"} 
                       />
                       <AvatarFallback className="text-4xl">
-                        {user.displayName?.charAt(0) || user.firstName?.charAt(0) || "U"}
+                        {user?.displayName?.charAt(0) || user?.firstName?.charAt(0) || "U"}
                       </AvatarFallback>
                     </Avatar>
                   </div>
                   <CardTitle className="text-center mt-4">
-                    {user.displayName || `${user.firstName} ${user.lastName}`}
+                    {user?.displayName || `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'User'}
                   </CardTitle>
                   <div className="flex items-center justify-center mt-2 text-muted-foreground">
                     <Star className="mr-1 h-4 w-4 text-yellow-500" />
-                    <span>{user.currency || user.credits || 0} credits</span>
+                    <span>{user?.currency || user?.credits || 0} credits</span>
                   </div>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
                     <div className="flex items-center text-sm text-muted-foreground">
-                      <User className="mr-2 h-4 w-4" />
-                      {user.email}
+                      <UserIcon className="mr-2 h-4 w-4" />
+                      {user?.email}
                     </div>
                     <div className="flex items-center text-sm text-muted-foreground">
                       <Clock className="mr-2 h-4 w-4" />
-                      Joined {new Date(user.createdAt).toLocaleDateString()}
+                      Joined {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'Recently'}
                     </div>
                   </div>
                 </CardContent>
