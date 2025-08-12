@@ -23,6 +23,7 @@ import {
 import aiRoutes from './routes/ai-routes';
 import gameRoutes from './routes/game-routes';
 import enrollmentRoutes from './routes/enrollment-routes';
+import { ObjectStorageService } from './objectStorage';
 
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
@@ -1713,6 +1714,55 @@ Generate a detailed Luma Labs video prompt for this scene that maintains perfect
     } catch (error: any) {
       console.error("Error checking purchase:", error);
       res.status(500).json({ message: "Error checking purchase" });
+    }
+  });
+
+  // OBJECT STORAGE ROUTES FOR PROFILE PICTURES
+
+  // Get upload URL for profile pictures
+  apiRouter.post("/objects/upload", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Error getting upload URL:", error);
+      res.status(500).json({ error: "Failed to get upload URL" });
+    }
+  });
+
+  // Serve uploaded objects (profile pictures, etc.)
+  apiRouter.get("/objects/:objectPath(*)", async (req: Request, res: Response) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
+      objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error("Error serving object:", error);
+      if (error.message === "Object not found") {
+        return res.sendStatus(404);
+      }
+      return res.sendStatus(500);
+    }
+  });
+
+  // Update profile avatar after upload
+  apiRouter.put("/profile/avatar", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { avatarUrl } = req.body;
+      const userId = req.user!.id;
+      
+      // Normalize the avatar URL to use our object storage endpoint
+      const objectStorageService = new ObjectStorageService();
+      const normalizedPath = objectStorageService.normalizeObjectEntityPath(avatarUrl);
+      
+      // Update user's avatar in database
+      await storage.updateUser(userId, { avatar: normalizedPath });
+      
+      res.json({ success: true, avatarPath: normalizedPath });
+    } catch (error) {
+      console.error("Error updating avatar:", error);
+      res.status(500).json({ error: "Failed to update avatar" });
     }
   });
 
