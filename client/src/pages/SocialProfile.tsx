@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
 import { useAuth } from '@/hooks/useAuth';
 import { 
   User, Users, Heart, MessageCircle, Share2, Settings, Camera, 
@@ -40,6 +41,7 @@ const interests = [
 
 export default function SocialProfile() {
   const { user, isLoading } = useAuth();
+  const queryClient = useQueryClient();
   
   // Show loading state while user data is being fetched
   if (isLoading) {
@@ -136,20 +138,71 @@ export default function SocialProfile() {
     setIsEditing(true);
   };
 
+  // Profile update mutation
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data: any) => {
+      if (!user?.id) throw new Error('No user found');
+      const response = await fetch(`/api/users/${user.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          displayName: data.displayName,
+          bio: data.bio,
+          avatar: data.avatar,
+          firstName: data.displayName?.split(' ')[0] || user.firstName,
+          lastName: data.displayName?.split(' ').slice(1).join(' ') || user.lastName
+        }),
+      });
+      
+      if (!response.ok) {
+        const error = await response.text();
+        throw new Error(error || 'Profile update failed');
+      }
+      
+      return response.json();
+    },
+    onSuccess: (updatedUser) => {
+      // Update local state
+      setProfileData(prev => ({
+        ...prev,
+        displayName: editFormData.displayName,
+        bio: editFormData.bio,
+        location: editFormData.location,
+        website: editFormData.website,
+        selectedInterests: editFormData.selectedInterests,
+        avatar: profileData.avatar
+      }));
+      
+      // Invalidate user query to refresh navbar and other components
+      queryClient.invalidateQueries({ queryKey: ['/api/user'] });
+      
+      setIsEditing(false);
+      toast({
+        title: "Profile updated",
+        description: "Your profile has been successfully updated and saved.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Update failed",
+        description: error.message || "Failed to update profile. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Save profile changes
   const handleSaveProfile = () => {
-    setProfileData(prev => ({
-      ...prev,
+    updateProfileMutation.mutate({
       displayName: editFormData.displayName,
       bio: editFormData.bio,
       location: editFormData.location,
       website: editFormData.website,
-      selectedInterests: editFormData.selectedInterests
-    }));
-    setIsEditing(false);
-    toast({
-      title: "Profile updated",
-      description: "Your profile has been successfully updated.",
+      selectedInterests: editFormData.selectedInterests,
+      avatar: profileData.avatar
     });
   };
 
@@ -456,6 +509,95 @@ export default function SocialProfile() {
           </DialogHeader>
           
           <div className="space-y-6">
+            {/* Profile Picture Selection */}
+            <div className="space-y-4">
+              <div>
+                <Label>Profile Picture</Label>
+                <p className="text-sm text-gray-600 mb-3">Choose a profile picture</p>
+                <div className="flex flex-col space-y-4">
+                  {/* Current Avatar Preview */}
+                  <div className="flex items-center space-x-4">
+                    <Avatar className="h-16 w-16">
+                      <AvatarImage src={profileData.avatar} alt="Current avatar" />
+                      <AvatarFallback className="text-lg">
+                        {profileData.displayName?.charAt(0) || "U"}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className="text-sm font-medium">Current picture</p>
+                      <p className="text-xs text-gray-500">Click an option below to change</p>
+                    </div>
+                  </div>
+                  
+                  {/* Suggested Avatars */}
+                  <div>
+                    <Label className="text-sm font-medium">Choose from suggestions:</Label>
+                    <div className="grid grid-cols-6 gap-3 mt-2">
+                      {[
+                        'https://github.com/shadcn.png',
+                        'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
+                        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
+                        'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face',
+                        'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop&crop=face',
+                        'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face'
+                      ].map((avatarUrl, index) => (
+                        <button
+                          key={index}
+                          type="button"
+                          onClick={() => setProfileData(prev => ({ ...prev, avatar: avatarUrl }))}
+                          className={`relative rounded-full border-2 transition-all ${
+                            profileData.avatar === avatarUrl 
+                              ? 'border-blue-500 ring-2 ring-blue-200' 
+                              : 'border-gray-200 hover:border-gray-300'
+                          }`}
+                        >
+                          <Avatar className="h-12 w-12">
+                            <AvatarImage src={avatarUrl} alt={`Avatar option ${index + 1}`} />
+                            <AvatarFallback>A{index + 1}</AvatarFallback>
+                          </Avatar>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  {/* Custom URL Input */}
+                  <div>
+                    <Label htmlFor="custom-avatar-url" className="text-sm font-medium">Or enter a custom image URL:</Label>
+                    <div className="flex space-x-2 mt-1">
+                      <Input
+                        id="custom-avatar-url"
+                        placeholder="https://example.com/your-image.jpg"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            const url = e.currentTarget.value.trim();
+                            if (url) {
+                              setProfileData(prev => ({ ...prev, avatar: url }));
+                              e.currentTarget.value = '';
+                            }
+                          }
+                        }}
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          const input = document.getElementById('custom-avatar-url') as HTMLInputElement;
+                          const url = input?.value.trim();
+                          if (url) {
+                            setProfileData(prev => ({ ...prev, avatar: url }));
+                            input.value = '';
+                          }
+                        }}
+                      >
+                        Use
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
             {/* Basic Information */}
             <div className="space-y-4">
               <div>
@@ -540,8 +682,11 @@ export default function SocialProfile() {
             <Button variant="outline" onClick={handleCancelEdit}>
               Cancel
             </Button>
-            <Button onClick={handleSaveProfile}>
-              Save Changes
+            <Button 
+              onClick={handleSaveProfile}
+              disabled={updateProfileMutation.isPending}
+            >
+              {updateProfileMutation.isPending ? 'Saving...' : 'Save Changes'}
             </Button>
           </DialogFooter>
         </DialogContent>
