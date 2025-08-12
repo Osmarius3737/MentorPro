@@ -8,20 +8,11 @@ const { Pool } = pg;
 // Load environment variables from .env file
 dotenv.config();
 
-// Use DATABASE_URL first, then fall back to individual env vars
+// Use PostgreSQL environment variables first (more reliable), then fall back to DATABASE_URL
 let config;
 
-if (process.env.DATABASE_URL) {
-  console.log('Connecting to database using DATABASE_URL...');
-  config = {
-    connectionString: process.env.DATABASE_URL,
-    ssl: { rejectUnauthorized: false },
-    max: 10,
-    idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 10000,
-  };
-} else {
-  // Use PostgreSQL environment variables
+if (process.env.PGHOST && process.env.PGUSER && process.env.PGPASSWORD && process.env.PGDATABASE) {
+  console.log('Using individual PostgreSQL environment variables');
   config = {
     host: process.env.PGHOST,
     port: parseInt(process.env.PGPORT || '5432'),
@@ -33,12 +24,25 @@ if (process.env.DATABASE_URL) {
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 10000,
   };
-
-  if (!config.host || !config.user || !config.password || !config.database) {
-    throw new Error('PostgreSQL environment variables are required. Please set up PostgreSQL database.');
-  }
-
-  console.log(`Connecting to database: ${config.host}:${config.port}/${config.database}`);
+  
+  console.log('Database config:', {
+    host: config.host,
+    port: config.port,
+    database: config.database,
+    user: config.user,
+    password: '[SET]'
+  });
+} else if (process.env.DATABASE_URL) {
+  console.log('Connecting to database using DATABASE_URL...');
+  config = {
+    connectionString: process.env.DATABASE_URL,
+    ssl: { rejectUnauthorized: false },
+    max: 10,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 10000,
+  };
+} else {
+  throw new Error('PostgreSQL environment variables or DATABASE_URL are required. Please set up PostgreSQL database.');
 }
 
 export const pool = new Pool(config);
