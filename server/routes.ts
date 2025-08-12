@@ -1772,6 +1772,21 @@ Generate a detailed Luma Labs video prompt for this scene that maintains perfect
     }
   });
 
+  // Also serve objects without /api prefix for frontend images
+  app.get("/objects/:objectPath(*)", async (req: Request, res: Response) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
+      await objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error("Error serving object:", error);
+      if (error instanceof Error && error.message === "Object not found") {
+        return res.sendStatus(404);
+      }
+      return res.sendStatus(500);
+    }
+  });
+
   // Update profile avatar after upload
   apiRouter.put("/profile/avatar", requireAuth, async (req: Request, res: Response) => {
     try {
