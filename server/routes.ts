@@ -79,6 +79,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.params.id;
       const userData = req.body;
 
+      console.log("Profile update request:", { userId, userData, user: req.user });
+
+      // Verify that the authenticated user is updating their own profile
+      const authenticatedUserId = req.user?.id;
+      if (userId !== authenticatedUserId) {
+        return res.status(403).json({ message: "Not authorized to update this user" });
+      }
+
+      const updatedUser = await storage.updateUser(userId, userData);
+
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.status(200).json(updatedUser);
+    } catch (error) {
+      console.error("Error updating user:", error);
+      res.status(500).json({ message: "Error updating user" });
+    }
+  });
+
+  apiRouter.put("/users/:id", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const userId = req.params.id;
+      const userData = req.body;
+
       // Verify that the authenticated user is updating their own profile
       const authenticatedUserId = req.user?.id;
       if (userId !== authenticatedUserId) {
