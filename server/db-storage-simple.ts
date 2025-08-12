@@ -133,6 +133,43 @@ export class SimpleDbStorage {
 
   async updateUser(id: string, userData: Partial<User>): Promise<User | undefined> {
     try {
+      // First try to get the user to see if they exist
+      const existingUser = await this.getUser(id);
+      if (!existingUser) {
+        console.log(`User ${id} not found in database, attempting to create...`);
+        // If user doesn't exist in database but exists in session, create them
+        const newUserData = {
+          id,
+          email: userData.email || 'user@example.com',
+          password: null,
+          firstName: userData.firstName || 'User',
+          lastName: userData.lastName || 'User',
+          displayName: userData.displayName || `${userData.firstName || 'User'} ${userData.lastName || 'User'}`,
+          bio: userData.bio || 'Learning enthusiast',
+          avatar: userData.avatar || null,
+          isPublic: userData.isPublic ?? true,
+          currency: userData.currency || 0,
+          credits: userData.credits || 0,
+          role: 'user'
+        };
+        
+        try {
+          const createdUser = await this.createUser(newUserData);
+          console.log('Created user in database:', createdUser.id);
+          
+          // Now update with the provided data
+          const result = await db
+            .update(users)
+            .set({ ...userData, updatedAt: new Date() })
+            .where(eq(users.id, id))
+            .returning();
+          return result[0];
+        } catch (createError) {
+          console.error('Error creating user during update:', createError);
+          return undefined;
+        }
+      }
+      
       const result = await db
         .update(users)
         .set({ ...userData, updatedAt: new Date() })
