@@ -29,7 +29,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2023-10-16",
+  apiVersion: "2025-05-28.basil",
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -1739,7 +1739,7 @@ Generate a detailed Luma Labs video prompt for this scene that maintains perfect
       objectStorageService.downloadObject(objectFile, res);
     } catch (error) {
       console.error("Error serving object:", error);
-      if (error.message === "Object not found") {
+      if (error instanceof Error && error.message === "Object not found") {
         return res.sendStatus(404);
       }
       return res.sendStatus(500);

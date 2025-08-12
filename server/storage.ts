@@ -1006,7 +1006,6 @@ export class MemStorage implements IStorage {
 import { DbStorage } from "./db-storage";
 
 // Use the database since it's now provisioned
-const useDatabase = !!process.env.DATABASE_URL;
-export const storage = useDatabase 
-  ? new DbStorage() 
-  : new MemStorage();
+// Use the working simple database storage since we have a working PostgreSQL connection
+import { SimpleDbStorage } from './db-storage-simple';
+export const storage = new SimpleDbStorage();
