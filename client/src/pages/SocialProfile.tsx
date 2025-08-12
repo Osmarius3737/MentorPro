@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { ObjectUploader } from '@/components/ObjectUploader';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
@@ -529,69 +530,69 @@ export default function SocialProfile() {
                     </div>
                   </div>
                   
-                  {/* Suggested Avatars */}
+                  {/* File Upload */}
                   <div>
-                    <Label className="text-sm font-medium">Choose from suggestions:</Label>
-                    <div className="grid grid-cols-6 gap-3 mt-2">
-                      {[
-                        'https://github.com/shadcn.png',
-                        'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
-                        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
-                        'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face',
-                        'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop&crop=face',
-                        'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face'
-                      ].map((avatarUrl, index) => (
-                        <button
-                          key={index}
-                          type="button"
-                          onClick={() => setProfileData(prev => ({ ...prev, avatar: avatarUrl }))}
-                          className={`relative rounded-full border-2 transition-all ${
-                            profileData.avatar === avatarUrl 
-                              ? 'border-blue-500 ring-2 ring-blue-200' 
-                              : 'border-gray-200 hover:border-gray-300'
-                          }`}
-                        >
-                          <Avatar className="h-12 w-12">
-                            <AvatarImage src={avatarUrl} alt={`Avatar option ${index + 1}`} />
-                            <AvatarFallback>A{index + 1}</AvatarFallback>
-                          </Avatar>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  
-                  {/* Custom URL Input */}
-                  <div>
-                    <Label htmlFor="custom-avatar-url" className="text-sm font-medium">Or enter a custom image URL:</Label>
-                    <div className="flex space-x-2 mt-1">
-                      <Input
-                        id="custom-avatar-url"
-                        placeholder="https://example.com/your-image.jpg"
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            const url = e.currentTarget.value.trim();
-                            if (url) {
-                              setProfileData(prev => ({ ...prev, avatar: url }));
-                              e.currentTarget.value = '';
+                    <Label className="text-sm font-medium">Upload from your computer:</Label>
+                    <div className="mt-2">
+                      <ObjectUploader
+                        maxNumberOfFiles={1}
+                        maxFileSize={5 * 1024 * 1024} // 5MB
+                        onGetUploadParameters={async () => {
+                          const response = await fetch('/api/objects/upload', {
+                            method: 'POST',
+                            credentials: 'include',
+                          });
+                          if (!response.ok) {
+                            throw new Error('Failed to get upload URL');
+                          }
+                          const data = await response.json();
+                          return {
+                            method: 'PUT' as const,
+                            url: data.uploadURL,
+                          };
+                        }}
+                        onComplete={async (result) => {
+                          if (result.successful && result.successful.length > 0) {
+                            const uploadedFile = result.successful[0];
+                            const avatarUrl = uploadedFile.uploadURL;
+                            
+                            // Update profile data with the new avatar
+                            setProfileData(prev => ({ ...prev, avatar: avatarUrl || '' }));
+                            
+                            // Save avatar to backend
+                            try {
+                              const response = await fetch('/api/profile/avatar', {
+                                method: 'PUT',
+                                headers: {
+                                  'Content-Type': 'application/json',
+                                },
+                                credentials: 'include',
+                                body: JSON.stringify({ avatarUrl }),
+                              });
+                              
+                              if (response.ok) {
+                                const result = await response.json();
+                                setProfileData(prev => ({ ...prev, avatar: result.avatarPath || '' }));
+                                toast({
+                                  title: "Profile picture updated",
+                                  description: "Your new profile picture has been saved successfully.",
+                                });
+                              }
+                            } catch (error) {
+                              console.error('Error saving avatar:', error);
+                              toast({
+                                title: "Upload successful",
+                                description: "Picture uploaded but there was an issue saving it. Please try again.",
+                                variant: "destructive",
+                              });
                             }
                           }
                         }}
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          const input = document.getElementById('custom-avatar-url') as HTMLInputElement;
-                          const url = input?.value.trim();
-                          if (url) {
-                            setProfileData(prev => ({ ...prev, avatar: url }));
-                            input.value = '';
-                          }
-                        }}
+                        buttonClassName="w-full"
                       >
-                        Use
-                      </Button>
+                        <Camera className="h-4 w-4 mr-2" />
+                        Choose Photo from Computer
+                      </ObjectUploader>
                     </div>
                   </div>
                 </div>
