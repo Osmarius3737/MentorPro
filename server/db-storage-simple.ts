@@ -137,10 +137,26 @@ export class SimpleDbStorage {
       const existingUser = await this.getUser(id);
       if (!existingUser) {
         console.log(`User ${id} not found in database, attempting to create...`);
+        
+        // Check if there's already a user with the provided email
+        let userEmail = userData.email;
+        if (userEmail) {
+          const existingEmailUser = await this.getUserByEmail(userEmail);
+          if (existingEmailUser) {
+            console.log(`User with email ${userEmail} already exists with ID ${existingEmailUser.id}`);
+            // If the existing user has the same email but different ID, we have a conflict
+            // In this case, just update the existing user record with the new data
+            return await this.updateUser(existingEmailUser.id, userData);
+          }
+        } else {
+          // Generate a unique email if none provided
+          userEmail = `user_${id}@mentor.local`;
+        }
+        
         // If user doesn't exist in database but exists in session, create them
         const newUserData = {
           id,
-          email: userData.email || 'user@example.com',
+          email: userEmail,
           password: null,
           firstName: userData.firstName || 'User',
           lastName: userData.lastName || 'User',
@@ -164,8 +180,16 @@ export class SimpleDbStorage {
             .where(eq(users.id, id))
             .returning();
           return result[0];
-        } catch (createError) {
+        } catch (createError: any) {
           console.error('Error creating user during update:', createError);
+          // If it's still a duplicate email error, try to find and update the existing user
+          if (createError.code === '23505' && createError.constraint === 'users_email_key') {
+            console.log('Duplicate email detected, trying to find existing user...');
+            const existingEmailUser = await this.getUserByEmail(userEmail);
+            if (existingEmailUser) {
+              return await this.updateUser(existingEmailUser.id, userData);
+            }
+          }
           return undefined;
         }
       }
