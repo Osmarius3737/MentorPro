@@ -93,6 +93,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
 
+      // Update the session data with the new user info
+      if (req.user) {
+        req.user.displayName = updatedUser.displayName || req.user.displayName;
+        req.user.bio = updatedUser.bio || req.user.bio;
+        req.user.avatar = updatedUser.avatar || req.user.avatar;
+        req.user.firstName = updatedUser.firstName || req.user.firstName;
+        req.user.lastName = updatedUser.lastName || req.user.lastName;
+      }
+
       res.status(200).json(updatedUser);
     } catch (error) {
       console.error("Error updating user:", error);
@@ -1775,7 +1784,12 @@ Generate a detailed Luma Labs video prompt for this scene that maintains perfect
       const normalizedPath = objectStorageService.normalizeObjectEntityPath(avatarUrl);
       
       // Update user's avatar in database
-      await storage.updateUser(userId, { avatar: normalizedPath });
+      const updatedUser = await storage.updateUser(userId, { avatar: normalizedPath });
+      
+      // Update the session data with the new avatar
+      if (updatedUser && req.user) {
+        req.user.avatar = normalizedPath;
+      }
       
       res.json({ success: true, avatarPath: normalizedPath });
     } catch (error) {
