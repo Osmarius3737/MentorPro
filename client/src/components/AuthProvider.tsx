@@ -51,7 +51,10 @@ function useLoginMutation() {
       return response.json();
     },
     onSuccess: (data) => {
-      // Update the user query cache with the new user data
+      // Clear all cached user data to ensure fresh data is fetched
+      queryClient.removeQueries({ queryKey: ['/api/user'] });
+      
+      // Update the user query cache with the fresh user data from login
       queryClient.setQueryData(['/api/user'], data);
       
       // Store auth state
@@ -91,8 +94,9 @@ function useLogoutMutation() {
       return response.json();
     },
     onSuccess: () => {
-      // Clear user data from cache
-      queryClient.setQueryData(['/api/user'], null);
+      // Clear all user-related cache data completely
+      queryClient.removeQueries({ queryKey: ['/api/user'] });
+      queryClient.clear(); // Clear all cached data to ensure fresh start
       
       // Clear auth state
       localStorage.removeItem(AUTH_STATE_KEY);
@@ -103,8 +107,9 @@ function useLogoutMutation() {
     },
     onError: (error) => {
       console.error('Logout error:', error);
-      // Even if logout fails on server, clear local state
-      queryClient.setQueryData(['/api/user'], null);
+      // Even if logout fails on server, clear all local state
+      queryClient.removeQueries({ queryKey: ['/api/user'] });
+      queryClient.clear(); // Clear all cached data
       localStorage.removeItem(AUTH_STATE_KEY);
       localStorage.removeItem(AUTH_LAST_CHECKED_KEY);
       setLocation('/');
@@ -175,7 +180,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refetchOnWindowFocus: true,
     refetchOnMount: true,
     refetchInterval: 60000, // refetch every minute
-    staleTime: 30000, // Consider data fresh for 30 seconds
+    staleTime: 0, // Always fetch fresh data to ensure avatar changes are reflected
+    cacheTime: 0, // Don't cache user data to ensure fresh profile information
   });
   
   // Setup auth mutations
