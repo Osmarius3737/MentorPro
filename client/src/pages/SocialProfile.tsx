@@ -113,7 +113,8 @@ export default function SocialProfile() {
         ...prev,
         displayName: user.displayName || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'User',
         username: user.email ? `@${user.email.split('@')[0]}` : '@user',
-        joinedDate: user.createdAt || new Date().toISOString()
+        joinedDate: user.createdAt || new Date().toISOString(),
+        avatar: user.avatar || prev.avatar // Use user's avatar from database
       }));
     }
   }, [user]);
@@ -166,15 +167,15 @@ export default function SocialProfile() {
       return response.json();
     },
     onSuccess: (updatedUser) => {
-      // Update local state
+      // Update local state with updated user data
       setProfileData(prev => ({
         ...prev,
-        displayName: editFormData.displayName,
-        bio: editFormData.bio,
+        displayName: updatedUser.displayName || editFormData.displayName,
+        bio: updatedUser.bio || editFormData.bio,
         location: editFormData.location,
         website: editFormData.website,
         selectedInterests: editFormData.selectedInterests,
-        avatar: profileData.avatar
+        avatar: updatedUser.avatar || prev.avatar // Use avatar from updated user data
       }));
       
       // Invalidate user query to refresh navbar and other components
@@ -572,7 +573,14 @@ export default function SocialProfile() {
                               
                               if (response.ok) {
                                 const result = await response.json();
-                                setProfileData(prev => ({ ...prev, avatar: result.avatarPath || '' }));
+                                const newAvatarPath = result.avatarPath || '';
+                                
+                                // Update profile data with the server-returned avatar path
+                                setProfileData(prev => ({ ...prev, avatar: newAvatarPath }));
+                                
+                                // Invalidate and refetch user data to ensure auth state is updated
+                                queryClient.invalidateQueries({ queryKey: ['/api/user'] });
+                                
                                 toast({
                                   title: "Profile picture updated",
                                   description: "Your new profile picture has been saved successfully.",
