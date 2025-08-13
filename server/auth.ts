@@ -138,9 +138,10 @@ export async function setupAuth(app: Express) {
   passport.deserializeUser(async (id: string, done) => {
     try {
       console.log("Deserializing user:", id);
+      // Always fetch fresh user data from database to get latest avatar/profile changes
       const user = await fallbackStorage.getUser(id);
       if (user) {
-        console.log("User found during deserialization:", user.id);
+        console.log("User found during deserialization:", user.id, "Avatar:", user.avatar);
         done(null, user);
       } else {
         console.log("User not found during deserialization");
