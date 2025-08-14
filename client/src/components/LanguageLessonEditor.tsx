@@ -211,7 +211,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   const [comicTheme, setComicTheme] = useState('colorful');
   const [comicInteractionMode, setComicInteractionMode] = useState('story');
   const [comicEducationalFocus, setComicEducationalFocus] = useState('vocabulary');
-  const [comicImageModel, setComicImageModel] = useState('gpt-image-1');
+  const [comicImageModel, setComicImageModel] = useState('dall-e-3');
   const [comicImageSize, setComicImageSize] = useState('1024x1024');
   const [comicImageQuality, setComicImageQuality] = useState('medium');
   const [showVideoCIGenerator, setShowVideoCIGenerator] = useState(false);
@@ -886,8 +886,8 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="gpt-image-1">🔥 GPT-Image 1</SelectItem>
-                                <SelectItem value="dall-e-3">🎨 DALL-E 3</SelectItem>
+                                <SelectItem value="gpt-image-1">🔥 GPT-Image 1 (Needs Verification)</SelectItem>
+                                <SelectItem value="dall-e-3">🎨 DALL-E 3 (Recommended)</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
@@ -924,9 +924,11 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                         <div className="text-xs text-purple-700 bg-purple-200/50 p-2 rounded">
                           <div className="font-medium mb-1">Cost Estimation:</div>
                           <div>• First panel: {comicImageModel === 'gpt-image-1' ? 'GPT-Image 1' : 'DALL-E 3'} txt2img (${comicImageModel === 'gpt-image-1' ? (comicImageSize === '1024x1024' ? '0.035' : '0.055') : (comicImageSize === '1024x1024' ? '0.040' : '0.080')} USD)</div>
-                          <div>• Subsequent panels: ControlNet img2img with OpenPose control (~$0.018 USD each)</div>
-                          <div>• Fallback: OpenAI Variations if ControlNet unavailable</div>
-                          <div>• Total cost: ~${comicImageModel === 'gpt-image-1' ? '0.089' : '0.094'} USD for 4-panel comic</div>
+                          <div>• Subsequent panels: OpenAI Variations (~$0.040 USD each)</div>
+                          <div>• Total cost: ~${comicImageModel === 'gpt-image-1' ? '0.155' : '0.160'} USD for 4-panel comic</div>
+                          {comicImageModel === 'gpt-image-1' && (
+                            <div className="text-orange-600 font-medium mt-1">⚠️ GPT-Image 1 requires organization verification</div>
+                          )}
                         </div>
                       </div>
                       
@@ -1669,8 +1671,8 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                                       <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                      <SelectItem value="gpt-image-1">🔥 GPT-Image 1</SelectItem>
-                                      <SelectItem value="dall-e-3">🎨 DALL-E 3</SelectItem>
+                                      <SelectItem value="gpt-image-1">🔥 GPT-Image 1 (Needs Verification)</SelectItem>
+                                      <SelectItem value="dall-e-3">🎨 DALL-E 3 (Recommended)</SelectItem>
                                     </SelectContent>
                                   </Select>
                                 </div>
@@ -1706,9 +1708,11 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
 
                               <div className="text-xs text-purple-700 space-y-1">
                                 <div>• First panel: {comicImageModel === 'gpt-image-1' ? 'GPT-Image 1' : 'DALL-E 3'} txt2img (${comicImageModel === 'gpt-image-1' ? (comicImageSize === '1024x1024' ? '0.035' : '0.055') : (comicImageSize === '1024x1024' ? '0.040' : '0.080')} USD)</div>
-                                <div>• Subsequent panels: ControlNet img2img with OpenPose control (~$0.018 USD each)</div>
-                                <div>• Fallback: OpenAI Variations if ControlNet unavailable</div>
-                                <div>• Total cost: ~${comicImageModel === 'gpt-image-1' ? '0.089' : '0.094'} USD for 4-panel comic</div>
+                                <div>• Subsequent panels: OpenAI Variations (~$0.040 USD each)</div>
+                                <div>• Total cost: ~${comicImageModel === 'gpt-image-1' ? '0.155' : '0.160'} USD for 4-panel comic</div>
+                                {comicImageModel === 'gpt-image-1' && (
+                                  <div className="text-orange-600 font-medium">⚠️ GPT-Image 1 requires organization verification</div>
+                                )}
                               </div>
                             </div>
                             
