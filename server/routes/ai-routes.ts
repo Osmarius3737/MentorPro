@@ -1,6 +1,8 @@
 import express from 'express';
 import { generateContent } from '../ai-services/content-generator';
 import { generateMockContent } from '../ai-services/mock-content-generator';
+import { OpenAI } from 'openai';
+import { ControlNetService } from '../controlnet-service';
 
 const aiRouter = express.Router();
 
@@ -19,8 +21,6 @@ aiRouter.post('/generate-content', async (req, res) => {
 // Testing endpoint to check API key validity
 aiRouter.post('/test-openai-connection', async (req, res) => {
   try {
-    const OpenAI = require('openai');
-    
     const apiKey = process.env.OPENAI_API_KEY;
     
     if (!apiKey) {
@@ -59,6 +59,58 @@ aiRouter.post('/test-openai-connection', async (req, res) => {
       message: "Failed to connect to OpenAI API",
       error: error.message,
       error_type: error.type || error.code || "unknown"
+    });
+  }
+});
+
+// Comic generation endpoint using ControlNet service
+aiRouter.post('/generate-comic-strip', async (req, res) => {
+  try {
+    const { topic, language, difficulty, comicStyle, comicLayout, comicTheme, comicEducationalFocus, comicInteractionMode } = req.body;
+    
+    if (!topic || !language) {
+      return res.status(400).json({ 
+        error: 'Missing required parameters: topic and language are required' 
+      });
+    }
+
+    // Initialize OpenAI client
+    const openai = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY
+    });
+
+    // Create ControlNet service
+    const controlNetService = new ControlNetService(openai);
+    
+    // Prepare request for comic generation
+    const comicRequest = {
+      topic: topic,
+      language: language,
+      difficulty: difficulty || 'beginner',
+      comicStyle: comicStyle || 'anime',
+      comicLayout: comicLayout || 'fourpanel',
+      comicTheme: comicTheme || 'educational',
+      comicEducationalFocus: comicEducationalFocus || 'vocabulary',
+      comicInteractionMode: comicInteractionMode || 'interactive'
+    };
+
+    console.log('Starting comic generation with ControlNet:', comicRequest);
+
+    // Generate comic using ControlNet service
+    const comic = await controlNetService.generateCoherentComic(comicRequest);
+    
+    res.status(200).json({
+      success: true,
+      comic: comic,
+      message: 'Comic generated successfully using ControlNet pipeline'
+    });
+    
+  } catch (error) {
+    console.error('Error generating comic strip:', error);
+    res.status(500).json({ 
+      error: 'Failed to generate comic strip', 
+      message: error.message,
+      details: error.stack
     });
   }
 });
