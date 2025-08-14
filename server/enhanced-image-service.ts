@@ -24,7 +24,7 @@ export class EnhancedImageService {
     blockId?: string,
     imageModel: string = 'gpt-image-1',
     imageSize: string = '1024x1024', 
-    imageQuality: string = 'high'
+    imageQuality: string = 'medium'
   ): Promise<string> {
     try {
       console.log(`Generating comic image: ${prompt}`);
@@ -35,11 +35,11 @@ export class EnhancedImageService {
       console.log(`Using ${imageModel} with ${imageSize} size and ${imageQuality} quality`);
       
       const imageResponse = await this.openai.images.generate({
-        model: imageModel,
+        model: imageModel as any,
         prompt: imagePrompt,
         n: 1,
-        size: imageSize,
-        quality: imageQuality
+        size: imageSize as any,
+        quality: imageQuality as any
       });
 
       const temporaryUrl = imageResponse.data?.[0]?.url;
@@ -92,7 +92,7 @@ export class EnhancedImageService {
     seed?: number,
     imageModel: string = 'gpt-image-1',
     imageSize: string = '1024x1024',
-    imageQuality: string = 'high'
+    imageQuality: string = 'medium'
   ): Promise<string[]> {
     try {
       console.log(`Generating ${sceneDescriptions.length} comic panels with coherent style`);
@@ -113,11 +113,11 @@ export class EnhancedImageService {
           console.log(`Using ${imageModel} with ${imageSize} size and ${imageQuality} quality for first panel`);
           
           const imageResponse = await this.openai.images.generate({
-            model: imageModel,
+            model: imageModel as any,
             prompt: firstPanelPrompt,
             n: 1,
-            size: imageSize,
-            quality: imageQuality
+            size: imageSize as any,
+            quality: imageQuality as any
           });
           
           const temporaryUrl = imageResponse.data?.[0]?.url;
@@ -162,7 +162,7 @@ export class EnhancedImageService {
             
             // Create variation based on previous image
             const variationResponse = await this.openai.images.createVariation({
-              image: baseImageBuffer,
+              image: baseImageBuffer as any,
               n: 1,
               size: "1024x1024"
             });
@@ -195,18 +195,18 @@ export class EnhancedImageService {
             
             console.log(`Panel ${i + 1} generated via variation: ${permanentUrl}`);
             
-          } catch (variationError) {
+          } catch (variationError: any) {
             console.log(`Variation failed for panel ${i + 1}, falling back to enhanced prompt: ${variationError.message}`);
             
             // Fallback: Enhanced prompt with explicit continuity instructions
             const continuationPrompt = `${promptStyle} style comic panel: ${sceneDescription}. ${theme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality, comic book style, consistent character design, same art style as previous panel, sequential comic narrative, continue the same story with same characters and setting`;
             
             const imageResponse = await this.openai.images.generate({
-              model: imageModel,
+              model: imageModel as any,
               prompt: continuationPrompt,
               n: 1,
-              size: imageSize,
-              quality: imageQuality
+              size: imageSize as any,
+              quality: imageQuality as any
             });
             
             const temporaryUrl = imageResponse.data?.[0]?.url;

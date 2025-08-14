@@ -213,7 +213,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   const [comicEducationalFocus, setComicEducationalFocus] = useState('vocabulary');
   const [comicImageModel, setComicImageModel] = useState('gpt-image-1');
   const [comicImageSize, setComicImageSize] = useState('1024x1024');
-  const [comicImageQuality, setComicImageQuality] = useState('high');
+  const [comicImageQuality, setComicImageQuality] = useState('medium');
   const [showVideoCIGenerator, setShowVideoCIGenerator] = useState(false);
 
   const { toast } = useToast();
@@ -913,8 +913,9 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="standard">Standard</SelectItem>
-                                <SelectItem value="hd">HD Quality</SelectItem>
+                                <SelectItem value="low">Low ($0.020)</SelectItem>
+                                <SelectItem value="medium">Medium ($0.035)</SelectItem>
+                                <SelectItem value="high">High ($0.070)</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
@@ -1695,8 +1696,9 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                                       <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                      <SelectItem value="high">⭐ High Quality</SelectItem>
-                                      <SelectItem value="standard">📱 Standard</SelectItem>
+                                      <SelectItem value="low">📱 Low ($0.020)</SelectItem>
+                                      <SelectItem value="medium">🟦 Medium ($0.035)</SelectItem>
+                                      <SelectItem value="high">⭐ High ($0.070)</SelectItem>
                                     </SelectContent>
                                   </Select>
                                 </div>
