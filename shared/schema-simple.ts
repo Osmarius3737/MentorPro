@@ -215,7 +215,6 @@ export const storedImages = pgTable("stored_images", {
   filename: varchar("filename", { length: 255 }).notNull(),
   mimeType: varchar("mime_type", { length: 100 }).notNull(),
   size: integer("size").notNull(), // file size in bytes
-  modelUsed: varchar("model_used", { length: 50 }), // Track which AI model generated the image
   lessonId: integer("lesson_id"), // optional reference to lesson
   blockId: varchar("block_id", { length: 255 }), // optional reference to content block
   createdAt: timestamp("created_at").notNull().defaultNow(),

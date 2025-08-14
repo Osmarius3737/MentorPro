@@ -7,16 +7,6 @@ MentorLMS is a comprehensive educational platform designed for creating, sharing
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
-**August 14, 2025**: Completed Comic Generator migration from DALL-E 3 to GPT-Image 1 with fallback support
-- Feature: Updated Comic Generator to support GPT-Image 1 model for improved image generation and cost efficiency
-- Implementation: Added configurable image model, size, and quality parameters throughout the generation pipeline
-- Backend: Enhanced image service now accepts and processes GPT-Image 1 parameters (imageModel, imageSize, imageQuality)
-- Frontend: New UI controls for model selection, quality options, and cost estimates in lesson editor
-- Database: Added `model_used` column to track which AI model generated each image for cost monitoring
-- Fallback System: Automatic fallback to DALL-E 3 when GPT-Image 1 requires organization verification
-- Result: Comic generator now works with both models, defaulting to DALL-E 3 for reliability
-- Fixed: GPT-Image 1 quality parameter compatibility, TypeScript type errors, and organization verification handling
-
 **August 13, 2025**: Successfully implemented complete profile picture upload system
 - Feature: Direct file upload from computer for profile pictures (no suggested avatars)
 - Implementation: Full object storage integration with Google Cloud Storage via Replit

@@ -21,10 +21,7 @@ export class EnhancedImageService {
     style: string, 
     theme: string,
     lessonId?: number,
-    blockId?: string,
-    imageModel: string = 'gpt-image-1',
-    imageSize: string = '1024x1024', 
-    imageQuality: string = 'medium'
+    blockId?: string
   ): Promise<string> {
     try {
       console.log(`Generating comic image: ${prompt}`);
@@ -32,31 +29,13 @@ export class EnhancedImageService {
       // Generate image with DALL-E
       const imagePrompt = `${style} style comic panel: ${prompt}. ${theme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality`;
       
-      console.log(`Using ${imageModel} with ${imageSize} size and ${imageQuality} quality`);
-      
-      let imageResponse;
-      try {
-        imageResponse = await this.openai.images.generate({
-          model: imageModel as any,
-          prompt: imagePrompt,
-          n: 1,
-          size: imageSize as any,
-          quality: imageQuality as any
-        });
-      } catch (modelError: any) {
-        if (modelError.message?.includes('gpt-image-1') || modelError.message?.includes('organization must be verified')) {
-          console.log('GPT-Image 1 not available, falling back to DALL-E 3');
-          imageResponse = await this.openai.images.generate({
-            model: 'dall-e-3',
-            prompt: imagePrompt,
-            n: 1,
-            size: imageSize === '1792x1024' ? '1792x1024' : imageSize === '1024x1792' ? '1024x1792' : '1024x1024',
-            quality: imageQuality === 'low' ? 'standard' : imageQuality === 'medium' ? 'standard' : 'hd'
-          });
-        } else {
-          throw modelError;
-        }
-      }
+      const imageResponse = await this.openai.images.generate({
+        model: "dall-e-3",
+        prompt: imagePrompt,
+        n: 1,
+        size: "1024x1024",
+        quality: "standard"
+      });
 
       const temporaryUrl = imageResponse.data?.[0]?.url;
       if (!temporaryUrl) {
@@ -75,7 +54,6 @@ export class EnhancedImageService {
         filename: storedImage.filename,
         mimeType: storedImage.mimeType,
         size: storedImage.size,
-        modelUsed: imageModel, // Track which model was used
         lessonId: lessonId || null,
         blockId: blockId || null
       };
@@ -105,10 +83,7 @@ export class EnhancedImageService {
     lessonId?: number,
     blockId?: string,
     strength: number = 0.4,
-    seed?: number,
-    imageModel: string = 'gpt-image-1',
-    imageSize: string = '1024x1024',
-    imageQuality: string = 'medium'
+    seed?: number
   ): Promise<string[]> {
     try {
       console.log(`Generating ${sceneDescriptions.length} comic panels with coherent style`);
@@ -126,31 +101,13 @@ export class EnhancedImageService {
           // First panel: Generate from scratch (txt2img)
           const firstPanelPrompt = `${promptStyle} style comic panel: ${sceneDescription}. ${theme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality, comic book style, consistent character design`;
           
-          console.log(`Using ${imageModel} with ${imageSize} size and ${imageQuality} quality for first panel`);
-          
-          let imageResponse;
-          try {
-            imageResponse = await this.openai.images.generate({
-              model: imageModel as any,
-              prompt: firstPanelPrompt,
-              n: 1,
-              size: imageSize as any,
-              quality: imageQuality as any
-            });
-          } catch (modelError: any) {
-            if (modelError.message?.includes('gpt-image-1') || modelError.message?.includes('organization must be verified')) {
-              console.log('GPT-Image 1 not available, falling back to DALL-E 3');
-              imageResponse = await this.openai.images.generate({
-                model: 'dall-e-3',
-                prompt: firstPanelPrompt,
-                n: 1,
-                size: imageSize === '1792x1024' ? '1792x1024' : imageSize === '1024x1792' ? '1024x1792' : '1024x1024',
-                quality: imageQuality === 'low' ? 'standard' : imageQuality === 'medium' ? 'standard' : 'hd'
-              });
-            } else {
-              throw modelError;
-            }
-          }
+          const imageResponse = await this.openai.images.generate({
+            model: "dall-e-3",
+            prompt: firstPanelPrompt,
+            n: 1,
+            size: "1024x1024",
+            quality: "standard"
+          });
           
           const temporaryUrl = imageResponse.data?.[0]?.url;
           if (!temporaryUrl) {
@@ -165,7 +122,6 @@ export class EnhancedImageService {
             filename: storedImage.filename,
             mimeType: storedImage.mimeType,
             size: storedImage.size,
-            modelUsed: imageModel, // Track which model was used
             lessonId: lessonId || null,
             blockId: blockId || null
           };
@@ -194,7 +150,7 @@ export class EnhancedImageService {
             
             // Create variation based on previous image
             const variationResponse = await this.openai.images.createVariation({
-              image: baseImageBuffer as any,
+              image: baseImageBuffer,
               n: 1,
               size: "1024x1024"
             });
@@ -214,7 +170,6 @@ export class EnhancedImageService {
               filename: storedImage.filename,
               mimeType: storedImage.mimeType,
               size: storedImage.size,
-              modelUsed: 'dalle-variation', // Track that this was made via DALL-E variation API
               lessonId: lessonId || null,
               blockId: blockId || null
             };
@@ -227,35 +182,19 @@ export class EnhancedImageService {
             
             console.log(`Panel ${i + 1} generated via variation: ${permanentUrl}`);
             
-          } catch (variationError: any) {
+          } catch (variationError) {
             console.log(`Variation failed for panel ${i + 1}, falling back to enhanced prompt: ${variationError.message}`);
             
             // Fallback: Enhanced prompt with explicit continuity instructions
             const continuationPrompt = `${promptStyle} style comic panel: ${sceneDescription}. ${theme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality, comic book style, consistent character design, same art style as previous panel, sequential comic narrative, continue the same story with same characters and setting`;
             
-            let imageResponse;
-            try {
-              imageResponse = await this.openai.images.generate({
-                model: imageModel as any,
-                prompt: continuationPrompt,
-                n: 1,
-                size: imageSize as any,
-                quality: imageQuality as any
-              });
-            } catch (modelError: any) {
-              if (modelError.message?.includes('gpt-image-1') || modelError.message?.includes('organization must be verified')) {
-                console.log('GPT-Image 1 not available, falling back to DALL-E 3');
-                imageResponse = await this.openai.images.generate({
-                  model: 'dall-e-3',
-                  prompt: continuationPrompt,
-                  n: 1,
-                  size: imageSize === '1792x1024' ? '1792x1024' : imageSize === '1024x1792' ? '1024x1792' : '1024x1024',
-                  quality: imageQuality === 'low' ? 'standard' : imageQuality === 'medium' ? 'standard' : 'hd'
-                });
-              } else {
-                throw modelError;
-              }
-            }
+            const imageResponse = await this.openai.images.generate({
+              model: "dall-e-3",
+              prompt: continuationPrompt,
+              n: 1,
+              size: "1024x1024",
+              quality: "standard"
+            });
             
             const temporaryUrl = imageResponse.data?.[0]?.url;
             if (!temporaryUrl) {
@@ -270,7 +209,6 @@ export class EnhancedImageService {
               filename: storedImage.filename,
               mimeType: storedImage.mimeType,
               size: storedImage.size,
-              modelUsed: imageModel, // Track which model was used
               lessonId: lessonId || null,
               blockId: blockId || null
             };
