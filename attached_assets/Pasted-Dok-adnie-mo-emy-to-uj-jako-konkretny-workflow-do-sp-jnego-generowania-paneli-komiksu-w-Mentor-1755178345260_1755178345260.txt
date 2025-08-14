@@ -1,0 +1,107 @@
+Dokładnie — możemy to ująć jako **konkretny workflow do spójnego generowania paneli komiksu w Mentorze** przy użyciu DALL·E 3 z image2image / variations. Rozpiszę Ci to krok po kroku:
+
+---
+
+## **1️⃣ Backend: pipeline `generateComicPanel`**
+
+```ts
+interface ComicPromptData {
+  style: string;               // np. "cartoon, colorful, cheerful"
+  palette: string[];           // ["#F4C542", "#1E88E5", "#E53935"]
+  characters: {                // referencje postaci
+    name: string;
+    refImages: string[];
+  }[];
+  panelDescription: string;    // opis sceny dla panelu
+  previousPanelUrl?: string;   // URL poprzedniego panelu (image2image)
+}
+
+async function generateComicPanel(
+  panelNumber: number,
+  promptData: ComicPromptData
+) {
+  const { panelDescription, previousPanelUrl, style, palette, characters } = promptData;
+
+  // Budowanie promptu
+  let prompt = `${panelDescription}. Style: ${style}, Colors: ${palette.join(", ")}.`;
+  characters.forEach(c => {
+    prompt += ` Character ${c.name} looks like in reference images: ${c.refImages.join(", ")}.`;
+  });
+  if (previousPanelUrl) {
+    prompt += ` Maintain the same characters and style as in the previous panel: ${previousPanelUrl}`;
+  }
+
+  // Wywołanie DALL·E 3 (image2image, jeśli jest previousPanelUrl)
+  const result = await openai.images.generate({
+    model: "dall-e-3",
+    prompt: prompt,
+    size: "1024x1024",
+    ...(previousPanelUrl ? { image: previousPanelUrl } : {}),
+  });
+
+  const imageUrl = result.data[0].url;
+
+  // Zapis do bazy danych
+  await db.insert("comic_panels", {
+    panelNumber,
+    imageUrl,
+    style,
+    palette,
+    characters: JSON.stringify(characters),
+  });
+
+  return imageUrl;
+}
+```
+
+---
+
+## **2️⃣ Frontend: wysyłanie ComicRequest**
+
+```ts
+interface ComicRequest {
+  courseId: string;
+  lessonId: string;
+  panels: {
+    panelNumber: number;
+    description: string;
+  }[];
+  style: string;
+  palette: string[];
+  characters: { name: string; refImages: string[] }[];
+}
+
+async function generateComic(request: ComicRequest) {
+  const panelUrls: string[] = [];
+
+  for (let i = 0; i < request.panels.length; i++) {
+    const prevUrl = i > 0 ? panelUrls[i - 1] : undefined;
+    const url = await backend.generateComicPanel(i + 1, {
+      panelDescription: request.panels[i].description,
+      previousPanelUrl: prevUrl,
+      style: request.style,
+      palette: request.palette,
+      characters: request.characters,
+    });
+    panelUrls.push(url);
+  }
+
+  return panelUrls;
+}
+```
+
+---
+
+## **3️⃣ Zasady zachowania spójności**
+
+1. **Pierwszy panel** – generowany z pełnym opisem postaci i stylu.
+2. **Kolejne panele** – zawsze dodaj `previousPanelUrl` do promptu (image2image) oraz te same refImages i style.
+3. **Paleta i styl** – nie zmieniaj między panelami.
+4. **Postacie** – używaj stałych nazw i dokładnych opisów w promptach.
+5. **Warianty** – jeśli panel nie pasuje, użyj `variations` albo wygeneruj kilka i wybierz najlepszy.
+
+---
+
+Dzięki temu **wszystkie panele będą wizualnie spójne**, postacie pozostaną te same, a całość może tworzyć **ciągłą historię edukacyjną lub komiksową** w Mentorze.
+
+Mogę Ci teraz narysować **diagram przepływu** jak to działa od promptu do zapisu panelu w bazie, żeby było jeszcze bardziej przejrzyste. Chcesz, żebym go zrobił?
