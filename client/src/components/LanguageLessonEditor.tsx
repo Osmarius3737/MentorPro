@@ -399,8 +399,9 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
         language: selectedLanguage
       };
 
-      // Add comic-specific parameters
+      // Add comic-specific parameters and use dedicated endpoint
       if (selectedContentType === 'comic-strip') {
+        endpoint = '/api/ai/generate-comic-strip';
         requestData.comicStyle = comicStyle;
         requestData.comicLayout = comicLayout;
         requestData.comicTheme = comicTheme;
@@ -446,7 +447,9 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
         let generatedContent;
 
         // Handle different response formats
-        if (selectedContentType === 'flashcards' && result.flashcards) {
+        if (selectedContentType === 'comic-strip' && result.comic) {
+          generatedContent = result.comic;
+        } else if (selectedContentType === 'flashcards' && result.flashcards) {
           generatedContent = result.flashcards;
         } else if (selectedContentType === 'adaptive-quiz' && result.quiz) {
           generatedContent = result.quiz;
