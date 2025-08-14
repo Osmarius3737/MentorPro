@@ -211,6 +211,9 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   const [comicTheme, setComicTheme] = useState('colorful');
   const [comicInteractionMode, setComicInteractionMode] = useState('story');
   const [comicEducationalFocus, setComicEducationalFocus] = useState('vocabulary');
+  const [comicImageModel, setComicImageModel] = useState('gpt-image-1');
+  const [comicImageSize, setComicImageSize] = useState('1024x1024');
+  const [comicImageQuality, setComicImageQuality] = useState('high');
   const [showVideoCIGenerator, setShowVideoCIGenerator] = useState(false);
 
   const { toast } = useToast();
@@ -227,7 +230,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
             // Update block with completed video URL
             setLessonData(prev => ({
               ...prev,
-              blocks: prev.blocks.map(block => 
+              blocks: prev.blocks.map((block: any) => 
                 block.id === blockId 
                   ? { 
                       ...block, 
@@ -250,7 +253,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
             // Update block with failed status
             setLessonData(prev => ({
               ...prev,
-              blocks: prev.blocks.map(block => 
+              blocks: prev.blocks.map((block: any) => 
                 block.id === blockId 
                   ? { 
                       ...block, 
@@ -406,6 +409,9 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
         requestData.comicTheme = comicTheme;
         requestData.comicInteractionMode = comicInteractionMode;
         requestData.comicEducationalFocus = comicEducationalFocus;
+        requestData.imageModel = comicImageModel;
+        requestData.imageSize = comicImageSize;
+        requestData.imageQuality = comicImageQuality;
       }
 
       // Add specific parameters based on content type
@@ -1602,19 +1608,60 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                           </div>
                           
                           <div className="space-y-4">
-                            {/* New IMG2IMG System Notice */}
+                            {/* Image Model Selection */}
                             <div className="bg-gradient-to-r from-purple-100 to-pink-100 border border-purple-200 rounded-lg p-3">
-                              <div className="flex items-center gap-2 text-sm font-medium text-purple-800 mb-2">
+                              <div className="flex items-center gap-2 text-sm font-medium text-purple-800 mb-3">
                                 <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                                New: Coherent Comic Generation System
+                                Enhanced Comic Generation with GPT-Image 1
                               </div>
+                              
+                              <div className="grid grid-cols-3 gap-3 mb-3">
+                                <div>
+                                  <label className="text-xs font-medium text-purple-700 mb-1 block">AI Model</label>
+                                  <Select value={comicImageModel} onValueChange={setComicImageModel}>
+                                    <SelectTrigger className="h-8">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="gpt-image-1">🔥 GPT-Image 1</SelectItem>
+                                      <SelectItem value="dall-e-3">🎨 DALL-E 3</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                
+                                <div>
+                                  <label className="text-xs font-medium text-purple-700 mb-1 block">Image Size</label>
+                                  <Select value={comicImageSize} onValueChange={setComicImageSize}>
+                                    <SelectTrigger className="h-8">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="1024x1024">🟦 Square (1:1)</SelectItem>
+                                      <SelectItem value="1792x1024">🟩 Landscape (16:9)</SelectItem>
+                                      <SelectItem value="1024x1792">🟪 Portrait (9:16)</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                
+                                <div>
+                                  <label className="text-xs font-medium text-purple-700 mb-1 block">Quality</label>
+                                  <Select value={comicImageQuality} onValueChange={setComicImageQuality}>
+                                    <SelectTrigger className="h-8">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="high">⭐ High Quality</SelectItem>
+                                      <SelectItem value="standard">📱 Standard</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                              </div>
+
                               <div className="text-xs text-purple-700 space-y-1">
-                                <div>• First panel: DALL-E txt2img generation</div>
-                                <div>• Subsequent panels: ControlNet img2img with OpenPose/Canny control</div>
-                                <div>• Uses Replicate API for Stable Diffusion + ControlNet</div>
-                                <div>• Ensures perfect visual continuity and character consistency</div>
-                                <div>• OpenAI Variations fallback if ControlNet unavailable</div>
-                                <div>• Enhanced prompt fallback for maximum reliability</div>
+                                <div>• First panel: {comicImageModel === 'gpt-image-1' ? 'GPT-Image 1' : 'DALL-E 3'} txt2img (${comicImageModel === 'gpt-image-1' ? (comicImageSize === '1024x1024' ? '0.035' : '0.055') : (comicImageSize === '1024x1024' ? '0.040' : '0.080')} USD)</div>
+                                <div>• Subsequent panels: ControlNet img2img with OpenPose control (~$0.018 USD each)</div>
+                                <div>• Fallback: OpenAI Variations if ControlNet unavailable</div>
+                                <div>• Total cost: ~${comicImageModel === 'gpt-image-1' ? '0.089' : '0.094'} USD for 4-panel comic</div>
                               </div>
                             </div>
                             
