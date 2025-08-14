@@ -34,13 +34,29 @@ export class EnhancedImageService {
       
       console.log(`Using ${imageModel} with ${imageSize} size and ${imageQuality} quality`);
       
-      const imageResponse = await this.openai.images.generate({
-        model: imageModel as any,
-        prompt: imagePrompt,
-        n: 1,
-        size: imageSize as any,
-        quality: imageQuality as any
-      });
+      let imageResponse;
+      try {
+        imageResponse = await this.openai.images.generate({
+          model: imageModel as any,
+          prompt: imagePrompt,
+          n: 1,
+          size: imageSize as any,
+          quality: imageQuality as any
+        });
+      } catch (modelError: any) {
+        if (modelError.message?.includes('gpt-image-1') || modelError.message?.includes('organization must be verified')) {
+          console.log('GPT-Image 1 not available, falling back to DALL-E 3');
+          imageResponse = await this.openai.images.generate({
+            model: 'dall-e-3',
+            prompt: imagePrompt,
+            n: 1,
+            size: imageSize === '1792x1024' ? '1792x1024' : imageSize === '1024x1792' ? '1024x1792' : '1024x1024',
+            quality: imageQuality === 'low' ? 'standard' : imageQuality === 'medium' ? 'standard' : 'hd'
+          });
+        } else {
+          throw modelError;
+        }
+      }
 
       const temporaryUrl = imageResponse.data?.[0]?.url;
       if (!temporaryUrl) {
@@ -112,13 +128,29 @@ export class EnhancedImageService {
           
           console.log(`Using ${imageModel} with ${imageSize} size and ${imageQuality} quality for first panel`);
           
-          const imageResponse = await this.openai.images.generate({
-            model: imageModel as any,
-            prompt: firstPanelPrompt,
-            n: 1,
-            size: imageSize as any,
-            quality: imageQuality as any
-          });
+          let imageResponse;
+          try {
+            imageResponse = await this.openai.images.generate({
+              model: imageModel as any,
+              prompt: firstPanelPrompt,
+              n: 1,
+              size: imageSize as any,
+              quality: imageQuality as any
+            });
+          } catch (modelError: any) {
+            if (modelError.message?.includes('gpt-image-1') || modelError.message?.includes('organization must be verified')) {
+              console.log('GPT-Image 1 not available, falling back to DALL-E 3');
+              imageResponse = await this.openai.images.generate({
+                model: 'dall-e-3',
+                prompt: firstPanelPrompt,
+                n: 1,
+                size: imageSize === '1792x1024' ? '1792x1024' : imageSize === '1024x1792' ? '1024x1792' : '1024x1024',
+                quality: imageQuality === 'low' ? 'standard' : imageQuality === 'medium' ? 'standard' : 'hd'
+              });
+            } else {
+              throw modelError;
+            }
+          }
           
           const temporaryUrl = imageResponse.data?.[0]?.url;
           if (!temporaryUrl) {
@@ -201,13 +233,29 @@ export class EnhancedImageService {
             // Fallback: Enhanced prompt with explicit continuity instructions
             const continuationPrompt = `${promptStyle} style comic panel: ${sceneDescription}. ${theme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality, comic book style, consistent character design, same art style as previous panel, sequential comic narrative, continue the same story with same characters and setting`;
             
-            const imageResponse = await this.openai.images.generate({
-              model: imageModel as any,
-              prompt: continuationPrompt,
-              n: 1,
-              size: imageSize as any,
-              quality: imageQuality as any
-            });
+            let imageResponse;
+            try {
+              imageResponse = await this.openai.images.generate({
+                model: imageModel as any,
+                prompt: continuationPrompt,
+                n: 1,
+                size: imageSize as any,
+                quality: imageQuality as any
+              });
+            } catch (modelError: any) {
+              if (modelError.message?.includes('gpt-image-1') || modelError.message?.includes('organization must be verified')) {
+                console.log('GPT-Image 1 not available, falling back to DALL-E 3');
+                imageResponse = await this.openai.images.generate({
+                  model: 'dall-e-3',
+                  prompt: continuationPrompt,
+                  n: 1,
+                  size: imageSize === '1792x1024' ? '1792x1024' : imageSize === '1024x1792' ? '1024x1792' : '1024x1024',
+                  quality: imageQuality === 'low' ? 'standard' : imageQuality === 'medium' ? 'standard' : 'hd'
+                });
+              } else {
+                throw modelError;
+              }
+            }
             
             const temporaryUrl = imageResponse.data?.[0]?.url;
             if (!temporaryUrl) {
