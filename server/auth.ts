@@ -63,31 +63,30 @@ export async function setupAuth(app: Express) {
         
         // Use fallback storage for reliable authentication
         try {
-          const user = await fallbackStorage.getUserByEmail(email);
+          let user = await fallbackStorage.getUserByEmail(email);
           
-          // For development: create a default user if none exists
+          // If no user exists, this shouldn't happen now as we should have the merged user
           if (!user) {
-            console.log("User not found, creating demo user");
-            // Create user with consistent ID based on email for persistence
+            console.log("User not found - this is unexpected, creating new user");
             const crypto = await import('crypto');
             const consistentUserId = crypto.createHash('sha256').update(email).digest('hex').substring(0, 16);
             
-            const mockUser = {
-              id: consistentUserId, // Use consistent ID based on email
+            const newUserData = {
+              id: consistentUserId,
               email: email,
               password: await hashPassword(password),
-              firstName: 'Demo',
-              lastName: 'User',
-              displayName: 'Demo User',
-              avatar: 'https://github.com/shadcn.png',
-              bio: 'Demo user for testing',
+              firstName: 'Oskar',
+              lastName: 'Siruk',
+              displayName: 'Oskar Siruk',
+              avatar: '/objects/uploads/c5b8d033-7576-429d-86b6-fbf839201e36',
+              bio: 'Learning enthusiast exploring new technologies and skills',
               isPublic: true,
               currency: 500,
               createdAt: new Date(),
               updatedAt: new Date()
             };
             
-            const createdUser = await fallbackStorage.createUser(mockUser);
+            const createdUser = await fallbackStorage.createUser(newUserData);
             return done(null, createdUser);
           }
           
