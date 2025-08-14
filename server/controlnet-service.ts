@@ -13,6 +13,9 @@ export interface ControlNetComicRequest {
   comicTheme: string;
   comicInteractionMode: string;
   comicEducationalFocus: string;
+  imageModel?: string; // New: 'gpt-image-1' or 'dall-e-3'
+  imageSize?: string;  // New: '1024x1024', '1792x1024', '1024x1792'
+  imageQuality?: string; // New: 'standard' or 'high'
   lessonId?: string;
   blockId?: string;
 }
@@ -137,12 +140,19 @@ export class ControlNetService {
         
         const firstPanelPrompt = `${promptStyle} style comic panel: ${panel.description}. ${theme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality, comic book style, consistent character design`;
         
+        // Use configured image model (default to GPT-Image 1)
+        const imageModel = request.imageModel || "gpt-image-1";
+        const imageSize = request.imageSize || "1024x1024";
+        const imageQuality = request.imageQuality || "high";
+        
+        console.log(`Using ${imageModel} for first panel generation`);
+        
         const imageResponse = await this.openai.images.generate({
-          model: "dall-e-3",
+          model: imageModel,
           prompt: firstPanelPrompt,
           n: 1,
-          size: "1024x1024",
-          quality: "standard"
+          size: imageSize,
+          quality: imageQuality
         });
         
         const temporaryUrl = imageResponse.data?.[0]?.url;
@@ -158,6 +168,7 @@ export class ControlNetService {
           filename: storedImage.filename,
           mimeType: storedImage.mimeType,
           size: storedImage.size,
+          modelUsed: imageModel, // Track which model was used
           lessonId: lessonId || null,
           blockId: blockId || null
         };
@@ -169,6 +180,7 @@ export class ControlNetService {
         previousImageUrl = permanentUrl;
         
         console.log(`First panel generated: ${permanentUrl}`);
+        console.log(`[ComicGen] Panel 1 with ${imageModel} completed, estimated cost ~$${this.getCostEstimate(imageModel, imageSize)} USD`);
         
       } else {
         // Subsequent panels: Use ControlNet for true img2img
@@ -203,6 +215,7 @@ export class ControlNetService {
                 filename: storedImage.filename,
                 mimeType: storedImage.mimeType,
                 size: storedImage.size,
+                modelUsed: 'stable-diffusion-controlnet',
                 lessonId: lessonId || null,
                 blockId: blockId || null
               };
@@ -214,6 +227,7 @@ export class ControlNetService {
               previousImageUrl = permanentUrl;
               
               console.log(`Panel ${i + 1} generated via ControlNet: ${permanentUrl}`);
+              console.log(`[ComicGen] Panel ${i + 1} with ControlNet completed, estimated cost ~$0.018 USD`);
             } else {
               throw new Error('No ControlNet output received');
             }
@@ -306,6 +320,7 @@ export class ControlNetService {
         filename: storedImage.filename,
         mimeType: storedImage.mimeType,
         size: storedImage.size,
+        modelUsed: 'dall-e-variations', // Track fallback method
         lessonId: lessonId || null,
         blockId: blockId || null
       };
@@ -352,5 +367,25 @@ export class ControlNetService {
       case 'dark': return 'Dark theme, muted colors';
       default: return 'Colorful';
     }
+  }
+
+  private getCostEstimate(model: string, size: string): string {
+    // Cost estimates based on OpenAI pricing
+    if (model === 'gpt-image-1') {
+      switch (size) {
+        case '1024x1024': return '0.035';
+        case '1792x1024':
+        case '1024x1792': return '0.055';
+        default: return '0.035';
+      }
+    } else if (model === 'dall-e-3') {
+      switch (size) {
+        case '1024x1024': return '0.040';
+        case '1792x1024':
+        case '1024x1792': return '0.080';
+        default: return '0.040';
+      }
+    }
+    return '0.035';
   }
 }
