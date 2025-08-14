@@ -68,10 +68,12 @@ export async function setupAuth(app: Express) {
           // For development: create a default user if none exists
           if (!user) {
             console.log("User not found, creating demo user");
-            // For demo, create a mock user with unique ID
-            const { randomBytes } = await import('crypto');
+            // Create user with consistent ID based on email for persistence
+            const crypto = await import('crypto');
+            const consistentUserId = crypto.createHash('sha256').update(email).digest('hex').substring(0, 16);
+            
             const mockUser = {
-              id: randomBytes(8).toString('hex'), // Generate unique ID instead of hardcoded
+              id: consistentUserId, // Use consistent ID based on email
               email: email,
               password: await hashPassword(password),
               firstName: 'Demo',
@@ -104,9 +106,12 @@ export async function setupAuth(app: Express) {
         } catch (dbError) {
           console.log("Database unavailable, using fallback authentication");
           // Database is unavailable, use fallback authentication
-          const { randomBytes } = await import('crypto');
+          // Use a consistent ID based on email to ensure user persistence
+          const crypto = await import('crypto');
+          const consistentUserId = crypto.createHash('sha256').update(email).digest('hex').substring(0, 16);
+          
           const fallbackUser = {
-            id: randomBytes(8).toString('hex'), // Generate unique ID instead of hardcoded
+            id: consistentUserId, // Use consistent ID based on email
             email: email,
             password: undefined,
             firstName: 'Demo',
@@ -164,10 +169,13 @@ export async function setupAuth(app: Express) {
         return res.status(400).json({ message: "User already exists" });
       }
       
-      // Create new user
+      // Create new user with consistent ID based on email
       const hashedPassword = await hashPassword(password);
+      const crypto = await import('crypto');
+      const consistentUserId = crypto.createHash('sha256').update(email).digest('hex').substring(0, 16);
+      
       const newUser = {
-        id: randomBytes(8).toString('hex'),
+        id: consistentUserId, // Use consistent ID based on email
         email,
         password: hashedPassword,
         firstName,
