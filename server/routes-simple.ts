@@ -1015,11 +1015,21 @@ export async function registerSimpleRoutes(app: Express) {
             // Extract scene descriptions for image generation
             const sceneDescriptions = comicScenario.panels?.map((panel: any) => panel.description) || [];
             
-            // Generate all panel images using the new coherent pipeline
+            // Extract new GPT-Image 1 parameters from request
+            const { imageModel = 'gpt-image-1', imageSize = '1024x1024', imageQuality = 'high' } = req.body;
+            
+            // Generate all panel images using the new coherent pipeline with enhanced parameters
             const panelImageUrls = await enhancedImageService.generateComicPanels(
               comicStyle,
               sceneDescriptions,
-              comicTheme
+              comicTheme,
+              undefined, // lessonId
+              undefined, // blockId  
+              0.4, // strength
+              undefined, // seed
+              imageModel, // new model parameter
+              imageSize, // new size parameter
+              imageQuality // new quality parameter
             );
             
             // Combine generated images with panel data
@@ -1059,7 +1069,12 @@ export async function registerSimpleRoutes(app: Express) {
                 imageUrl = await enhancedImageService.generateAndSaveComicImage(
                   panel.description,
                   comicStyle,
-                  comicTheme
+                  comicTheme,
+                  undefined, // lessonId
+                  undefined, // blockId
+                  imageModel,
+                  imageSize,
+                  imageQuality
                 );
                 
                 console.log(`Fallback image URL for panel ${i + 1}: ${imageUrl}`);

@@ -21,7 +21,10 @@ export class EnhancedImageService {
     style: string, 
     theme: string,
     lessonId?: number,
-    blockId?: string
+    blockId?: string,
+    imageModel: string = 'gpt-image-1',
+    imageSize: string = '1024x1024', 
+    imageQuality: string = 'high'
   ): Promise<string> {
     try {
       console.log(`Generating comic image: ${prompt}`);
@@ -29,12 +32,14 @@ export class EnhancedImageService {
       // Generate image with DALL-E
       const imagePrompt = `${style} style comic panel: ${prompt}. ${theme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality`;
       
+      console.log(`Using ${imageModel} with ${imageSize} size and ${imageQuality} quality`);
+      
       const imageResponse = await this.openai.images.generate({
-        model: "dall-e-3",
+        model: imageModel,
         prompt: imagePrompt,
         n: 1,
-        size: "1024x1024",
-        quality: "standard"
+        size: imageSize,
+        quality: imageQuality
       });
 
       const temporaryUrl = imageResponse.data?.[0]?.url;
@@ -54,6 +59,7 @@ export class EnhancedImageService {
         filename: storedImage.filename,
         mimeType: storedImage.mimeType,
         size: storedImage.size,
+        modelUsed: imageModel, // Track which model was used
         lessonId: lessonId || null,
         blockId: blockId || null
       };
@@ -83,7 +89,10 @@ export class EnhancedImageService {
     lessonId?: number,
     blockId?: string,
     strength: number = 0.4,
-    seed?: number
+    seed?: number,
+    imageModel: string = 'gpt-image-1',
+    imageSize: string = '1024x1024',
+    imageQuality: string = 'high'
   ): Promise<string[]> {
     try {
       console.log(`Generating ${sceneDescriptions.length} comic panels with coherent style`);
@@ -101,12 +110,14 @@ export class EnhancedImageService {
           // First panel: Generate from scratch (txt2img)
           const firstPanelPrompt = `${promptStyle} style comic panel: ${sceneDescription}. ${theme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality, comic book style, consistent character design`;
           
+          console.log(`Using ${imageModel} with ${imageSize} size and ${imageQuality} quality for first panel`);
+          
           const imageResponse = await this.openai.images.generate({
-            model: "dall-e-3",
+            model: imageModel,
             prompt: firstPanelPrompt,
             n: 1,
-            size: "1024x1024",
-            quality: "standard"
+            size: imageSize,
+            quality: imageQuality
           });
           
           const temporaryUrl = imageResponse.data?.[0]?.url;
@@ -122,6 +133,7 @@ export class EnhancedImageService {
             filename: storedImage.filename,
             mimeType: storedImage.mimeType,
             size: storedImage.size,
+            modelUsed: imageModel, // Track which model was used
             lessonId: lessonId || null,
             blockId: blockId || null
           };
@@ -170,6 +182,7 @@ export class EnhancedImageService {
               filename: storedImage.filename,
               mimeType: storedImage.mimeType,
               size: storedImage.size,
+              modelUsed: 'dalle-variation', // Track that this was made via DALL-E variation API
               lessonId: lessonId || null,
               blockId: blockId || null
             };
@@ -189,11 +202,11 @@ export class EnhancedImageService {
             const continuationPrompt = `${promptStyle} style comic panel: ${sceneDescription}. ${theme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality, comic book style, consistent character design, same art style as previous panel, sequential comic narrative, continue the same story with same characters and setting`;
             
             const imageResponse = await this.openai.images.generate({
-              model: "dall-e-3",
+              model: imageModel,
               prompt: continuationPrompt,
               n: 1,
-              size: "1024x1024",
-              quality: "standard"
+              size: imageSize,
+              quality: imageQuality
             });
             
             const temporaryUrl = imageResponse.data?.[0]?.url;
@@ -209,6 +222,7 @@ export class EnhancedImageService {
               filename: storedImage.filename,
               mimeType: storedImage.mimeType,
               size: storedImage.size,
+              modelUsed: imageModel, // Track which model was used
               lessonId: lessonId || null,
               blockId: blockId || null
             };

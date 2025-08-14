@@ -871,17 +871,62 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                   {/* Comic-specific options */}
                   {selectedContentType === 'comic-strip' && (
                     <div className="space-y-4 mt-4 p-4 bg-purple-50 rounded-lg border border-purple-200">
-                      <div className="flex items-center justify-between">
-                        <h4 className="text-sm font-medium text-purple-800">Comic Settings</h4>
-                        <div className="flex items-center gap-1 text-xs text-purple-600 bg-purple-100 px-2 py-1 rounded">
-                          <div className="w-1.5 h-1.5 bg-purple-500 rounded-full"></div>
-                          ControlNet IMG2IMG
+                      {/* Image Model Selection */}
+                      <div className="bg-gradient-to-r from-purple-100 to-pink-100 border border-purple-200 rounded-lg p-3">
+                        <div className="flex items-center gap-2 text-sm font-medium text-purple-800 mb-3">
+                          <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                          Enhanced Comic Generation with GPT-Image 1
                         </div>
-                      </div>
-                      
-                      <div className="text-xs text-purple-700 bg-purple-100 p-2 rounded">
-                        <div className="font-medium mb-1">ControlNet + Stable Diffusion:</div>
-                        <div>First panel: DALL-E txt2img, subsequent panels: ControlNet img2img with OpenAI Variations fallback</div>
+                        
+                        <div className="grid grid-cols-3 gap-3 mb-3">
+                          <div>
+                            <label className="text-xs font-medium text-purple-700 mb-1 block">AI Model</label>
+                            <Select value={comicImageModel} onValueChange={setComicImageModel}>
+                              <SelectTrigger className="h-8">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="gpt-image-1">🔥 GPT-Image 1</SelectItem>
+                                <SelectItem value="dall-e-3">🎨 DALL-E 3</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          
+                          <div>
+                            <label className="text-xs font-medium text-purple-700 mb-1 block">Image Size</label>
+                            <Select value={comicImageSize} onValueChange={setComicImageSize}>
+                              <SelectTrigger className="h-8">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="1024x1024">🟦 Square (1:1)</SelectItem>
+                                <SelectItem value="1792x1024">🟩 Landscape (16:9)</SelectItem>
+                                <SelectItem value="1024x1792">🟪 Portrait (9:16)</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          
+                          <div>
+                            <label className="text-xs font-medium text-purple-700 mb-1 block">Quality</label>
+                            <Select value={comicImageQuality} onValueChange={setComicImageQuality}>
+                              <SelectTrigger className="h-8">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="standard">Standard</SelectItem>
+                                <SelectItem value="hd">HD Quality</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                        
+                        <div className="text-xs text-purple-700 bg-purple-200/50 p-2 rounded">
+                          <div className="font-medium mb-1">Cost Estimation:</div>
+                          <div>• First panel: {comicImageModel === 'gpt-image-1' ? 'GPT-Image 1' : 'DALL-E 3'} txt2img (${comicImageModel === 'gpt-image-1' ? (comicImageSize === '1024x1024' ? '0.035' : '0.055') : (comicImageSize === '1024x1024' ? '0.040' : '0.080')} USD)</div>
+                          <div>• Subsequent panels: ControlNet img2img with OpenPose control (~$0.018 USD each)</div>
+                          <div>• Fallback: OpenAI Variations if ControlNet unavailable</div>
+                          <div>• Total cost: ~${comicImageModel === 'gpt-image-1' ? '0.089' : '0.094'} USD for 4-panel comic</div>
+                        </div>
                       </div>
                       
                       <div className="grid grid-cols-1 gap-3">
