@@ -121,152 +121,28 @@ export class ControlNetService {
     blockId?: string
   ): Promise<string[]> {
     const panelImages: string[] = [];
-    let previousImageUrl: string | null = null;
 
-    console.log(`Generating ${comicContent.panels.length} comic panels with ControlNet`);
+    console.log(`Generating ${comicContent.panels.length} comic panels with consistent characters`);
 
+    // First, define the characters once for the entire comic
+    const characterDefinition = await this.generateCharacterDefinition(comicContent, request);
+    console.log(`Character definition created: ${characterDefinition}`);
+
+    // Generate all panels using the same character definition
     for (let i = 0; i < comicContent.panels.length; i++) {
       const panel = comicContent.panels[i];
       
-      if (i === 0) {
-        // First panel: Generate from scratch using DALL-E
-        console.log(`Generating panel ${i + 1}/4: ${panel.description}`);
-        
-        const promptStyle = this.getStylePrompt(request.comicStyle);
-        const theme = this.getThemePrompt(request.comicTheme);
-        
-        const firstPanelPrompt = `${promptStyle} style comic panel: ${panel.description}. ${theme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality, comic book style, DETAILED character designs with distinctive features that can be maintained throughout the comic strip`;
-        
-        const imageResponse = await this.openai.images.generate({
-          model: "dall-e-3",
-          prompt: firstPanelPrompt,
-          n: 1,
-          size: "1024x1024",
-          quality: "standard"
-        });
-        
-        const temporaryUrl = imageResponse.data?.[0]?.url;
-        if (!temporaryUrl) {
-          throw new Error(`No image URL received for panel ${i + 1}`);
-        }
-        
-        // Save first panel
-        const storedImage = await ImageStorage.saveImageFromUrl(temporaryUrl);
-        const imageRecord: InsertStoredImage = {
-          id: storedImage.id,
-          originalUrl: temporaryUrl,
-          filename: storedImage.filename,
-          mimeType: storedImage.mimeType,
-          size: storedImage.size,
-          lessonId: lessonId || null,
-          blockId: blockId || null
-        };
-        
-        await simpleDbStorage.saveImageRecord(imageRecord);
-        
-        const permanentUrl = ImageStorage.getImageUrl(storedImage.filename);
-        panelImages.push(permanentUrl);
-        previousImageUrl = permanentUrl;
-        
-        console.log(`First panel generated: ${permanentUrl}`);
-        
-      } else {
-        // Subsequent panels: Use ControlNet for true img2img
-        if (this.replicate && previousImageUrl) {
-          try {
-            console.log(`Generating panel ${i + 1}/4 using ControlNet img2img`);
-            
-            const controlNetPrompt = `${panel.description}, ${request.comicStyle} style, ${request.comicTheme} colors, maintaining character consistency, comic book illustration`;
-            
-            // Force fallback to DALL-E 3 for better consistency
-            throw new Error('Using DALL-E 3 for all panels for better visual consistency');
-            
-            const controlNetImageUrl = Array.isArray(output) ? output[0] : output;
-            
-            if (controlNetImageUrl) {
-              // Save ControlNet generated image
-              const storedImage = await ImageStorage.saveImageFromUrl(controlNetImageUrl);
-              const imageRecord: InsertStoredImage = {
-                id: storedImage.id,
-                originalUrl: controlNetImageUrl,
-                filename: storedImage.filename,
-                mimeType: storedImage.mimeType,
-                size: storedImage.size,
-                lessonId: lessonId ? parseInt(lessonId) : null,
-                blockId: blockId ? parseInt(blockId) : null
-              };
-              
-              await simpleDbStorage.saveImageRecord(imageRecord);
-              
-              const permanentUrl = ImageStorage.getImageUrl(storedImage.filename);
-              panelImages.push(permanentUrl);
-              previousImageUrl = permanentUrl;
-              
-              console.log(`Panel ${i + 1} generated via ControlNet: ${permanentUrl}`);
-            } else {
-              throw new Error('No ControlNet output received');
-            }
-            
-          } catch (controlNetError: any) {
-            console.log(`ControlNet failed for panel ${i + 1}, falling back to DALL-E 3 with consistency: ${controlNetError.message}`);
-            
-            // Fallback to DALL-E 3 with character consistency
-            const fallbackUrl = await this.generateVariationFallback(
-              previousImageUrl,
-              panel.description,
-              request,
-              lessonId,
-              blockId
-            );
-            
-            if (fallbackUrl) {
-              panelImages.push(fallbackUrl);
-              previousImageUrl = fallbackUrl;
-            }
-          }
-        } else {
-          // No ControlNet available, use DALL-E 3 with character consistency
-          console.log(`Panel ${i + 1} using DALL-E 3 character consistency fallback`);
-          
-          const fallbackUrl = await this.generateVariationFallback(
-            previousImageUrl,
-            panel.description,
-            request,
-            lessonId,
-            blockId
-          );
-          
-          if (fallbackUrl) {
-            panelImages.push(fallbackUrl);
-            previousImageUrl = fallbackUrl;
-          }
-        }
-      }
-    }
-
-    return panelImages;
-  }
-
-  private async generateVariationFallback(
-    baseImageUrl: string | null,
-    description: string,
-    request: ControlNetComicRequest,
-    lessonId?: string,
-    blockId?: string
-  ): Promise<string | null> {
-    try {
-      console.log(`Generating consistent panel using DALL-E 3 with style continuity`);
+      console.log(`Generating panel ${i + 1}/${comicContent.panels.length}: ${panel.description}`);
       
-      // Instead of variations, generate with strong character consistency prompts
-      const stylePrompt = this.getStylePrompt(request.comicStyle);
+      const promptStyle = this.getStylePrompt(request.comicStyle);
       const theme = this.getThemePrompt(request.comicTheme);
       
-      // Create a detailed prompt that maintains character consistency
-      const consistentPrompt = `IMPORTANT: Maintain EXACT SAME CHARACTER DESIGNS and VISUAL STYLE as previous panels. ${stylePrompt} style comic panel: ${description}. ${theme} color scheme, SAME characters with identical features, hair, clothing style, and proportions, consistent art style throughout, educational illustration, high quality comic book panel, character continuity is essential`;
+      // Use the same character definition for all panels
+      const panelPrompt = `${promptStyle} style comic panel ${i + 1}: ${panel.description}. Characters: ${characterDefinition}. ${theme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality, comic book style, maintain EXACT SAME character designs throughout`;
       
       const imageResponse = await this.openai.images.generate({
         model: "dall-e-3",
-        prompt: consistentPrompt,
+        prompt: panelPrompt,
         n: 1,
         size: "1024x1024",
         quality: "standard"
@@ -274,10 +150,10 @@ export class ControlNetService {
       
       const temporaryUrl = imageResponse.data?.[0]?.url;
       if (!temporaryUrl) {
-        throw new Error('No image URL received from DALL-E 3');
+        throw new Error(`No image URL received for panel ${i + 1}`);
       }
       
-      // Save the generated image
+      // Save panel
       const storedImage = await ImageStorage.saveImageFromUrl(temporaryUrl);
       const imageRecord: InsertStoredImage = {
         id: storedImage.id,
@@ -291,12 +167,54 @@ export class ControlNetService {
       
       await simpleDbStorage.saveImageRecord(imageRecord);
       
-      return ImageStorage.getImageUrl(storedImage.filename);
+      const permanentUrl = ImageStorage.getImageUrl(storedImage.filename);
+      panelImages.push(permanentUrl);
       
-    } catch (error) {
-      console.error('DALL-E 3 consistency fallback failed:', error);
-      return null;
+      console.log(`Panel ${i + 1} generated: ${permanentUrl}`);
+      
+      // Add delay between panels to avoid rate limiting
+      if (i < comicContent.panels.length - 1) {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
     }
+
+    return panelImages;
+  }
+
+  private async generateCharacterDefinition(
+    comicContent: ComicContent,
+    request: ControlNetComicRequest
+  ): Promise<string> {
+    const prompt = `Based on this comic scenario: "${comicContent.scenario}" and these panels: ${JSON.stringify(comicContent.panels.map(p => p.description))}, create a detailed character description for consistent comic characters. Include:
+    
+    1. Main character appearance (hair color, clothing, age, distinctive features)
+    2. Secondary character appearances if any
+    3. Art style details (${request.comicStyle} style)
+    4. Visual consistency requirements
+    
+    Keep it concise but detailed enough for visual consistency across all panels. Focus on distinctive features that make characters recognizable.`;
+
+    const response = await this.openai.chat.completions.create({
+      model: 'gpt-4o',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.3,
+      max_tokens: 300
+    });
+
+    return response.choices[0].message.content || "Generic cartoon characters with consistent appearance";
+  }
+
+  // This method is no longer needed with the new character-based approach
+  private async generateVariationFallback(
+    baseImageUrl: string | null,
+    description: string,
+    request: ControlNetComicRequest,
+    lessonId?: string,
+    blockId?: string
+  ): Promise<string | null> {
+    // This fallback is deprecated - we now use character-based generation
+    console.log('Fallback method called - this should not happen with new character-based generation');
+    return null;
   }
 
   private getPanelCount(layout: string): number {
