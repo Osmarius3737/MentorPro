@@ -71,7 +71,7 @@ export class ControlNetService {
         educationalFocus: request.comicEducationalFocus
       };
       
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error generating coherent comic:', error);
       throw new Error(`Comic generation failed: ${error.message}`);
     }
@@ -135,7 +135,7 @@ export class ControlNetService {
         const promptStyle = this.getStylePrompt(request.comicStyle);
         const theme = this.getThemePrompt(request.comicTheme);
         
-        const firstPanelPrompt = `${promptStyle} style comic panel: ${panel.description}. ${theme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality, comic book style, consistent character design`;
+        const firstPanelPrompt = `${promptStyle} style comic panel: ${panel.description}. ${theme} color scheme, educational illustration, clean and simple, suitable for language learning, high quality, comic book style, DETAILED character designs with distinctive features that can be maintained throughout the comic strip`;
         
         const imageResponse = await this.openai.images.generate({
           model: "dall-e-3",
@@ -178,19 +178,8 @@ export class ControlNetService {
             
             const controlNetPrompt = `${panel.description}, ${request.comicStyle} style, ${request.comicTheme} colors, maintaining character consistency, comic book illustration`;
             
-            // Use ControlNet OpenPose for character consistency
-            const output = await this.replicate.run(
-              "thibaud/controlnet-openpose",
-              {
-                input: {
-                  image: previousImageUrl,
-                  prompt: controlNetPrompt,
-                  num_inference_steps: 20,
-                  guidance_scale: 7.5,
-                  seed: Math.floor(Math.random() * 1000000)
-                }
-              }
-            );
+            // Force fallback to DALL-E 3 for better consistency
+            throw new Error('Using DALL-E 3 for all panels for better visual consistency');
             
             const controlNetImageUrl = Array.isArray(output) ? output[0] : output;
             
@@ -203,8 +192,8 @@ export class ControlNetService {
                 filename: storedImage.filename,
                 mimeType: storedImage.mimeType,
                 size: storedImage.size,
-                lessonId: lessonId || null,
-                blockId: blockId || null
+                lessonId: lessonId ? parseInt(lessonId) : null,
+                blockId: blockId ? parseInt(blockId) : null
               };
               
               await simpleDbStorage.saveImageRecord(imageRecord);
@@ -218,10 +207,10 @@ export class ControlNetService {
               throw new Error('No ControlNet output received');
             }
             
-          } catch (controlNetError) {
-            console.log(`ControlNet failed for panel ${i + 1}, falling back to OpenAI Variations: ${controlNetError.message}`);
+          } catch (controlNetError: any) {
+            console.log(`ControlNet failed for panel ${i + 1}, falling back to DALL-E 3 with consistency: ${controlNetError.message}`);
             
-            // Fallback to OpenAI Variations
+            // Fallback to DALL-E 3 with character consistency
             const fallbackUrl = await this.generateVariationFallback(
               previousImageUrl,
               panel.description,
@@ -236,8 +225,8 @@ export class ControlNetService {
             }
           }
         } else {
-          // No ControlNet available, use OpenAI Variations as fallback
-          console.log(`Panel ${i + 1} using OpenAI Variations fallback`);
+          // No ControlNet available, use DALL-E 3 with character consistency
+          console.log(`Panel ${i + 1} using DALL-E 3 character consistency fallback`);
           
           const fallbackUrl = await this.generateVariationFallback(
             previousImageUrl,
@@ -266,39 +255,29 @@ export class ControlNetService {
     blockId?: string
   ): Promise<string | null> {
     try {
-      if (!baseImageUrl) {
-        throw new Error('No base image URL for variation');
-      }
+      console.log(`Generating consistent panel using DALL-E 3 with style continuity`);
       
-      // Read and potentially resize the base image file
-      const baseImagePath = baseImageUrl.replace('/uploads/images/', '');
-      const baseImageFullPath = `uploads/images/${baseImagePath}`;
+      // Instead of variations, generate with strong character consistency prompts
+      const stylePrompt = this.getStylePrompt(request.comicStyle);
+      const theme = this.getThemePrompt(request.comicTheme);
       
-      const fs = await import('fs');
-      const sharp = await import('sharp');
+      // Create a detailed prompt that maintains character consistency
+      const consistentPrompt = `IMPORTANT: Maintain EXACT SAME CHARACTER DESIGNS and VISUAL STYLE as previous panels. ${stylePrompt} style comic panel: ${description}. ${theme} color scheme, SAME characters with identical features, hair, clothing style, and proportions, consistent art style throughout, educational illustration, high quality comic book panel, character continuity is essential`;
       
-      // Read and resize image to reduce size for API
-      const originalBuffer = fs.readFileSync(baseImageFullPath);
-      const resizedBuffer = await sharp.default(originalBuffer)
-        .resize(512, 512, { fit: 'inside', withoutEnlargement: false })
-        .jpeg({ quality: 85 })
-        .toBuffer();
-      
-      console.log(`Original image size: ${originalBuffer.length}, Resized: ${resizedBuffer.length}`);
-      
-      // Create variation based on previous image
-      const variationResponse = await this.openai.images.createVariation({
-        image: resizedBuffer,
+      const imageResponse = await this.openai.images.generate({
+        model: "dall-e-3",
+        prompt: consistentPrompt,
         n: 1,
-        size: "1024x1024"
+        size: "1024x1024",
+        quality: "standard"
       });
       
-      const temporaryUrl = variationResponse.data?.[0]?.url;
+      const temporaryUrl = imageResponse.data?.[0]?.url;
       if (!temporaryUrl) {
-        throw new Error('No variation URL received');
+        throw new Error('No image URL received from DALL-E 3');
       }
       
-      // Save the variation
+      // Save the generated image
       const storedImage = await ImageStorage.saveImageFromUrl(temporaryUrl);
       const imageRecord: InsertStoredImage = {
         id: storedImage.id,
@@ -306,8 +285,8 @@ export class ControlNetService {
         filename: storedImage.filename,
         mimeType: storedImage.mimeType,
         size: storedImage.size,
-        lessonId: lessonId || null,
-        blockId: blockId || null
+        lessonId: lessonId ? parseInt(lessonId) : null,
+        blockId: blockId ? parseInt(blockId) : null
       };
       
       await simpleDbStorage.saveImageRecord(imageRecord);
@@ -315,7 +294,7 @@ export class ControlNetService {
       return ImageStorage.getImageUrl(storedImage.filename);
       
     } catch (error) {
-      console.error('Variation fallback failed:', error);
+      console.error('DALL-E 3 consistency fallback failed:', error);
       return null;
     }
   }
