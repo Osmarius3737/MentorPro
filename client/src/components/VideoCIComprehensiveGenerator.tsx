@@ -299,7 +299,6 @@ export default function VideoCIComprehensiveGenerator({
     }
 
     setIsGeneratingScenario(true);
-    setProgress(10);
 
     try {
       const response = await fetch('/api/ai/generate-complete-scenario', {
@@ -332,7 +331,6 @@ export default function VideoCIComprehensiveGenerator({
         scenes: result.scenes || []
       }));
 
-      setProgress(50);
       setCurrentStep('scenes');
       
       toast({
