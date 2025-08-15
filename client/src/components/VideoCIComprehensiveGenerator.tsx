@@ -361,7 +361,6 @@ export default function VideoCIComprehensiveGenerator({
     }
 
     setIsGenerating(true);
-    setProgress(20);
 
     try {
       // Step 1: Generate detailed prompts for each scene
@@ -404,8 +403,7 @@ export default function VideoCIComprehensiveGenerator({
       }));
 
       setProject(prev => ({ ...prev, scenes: updatedScenes }));
-      setProgress(40);
-      setCurrentStep('generation');
+      setCurrentStep('preview-prompts');
       
       toast({
         title: "Prompts Generated",
@@ -426,13 +424,12 @@ export default function VideoCIComprehensiveGenerator({
 
   const generateVideos = async () => {
     setIsGenerating(true);
-    setProgress(40);
 
     try {
       // Generate videos for each scene
       for (let i = 0; i < project.scenes.length; i++) {
         const scene = project.scenes[i];
-        setProgress(40 + (i * 30) / project.scenes.length);
+        // Progress tracked by currentStep state
         
         updateScene(scene.id, { status: 'generating' });
 
@@ -462,8 +459,7 @@ export default function VideoCIComprehensiveGenerator({
         pollVideoStatus(scene.id, result.generationId);
       }
 
-      setProgress(70);
-      setCurrentStep('editing');
+      setCurrentStep('generation');
       
       toast({
         title: "Video Generation Started",
@@ -505,7 +501,6 @@ export default function VideoCIComprehensiveGenerator({
             setProject(current => {
               const allCompleted = current.scenes.every(scene => scene.status === 'completed');
               if (allCompleted) {
-                setProgress(85);
                 toast({
                   title: "All Videos Ready",
                   description: "All scene videos have been generated successfully.",
@@ -558,7 +553,6 @@ export default function VideoCIComprehensiveGenerator({
           setProject(current => {
             const allCompleted = current.scenes.every(scene => scene.status === 'completed');
             if (allCompleted) {
-              setProgress(85);
               toast({
                 title: "All Videos Ready",
                 description: "All scene videos have been generated successfully.",
@@ -592,7 +586,6 @@ export default function VideoCIComprehensiveGenerator({
 
   const concatenateVideos = async () => {
     setIsGenerating(true);
-    setProgress(85);
 
     try {
       const completedScenes = project.scenes.filter(scene => 
@@ -633,7 +626,6 @@ export default function VideoCIComprehensiveGenerator({
         finalVideoStatus: 'completed'
       }));
       
-      setProgress(100);
       setCurrentStep('final');
       
       // Automatically save the project when final video is complete
