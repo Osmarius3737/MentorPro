@@ -7,6 +7,13 @@ MentorLMS is a comprehensive educational platform designed for creating, sharing
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+**August 15, 2025**: Fixed Video CI Generator step transitions and automatic editing interface
+- Fixed: All setProgress JavaScript runtime errors removed from Video CI Generator
+- Fixed: Step transitions now work correctly - interface advances after generating prompts
+- Enhanced: Automatic transition to editing step when all videos complete generation
+- Added: Manual "Proceed to Editing" button for user control when videos are ready
+- Result: Complete Video CI workflow now functions end-to-end with proper step progression
+
 **August 13, 2025**: Successfully implemented complete profile picture upload system
 - Feature: Direct file upload from computer for profile pictures (no suggested avatars)
 - Implementation: Full object storage integration with Google Cloud Storage via Replit
