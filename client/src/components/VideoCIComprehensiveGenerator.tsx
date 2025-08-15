@@ -403,7 +403,7 @@ export default function VideoCIComprehensiveGenerator({
       }));
 
       setProject(prev => ({ ...prev, scenes: updatedScenes }));
-      setCurrentStep('preview-prompts');
+      setCurrentStep('generation');
       
       toast({
         title: "Prompts Generated",
