@@ -501,9 +501,10 @@ export default function VideoCIComprehensiveGenerator({
             setProject(current => {
               const allCompleted = current.scenes.every(scene => scene.status === 'completed');
               if (allCompleted) {
+                setCurrentStep('editing');
                 toast({
                   title: "All Videos Ready",
-                  description: "All scene videos have been generated successfully.",
+                  description: "All scene videos have been generated successfully. Moving to editing step.",
                 });
               }
               return current;
@@ -553,9 +554,10 @@ export default function VideoCIComprehensiveGenerator({
           setProject(current => {
             const allCompleted = current.scenes.every(scene => scene.status === 'completed');
             if (allCompleted) {
+              setCurrentStep('editing');
               toast({
                 title: "All Videos Ready",
-                description: "All scene videos have been generated successfully.",
+                description: "All scene videos have been generated successfully. Moving to editing step.",
               });
             }
             return current;
@@ -1357,10 +1359,22 @@ export default function VideoCIComprehensiveGenerator({
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Back
               </Button>
-              <Button type="button" onClick={generateVideos} disabled={isGenerating}>
-                {isGenerating ? 'Generating Videos...' : 'Generate Videos'}
-                <Film className="w-4 h-4 ml-2" />
-              </Button>
+              <div className="flex gap-2">
+                {project.scenes.every(scene => scene.status === 'completed') && (
+                  <Button 
+                    type="button" 
+                    onClick={() => setCurrentStep('editing')}
+                    variant="outline"
+                  >
+                    <ArrowRight className="w-4 h-4 mr-2" />
+                    Proceed to Editing
+                  </Button>
+                )}
+                <Button type="button" onClick={generateVideos} disabled={isGenerating}>
+                  {isGenerating ? 'Generating Videos...' : 'Generate Videos'}
+                  <Film className="w-4 h-4 ml-2" />
+                </Button>
+              </div>
             </div>
           </div>
         );
