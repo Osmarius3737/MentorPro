@@ -146,7 +146,7 @@ function createTextSystemPrompt(options: ContentGenerationOptions): string {
   return `You are an expert educational content creator. Your task is to create high-quality ${length} length ${style} content.
   The content should be well-structured, engaging, and appropriate for ${difficulty} level students.
   Focus on clarity, accuracy, and educational value.
-  Use appropriate formatting with paragraphs, headings, and bullet points as needed.`;
+  Write in plain text format only - no HTML, no markdown, just clean readable text with natural line breaks between paragraphs.`;
 }
 
 function createQuizSystemPrompt(options: ContentGenerationOptions): string {

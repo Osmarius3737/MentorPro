@@ -94,11 +94,11 @@ export function BulkLessonCreator({ onLessonCreated, onClose }: BulkLessonCreato
           'quiz': 'quiz', 
           'adaptive-quiz': 'quiz',
           'text-content': 'text',
-          'shadowing-practice': 'text',
-          'dictation': 'text',
-          'rephrase-builder': 'text',
-          'dialogue-simulator': 'text',
-          'scenario-builder': 'text'
+          'shadowing-practice': 'shadowing-practice',
+          'dictation': 'dictation',
+          'rephrase-builder': 'rephrase-builder',
+          'dialogue-simulator': 'dialogue-simulator',
+          'scenario-builder': 'scenario-builder'
         };
 
         const contentType = contentTypeMapping[blockType.id] || 'text';
@@ -152,6 +152,9 @@ export function BulkLessonCreator({ onLessonCreated, onClose }: BulkLessonCreato
             break;
         }
 
+        // Use existing contentType from above
+        const apiContentType = contentType;
+
         const response = await fetch('/api/ai/generate-content', {
           method: 'POST',
           headers: {
@@ -159,7 +162,7 @@ export function BulkLessonCreator({ onLessonCreated, onClose }: BulkLessonCreato
           },
           body: JSON.stringify({
             prompt: prompt,
-            contentType: contentType,
+            contentType: apiContentType,
             options: options
           })
         });
@@ -175,7 +178,20 @@ export function BulkLessonCreator({ onLessonCreated, onClose }: BulkLessonCreato
           if (blockData.success && blockData.content && blockData.content.blocks) {
             // New nested structure from ai-generator.ts
             const firstBlock = blockData.content.blocks[0];
-            actualContent = firstBlock?.content || firstBlock;
+            const rawContent = firstBlock?.content;
+            
+            // For different content types, extract the right part
+            if (blockType.id === 'quiz' && rawContent?.questions) {
+              actualContent = rawContent.questions; // Extract just the questions array
+            } else if (blockType.id === 'flashcards' && rawContent?.cards) {
+              actualContent = rawContent.cards; // Extract just the cards array  
+            } else if (blockType.id === 'shadowing-practice' && rawContent?.sentences) {
+              actualContent = { sentences: rawContent.sentences }; // Keep sentences wrapped
+            } else if (blockType.id === 'dictation' && rawContent?.exercises) {
+              actualContent = { exercises: rawContent.exercises }; // Keep exercises wrapped
+            } else {
+              actualContent = rawContent || firstBlock;
+            }
           } else if (blockData.content) {
             // Direct content structure from content-generator.ts
             actualContent = blockData.content;
