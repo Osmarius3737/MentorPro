@@ -15,7 +15,7 @@ export interface ContentGenerationOptions {
 
 export interface ContentGenerationRequest {
   prompt: string;
-  contentType: 'text' | 'quiz' | 'code' | 'flashcards';
+  contentType: 'text' | 'quiz' | 'code' | 'flashcards' | 'shadowing-practice' | 'dictation' | 'rephrase-builder' | 'dialogue-simulator' | 'scenario-builder';
   options: ContentGenerationOptions;
 }
 
@@ -59,8 +59,28 @@ export async function generateContent(req: Request, res: Response) {
         systemPrompt = createFlashcardSystemPrompt(options);
         isJsonResponse = true;
         break;
+      case 'shadowing-practice':
+        systemPrompt = createShadowingPracticeSystemPrompt(options);
+        isJsonResponse = true;
+        break;
+      case 'dictation':
+        systemPrompt = createDictationSystemPrompt(options);
+        isJsonResponse = true;
+        break;
+      case 'rephrase-builder':
+        systemPrompt = createRephraseBuilderSystemPrompt(options);
+        isJsonResponse = true;
+        break;
+      case 'dialogue-simulator':
+        systemPrompt = createDialogueSimulatorSystemPrompt(options);
+        isJsonResponse = true;
+        break;
+      case 'scenario-builder':
+        systemPrompt = createScenarioBuilderSystemPrompt(options);
+        isJsonResponse = true;
+        break;
       default:
-        return res.status(400).json({ error: 'Invalid content type' });
+        return res.status(400).json({ error: `Unsupported content type: ${contentType}` });
     }
 
     // Generate content with OpenAI
@@ -203,6 +223,95 @@ function createFlashcardSystemPrompt(options: ContentGenerationOptions): string 
       {"id": "card1", "front": "Question or term", "back": "Answer or definition"},
       {"id": "card2", "front": "Question or term", "back": "Answer or definition"}
     ]
+  }`;
+}
+
+function createShadowingPracticeSystemPrompt(options: ContentGenerationOptions): string {
+  const difficulty = options.difficulty || 'intermediate';
+  
+  return `You are an expert language learning content creator specializing in shadowing practice exercises. Create 5 educational sentences for shadowing practice at a ${difficulty} level.
+  
+  Format your response as a JSON object with the following structure:
+  {
+    "sentences": [
+      {"id": "sent1", "text": "Practice sentence 1 here.", "difficulty": "${difficulty}"},
+      {"id": "sent2", "text": "Practice sentence 2 here.", "difficulty": "${difficulty}"},
+      {"id": "sent3", "text": "Practice sentence 3 here.", "difficulty": "${difficulty}"},
+      {"id": "sent4", "text": "Practice sentence 4 here.", "difficulty": "${difficulty}"},
+      {"id": "sent5", "text": "Practice sentence 5 here.", "difficulty": "${difficulty}"}
+    ]
+  }`;
+}
+
+function createDictationSystemPrompt(options: ContentGenerationOptions): string {
+  const difficulty = options.difficulty || 'intermediate';
+  
+  return `You are an expert language learning content creator specializing in dictation exercises. Create 5 dictation exercises at a ${difficulty} level.
+  
+  Format your response as a JSON object with the following structure:
+  {
+    "exercises": [
+      {"id": "ex1", "text": "Dictation text 1", "target": "Full sentence to dictate 1"},
+      {"id": "ex2", "text": "Dictation text 2", "target": "Full sentence to dictate 2"},
+      {"id": "ex3", "text": "Dictation text 3", "target": "Full sentence to dictate 3"},
+      {"id": "ex4", "text": "Dictation text 4", "target": "Full sentence to dictate 4"},
+      {"id": "ex5", "text": "Dictation text 5", "target": "Full sentence to dictate 5"}
+    ]
+  }`;
+}
+
+function createRephraseBuilderSystemPrompt(options: ContentGenerationOptions): string {
+  const difficulty = options.difficulty || 'intermediate';
+  
+  return `You are an expert language learning content creator specializing in rephrase building exercises. Create 5 rephrase challenges at a ${difficulty} level.
+  
+  Format your response as a JSON object with the following structure:
+  {
+    "challenges": [
+      {"id": "reph1", "original": "Original sentence 1", "target": "Target rephrase 1", "hint": "Grammar hint 1"},
+      {"id": "reph2", "original": "Original sentence 2", "target": "Target rephrase 2", "hint": "Grammar hint 2"},
+      {"id": "reph3", "original": "Original sentence 3", "target": "Target rephrase 3", "hint": "Grammar hint 3"},
+      {"id": "reph4", "original": "Original sentence 4", "target": "Target rephrase 4", "hint": "Grammar hint 4"},
+      {"id": "reph5", "original": "Original sentence 5", "target": "Target rephrase 5", "hint": "Grammar hint 5"}
+    ]
+  }`;
+}
+
+function createDialogueSimulatorSystemPrompt(options: ContentGenerationOptions): string {
+  const difficulty = options.difficulty || 'intermediate';
+  
+  return `You are an expert language learning content creator specializing in dialogue simulation exercises. Create a realistic dialogue scenario at a ${difficulty} level.
+  
+  Format your response as a JSON object with the following structure:
+  {
+    "dialogue": {
+      "scenario": "Brief description of the situation",
+      "exchanges": [
+        {"speaker": "A", "text": "Dialogue line 1"},
+        {"speaker": "B", "text": "Dialogue line 2"},
+        {"speaker": "A", "text": "Dialogue line 3"},
+        {"speaker": "B", "text": "Dialogue line 4"}
+      ]
+    }
+  }`;
+}
+
+function createScenarioBuilderSystemPrompt(options: ContentGenerationOptions): string {
+  const difficulty = options.difficulty || 'intermediate';
+  
+  return `You are an expert language learning content creator specializing in scenario building exercises. Create an interactive scenario at a ${difficulty} level.
+  
+  Format your response as a JSON object with the following structure:
+  {
+    "scenario": {
+      "title": "Scenario title",
+      "description": "Detailed scenario description",
+      "steps": [
+        {"id": "step1", "description": "What happens in step 1", "action": "Action required"},
+        {"id": "step2", "description": "What happens in step 2", "action": "Action required"},
+        {"id": "step3", "description": "What happens in step 3", "action": "Action required"}
+      ]
+    }
   }`;
 }
 

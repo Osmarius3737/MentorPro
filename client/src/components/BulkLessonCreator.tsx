@@ -189,6 +189,12 @@ export function BulkLessonCreator({ onLessonCreated, onClose }: BulkLessonCreato
               actualContent = { sentences: rawContent.sentences }; // Keep sentences wrapped
             } else if (blockType.id === 'dictation' && rawContent?.exercises) {
               actualContent = { exercises: rawContent.exercises }; // Keep exercises wrapped
+            } else if (blockType.id === 'rephrase-builder' && rawContent?.challenges) {
+              actualContent = { challenges: rawContent.challenges }; // Keep challenges wrapped
+            } else if (blockType.id === 'dialogue-simulator' && rawContent?.dialogue) {
+              actualContent = { dialogue: rawContent.dialogue }; // Keep dialogue wrapped
+            } else if (blockType.id === 'scenario-builder' && rawContent?.scenario) {
+              actualContent = { scenario: rawContent.scenario }; // Keep scenario wrapped
             } else {
               actualContent = rawContent || firstBlock;
             }
@@ -265,10 +271,43 @@ export function BulkLessonCreator({ onLessonCreated, onClose }: BulkLessonCreato
       case 'dictation':
         return {
           exercises: Array.from({ length: count }, (_, i) => ({
-            audio_text: `Dictation text ${i + 1} to be spoken`,
-            difficulty: 'medium',
-            hints: [`Hint for exercise ${i + 1}`]
+            text: `Dictation text ${i + 1}`,
+            target: `Full sentence to dictate ${i + 1}`,
+            difficulty: 'medium'
           }))
+        };
+      case 'rephrase-builder':
+        return {
+          challenges: Array.from({ length: count }, (_, i) => ({
+            original: `Original sentence ${i + 1} to be rephrased`,
+            target: `Target rephrase ${i + 1}`,
+            hint: `Grammar hint ${i + 1}`,
+            difficulty: 'medium'
+          }))
+        };
+      case 'dialogue-simulator':
+        return {
+          dialogue: {
+            scenario: "Sample conversation scenario",
+            exchanges: [
+              { speaker: "A", text: "Hello, how are you?" },
+              { speaker: "B", text: "I'm fine, thank you!" },
+              { speaker: "A", text: "What are your plans today?" },
+              { speaker: "B", text: "I'm going to study language." }
+            ]
+          }
+        };
+      case 'scenario-builder':
+        return {
+          scenario: {
+            title: "Sample scenario",
+            description: "Interactive learning scenario",
+            steps: [
+              { id: "step1", description: "Introduction step", action: "Read and understand" },
+              { id: "step2", description: "Practice step", action: "Apply knowledge" },
+              { id: "step3", description: "Evaluation step", action: "Self-assess" }
+            ]
+          }
         };
       default:
         return `Sample content for ${blockType} would be generated here`;
