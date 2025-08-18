@@ -822,11 +822,14 @@ export async function registerSimpleRoutes(app: Express) {
       if (type === 'flashcards' || preset === 'flashcard') {
         // Generate flashcards
         const flashcardPrompt = `Create ${count || 5} educational flashcards about "${topic}" at ${difficulty || 'intermediate'} level${language ? ` in ${language}` : ''}. 
+        
+        IMPORTANT: Return ONLY valid JSON - no markdown formatting, no code blocks, no explanations.
+        
         Format as a JSON array with objects containing "front" (question) and "back" (answer) properties.
         Make the flashcards engaging and educational for language learning.
         ${language && language !== 'english' ? `Focus on ${language} language content and vocabulary.` : ''}
         
-        Example format:
+        Return exactly this format:
         [
           {"front": "What is the capital of France?", "back": "Paris"},
           {"front": "How do you say 'hello' in Spanish?", "back": "Hola"}
@@ -843,20 +846,34 @@ export async function registerSimpleRoutes(app: Express) {
         });
 
         try {
-          const flashcards = JSON.parse(completion.choices[0].message.content || '[]');
+          let responseContent = completion.choices[0].message.content || '[]';
+          
+          // Clean up JSON formatting - remove markdown code blocks
+          responseContent = responseContent
+            .replace(/```json\s*/g, '')
+            .replace(/```\s*/g, '')
+            .replace(/^[\s\n]*/, '')
+            .replace(/[\s\n]*$/, '')
+            .trim();
+          
+          const flashcards = JSON.parse(responseContent);
           result = { flashcards };
         } catch (parseError) {
           console.error('Failed to parse flashcards JSON:', parseError);
+          console.error('Raw flashcards response:', completion.choices[0].message.content);
           result = { flashcards: [] };
         }
 
       } else if (type === 'adaptive-quiz' || preset === 'quiz') {
         // Generate quiz questions
         const quizPrompt = `Create ${count || 5} multiple choice quiz questions about "${topic}" at ${difficulty || 'intermediate'} level${language ? ` in ${language}` : ''}.
+        
+        IMPORTANT: Return ONLY valid JSON - no markdown formatting, no code blocks, no explanations.
+        
         Format as a JSON array with objects containing "question", "options" (array of 4 choices), and "correct_answer" properties.
         ${language && language !== 'english' ? `Generate questions and answers in ${language}.` : ''}
         
-        Example format:
+        Return exactly this format:
         [
           {
             "question": "What is the largest planet in our solar system?",
@@ -876,10 +893,21 @@ export async function registerSimpleRoutes(app: Express) {
         });
 
         try {
-          const quiz = JSON.parse(completion.choices[0].message.content || '[]');
+          let responseContent = completion.choices[0].message.content || '[]';
+          
+          // Clean up JSON formatting - remove markdown code blocks
+          responseContent = responseContent
+            .replace(/```json\s*/g, '')
+            .replace(/```\s*/g, '')
+            .replace(/^[\s\n]*/, '')
+            .replace(/[\s\n]*$/, '')
+            .trim();
+          
+          const quiz = JSON.parse(responseContent);
           result = { quiz };
         } catch (parseError) {
           console.error('Failed to parse quiz JSON:', parseError);
+          console.error('Raw quiz response:', completion.choices[0].message.content);
           result = { quiz: [] };
         }
 
