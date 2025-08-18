@@ -77,24 +77,22 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="backdrop-blur-sm bg-background/90 border-b border-border/50 sticky top-0 z-50">
+    <nav className="backdrop-blur-md bg-background/95 border-b border-border sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           <div className="flex items-center">
             <Link href="/" className="flex-shrink-0 flex items-center group">
-              <School className="text-primary w-6 h-6 mr-2 transition-transform duration-300 group-hover:scale-110" />
-              <span className="font-heading font-bold text-xl text-primary tracking-tight">Mentor</span>
+              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center mr-3 transition-all duration-200 group-hover:scale-105">
+                <School className="text-white w-4 h-4" />
+              </div>
+              <span className="font-bold text-xl text-foreground tracking-tight">Mentor</span>
             </Link>
-            <div className="hidden sm:ml-8 sm:flex sm:space-x-1">
+            <div className="hidden sm:ml-12 sm:flex sm:space-x-1">
               {navItems.map(item => (
                 <Link 
                   key={item.path} 
                   href={item.path}
-                  className={`inline-flex items-center px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                    location === item.path 
-                      ? 'bg-secondary text-secondary-foreground' 
-                      : 'text-foreground/70 hover:bg-background hover:text-foreground'
-                  }`}
+                  className={`nav-link ${location === item.path ? 'active' : ''}`}
                 >
                   <span className="flex items-center">
                     {item.icon}
@@ -105,28 +103,28 @@ const Navbar = () => {
             </div>
           </div>
 
-          <div className="hidden sm:ml-6 sm:flex sm:items-center space-x-4">
+          <div className="hidden sm:ml-6 sm:flex sm:items-center space-x-3">
              <Button
               variant="outline"
               size="sm"
               onClick={() => setIsSearchOpen(true)}
-              className="hidden md:flex items-center gap-2 text-muted-foreground hover:text-foreground"
+              className="hidden md:flex items-center gap-2 text-muted-foreground hover:text-foreground border-border/60 hover:border-primary/40"
             >
               <Search className="h-4 w-4" />
               <span>Search...</span>
-              <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
+              <Badge variant="secondary" className="text-xs px-1.5 py-0.5 bg-muted/50">
                 <Command className="h-2.5 w-2.5 mr-1" />
                 K
               </Badge>
             </Button>
             {isAuthenticated ? (
               <>
-                <button className="rounded-full p-2 text-foreground/70 hover:bg-secondary hover:text-foreground transition-colors duration-200">
+                <button className="rounded-lg p-2 text-foreground/70 hover:bg-muted hover:text-foreground transition-colors duration-200">
                   <Bell className="w-5 h-5" />
                 </button>
-                <div className="flex items-center px-3 py-1.5 rounded-full bg-secondary/50">
-                  <span className="flex items-center text-sm font-medium text-foreground/90">
-                    <Star className="text-accent w-4 h-4 mr-1.5" />
+                <div className="flex items-center px-4 py-2 rounded-lg bg-muted/50 border border-border/60">
+                  <span className="flex items-center text-sm font-semibold text-foreground">
+                    <Star className="text-primary w-4 h-4 mr-2" />
                     <span>{user?.currency || 0}</span>
                   </span>
                 </div>
@@ -189,13 +187,17 @@ const Navbar = () => {
                 </DropdownMenu>
               </>
             ) : (
-              <div className="flex items-center space-x-4">
-                <Button variant="ghost" asChild className="hover:bg-secondary transition-colors duration-200">
-                  <Link href="/auth">Log in</Link>
-                </Button>
-                <Button asChild className="btn-pulse shadow-md">
-                  <Link href="/auth">Sign up</Link>
-                </Button>
+              <div className="flex items-center space-x-3">
+                <Link href="/auth">
+                  <Button variant="ghost" size="sm" className="font-semibold text-foreground/80 hover:text-foreground">
+                    Sign In
+                  </Button>
+                </Link>
+                <Link href="/auth">
+                  <Button size="sm" className="btn-primary">
+                    Get Started
+                  </Button>
+                </Link>
               </div>
             )}
           </div>

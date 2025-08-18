@@ -34,52 +34,52 @@
   }
 }
 
-/* Modern CSS Variables for Light Theme */
+/* MetaMask-inspired Design System - Light Theme */
 :root {
-  --background: 220 33% 98%; /* Slightly blue-tinted white */
-  --foreground: 225 25% 20%; /* Softer dark blue-gray */
-  --muted: 225 25% 95%;
-  --muted-foreground: 225 15% 50%;
-  --popover: 220 33% 98%;
-  --popover-foreground: 225 25% 20%;
+  --background: 0 0% 100%; /* Pure white background */
+  --foreground: 217 32% 17%; /* Deep navy blue text */
+  --muted: 220 14% 96%; /* Very light gray */
+  --muted-foreground: 215 20% 60%; /* Medium gray text */
+  --popover: 0 0% 100%;
+  --popover-foreground: 217 32% 17%;
   --card: 0 0% 100%;
-  --card-foreground: 225 25% 20%;
-  --border: 220 13% 91%;
-  --input: 220 13% 91%;
-  --primary: 250 95% 65%; /* Vibrant purple - young and fresh */
+  --card-foreground: 217 32% 17%;
+  --border: 220 13% 91%; /* Subtle border */
+  --input: 220 14% 94%; /* Light input background */
+  --primary: 25 95% 53%; /* MetaMask Orange - main brand color */
   --primary-foreground: 0 0% 100%;
-  --secondary: 252 100% 94%; /* Light purple */
-  --secondary-foreground: 250 95% 40%;
-  --accent: 190 95% 50%; /* Bright teal accent */
+  --secondary: 215 28% 17%; /* Dark navy for secondary elements */
+  --secondary-foreground: 0 0% 100%;
+  --accent: 213 94% 68%; /* Blue accent for highlights */
   --accent-foreground: 0 0% 100%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
-  --ring: 250 95% 65%;
-  --radius: 0.75rem; /* Slightly more rounded corners */
+  --ring: 25 95% 53%; /* Orange focus ring */
+  --radius: 0.5rem; /* Moderate rounded corners - professional */
 }
 
-/* Dark Theme Variables */
+/* MetaMask-inspired Dark Theme */
 .dark {
-  --background: 225 25% 8%; /* Darker blue-gray */
-  --foreground: 225 15% 95%; /* Softer white */
-  --muted: 225 25% 15%;
-  --muted-foreground: 225 15% 65%;
-  --popover: 225 25% 10%;
-  --popover-foreground: 225 15% 95%;
-  --card: 225 25% 10%;
-  --card-foreground: 225 15% 95%;
-  --border: 225 15% 18%;
-  --input: 225 15% 18%;
-  --primary: 250 95% 65%; /* Keep the vibrant purple */
+  --background: 217 32% 17%; /* Deep navy background */
+  --foreground: 0 0% 98%; /* Nearly white text */
+  --muted: 215 25% 27%; /* Dark gray muted areas */
+  --muted-foreground: 217 10% 64%; /* Medium gray text */
+  --popover: 215 28% 17%;
+  --popover-foreground: 0 0% 98%;
+  --card: 215 28% 17%; /* Dark navy cards */
+  --card-foreground: 0 0% 98%;
+  --border: 215 20% 32%; /* Subtle dark borders */
+  --input: 215 25% 27%; /* Dark input backgrounds */
+  --primary: 25 95% 53%; /* Same orange - brand consistency */
   --primary-foreground: 0 0% 100%;
-  --secondary: 225 25% 15%;
-  --secondary-foreground: 250 95% 75%;
-  --accent: 190 95% 50%; /* Keep the teal accent */
+  --secondary: 215 25% 27%; /* Dark gray secondary */
+  --secondary-foreground: 0 0% 98%;
+  --accent: 213 94% 68%; /* Blue accent remains */
   --accent-foreground: 0 0% 100%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
-  --ring: 250 95% 65%;
-  --radius: 0.75rem; /* Matching light mode radius */
+  --ring: 25 95% 53%; /* Orange focus ring */
+  --radius: 0.5rem; /* Consistent radius */
 }
 
 @layer base {
@@ -89,13 +89,25 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    /* MetaMask-inspired typography - clean, geometric sans-serif */
+    font-family: 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
     letter-spacing: -0.01em;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
   
   h1, h2, h3, h4, h5, h6 {
-    @apply font-medium tracking-tight;
-    letter-spacing: -0.02em;
+    @apply font-semibold tracking-tight; /* Slightly bolder for trust/authority */
+    letter-spacing: -0.025em; /* Tighter tracking for modern feel */
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+  
+  /* Large headings should be bold like MetaMask */
+  h1 {
+    @apply font-bold text-3xl md:text-4xl lg:text-5xl;
+  }
+  
+  h2 {
+    @apply font-bold text-2xl md:text-3xl;
   }
 }
 
@@ -134,21 +146,67 @@
   overflow: hidden;
 }
 
-/* General styles */
+/* MetaMask-inspired card design - clean and minimal */
 .card {
-  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease-in-out;
 }
 
 .card:hover {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.06);
+  transform: translateY(-2px);
 }
 
 .container {
-  @apply px-4 md:px-6 lg:px-8 max-w-6xl mx-auto;
+  @apply px-4 md:px-6 lg:px-8 max-w-7xl mx-auto; /* Slightly wider for modern feel */
 }
 
+/* Professional navigation bar */
 nav {
-  @apply backdrop-blur-sm bg-background/90 border-b border-border/50;
+  @apply backdrop-blur-md bg-background/95 border-b border-border;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+/* Professional navigation link styles */
+.nav-link {
+  @apply inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200;
+  @apply text-foreground/80 hover:bg-muted hover:text-foreground;
+}
+
+.nav-link.active {
+  @apply bg-primary/10 text-primary font-semibold;
+}
+
+/* Professional buttons */
+.btn-primary {
+  @apply bg-primary hover:bg-primary/90 text-white font-semibold;
+  @apply shadow-sm hover:shadow-md transition-all duration-200;
+  @apply border-0 rounded-lg;
+}
+
+.btn-secondary {
+  @apply bg-muted hover:bg-muted/80 text-foreground font-semibold;
+  @apply border border-border hover:border-primary/40;
+  @apply rounded-lg transition-all duration-200;
+}
+
+/* Professional hero section */
+.hero-section {
+  @apply bg-gradient-to-br from-background via-muted/30 to-background;
+}
+
+/* Professional badge */
+.badge-professional {
+  @apply inline-flex items-center px-4 py-2 rounded-full;
+  @apply bg-primary/10 text-primary text-sm font-semibold;
+  @apply border border-primary/20;
+}
+
+/* Feature cards */
+.feature-card {
+  @apply p-6 rounded-lg border border-border bg-background;
+  @apply hover:shadow-md transition-all duration-200;
+  @apply hover:border-primary/20;
 }
 
 /* Mentor Reader Interactive Text Styles */
@@ -197,87 +255,105 @@ nav {
 }
 
 @layer components {
-  /* Modern, minimalist form inputs */
-  .input-clean {
-    @apply bg-background/50 border-border/50 focus:border-primary focus:ring-1 focus:ring-primary focus:ring-opacity-50 shadow-sm transition-all;
-    transition: all 0.2s ease;
+  /* MetaMask-inspired button styles - professional and trustworthy */
+  .btn-primary {
+    @apply bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-lg transition-all duration-200;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }
   
-  .input-clean:hover {
-    @apply border-primary/30;
-  }
-  
-  /* Fresh card design */
-  .card-hover {
-    @apply relative overflow-hidden rounded-lg transition-all duration-300;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-  }
-  
-  .card-hover::after {
-    content: '';
-    @apply absolute inset-0 opacity-0 transition-opacity duration-300;
-    background: linear-gradient(to top, hsl(var(--primary)/10%), transparent 50%);
-  }
-  
-  .card-hover:hover {
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
-    transform: translateY(-3px);
-  }
-  
-  .card-hover:hover::after {
-    @apply opacity-100;
-  }
-  
-  /* Modern badges */
-  .badge-fresh {
-    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium transition-all;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
-  }
-  
-  .badge-fresh:hover {
-    transform: scale(1.05);
-  }
-  
-  /* Cool animated buttons */
-  .btn-pulse {
-    @apply relative overflow-hidden transition-all;
-  }
-  
-  .btn-pulse::after {
-    content: '';
-    @apply absolute inset-0 rounded-md opacity-0;
-    background: radial-gradient(circle, hsl(var(--primary)/30%) 0%, transparent 70%);
-    transform: scale(0.7);
-    transition: opacity 0.5s, transform 0.5s;
-  }
-  
-  .btn-pulse:hover {
-    @apply shadow-lg;
+  .btn-primary:hover {
+    @apply brightness-110;
+    box-shadow: 0 4px 12px rgba(255, 127, 36, 0.3); /* Orange glow effect */
     transform: translateY(-1px);
   }
   
-  .btn-pulse:hover::after {
-    @apply opacity-100;
-    transform: scale(1.5);
+  .btn-primary:active {
+    transform: translateY(0px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }
   
-  .btn-pulse:active {
-    transform: translateY(1px);
+  /* Professional secondary button */
+  .btn-secondary {
+    @apply bg-secondary text-secondary-foreground font-semibold px-6 py-3 rounded-lg transition-all duration-200 border border-border;
   }
   
-  /* Clean dividers */
-  .divider {
-    @apply my-8 h-px w-full;
-    background: linear-gradient(to right, transparent, hsl(var(--border)), transparent);
+  .btn-secondary:hover {
+    @apply bg-secondary/90;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transform: translateY(-1px);
   }
   
-  /* Auth page specific styles */
-  .auth-hero-icon {
-    @apply text-primary bg-primary/10 p-3 rounded-full transition-transform duration-300;
+  /* Clean form inputs - professional appearance */
+  .input-clean {
+    @apply bg-input border-border focus:border-primary focus:ring-2 focus:ring-primary/20 shadow-sm transition-all duration-200;
+    border-width: 1px;
   }
   
-  .auth-container:hover .auth-hero-icon {
-    transform: scale(1.05);
+  .input-clean:hover {
+    @apply border-primary/40;
+  }
+  
+  .input-clean:focus {
+    box-shadow: 0 0 0 3px rgba(255, 127, 36, 0.1), 0 1px 2px rgba(0, 0, 0, 0.05);
+  }
+  
+  /* Professional card design */
+  .card-professional {
+    @apply bg-card border border-border rounded-lg transition-all duration-200;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+  
+  .card-professional:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+    border-color: hsl(var(--primary) / 0.2);
+  }
+  
+  /* Professional badges */
+  .badge-professional {
+    @apply inline-flex items-center px-3 py-1 rounded-md text-sm font-medium transition-all duration-200;
+    background: hsl(var(--primary) / 0.1);
+    color: hsl(var(--primary));
+  }
+  
+  .badge-professional:hover {
+    background: hsl(var(--primary) / 0.15);
+    transform: translateY(-1px);
+  }
+  
+  /* Navigation styles */
+  .nav-link {
+    @apply text-foreground/80 hover:text-foreground font-medium transition-colors duration-200 px-3 py-2 rounded-md;
+  }
+  
+  .nav-link:hover {
+    background: hsl(var(--muted) / 0.5);
+  }
+  
+  .nav-link.active {
+    @apply text-primary bg-primary/10;
+  }
+  
+  /* Professional dividers */
+  .divider-professional {
+    @apply h-px bg-border my-6;
+  }
+  
+  /* Hero section styles */
+  .hero-section {
+    @apply relative bg-gradient-to-br from-background to-muted/30;
+  }
+  
+  /* Feature cards (keep only one definition) */
+  
+  .feature-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    transform: translateY(-4px);
+    border-color: hsl(var(--primary) / 0.3);
+  }
+  
+  .feature-icon {
+    @apply w-12 h-12 bg-primary/10 text-primary rounded-lg flex items-center justify-center mb-4 group-hover:bg-primary/15 transition-colors;
   }
   
   /* Pixel RPG Font Styles */
