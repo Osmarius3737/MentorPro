@@ -283,9 +283,17 @@ export default function ModernLessonView() {
   const renderContentBlock = (block: ContentBlock) => {
     switch (block.type) {
       case 'text':
+        const textContent = block.content?.text || 
+          (typeof block.content === 'string' ? block.content : 'No content available');
+        
+        // Clean up HTML tags from text content
+        const cleanText = textContent.replace(/<[^>]*>/g, '').replace(/&[^;]+;/g, ' ');
+        
         return (
           <div className="prose prose-lg max-w-none">
-            <div dangerouslySetInnerHTML={{ __html: block.content.text || block.content }} />
+            <div className="whitespace-pre-wrap">
+              {cleanText}
+            </div>
           </div>
         );
 
