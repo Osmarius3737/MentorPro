@@ -94,13 +94,18 @@ export async function generateContent(req: Request, res: Response) {
     let result: any;
     
     if (contentType === 'text' || contentType === 'code') {
-      // For text and code, return the raw content
+      // For text content, clean up any HTML that might have slipped through
+      let cleanContent = generatedContent;
+      if (contentType === 'text') {
+        cleanContent = cleanUpHtmlFromText(generatedContent);
+      }
+      
       result = {
-        content: generatedContent,
+        content: cleanContent,
         type: contentType
       };
-    } else if (contentType === 'quiz' || contentType === 'flashcards') {
-      // For structured content, parse the JSON
+    } else {
+      // For all other structured content types (quiz, flashcards, practice blocks), parse the JSON
       try {
         const parsedContent = JSON.parse(generatedContent);
         
@@ -110,11 +115,17 @@ export async function generateContent(req: Request, res: Response) {
             content: formattedQuizContent,
             type: 'quiz'
           };
-        } else { // flashcards
+        } else if (contentType === 'flashcards') {
           const formattedFlashcardContent = formatFlashcardContent(parsedContent);
           result = {
             content: formattedFlashcardContent,
             type: 'flashcards'
+          };
+        } else {
+          // For practice blocks, return the parsed JSON directly
+          result = {
+            content: parsedContent,
+            type: contentType
           };
         }
       } catch (error) {
@@ -163,10 +174,36 @@ function createTextSystemPrompt(options: ContentGenerationOptions): string {
   const length = options.length || 'medium';
   const difficulty = options.difficulty || 'intermediate';
   
-  return `You are an expert educational content creator. Your task is to create high-quality ${length} length ${style} content.
-  The content should be well-structured, engaging, and appropriate for ${difficulty} level students.
-  Focus on clarity, accuracy, and educational value.
-  Write in plain text format only - no HTML, no markdown, just clean readable text with natural line breaks between paragraphs.`;
+  return `You are an expert educational content creator. Create ${length} length educational ${style} content at ${difficulty} level.
+
+CRITICAL FORMATTING RULES:
+- Use only plain text - absolutely NO HTML tags, NO markdown, NO special formatting
+- Write normal sentences with proper punctuation
+- Use regular paragraphs separated by line breaks
+- Make content readable and engaging for students
+- Focus on clear explanations and educational value
+
+Do not use any tags like <h1>, <p>, <strong>, <em>, <br>, <div> etc. Write as if you're writing a normal text document.`;
+}
+
+// Helper function to clean up HTML from text content
+function cleanUpHtmlFromText(text: string): string {
+  // Remove HTML tags completely
+  let cleanText = text.replace(/<[^>]*>/g, '');
+  
+  // Clean up common HTML entities
+  cleanText = cleanText.replace(/&amp;/g, '&');
+  cleanText = cleanText.replace(/&lt;/g, '<');
+  cleanText = cleanText.replace(/&gt;/g, '>');
+  cleanText = cleanText.replace(/&quot;/g, '"');
+  cleanText = cleanText.replace(/&#39;/g, "'");
+  cleanText = cleanText.replace(/&nbsp;/g, ' ');
+  
+  // Clean up excessive whitespace and line breaks
+  cleanText = cleanText.replace(/\s+/g, ' ').trim();
+  cleanText = cleanText.replace(/\. +/g, '. ');
+  
+  return cleanText;
 }
 
 function createQuizSystemPrompt(options: ContentGenerationOptions): string {
