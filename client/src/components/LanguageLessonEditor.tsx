@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { VideoCIContentBlock } from './VideoCIContentBlock';
 import VideoCIComprehensiveGenerator from './VideoCIComprehensiveGenerator';
 import { PictureTalkContentBlock } from './PictureTalkContentBlock';
+import { BulkLessonCreator } from './BulkLessonCreator';
 import { 
   ArrowLeft, 
   Eye, 
@@ -213,6 +214,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   const [comicInteractionMode, setComicInteractionMode] = useState('story');
   const [comicEducationalFocus, setComicEducationalFocus] = useState('vocabulary');
   const [showVideoCIGenerator, setShowVideoCIGenerator] = useState(false);
+  const [showBulkCreator, setShowBulkCreator] = useState(false);
 
   const { toast } = useToast();
 
@@ -595,6 +597,22 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
     });
   };
 
+  const handleBulkLessonCreated = (bulkLessonData: any) => {
+    // Update lesson data with bulk generated content
+    setLessonData({
+      title: bulkLessonData.title,
+      description: bulkLessonData.description,
+      blocks: bulkLessonData.practiceBlocks
+    });
+
+    setShowBulkCreator(false);
+    
+    toast({
+      title: "Bulk Lesson Applied",
+      description: `Lesson updated with ${bulkLessonData.practiceBlocks.length} practice blocks`,
+    });
+  };
+
   const handleAddContentBlock = async (blockType: string) => {
     // Only handle Practice Blocks - AI Generated Blocks are handled in AI Generator only
     const block = CONTENT_BLOCKS.find(b => b.id === blockType);
@@ -732,7 +750,16 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
             <span className="text-sm text-gray-500">Create and edit lesson content with AI assistance</span>
           </div>
           <div className="flex items-center space-x-2">
-            <Button variant="outline" size="sm" className="text-gray-600 border-gray-300">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="text-purple-600 border-purple-300 hover:bg-purple-50"
+              onClick={() => setShowBulkCreator(true)}
+            >
+              <Layers className="w-4 h-4 mr-1" />
+              Bulk Create
+            </Button>
+            <Button variant="outline" size="sm" className="text-gray-600 border-gray-300" onClick={() => setShowPreview(true)}>
               <Eye className="w-4 h-4 mr-1" />
               Preview
             </Button>
@@ -2766,6 +2793,16 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
           language={selectedLanguage}
         />
       )}
+
+      {/* Bulk Lesson Creator Modal */}
+      <Dialog open={showBulkCreator} onOpenChange={setShowBulkCreator}>
+        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+          <BulkLessonCreator
+            onLessonCreated={handleBulkLessonCreated}
+            onClose={() => setShowBulkCreator(false)}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

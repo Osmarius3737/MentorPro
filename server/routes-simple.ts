@@ -20,7 +20,10 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
   apiVersion: "2025-05-28.basil",
 });
 
-const upload = multer({ dest: 'uploads/' });
+const upload = multer({ 
+  dest: 'uploads/',
+  storage: multer.memoryStorage() // Store in memory for PDF processing
+});
 
 export async function registerSimpleRoutes(app: Express) {
   const apiRouter = Router();
@@ -1637,6 +1640,35 @@ export async function registerSimpleRoutes(app: Express) {
     } catch (error) {
       console.error('AI generation error:', error);
       res.status(500).json({ success: false, error: 'Failed to generate content' });
+    }
+  });
+
+  // PDF text extraction endpoint
+  apiRouter.post("/extract-pdf-text", upload.single('pdf'), async (req: Request, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: 'No PDF file uploaded' });
+      }
+
+      // Use pdf-parse to extract text from PDF
+      const pdfParse = require('pdf-parse');
+      const pdfBuffer = req.file.buffer;
+      
+      const data = await pdfParse(pdfBuffer);
+      const extractedText = data.text;
+      
+      if (!extractedText || extractedText.trim().length === 0) {
+        return res.status(400).json({ error: 'No text could be extracted from the PDF' });
+      }
+
+      res.json({ 
+        text: extractedText,
+        pages: data.numpages,
+        info: data.info
+      });
+    } catch (error) {
+      console.error('PDF text extraction error:', error);
+      res.status(500).json({ error: 'Failed to extract text from PDF' });
     }
   });
 
