@@ -7,6 +7,13 @@ MentorLMS is a comprehensive educational platform designed for creating, sharing
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+**August 18, 2025**: Successfully fixed flashcard and quiz generation with comprehensive practice block implementation
+- Fixed: JSON parsing errors for flashcards and quiz generation by improving response cleanup
+- Enhanced: All 8 practice blocks now generate properly with OpenAI integration
+- Added: Complete server-side generation for Shadowing Practice, Dictation, and Rephrase Builder
+- Implemented: Robust JSON parsing with markdown code block removal
+- Result: All practice block types now generate successfully with configurable item counts (3, 5, 10, 15, 20)
+
 **August 15, 2025**: Fixed Video CI Generator step transitions and automatic editing interface
 - Fixed: All setProgress JavaScript runtime errors removed from Video CI Generator
 - Fixed: Step transitions now work correctly - interface advances after generating prompts
