@@ -805,7 +805,7 @@ export async function registerSimpleRoutes(app: Express) {
   // Language lesson content generation
   apiRouter.post("/ai/generate-lesson-content", async (req: Request, res: Response) => {
     try {
-      const { preset, topic, difficulty, count, type, language, comicStyle, comicLayout, comicTheme } = req.body;
+      const { preset, topic, difficulty, count, type, language, nativeLanguage, comicStyle, comicLayout, comicTheme } = req.body;
       
       if (!topic) {
         return res.status(400).json({ success: false, error: 'Topic is required' });
@@ -821,18 +821,23 @@ export async function registerSimpleRoutes(app: Express) {
 
       if (type === 'flashcards' || preset === 'flashcard') {
         // Generate flashcards
-        const flashcardPrompt = `Create ${count || 5} educational flashcards about "${topic}" at ${difficulty || 'intermediate'} level${language ? ` in ${language}` : ''}. 
+        const flashcardPrompt = `Create ${count || 5} bilingual flashcards for language learning about "${topic}" at ${difficulty || 'intermediate'} level.
+        
+        Target Language (learning): ${language || 'English'}
+        Native Language (interface): ${nativeLanguage || 'English'}
         
         IMPORTANT: Return ONLY valid JSON - no markdown formatting, no code blocks, no explanations.
         
-        Format as a JSON array with objects containing "front" (question) and "back" (answer) properties.
-        Make the flashcards engaging and educational for language learning.
-        ${language && language !== 'english' ? `Focus on ${language} language content and vocabulary.` : ''}
+        Create flashcards that help learn ${language || 'English'} vocabulary and phrases:
+        - Front: Question or prompt in ${nativeLanguage || 'English'} 
+        - Back: Answer or translation in ${language || 'English'}
+        - Focus on practical vocabulary and phrases for ${topic}
+        - Make content appropriate for ${difficulty || 'intermediate'} level learners
         
         Return exactly this format:
         [
-          {"front": "What is the capital of France?", "back": "Paris"},
-          {"front": "How do you say 'hello' in Spanish?", "back": "Hola"}
+          {"front": "How do you say 'hello' in ${language || 'English'}?", "back": "Hello / Hola / Bonjour"},
+          {"front": "What is '${topic}' vocabulary in ${language || 'English'}?", "back": "Relevant vocabulary"}
         ]`;
 
         const completion = await openai.chat.completions.create({
@@ -866,19 +871,26 @@ export async function registerSimpleRoutes(app: Express) {
 
       } else if (type === 'adaptive-quiz' || preset === 'quiz') {
         // Generate quiz questions
-        const quizPrompt = `Create ${count || 5} multiple choice quiz questions about "${topic}" at ${difficulty || 'intermediate'} level${language ? ` in ${language}` : ''}.
+        const quizPrompt = `Create ${count || 5} bilingual quiz questions for language learning about "${topic}" at ${difficulty || 'intermediate'} level.
+        
+        Target Language (learning): ${language || 'English'}
+        Native Language (interface): ${nativeLanguage || 'English'}
         
         IMPORTANT: Return ONLY valid JSON - no markdown formatting, no code blocks, no explanations.
         
-        Format as a JSON array with objects containing "question", "options" (array of 4 choices), and "correct_answer" properties.
-        ${language && language !== 'english' ? `Generate questions and answers in ${language}.` : ''}
+        Create quiz questions that test ${language || 'English'} language skills:
+        - Questions can be in ${nativeLanguage || 'English'} asking about ${language || 'English'} content
+        - Or questions in ${language || 'English'} testing comprehension
+        - Options should include vocabulary and phrases in ${language || 'English'}
+        - Focus on practical language use for ${topic}
+        - Make content appropriate for ${difficulty || 'intermediate'} level learners
         
         Return exactly this format:
         [
           {
-            "question": "What is the largest planet in our solar system?",
-            "options": ["Earth", "Jupiter", "Saturn", "Mars"],
-            "correct_answer": "Jupiter"
+            "question": "How do you say 'good morning' in ${language || 'English'}?",
+            "options": ["Good evening", "Good morning", "Good night", "Goodbye"],
+            "correct_answer": "Good morning"
           }
         ]`;
 
@@ -1394,6 +1406,9 @@ export async function registerSimpleRoutes(app: Express) {
       } else if (type === 'shadowing-practice' || preset === 'shadowing') {
         // Generate shadowing practice phrases
         const shadowingPrompt = `Create ${count || 5} shadowing practice phrases for ${language || 'English'} language learners at ${difficulty || 'intermediate'} level about "${topic}".
+        
+        Target Language (learning): ${language || 'English'}
+        Native Language (explanations): ${nativeLanguage || 'English'}
         
         Shadowing is a technique where learners listen to native audio and repeat immediately. Create phrases that are:
         - Natural and useful in everyday conversation

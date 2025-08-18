@@ -205,6 +205,7 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
   const [isGenerating, setIsGenerating] = useState(false);
   const [isGeneratingAudio, setIsGeneratingAudio] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('english');
+  const [nativeLanguage, setNativeLanguage] = useState('english');
   const [selectedVoice, setSelectedVoice] = useState('auto');
   const [comicStyle, setComicStyle] = useState('cartoon');
   const [comicLayout, setComicLayout] = useState('2x2');
@@ -396,7 +397,8 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
         topic: aiTopic,
         difficulty: difficultyLevel,
         type: selectedContentType,
-        language: selectedLanguage
+        language: selectedLanguage,
+        nativeLanguage: nativeLanguage
       };
 
       // Add comic-specific parameters and use dedicated endpoint
@@ -883,30 +885,108 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                   </Select>
                 </div>
 
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-2 block">
-                      Language
-                    </label>
-                    <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="english">English</SelectItem>
-                        <SelectItem value="spanish">Spanish</SelectItem>
-                        <SelectItem value="french">French</SelectItem>
-                        <SelectItem value="german">German</SelectItem>
-                        <SelectItem value="italian">Italian</SelectItem>
-                        <SelectItem value="portuguese">Portuguese</SelectItem>
-                        <SelectItem value="polish">Polish</SelectItem>
-                        <SelectItem value="russian">Russian</SelectItem>
-                        <SelectItem value="chinese">Chinese</SelectItem>
-                        <SelectItem value="japanese">Japanese</SelectItem>
-                        <SelectItem value="korean">Korean</SelectItem>
-                        <SelectItem value="arabic">Arabic</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  {/* Language Learning Setup - Show for practice blocks */}
+                  {(selectedContentType === 'flashcards' || selectedContentType === 'adaptive-quiz' || selectedContentType === 'vocabulary-builder' || selectedContentType === 'grammar-exercises' || selectedContentType === 'speaking-practice' || selectedContentType === 'shadowing-practice' || selectedContentType === 'dictation' || selectedContentType === 'rephrase-builder') && (
+                    <div className="space-y-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-sm font-medium text-blue-800">Language Learning Setup</h4>
+                        <div className="flex items-center gap-1 text-xs text-blue-600 bg-blue-100 px-2 py-1 rounded">
+                          <div className="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
+                          Bilingual Practice
+                        </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="text-sm font-medium text-blue-700 mb-2 block">
+                            Target Language (Learning)
+                          </label>
+                          <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
+                            <SelectTrigger className="bg-white border-blue-300">
+                              <SelectValue placeholder="Select target language" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="english">🇺🇸 English</SelectItem>
+                              <SelectItem value="spanish">🇪🇸 Spanish</SelectItem>
+                              <SelectItem value="french">🇫🇷 French</SelectItem>
+                              <SelectItem value="german">🇩🇪 German</SelectItem>
+                              <SelectItem value="italian">🇮🇹 Italian</SelectItem>
+                              <SelectItem value="portuguese">🇵🇹 Portuguese</SelectItem>
+                              <SelectItem value="polish">🇵🇱 Polish</SelectItem>
+                              <SelectItem value="russian">🇷🇺 Russian</SelectItem>
+                              <SelectItem value="chinese">🇨🇳 Chinese</SelectItem>
+                              <SelectItem value="japanese">🇯🇵 Japanese</SelectItem>
+                              <SelectItem value="korean">🇰🇷 Korean</SelectItem>
+                              <SelectItem value="arabic">🇸🇦 Arabic</SelectItem>
+                              <SelectItem value="hindi">🇮🇳 Hindi</SelectItem>
+                              <SelectItem value="dutch">🇳🇱 Dutch</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-blue-700 mb-2 block">
+                            Native Language (Interface)
+                          </label>
+                          <Select value={nativeLanguage} onValueChange={setNativeLanguage}>
+                            <SelectTrigger className="bg-white border-blue-300">
+                              <SelectValue placeholder="Select native language" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="english">🇺🇸 English</SelectItem>
+                              <SelectItem value="spanish">🇪🇸 Spanish</SelectItem>
+                              <SelectItem value="french">🇫🇷 French</SelectItem>
+                              <SelectItem value="german">🇩🇪 German</SelectItem>
+                              <SelectItem value="italian">🇮🇹 Italian</SelectItem>
+                              <SelectItem value="portuguese">🇵🇹 Portuguese</SelectItem>
+                              <SelectItem value="polish">🇵🇱 Polish</SelectItem>
+                              <SelectItem value="russian">🇷🇺 Russian</SelectItem>
+                              <SelectItem value="chinese">🇨🇳 Chinese</SelectItem>
+                              <SelectItem value="japanese">🇯🇵 Japanese</SelectItem>
+                              <SelectItem value="korean">🇰🇷 Korean</SelectItem>
+                              <SelectItem value="arabic">🇸🇦 Arabic</SelectItem>
+                              <SelectItem value="hindi">🇮🇳 Hindi</SelectItem>
+                              <SelectItem value="dutch">🇳🇱 Dutch</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                      
+                      <div className="text-xs text-blue-700 bg-blue-100 p-2 rounded">
+                        <div className="font-medium mb-1">Language Learning Mode:</div>
+                        <div>• Target Language: Content to learn (flashcards, questions, phrases)</div>
+                        <div>• Native Language: Explanations, hints, and interface text</div>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {/* Simple Language Selection for other content types */}
+                  {!(selectedContentType === 'flashcards' || selectedContentType === 'adaptive-quiz' || selectedContentType === 'vocabulary-builder' || selectedContentType === 'grammar-exercises' || selectedContentType === 'speaking-practice' || selectedContentType === 'shadowing-practice' || selectedContentType === 'dictation' || selectedContentType === 'rephrase-builder') && (
+                    <div>
+                      <label className="text-sm font-medium text-gray-700 mb-2 block">
+                        Language
+                      </label>
+                      <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="english">English</SelectItem>
+                          <SelectItem value="spanish">Spanish</SelectItem>
+                          <SelectItem value="french">French</SelectItem>
+                          <SelectItem value="german">German</SelectItem>
+                          <SelectItem value="italian">Italian</SelectItem>
+                          <SelectItem value="portuguese">Portuguese</SelectItem>
+                          <SelectItem value="polish">Polish</SelectItem>
+                          <SelectItem value="russian">Russian</SelectItem>
+                          <SelectItem value="chinese">Chinese</SelectItem>
+                          <SelectItem value="japanese">Japanese</SelectItem>
+                          <SelectItem value="korean">Korean</SelectItem>
+                          <SelectItem value="arabic">Arabic</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
 
                   {/* Comic-specific options */}
                   {selectedContentType === 'comic-strip' && (
