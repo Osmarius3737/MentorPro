@@ -75,11 +75,11 @@ export async function setupAuth(app: Express) {
               id: consistentUserId,
               email: email,
               password: await hashPassword(password),
-              firstName: 'Oskar',
-              lastName: 'Siruk',
-              displayName: 'Oskar Siruk',
-              avatar: '/objects/uploads/c5b8d033-7576-429d-86b6-fbf839201e36',
-              bio: 'Learning enthusiast exploring new technologies and skills',
+              firstName: 'New',
+              lastName: 'User',
+              displayName: `User ${consistentUserId.slice(0, 8)}`,
+              avatar: 'https://github.com/shadcn.png', // Use default avatar, not shared one
+              bio: 'Welcome to Mentor! Update your profile to get started.',
               isPublic: true,
               currency: 500,
               createdAt: new Date(),
@@ -145,8 +145,27 @@ export async function setupAuth(app: Express) {
       // Always fetch fresh user data from database to get latest avatar/profile changes
       const user = await fallbackStorage.getUser(id);
       if (user) {
-        console.log("User found during deserialization:", user.id, "Avatar:", user.avatar);
-        done(null, user);
+        // Fix existing users with shared profile data
+        if (user.firstName === 'Oskar' && user.lastName === 'Siruk' && 
+            user.avatar === '/objects/uploads/c5b8d033-7576-429d-86b6-fbf839201e36') {
+          
+          // Create unique profile based on email
+          const updatedProfile: any = {
+            firstName: user.email.includes('osiruk1e4') ? 'Oskar' : 'Cezary',
+            lastName: user.email.includes('osiruk1e4') ? 'Siruk' : 'Oskar',
+            displayName: user.email.includes('osiruk1e4') ? 'Oskar Siruk' : 'Cezary Oskar',
+            avatar: user.email.includes('osiruk1e4') ? '/objects/uploads/c5b8d033-7576-429d-86b6-fbf839201e36' : 'https://github.com/shadcn.png',
+            bio: user.email.includes('osiruk1e4') ? 'Learning enthusiast exploring new technologies and skills' : 'Welcome to Mentor! Update your profile to get started.'
+          };
+          
+          await fallbackStorage.updateUser(id, updatedProfile);
+          const updatedUser = await fallbackStorage.getUser(id);
+          console.log("Fixed user profile for:", user.id, "Avatar:", updatedUser?.avatar);
+          done(null, updatedUser);
+        } else {
+          console.log("User found during deserialization:", user.id, "Avatar:", user.avatar);
+          done(null, user);
+        }
       } else {
         console.log("User not found during deserialization");
         done(null, false);
