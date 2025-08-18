@@ -2473,12 +2473,136 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                       </div>
                     )}
 
+                    {/* Render AI-generated content for practice blocks */}
+                    {['quiz', 'adaptive-quiz'].includes(block.type) && (
+                      <div className="p-3 bg-gray-50 rounded border border-gray-200">
+                        {Array.isArray(block.content) ? (
+                          <div className="space-y-2">
+                            <p className="text-sm font-medium text-gray-700">Quiz ({block.content.length} questions)</p>
+                            <div className="space-y-1">
+                              {block.content.slice(0, 2).map((question: any, idx: number) => (
+                                <div key={idx} className="bg-white p-2 rounded border text-xs">
+                                  <div className="font-medium">{question.question || `Question ${idx + 1}`}</div>
+                                  <div className="text-gray-600">
+                                    {question.options?.length ? `${question.options.length} options` : 'Multiple choice'}
+                                  </div>
+                                </div>
+                              ))}
+                              {block.content.length > 2 && (
+                                <div className="text-xs text-gray-500">+{block.content.length - 2} more questions</div>
+                              )}
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="text-sm text-gray-600">Quiz content will be displayed here</p>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Flashcards content */}
+                    {block.type === 'flashcards' && (
+                      <div className="p-3 bg-gray-50 rounded border border-gray-200">
+                        {block.content?.cards || Array.isArray(block.content) ? (
+                          <div className="space-y-2">
+                            <p className="text-sm font-medium text-gray-700">
+                              Flashcards ({(block.content.cards || block.content).length})
+                            </p>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                              {(block.content.cards || block.content).slice(0, 3).map((card: any, idx: number) => (
+                                <div key={idx} className="bg-white p-2 rounded border text-xs">
+                                  <div className="font-medium">{card.front || card.question || `Card ${idx + 1}`}</div>
+                                  <div className="text-gray-600">{card.back || card.answer || 'Answer...'}</div>
+                                </div>
+                              ))}
+                              {(block.content.cards || block.content).length > 3 && (
+                                <div className="text-xs text-gray-500">+{(block.content.cards || block.content).length - 3} more cards</div>
+                              )}
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="text-sm text-gray-600">Flashcard content will be displayed here</p>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Shadowing Practice content */}
+                    {block.type === 'shadowing-practice' && (
+                      <div className="p-3 bg-gray-50 rounded border border-gray-200">
+                        {block.content?.sentences || Array.isArray(block.content) ? (
+                          <div className="space-y-2">
+                            <p className="text-sm font-medium text-gray-700">
+                              Shadowing Practice ({(block.content.sentences || block.content).length} sentences)
+                            </p>
+                            <div className="space-y-1">
+                              {(block.content.sentences || block.content).slice(0, 2).map((sentence: any, idx: number) => (
+                                <div key={idx} className="bg-white p-2 rounded border text-xs">
+                                  <div>{sentence.text || sentence || `Practice sentence ${idx + 1}`}</div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ) : typeof block.content === 'string' ? (
+                          <p className="text-sm text-gray-600">{block.content}</p>
+                        ) : (
+                          <p className="text-sm text-gray-600">Shadowing practice content will be displayed here</p>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Dictation content */}
+                    {block.type === 'dictation' && (
+                      <div className="p-3 bg-gray-50 rounded border border-gray-200">
+                        {block.content?.exercises || Array.isArray(block.content) ? (
+                          <div className="space-y-2">
+                            <p className="text-sm font-medium text-gray-700">
+                              Dictation ({(block.content.exercises || block.content).length} exercises)
+                            </p>
+                            <div className="space-y-1">
+                              {(block.content.exercises || block.content).slice(0, 2).map((exercise: any, idx: number) => (
+                                <div key={idx} className="bg-white p-2 rounded border text-xs">
+                                  <div>{exercise.audio_text || exercise.text || exercise || `Dictation exercise ${idx + 1}`}</div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ) : typeof block.content === 'string' ? (
+                          <p className="text-sm text-gray-600">{block.content}</p>
+                        ) : (
+                          <p className="text-sm text-gray-600">Dictation content will be displayed here</p>
+                        )}
+                      </div>
+                    )}
+
                     {/* Fallback for other content types */}
-                    {!['text-content', 'flashcards', 'adaptive-quiz', 'video-ci', 'podcast-ci', 'picture-talk', 'comic-strip'].includes(block.type) && (
+                    {!['text-content', 'flashcards', 'quiz', 'adaptive-quiz', 'video-ci', 'podcast-ci', 'picture-talk', 'comic-strip', 'shadowing-practice', 'dictation', 'rephrase-builder', 'dialogue-simulator', 'scenario-builder'].includes(block.type) && (
                       <div className="p-3 bg-gray-50 rounded border border-gray-200">
                         <p className="text-sm text-gray-600">
                           {typeof block.content === 'string' ? block.content : 'Content will be displayed here'}
                         </p>
+                      </div>
+                    )}
+
+                    {/* Rephrase Builder, Dialogue Simulator, Scenario Builder content */}
+                    {['rephrase-builder', 'dialogue-simulator', 'scenario-builder'].includes(block.type) && (
+                      <div className="p-3 bg-gray-50 rounded border border-gray-200">
+                        {typeof block.content === 'string' ? (
+                          <p className="text-sm text-gray-600">{block.content}</p>
+                        ) : Array.isArray(block.content) ? (
+                          <div className="space-y-2">
+                            <p className="text-sm font-medium text-gray-700">
+                              {block.type.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())} ({block.content.length} items)
+                            </p>
+                            <div className="space-y-1">
+                              {block.content.slice(0, 2).map((item: any, idx: number) => (
+                                <div key={idx} className="bg-white p-2 rounded border text-xs">
+                                  <div>{typeof item === 'string' ? item : item.text || item.content || `Item ${idx + 1}`}</div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="text-sm text-gray-600">AI-generated content ready</p>
+                        )}
                       </div>
                     )}
                   </div>
