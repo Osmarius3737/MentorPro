@@ -166,8 +166,24 @@ export function BulkLessonCreator({ onLessonCreated, onClose }: BulkLessonCreato
 
         if (response.ok) {
           const blockData = await response.json();
-          // Extract content from the response - handle both wrapped and direct responses
-          const actualContent = blockData.success ? blockData.content : blockData.content || blockData;
+          console.log('AI Response for', blockType.name, ':', blockData);
+          
+          // Extract content from the nested response structure
+          // Response format: {success: true, content: {blocks: [{content: actualData}]}}
+          let actualContent;
+          
+          if (blockData.success && blockData.content && blockData.content.blocks) {
+            // New nested structure from ai-generator.ts
+            const firstBlock = blockData.content.blocks[0];
+            actualContent = firstBlock?.content || firstBlock;
+          } else if (blockData.content) {
+            // Direct content structure from content-generator.ts
+            actualContent = blockData.content;
+          } else {
+            // Fallback to the whole response
+            actualContent = blockData;
+          }
+          
           blocks.push({
             id: `block-${Date.now()}-${completedBlocks}`,
             type: blockType.id,
