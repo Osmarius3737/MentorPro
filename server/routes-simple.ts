@@ -1363,6 +1363,163 @@ export async function registerSimpleRoutes(app: Express) {
           };
         }
 
+      } else if (type === 'shadowing-practice' || preset === 'shadowing') {
+        // Generate shadowing practice phrases
+        const shadowingPrompt = `Create ${count || 5} shadowing practice phrases for ${language || 'English'} language learners at ${difficulty || 'intermediate'} level about "${topic}".
+        
+        Shadowing is a technique where learners listen to native audio and repeat immediately. Create phrases that are:
+        - Natural and useful in everyday conversation
+        - Appropriate for the learner level
+        - Clear pronunciation targets
+        - Progressive difficulty within the set
+        
+        Format as JSON:
+        {
+          "phrases": [
+            {
+              "text": "Natural phrase for repetition",
+              "pronunciation": "Phonetic guide if needed",
+              "difficulty": "easy/medium/hard",
+              "context": "When to use this phrase"
+            }
+          ],
+          "level": "${difficulty || 'intermediate'}",
+          "focusArea": "pronunciation",
+          "audioSettings": {
+            "speed": "normal",
+            "accent": "native"
+          }
+        }`;
+
+        const completion = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            { role: "system", content: "You are an expert in shadowing methodology for language learning. Create natural, useful phrases that help learners improve pronunciation and fluency." },
+            { role: "user", content: shadowingPrompt }
+          ],
+          max_tokens: 1000,
+          temperature: 0.7,
+          response_format: { type: "json_object" }
+        });
+
+        try {
+          const shadowingData = JSON.parse(completion.choices[0].message.content || '{}');
+          result = {
+            phrases: shadowingData.phrases || [],
+            level: shadowingData.level || difficulty || 'intermediate',
+            focusArea: shadowingData.focusArea || 'pronunciation',
+            audioSettings: shadowingData.audioSettings || { speed: 'normal', accent: 'native' },
+            type: 'shadowing-practice'
+          };
+        } catch (parseError) {
+          console.error('Failed to parse shadowing data:', parseError);
+          result = { phrases: [], type: 'shadowing-practice', error: 'Failed to generate shadowing content' };
+        }
+
+      } else if (type === 'dictation' || preset === 'dictation') {
+        // Generate dictation exercises
+        const dictationPrompt = `Create ${count || 5} dictation exercises for ${language || 'English'} language learners at ${difficulty || 'intermediate'} level about "${topic}".
+        
+        Dictation exercises help develop listening and spelling skills. Create exercises that:
+        - Have clear, natural pronunciation
+        - Are appropriate for the learner level
+        - Include common vocabulary and spelling patterns
+        - Progress from simple to more complex within the set
+        
+        Format as JSON:
+        {
+          "exercises": [
+            {
+              "targetText": "Text to be dictated",
+              "difficulty": "easy/medium/hard",
+              "hints": "Optional spelling hints",
+              "vocabulary": ["key", "words"]
+            }
+          ],
+          "level": "${difficulty || 'intermediate'}",
+          "focusArea": "listening",
+          "audioSettings": {
+            "speed": "normal",
+            "clarity": "high"
+          }
+        }`;
+
+        const completion = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            { role: "system", content: "You are an expert in dictation exercises for language learning. Create clear, progressively challenging listening exercises." },
+            { role: "user", content: dictationPrompt }
+          ],
+          max_tokens: 1000,
+          temperature: 0.7,
+          response_format: { type: "json_object" }
+        });
+
+        try {
+          const dictationData = JSON.parse(completion.choices[0].message.content || '{}');
+          result = {
+            exercises: dictationData.exercises || [],
+            level: dictationData.level || difficulty || 'intermediate',
+            focusArea: dictationData.focusArea || 'listening',
+            audioSettings: dictationData.audioSettings || { speed: 'normal', clarity: 'high' },
+            type: 'dictation'
+          };
+        } catch (parseError) {
+          console.error('Failed to parse dictation data:', parseError);
+          result = { exercises: [], type: 'dictation', error: 'Failed to generate dictation content' };
+        }
+
+      } else if (type === 'rephrase-builder' || preset === 'rephrase') {
+        // Generate rephrase challenges
+        const rephrasePrompt = `Create ${count || 5} rephrase challenges for ${language || 'English'} language learners at ${difficulty || 'intermediate'} level about "${topic}".
+        
+        Rephrase challenges help learners express the same idea using different grammar structures. Create challenges that:
+        - Start with a natural sentence
+        - Specify a clear target structure (passive voice, question form, conditional, etc.)
+        - Are appropriate for the learner level
+        - Cover different grammar patterns
+        
+        Format as JSON:
+        {
+          "challenges": [
+            {
+              "original": "Original sentence to rephrase",
+              "targetStructure": "Grammar structure to practice",
+              "difficulty": "easy/medium/hard",
+              "hints": "Optional grammar hints",
+              "possibleAnswers": ["Example correct rephrase"]
+            }
+          ],
+          "level": "${difficulty || 'intermediate'}",
+          "focusArea": "grammar",
+          "structureTypes": ["passive voice", "question forms", "conditional sentences"]
+        }`;
+
+        const completion = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            { role: "system", content: "You are an expert in grammar transformation exercises for language learning. Create challenging but achievable rephrase exercises that help learners master different sentence structures." },
+            { role: "user", content: rephrasePrompt }
+          ],
+          max_tokens: 1000,
+          temperature: 0.7,
+          response_format: { type: "json_object" }
+        });
+
+        try {
+          const rephraseData = JSON.parse(completion.choices[0].message.content || '{}');
+          result = {
+            challenges: rephraseData.challenges || [],
+            level: rephraseData.level || difficulty || 'intermediate',
+            focusArea: rephraseData.focusArea || 'grammar',
+            structureTypes: rephraseData.structureTypes || ['passive voice', 'question forms'],
+            type: 'rephrase-builder'
+          };
+        } catch (parseError) {
+          console.error('Failed to parse rephrase data:', parseError);
+          result = { challenges: [], type: 'rephrase-builder', error: 'Failed to generate rephrase content' };
+        }
+
       } else {
         // Fallback: generate basic content
         result = {

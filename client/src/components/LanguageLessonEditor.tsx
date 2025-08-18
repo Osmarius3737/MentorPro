@@ -434,6 +434,21 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
         requestData.level = difficultyLevel;
         requestData.focusArea = 'vocabulary';
         requestData.interactionStyle = 'encouraging';
+      } else if (selectedContentType === 'shadowing-practice') {
+        requestData.preset = 'shadowing';
+        requestData.count = parseInt(numberOfCards);
+        requestData.focusArea = 'pronunciation';
+        requestData.includeAudio = true;
+      } else if (selectedContentType === 'dictation') {
+        requestData.preset = 'dictation';
+        requestData.count = parseInt(numberOfCards);
+        requestData.focusArea = 'listening';
+        requestData.includeAudio = true;
+      } else if (selectedContentType === 'rephrase-builder') {
+        requestData.preset = 'rephrase';
+        requestData.count = parseInt(numberOfCards);
+        requestData.focusArea = 'grammar';
+        requestData.structureTypes = ['passive voice', 'question forms', 'conditional sentences', 'reported speech'];
       }
 
       const response = await fetch(endpoint, {
@@ -508,6 +523,30 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
             vocabulary: result.vocabulary || [],
             summary: result.summary || '',
             type: 'picture-talk'
+          };
+        } else if (selectedContentType === 'shadowing-practice') {
+          generatedContent = {
+            phrases: result.phrases || result.shadowing?.phrases || [],
+            level: result.level || difficultyLevel,
+            focusArea: result.focusArea || 'pronunciation',
+            audioSettings: result.audioSettings || { speed: 'normal', accent: 'native' },
+            type: 'shadowing-practice'
+          };
+        } else if (selectedContentType === 'dictation') {
+          generatedContent = {
+            exercises: result.exercises || result.dictation?.exercises || [],
+            level: result.level || difficultyLevel,
+            focusArea: result.focusArea || 'listening',
+            audioSettings: result.audioSettings || { speed: 'normal', clarity: 'high' },
+            type: 'dictation'
+          };
+        } else if (selectedContentType === 'rephrase-builder') {
+          generatedContent = {
+            challenges: result.challenges || result.rephrase?.challenges || [],
+            level: result.level || difficultyLevel,
+            focusArea: result.focusArea || 'grammar',
+            structureTypes: result.structureTypes || ['passive voice', 'question forms'],
+            type: 'rephrase-builder'
           };
         } else {
           generatedContent = result.data || result.content || result;
@@ -803,10 +842,14 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
               {/* Content Options - Exclude Video CI */}
               {selectedContentType && selectedContentType !== 'video-ci' && (
                 <div className="space-y-4">
-                  {(selectedContentType === 'flashcards' || selectedContentType === 'adaptive-quiz') && (
+                  {(selectedContentType === 'flashcards' || selectedContentType === 'adaptive-quiz' || selectedContentType === 'shadowing-practice' || selectedContentType === 'dictation' || selectedContentType === 'rephrase-builder') && (
                     <div>
                       <label className="text-sm font-medium text-gray-700 mb-2 block">
-                        {selectedContentType === 'flashcards' ? 'Number of Flashcards' : 'Number of Questions'}
+                        {selectedContentType === 'flashcards' ? 'Number of Flashcards' : 
+                         selectedContentType === 'adaptive-quiz' ? 'Number of Questions' :
+                         selectedContentType === 'shadowing-practice' ? 'Number of Phrases' :
+                         selectedContentType === 'dictation' ? 'Number of Exercises' :
+                         selectedContentType === 'rephrase-builder' ? 'Number of Challenges' : 'Number of Items'}
                       </label>
                       <Select value={numberOfCards} onValueChange={setNumberOfCards}>
                         <SelectTrigger>
@@ -1311,43 +1354,385 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                       />
                     )}
                     
+                    {/* Enhanced Interactive Flashcards Block */}
                     {block.type === 'flashcards' && Array.isArray(block.content) && (
-                      <div className="space-y-3">
-                        <p className="text-sm text-gray-600">{block.content.length} flashcards generated</p>
-                        {block.content.slice(0, 2).map((card: any, idx: number) => (
-                          <div key={idx} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
-                            <div className="text-sm font-medium text-gray-900">{card.front || card.question}</div>
-                            <div className="text-sm text-gray-600 mt-1">{card.back || card.answer}</div>
-                          </div>
-                        ))}
-                        {block.content.length > 2 && (
-                          <p className="text-xs text-gray-500">...and {block.content.length - 2} more</p>
-                        )}
-                      </div>
-                    )}
-                    
-                    {block.type === 'adaptive-quiz' && Array.isArray(block.content) && (
-                      <div className="space-y-3">
-                        <p className="text-sm text-gray-600">{block.content.length} quiz questions generated</p>
-                        {block.content.slice(0, 2).map((question: any, idx: number) => (
-                          <div key={idx} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
-                            <div className="text-sm font-medium text-gray-900">{question.question}</div>
-                            {question.options && (
-                              <div className="mt-2 space-y-1">
-                                {question.options.slice(0, 2).map((option: string, optIdx: number) => (
-                                  <div key={optIdx} className="text-xs text-gray-600">• {option}</div>
-                                ))}
+                      <div className="space-y-4">
+                        <div className="border border-emerald-200 rounded-lg p-4 bg-emerald-50">
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center space-x-2">
+                              <Zap className="w-5 h-5 text-emerald-600" />
+                              <span className="font-semibold text-emerald-700">Interactive Flashcards</span>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <Badge variant="secondary" className="text-xs">
+                                {block.content.length} cards
+                              </Badge>
+                              <div className="flex items-center space-x-1 text-xs text-emerald-600">
+                                <span className="bg-emerald-100 px-2 py-1 rounded">SRS Ready</span>
+                                <span className="bg-emerald-100 px-2 py-1 rounded">Bilingual</span>
                               </div>
-                            )}
+                            </div>
                           </div>
-                        ))}
-                        {block.content.length > 2 && (
-                          <p className="text-xs text-gray-500">...and {block.content.length - 2} more</p>
-                        )}
+                          
+                          <div className="space-y-3 max-h-80 overflow-y-auto">
+                            {block.content.map((card: any, idx: number) => (
+                              <div key={idx} className="border border-emerald-300 rounded-lg bg-white overflow-hidden hover:shadow-md transition-shadow">
+                                <div className="grid grid-cols-2">
+                                  <div className="p-4 bg-emerald-25 border-r border-emerald-200">
+                                    <div className="flex items-center justify-between mb-2">
+                                      <span className="text-xs font-medium text-emerald-600">Question {idx + 1}</span>
+                                      <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                                        <Volume2 className="w-3 h-3 text-emerald-600" />
+                                      </Button>
+                                    </div>
+                                    <p className="text-sm font-medium text-emerald-800">{card.front || card.question}</p>
+                                    {card.example && (
+                                      <p className="text-xs text-emerald-600 mt-1 italic">Ex: {card.example}</p>
+                                    )}
+                                  </div>
+                                  <div className="p-4">
+                                    <div className="flex items-center justify-between mb-2">
+                                      <span className="text-xs font-medium text-gray-600">Answer</span>
+                                      <div className="flex items-center space-x-1">
+                                        <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                                          <Volume2 className="w-3 h-3 text-gray-600" />
+                                        </Button>
+                                        {card.difficulty && (
+                                          <Badge variant="outline" className="text-xs px-1 py-0.5">
+                                            {card.difficulty}
+                                          </Badge>
+                                        )}
+                                      </div>
+                                    </div>
+                                    <p className="text-sm text-gray-700">{card.back || card.answer}</p>
+                                    {card.notes && (
+                                      <p className="text-xs text-gray-500 mt-1">{card.notes}</p>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                          
+                          <div className="mt-4 flex items-center justify-between pt-3 border-t border-emerald-200">
+                            <div className="text-xs text-emerald-600">
+                              Spaced repetition system ready • AI-powered difficulty adjustment
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <Button size="sm" variant="outline" className="text-emerald-600 border-emerald-300">
+                                <RefreshCw className="w-3 h-3 mr-1" />
+                                Regenerate
+                              </Button>
+                              <Button size="sm" variant="outline" className="text-emerald-600 border-emerald-300">
+                                <PlayCircle className="w-3 h-3 mr-1" />
+                                Practice Mode
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     )}
                     
+                    {/* Enhanced Interactive Adaptive Quiz Block */}
+                    {block.type === 'adaptive-quiz' && Array.isArray(block.content) && (
+                      <div className="space-y-4">
+                        <div className="border border-cyan-200 rounded-lg p-4 bg-cyan-50">
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center space-x-2">
+                              <Brain className="w-5 h-5 text-cyan-600" />
+                              <span className="font-semibold text-cyan-700">Adaptive Quiz System</span>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <Badge variant="secondary" className="text-xs">
+                                {block.content.length} questions
+                              </Badge>
+                              <div className="flex items-center space-x-1 text-xs text-cyan-600">
+                                <span className="bg-cyan-100 px-2 py-1 rounded">AI Adaptive</span>
+                                <span className="bg-cyan-100 px-2 py-1 rounded">Smart Difficulty</span>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="space-y-3 max-h-80 overflow-y-auto">
+                            {block.content.map((question: any, idx: number) => (
+                              <div key={idx} className="border border-cyan-300 rounded-lg bg-white p-4 hover:shadow-md transition-shadow">
+                                <div className="flex items-start justify-between mb-3">
+                                  <div className="flex-1">
+                                    <div className="flex items-center space-x-2 mb-2">
+                                      <span className="text-xs font-medium text-cyan-600">Question {idx + 1}</span>
+                                      {question.difficulty && (
+                                        <Badge variant="outline" className="text-xs px-2 py-0.5 border-cyan-200 text-cyan-700">
+                                          {question.difficulty}
+                                        </Badge>
+                                      )}
+                                      {question.type && (
+                                        <Badge variant="outline" className="text-xs px-2 py-0.5 border-gray-200 text-gray-600">
+                                          {question.type}
+                                        </Badge>
+                                      )}
+                                    </div>
+                                    <p className="text-sm font-medium text-cyan-800 mb-3">{question.question}</p>
+                                  </div>
+                                  <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                                    <Volume2 className="w-3 h-3 text-cyan-600" />
+                                  </Button>
+                                </div>
+                                
+                                {question.options && (
+                                  <div className="space-y-2 mb-3">
+                                    {question.options.map((option: string, optIdx: number) => (
+                                      <div key={optIdx} className="flex items-center space-x-2 p-2 bg-gray-50 rounded border border-gray-200">
+                                        <div className="w-6 h-6 border-2 border-gray-300 rounded-full flex items-center justify-center">
+                                          <span className="text-xs font-medium text-gray-500">{String.fromCharCode(65 + optIdx)}</span>
+                                        </div>
+                                        <span className="text-sm text-gray-700">{option}</span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                                
+                                {question.correctAnswer && (
+                                  <div className="mt-3 p-2 bg-green-50 border border-green-200 rounded">
+                                    <div className="flex items-center space-x-2">
+                                      <CheckCircle className="w-4 h-4 text-green-600" />
+                                      <span className="text-xs font-medium text-green-700">Answer:</span>
+                                      <span className="text-sm text-green-800">{question.correctAnswer}</span>
+                                    </div>
+                                  </div>
+                                )}
+                                
+                                {question.explanation && (
+                                  <div className="mt-2 p-2 bg-blue-50 border border-blue-200 rounded">
+                                    <div className="flex items-start space-x-2">
+                                      <HelpCircle className="w-4 h-4 text-blue-600 mt-0.5" />
+                                      <div>
+                                        <span className="text-xs font-medium text-blue-700">Explanation:</span>
+                                        <p className="text-xs text-blue-800 mt-1">{question.explanation}</p>
+                                      </div>
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                          
+                          <div className="mt-4 flex items-center justify-between pt-3 border-t border-cyan-200">
+                            <div className="text-xs text-cyan-600">
+                              Adaptive difficulty • Performance tracking • Instant feedback
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <Button size="sm" variant="outline" className="text-cyan-600 border-cyan-300">
+                                <RefreshCw className="w-3 h-3 mr-1" />
+                                Regenerate
+                              </Button>
+                              <Button size="sm" variant="outline" className="text-cyan-600 border-cyan-300">
+                                <PlayCircle className="w-3 h-3 mr-1" />
+                                Quiz Mode
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
 
+                    {/* Enhanced Shadowing Practice Block */}
+                    {block.type === 'shadowing-practice' && (
+                      <div className="space-y-4">
+                        <div className="border border-green-200 rounded-lg p-4 bg-green-50">
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center space-x-2">
+                              <MessageCircle className="w-5 h-5 text-green-600" />
+                              <span className="font-semibold text-green-700">Shadowing Practice</span>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <Badge variant="secondary" className="text-xs">Native Audio</Badge>
+                              <div className="flex items-center space-x-1 text-xs text-green-600">
+                                <span className="bg-green-100 px-2 py-1 rounded">Speech Training</span>
+                                <span className="bg-green-100 px-2 py-1 rounded">Pronunciation</span>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="p-4 bg-white rounded-lg border border-green-200">
+                            <div className="flex items-center space-x-3 mb-3">
+                              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                <Volume2 className="w-6 h-6 text-green-600" />
+                              </div>
+                              <div className="flex-1">
+                                <h4 className="font-medium text-green-800">Audio Phrase Practice</h4>
+                                <p className="text-sm text-green-600">Listen, repeat, and improve pronunciation</p>
+                              </div>
+                              <Button size="sm" className="bg-green-600 hover:bg-green-700">
+                                <PlayCircle className="w-4 h-4 mr-1" />Start
+                              </Button>
+                            </div>
+                            
+                            <div className="text-sm text-gray-700 mb-3">
+                              <p className="font-medium">Practice phrases:</p>
+                              <div className="mt-2 space-y-2">
+                                {block.content?.phrases?.map((phrase: any, idx: number) => (
+                                  <div key={idx} className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                                    <span>{phrase.text || `Practice phrase ${idx + 1}`}</span>
+                                    <Button size="sm" variant="ghost"><Volume2 className="w-3 h-3" /></Button>
+                                  </div>
+                                )) || (
+                                  <p className="text-gray-500 italic">Generate phrases with AI to get started</p>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="mt-4 flex items-center justify-between pt-3 border-t border-green-200">
+                            <div className="text-xs text-green-600">Speech recognition • Pronunciation scoring • Progress tracking</div>
+                            <div className="flex items-center space-x-2">
+                              <Button size="sm" variant="outline" className="text-green-600 border-green-300">
+                                <RefreshCw className="w-3 h-3 mr-1" />Generate Phrases
+                              </Button>
+                              <Button size="sm" variant="outline" className="text-green-600 border-green-300">
+                                <PlayCircle className="w-3 h-3 mr-1" />Practice Mode
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Enhanced Dictation Block */}
+                    {block.type === 'dictation' && (
+                      <div className="space-y-4">
+                        <div className="border border-teal-200 rounded-lg p-4 bg-teal-50">
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center space-x-2">
+                              <Type className="w-5 h-5 text-teal-600" />
+                              <span className="font-semibold text-teal-700">Dictation Practice</span>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <Badge variant="secondary" className="text-xs">Listen & Type</Badge>
+                              <div className="flex items-center space-x-1 text-xs text-teal-600">
+                                <span className="bg-teal-100 px-2 py-1 rounded">Listening Skills</span>
+                                <span className="bg-teal-100 px-2 py-1 rounded">Spelling</span>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="p-4 bg-white rounded-lg border border-teal-200">
+                            <div className="flex items-center space-x-3 mb-3">
+                              <div className="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center">
+                                <Type className="w-6 h-6 text-teal-600" />
+                              </div>
+                              <div className="flex-1">
+                                <h4 className="font-medium text-teal-800">Audio Dictation Exercise</h4>
+                                <p className="text-sm text-teal-600">Type what you hear from the audio</p>
+                              </div>
+                              <Button size="sm" className="bg-teal-600 hover:bg-teal-700">
+                                <PlayCircle className="w-4 h-4 mr-1" />Start
+                              </Button>
+                            </div>
+                            
+                            <div className="text-sm text-gray-700">
+                              <p className="font-medium mb-2">Dictation exercises:</p>
+                              <div className="space-y-2">
+                                {block.content?.exercises?.map((exercise: any, idx: number) => (
+                                  <div key={idx} className="p-3 bg-gray-50 rounded border border-gray-200">
+                                    <div className="flex items-center justify-between mb-2">
+                                      <span className="font-medium">Exercise {idx + 1}</span>
+                                      <Button size="sm" variant="ghost"><Volume2 className="w-3 h-3" /></Button>
+                                    </div>
+                                    <div className="text-xs text-gray-600">
+                                      Target: "{exercise.targetText || `Dictation text ${idx + 1}`}"
+                                    </div>
+                                  </div>
+                                )) || (
+                                  <p className="text-gray-500 italic">Generate dictation exercises with AI</p>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="mt-4 flex items-center justify-between pt-3 border-t border-teal-200">
+                            <div className="text-xs text-teal-600">Accuracy tracking • Speed measurement • Instant feedback</div>
+                            <div className="flex items-center space-x-2">
+                              <Button size="sm" variant="outline" className="text-teal-600 border-teal-300">
+                                <RefreshCw className="w-3 h-3 mr-1" />Generate Exercises
+                              </Button>
+                              <Button size="sm" variant="outline" className="text-teal-600 border-teal-300">
+                                <PlayCircle className="w-3 h-3 mr-1" />Practice Mode
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Enhanced Rephrase Builder Block */}
+                    {block.type === 'rephrase-builder' && (
+                      <div className="space-y-4">
+                        <div className="border border-emerald-200 rounded-lg p-4 bg-gradient-to-br from-emerald-50 to-green-50">
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center space-x-2">
+                              <Settings className="w-5 h-5 text-emerald-600" />
+                              <span className="font-semibold text-emerald-700">Rephrase Builder</span>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <Badge variant="secondary" className="text-xs">Structure Practice</Badge>
+                              <div className="flex items-center space-x-1 text-xs text-emerald-600">
+                                <span className="bg-emerald-100 px-2 py-1 rounded">Grammar</span>
+                                <span className="bg-emerald-100 px-2 py-1 rounded">Paraphrasing</span>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="p-4 bg-white rounded-lg border border-emerald-200">
+                            <div className="flex items-center space-x-3 mb-3">
+                              <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center">
+                                <PenTool className="w-6 h-6 text-emerald-600" />
+                              </div>
+                              <div className="flex-1">
+                                <h4 className="font-medium text-emerald-800">Paraphrasing Practice</h4>
+                                <p className="text-sm text-emerald-600">Learn to express ideas using different structures</p>
+                              </div>
+                              <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700">
+                                <PlayCircle className="w-4 h-4 mr-1" />Start
+                              </Button>
+                            </div>
+                            
+                            <div className="text-sm text-gray-700">
+                              <p className="font-medium mb-2">Rephrase challenges:</p>
+                              <div className="space-y-3">
+                                {block.content?.challenges?.map((challenge: any, idx: number) => (
+                                  <div key={idx} className="p-3 bg-gray-50 rounded border border-gray-200">
+                                    <div className="flex items-center justify-between mb-2">
+                                      <span className="font-medium">Challenge {idx + 1}</span>
+                                      <Badge variant="outline" className="text-xs">{challenge.difficulty || 'Medium'}</Badge>
+                                    </div>
+                                    <div className="text-sm mb-2">
+                                      <span className="font-medium text-gray-800">Original:</span> {challenge.original || `Original sentence ${idx + 1}`}
+                                    </div>
+                                    <div className="text-sm text-emerald-700">
+                                      <span className="font-medium">Target structure:</span> {challenge.targetStructure || 'Use passive voice'}
+                                    </div>
+                                  </div>
+                                )) || (
+                                  <p className="text-gray-500 italic">Generate rephrase challenges with AI</p>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="mt-4 flex items-center justify-between pt-3 border-t border-emerald-200">
+                            <div className="text-xs text-emerald-600">Grammar structures • Synonym suggestions • Style variations</div>
+                            <div className="flex items-center space-x-2">
+                              <Button size="sm" variant="outline" className="text-emerald-600 border-emerald-300">
+                                <RefreshCw className="w-3 h-3 mr-1" />Generate Challenges
+                              </Button>
+                              <Button size="sm" variant="outline" className="text-emerald-600 border-emerald-300">
+                                <PlayCircle className="w-3 h-3 mr-1" />Practice Mode
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                     
                     {/* Enhanced Video CI Block */}
                     {block.type === 'video-ci' && (
