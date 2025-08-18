@@ -156,13 +156,18 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
   const renderBlock = (block: any, index: number) => {
     switch (block.type) {
       case 'text':
+        const textContent = block.content?.text || 
+          (typeof block.content === 'string' ? block.content : 'No content available');
+        
+        // Clean up HTML tags from text content
+        const cleanText = textContent.replace(/<[^>]*>/g, '').replace(/&[^;]+;/g, ' ');
+        
         return (
           <div className="bg-background border border-border/50 rounded-xl shadow-sm overflow-hidden">
             <div className="prose prose-neutral max-w-none p-6">
-              <div dangerouslySetInnerHTML={{ 
-                __html: block.content?.text || 
-                  (typeof block.content === 'string' ? block.content : 'No content available')
-              }} />
+              <div className="whitespace-pre-wrap">
+                {cleanText}
+              </div>
             </div>
           </div>
         );
@@ -221,6 +226,36 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
         );
         
       case 'quiz':
+        // Handle different quiz content structures
+        const quizQuestions = block.content?.questions || 
+                             (Array.isArray(block.content) ? block.content : []) ||
+                             block.questions || 
+                             [];
+        
+        if (quizQuestions.length === 0) {
+          return (
+            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/50 rounded-xl shadow-sm overflow-hidden">
+              <div className="p-6">
+                <div className="flex items-center mb-6">
+                  <div className="bg-blue-100 rounded-full p-2 mr-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <h3 className="text-xl font-semibold text-blue-900">Quiz</h3>
+                </div>
+                <div className="space-y-4">
+                  <div className="bg-white/80 rounded-lg p-4 shadow-sm">
+                    <div className="text-sm text-gray-600">
+                      {typeof block.content === 'string' ? block.content : 'Quiz content generated...'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
+
         return (
           <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/50 rounded-xl shadow-sm overflow-hidden">
             <div className="p-6">
@@ -230,11 +265,11 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-semibold text-blue-900">Knowledge Check</h3>
+                <h3 className="text-xl font-semibold text-blue-900">Quiz ({quizQuestions.length} questions)</h3>
               </div>
               
               <div className="space-y-6">
-                {block.questions.map((question: QuizQuestion, qIndex: number) => (
+                {quizQuestions.map((question: any, qIndex: number) => (
                   <div key={qIndex} className="bg-white/80 rounded-lg p-4 shadow-sm">
                     <h4 className="text-md font-medium mb-3 text-blue-900">
                       {qIndex + 1}. {question.question}
@@ -245,14 +280,14 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
                       disabled={!!quizResults[qIndex]}
                       className="space-y-2"
                     >
-                      {question.options.map((option, oIndex) => (
+                      {(question.options || []).map((option: any, oIndex: number) => (
                         <div 
                           key={oIndex} 
                           className={`flex items-center p-3 rounded-md transition-colors ${
                             quizResults[qIndex] !== undefined 
-                              ? oIndex === question.correctOptionIndex 
+                              ? (oIndex === question.correctOptionIndex || option.isCorrect) 
                                 ? 'bg-green-50 border border-green-200' 
-                                : quizAnswers[qIndex] === oIndex && oIndex !== question.correctOptionIndex 
+                                : quizAnswers[qIndex] === oIndex && !(oIndex === question.correctOptionIndex || option.isCorrect)
                                   ? 'bg-red-50 border border-red-200' 
                                   : 'border border-transparent'
                               : 'hover:bg-blue-50 border border-transparent'
@@ -262,7 +297,7 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
                             value={oIndex.toString()} 
                             id={`q${qIndex}-o${oIndex}`}
                             className={
-                              quizResults[qIndex] !== undefined && oIndex === question.correctOptionIndex
+                              quizResults[qIndex] !== undefined && (oIndex === question.correctOptionIndex || option.isCorrect)
                                 ? 'text-green-600 border-green-600'
                                 : ''
                             }
@@ -271,9 +306,9 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
                             htmlFor={`q${qIndex}-o${oIndex}`}
                             className="ml-2 text-sm font-medium flex-1"
                           >
-                            {option}
+                            {option.text || option}
                           </Label>
-                          {quizResults[qIndex] !== undefined && oIndex === question.correctOptionIndex && (
+                          {quizResults[qIndex] !== undefined && (oIndex === question.correctOptionIndex || option.isCorrect) && (
                             <span className="ml-2 text-green-600 text-sm flex items-center">
                               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -281,7 +316,7 @@ const LessonContent = ({ lessonId, onComplete }: LessonContentProps) => {
                               Correct
                             </span>
                           )}
-                          {quizResults[qIndex] !== undefined && quizAnswers[qIndex] === oIndex && oIndex !== question.correctOptionIndex && (
+                          {quizResults[qIndex] !== undefined && quizAnswers[qIndex] === oIndex && !(oIndex === question.correctOptionIndex || option.isCorrect) && (
                             <span className="ml-2 text-red-600 text-sm flex items-center">
                               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
