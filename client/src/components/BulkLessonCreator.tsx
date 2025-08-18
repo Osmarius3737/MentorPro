@@ -304,7 +304,7 @@ export function BulkLessonCreator({ onLessonCreated, onClose }: BulkLessonCreato
         practiceBlocks,
         createdAt: new Date().toISOString(),
         totalBlocks: practiceBlocks.length,
-        successfulBlocks: practiceBlocks.filter(b => !b.data.error).length
+        successfulBlocks: practiceBlocks.filter(b => b.content && !b.content.error).length
       };
 
       setGeneratedContent(completedLesson);
@@ -361,10 +361,10 @@ export function BulkLessonCreator({ onLessonCreated, onClose }: BulkLessonCreato
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               {generatedContent.practiceBlocks.map((block: any, index: number) => (
                 <div key={block.id} className={`p-3 rounded-lg border text-sm ${
-                  block.data.error ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200'
+                  !block.content || (typeof block.content === 'object' && block.content.error) ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200'
                 }`}>
                   <div className="flex items-center gap-2">
-                    {block.data.error ? (
+                    {!block.content || (typeof block.content === 'object' && block.content.error) ? (
                       <AlertCircle className="w-4 h-4 text-red-500" />
                     ) : (
                       <CheckCircle className="w-4 h-4 text-green-500" />
