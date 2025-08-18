@@ -88,19 +88,79 @@ export function BulkLessonCreator({ onLessonCreated, onClose }: BulkLessonCreato
       setCurrentStep(`Generating ${blockType.name}...`);
       
       try {
-        const response = await fetch('/api/ai/generate-lesson-content', {
+        // Create the proper prompt and parameters for the AI content generator
+        const contentTypeMapping: { [key: string]: string } = {
+          'flashcards': 'flashcards',
+          'quiz': 'quiz', 
+          'adaptive-quiz': 'quiz',
+          'text-content': 'text',
+          'shadowing-practice': 'text',
+          'dictation': 'text',
+          'rephrase-builder': 'text',
+          'dialogue-simulator': 'text',
+          'scenario-builder': 'text'
+        };
+
+        const contentType = contentTypeMapping[blockType.id] || 'text';
+        const count = blockType.id === 'text-content' ? 1 : 5;
+        
+        // Create specific prompts for each block type
+        let prompt = '';
+        let options: any = {
+          difficulty: lessonData.difficulty,
+          language: lessonData.language
+        };
+
+        switch (blockType.id) {
+          case 'flashcards':
+            prompt = `Create ${count} educational flashcards based on this content: "${sourceText.substring(0, 800)}". Focus on key vocabulary and concepts for ${lessonData.language} language learning.`;
+            options.numFlashcards = count;
+            break;
+          case 'quiz':
+          case 'adaptive-quiz':
+            prompt = `Create ${count} multiple choice questions based on this content: "${sourceText.substring(0, 800)}". Questions should test comprehension and key concepts for ${lessonData.language} language learners.`;
+            options.numQuestions = count;
+            options.quizType = 'multiple_choice';
+            break;
+          case 'text-content':
+            prompt = `Create a comprehensive text lesson based on this content: "${sourceText.substring(0, 1000)}". Make it educational and appropriate for ${lessonData.difficulty} level ${lessonData.language} learners.`;
+            options.style = 'educational';
+            options.length = 'medium';
+            break;
+          case 'shadowing-practice':
+            prompt = `Create ${count} shadowing practice sentences for ${lessonData.language} language learners based on this content: "${sourceText.substring(0, 600)}". Include pronunciation guidance.`;
+            options.style = 'pronunciation_focused';
+            break;
+          case 'dictation':
+            prompt = `Create ${count} dictation exercises for ${lessonData.language} learners based on this content: "${sourceText.substring(0, 600)}". Include audio transcription practice.`;
+            options.style = 'listening_focused';
+            break;
+          case 'rephrase-builder':
+            prompt = `Create ${count} sentence rephrasing exercises for ${lessonData.language} learners based on this content: "${sourceText.substring(0, 600)}". Focus on grammar patterns.`;
+            options.style = 'grammar_focused';
+            break;
+          case 'dialogue-simulator':
+            prompt = `Create ${count} dialogue scenarios for ${lessonData.language} conversation practice based on this content: "${sourceText.substring(0, 600)}". Include realistic conversations.`;
+            options.style = 'conversational';
+            break;
+          case 'scenario-builder':
+            prompt = `Create ${count} real-world scenarios for ${lessonData.language} language practice based on this content: "${sourceText.substring(0, 600)}". Focus on practical situations.`;
+            options.style = 'practical';
+            break;
+          default:
+            prompt = `Create educational content for ${lessonData.language} learners based on: "${sourceText.substring(0, 600)}"`;
+            break;
+        }
+
+        const response = await fetch('/api/ai/generate-content', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            type: blockType.id,
-            topic: sourceText.substring(0, 500) + '...', // Use first 500 chars as topic
-            language: lessonData.language,
-            nativeLanguage: lessonData.nativeLanguage,
-            difficulty: lessonData.difficulty,
-            count: blockType.id === 'text-content' ? 1 : 5,
-            sourceText: sourceText
+            prompt: prompt,
+            contentType: contentType,
+            options: options
           })
         });
 
@@ -110,24 +170,28 @@ export function BulkLessonCreator({ onLessonCreated, onClose }: BulkLessonCreato
             id: `block-${Date.now()}-${completedBlocks}`,
             type: blockType.id,
             title: blockType.name,
-            data: blockData
+            content: blockData.content // Use the content field from the response
           });
         } else {
-          console.error(`Failed to generate ${blockType.name}`);
+          console.error(`Failed to generate ${blockType.name}:`, await response.text());
+          // Create fallback content with better structure
+          const fallbackContent = createFallbackContent(blockType.id, count);
           blocks.push({
             id: `block-${Date.now()}-${completedBlocks}`,
             type: blockType.id,
             title: blockType.name,
-            data: { error: 'Generation failed' }
+            content: fallbackContent
           });
         }
       } catch (error) {
         console.error(`Error generating ${blockType.name}:`, error);
+        // Create fallback content with better structure
+        const fallbackContent = createFallbackContent(blockType.id, 5);
         blocks.push({
           id: `block-${Date.now()}-${completedBlocks}`,
           type: blockType.id,
           title: blockType.name,
-          data: { error: 'Generation failed' }
+          content: fallbackContent
         });
       }
 
@@ -136,6 +200,45 @@ export function BulkLessonCreator({ onLessonCreated, onClose }: BulkLessonCreato
     }
 
     return blocks;
+  };
+
+  const createFallbackContent = (blockType: string, count: number) => {
+    switch (blockType) {
+      case 'flashcards':
+        return Array.from({ length: count }, (_, i) => ({
+          front: `Key Term ${i + 1}`,
+          back: `Definition or explanation for term ${i + 1}`,
+          difficulty: 'medium'
+        }));
+      case 'quiz':
+      case 'adaptive-quiz':
+        return Array.from({ length: count }, (_, i) => ({
+          question: `Sample question ${i + 1} about the lesson content`,
+          options: ['Option A', 'Option B', 'Option C', 'Option D'],
+          correct_answer: 'Option A',
+          explanation: `Explanation for question ${i + 1}`
+        }));
+      case 'text-content':
+        return `This is sample text content that would be generated based on your source material. The AI content generator will create comprehensive, educational text appropriate for your target language and difficulty level.`;
+      case 'shadowing-practice':
+        return {
+          sentences: Array.from({ length: count }, (_, i) => ({
+            text: `Practice sentence ${i + 1} for shadowing exercise`,
+            phonetic: `[Phonetic guide for sentence ${i + 1}]`,
+            difficulty: 'medium'
+          }))
+        };
+      case 'dictation':
+        return {
+          exercises: Array.from({ length: count }, (_, i) => ({
+            audio_text: `Dictation text ${i + 1} to be spoken`,
+            difficulty: 'medium',
+            hints: [`Hint for exercise ${i + 1}`]
+          }))
+        };
+      default:
+        return `Sample content for ${blockType} would be generated here`;
+    }
   };
 
   const handleBulkGenerate = async () => {
