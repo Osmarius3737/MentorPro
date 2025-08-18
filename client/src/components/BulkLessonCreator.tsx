@@ -166,11 +166,13 @@ export function BulkLessonCreator({ onLessonCreated, onClose }: BulkLessonCreato
 
         if (response.ok) {
           const blockData = await response.json();
+          // Extract content from the response - handle both wrapped and direct responses
+          const actualContent = blockData.success ? blockData.content : blockData.content || blockData;
           blocks.push({
             id: `block-${Date.now()}-${completedBlocks}`,
             type: blockType.id,
             title: blockType.name,
-            content: blockData.content // Use the content field from the response
+            content: actualContent
           });
         } else {
           console.error(`Failed to generate ${blockType.name}:`, await response.text());
