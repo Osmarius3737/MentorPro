@@ -108,43 +108,56 @@ const Home = () => {
   };
 
   return (
-    <div className="pt-8 pb-16">
-      {/* Professional Hero Section */}
+    <div className="pt-4 pb-16">
+      {/* Hero Section with Hashtag Theme */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="hero-section rounded-lg border border-border shadow-sm overflow-hidden">
-          <div className="relative grid grid-cols-1 lg:grid-cols-2 gap-12 py-16 px-8 lg:px-16">
-            <div className="space-y-8">
-              {/* Professional badge */}
-              <div className="badge-professional">
-                <BookOpen className="h-4 w-4 mr-2" />
-                <span>Professional Learning Platform</span>
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-500/90 via-indigo-400/90 to-violet-400/90 shadow-xl">
+          {/* Animated background elements */}
+          <div className="absolute inset-0 w-full h-full overflow-hidden opacity-15">
+            <div className="absolute top-0 left-1/4 w-64 h-64 bg-white rounded-full mix-blend-overlay blur-3xl animate-blob"></div>
+            <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-white rounded-full mix-blend-overlay blur-3xl animate-blob animation-delay-2000"></div>
+            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-72 h-72 bg-white rounded-full mix-blend-overlay blur-3xl animate-blob animation-delay-4000"></div>
+          </div>
+
+          <div className="relative grid grid-cols-1 lg:grid-cols-2 gap-8 p-8 lg:p-12">
+            <div className="text-white space-y-6 lg:pr-12">
+              {/* Modern badge */}
+              <div className="inline-flex items-center px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-white text-sm font-medium">
+                <Hash className="h-4 w-4 mr-2 text-blue-200" />
+                <span>Discover by hashtags</span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-tight text-foreground">
-                <span className="block">Master New Skills</span>
-                <span className="block text-primary">
-                  With Confidence
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                <span className="block">Learn What's</span>
+                <span className="block bg-clip-text text-transparent bg-gradient-to-r from-slate-100 to-white">
+                  Trending Now
                 </span>
               </h1>
 
-              <p className="text-xl text-muted-foreground leading-relaxed max-w-lg">
-                A trusted platform for professionals and learners to develop expertise through interactive courses, practical exercises, and real-world applications.
+              <p className="text-xl text-white/90">
+                Explore courses through trending hashtags. Find exactly what you're looking for in seconds.
               </p>
 
-              {/* Key features showcase */}
-              <div className="flex flex-wrap gap-4 pt-4">
-                <div className="flex items-center text-sm text-muted-foreground">
-                  <Award className="h-4 w-4 mr-2 text-primary" />
-                  <span>Industry-recognized certificates</span>
-                </div>
-                <div className="flex items-center text-sm text-muted-foreground">
-                  <Users className="h-4 w-4 mr-2 text-primary" />
-                  <span>Expert instructors</span>
-                </div>
-                <div className="flex items-center text-sm text-muted-foreground">
-                  <Clock className="h-4 w-4 mr-2 text-primary" />
-                  <span>Self-paced learning</span>
-                </div>
+              {/* Trending hashtags preview */}
+              <div className="flex flex-wrap gap-3 pt-2">
+                {hashtagsLoading ? (
+                  Array(5).fill(0).map((_, i) => (
+                    <div key={i} className="h-8 w-20 bg-white/10 rounded-full animate-pulse"></div>
+                  ))
+                ) : (
+                  hashtagsArray.slice(0, 5).map((item: any) => (
+                    <Badge 
+                      key={item.tag}
+                      variant="outline" 
+                      className="bg-white/10 hover:bg-white/20 border-none text-white px-3 py-1 text-sm rounded-full transition-all cursor-pointer backdrop-blur-sm"
+                      onClick={() => setSelectedHashtag(item.tag)}
+                    >
+                      <Hash className="h-3.5 w-3.5 mr-1" />
+                      {item.tag}
+                      <span className="ml-1 text-white/70">({item.count})</span>
+                    </Badge>
+                  ))
+                )}
               </div>
 
               {/* Theme Filters */}
@@ -229,40 +242,40 @@ const Home = () => {
               </div>
             </div>
 
-            {/* Professional feature showcase */}
-            <div className="relative lg:flex items-center justify-center hidden">
-              <div className="grid grid-cols-2 gap-6 w-full max-w-lg">
-                {/* Feature cards */}
-                <div className="feature-card">
-                  <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
-                    <BookOpen className="h-6 w-6 text-primary" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-foreground mb-2">Interactive Courses</h3>
-                  <p className="text-sm text-muted-foreground">Hands-on learning with real-world projects and assignments.</p>
+            {/* Modern visual element */}
+            <div className="relative flex items-center justify-center p-4">
+              <div className="relative w-full max-w-md aspect-[4/5] bg-gradient-to-br from-violet-600 to-fuchsia-600 rounded-3xl overflow-hidden shadow-2xl">
+                {/* Floating hashtag elements */}
+                <div className="absolute top-6 right-6 bg-white/20 backdrop-blur-md rounded-xl p-2 shadow-lg animate-float">
+                  <Hash className="h-5 w-5 text-amber-300" />
                 </div>
-                
-                <div className="feature-card">
-                  <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
-                    <Users className="h-6 w-6 text-primary" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-foreground mb-2">Expert Instructors</h3>
-                  <p className="text-sm text-muted-foreground">Learn from industry professionals and experienced educators.</p>
+                <div className="absolute bottom-24 left-4 bg-white/20 backdrop-blur-md rounded-xl p-2 shadow-lg animate-float animation-delay-1000">
+                  <TrendingUp className="h-5 w-5 text-pink-300" />
+                </div>
+                <div className="absolute bottom-6 right-8 bg-white/20 backdrop-blur-md rounded-xl p-2 shadow-lg animate-float animation-delay-2000">
+                  <Sparkles className="h-5 w-5 text-amber-300" />
                 </div>
 
-                <div className="feature-card">
-                  <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
-                    <Award className="h-6 w-6 text-primary" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-foreground mb-2">Certificates</h3>
-                  <p className="text-sm text-muted-foreground">Earn recognized credentials to advance your career.</p>
-                </div>
+                {/* Content overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-purple-900/80 via-fuchsia-900/30 to-transparent">
+                  <div className="absolute bottom-8 left-0 right-0 p-6 text-white">
+                    <div className="flex items-center mb-4">
+                      <div className="h-10 w-10 rounded-full bg-pink-500 flex items-center justify-center mr-3">
+                        <Hash className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <div className="text-lg font-semibold">Browse by hashtags</div>
+                        <div className="text-white/70 text-sm">Find your perfect course</div>
+                      </div>
+                    </div>
 
-                <div className="feature-card">
-                  <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
-                    <Clock className="h-6 w-6 text-primary" />
+                    <Link href="/explore">
+                      <Button className="w-full bg-white hover:bg-white/90 text-purple-800 font-medium py-6 rounded-xl flex items-center justify-center">
+                        Explore All Hashtags
+                        <MoveRight className="ml-2 h-5 w-5" />
+                      </Button>
+                    </Link>
                   </div>
-                  <h3 className="text-lg font-semibold text-foreground mb-2">Self-paced</h3>
-                  <p className="text-sm text-muted-foreground">Learn at your own speed with flexible scheduling.</p>
                 </div>
               </div>
             </div>
@@ -270,49 +283,50 @@ const Home = () => {
         </div>
       </div>
 
-      {/* Professional Topics Section */}
+      {/* Trending Hashtags Section */}
       <div className="mt-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-8">
           <div>
-            <h2 className="text-3xl font-bold tracking-tight text-foreground">
-              Popular Topics
+            <h2 className="text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-indigo-800">
+              Trending Hashtags
             </h2>
-            <p className="mt-2 text-muted-foreground flex items-center">
-              <TrendingUp className="h-4 w-4 mr-2 text-primary" />
-              Explore courses by subject area
+            <p className="mt-2 text-foreground/60 flex items-center">
+              <TrendingUp className="h-4 w-4 mr-2 text-indigo-400" />
+              Discover courses by popular topics
             </p>
           </div>
 
           {selectedHashtag && (
             <Button
-              className="btn-secondary mt-4 md:mt-0"
+              variant="outline"
               onClick={() => setSelectedHashtag(null)}
+              className="mt-4 md:mt-0"
             >
-              Clear filter: {selectedHashtag}
+              Clear filter: #{selectedHashtag}
             </Button>
           )}
         </div>
 
-        {/* Professional Topic Grid */}
+        {/* Hashtag Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-8">
           {hashtagsLoading ? (
             Array(12).fill(0).map((_, i) => (
-              <div key={i} className="h-20 bg-muted/40 animate-pulse rounded-lg"></div>
+              <div key={i} className="h-20 bg-secondary/40 animate-pulse rounded-xl"></div>
             ))
           ) : (
             hashtagsArray.slice(0, 12).map((item: any) => (
               <Card 
                 key={item.tag}
-                className={`feature-card cursor-pointer transition-all hover:shadow-md ${
-                  selectedHashtag === item.tag ? 'ring-2 ring-primary bg-primary/5' : ''
+                className={`cursor-pointer transition-all hover:scale-105 hover:shadow-lg ${
+                  selectedHashtag === item.tag ? 'ring-2 ring-indigo-500 bg-indigo-50' : ''
                 }`}
                 onClick={() => setSelectedHashtag(selectedHashtag === item.tag ? null : item.tag)}
               >
                 <CardContent className="p-4 text-center">
-                  <div className="flex justify-center mb-3 text-primary">
+                  <div className="flex justify-center mb-2 text-indigo-500">
                     {getHashtagIcon(item.tag)}
                   </div>
-                  <div className="font-semibold text-sm text-foreground">{item.tag}</div>
+                  <div className="font-medium text-sm">#{item.tag}</div>
                   <div className="text-xs text-muted-foreground mt-1">
                     {item.count} course{item.count !== 1 ? 's' : ''}
                   </div>
