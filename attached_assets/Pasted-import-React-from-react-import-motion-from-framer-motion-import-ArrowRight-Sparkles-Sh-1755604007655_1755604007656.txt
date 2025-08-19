@@ -1,0 +1,323 @@
+import React from "react";
+import { motion } from "framer-motion";
+import { ArrowRight, Sparkles, ShieldCheck, Download, BookOpen, Layers, Zap, Globe, Users, Github, Twitter, Youtube, Mail } from "lucide-react";
+
+// If you're using shadcn/ui in your project, uncomment these imports
+// import { Button } from "@/components/ui/button";
+// import { Card, CardContent } from "@/components/ui/card";
+
+// Minimal Button & Card fallbacks so this file works standalone in the canvas preview
+const Button: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> & { asChild?: boolean }>= ({ className = "", children, ...props }) => (
+  <button
+    className={`px-5 py-2.5 rounded-2xl font-medium shadow-sm hover:shadow transition focus:outline-none focus:ring-2 focus:ring-offset-2 ${className}`}
+    {...props}
+  >
+    {children}
+  </button>
+);
+
+const Card: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className = "", children, ...props }) => (
+  <div className={`rounded-3xl border border-black/10 bg-white/70 backdrop-blur shadow-sm ${className}`} {...props}>{children}</div>
+);
+
+const CardContent: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className = "", children, ...props }) => (
+  <div className={`p-6 ${className}`} {...props}>{children}</div>
+);
+
+// Color tokens (MetaMask vibes but NOT their brand): warm accent + deep text
+const colors = {
+  accent: "#ff8a3d",
+  accentDark: "#ea6f1b",
+  ink: "#0b0f19",
+  softInk: "#2b3345",
+  bg: "#f7f7fb",
+};
+
+const gradientBg = "bg-[radial-gradient(1200px_600px_at_80%_-10%,rgba(255,138,61,.25),transparent),radial-gradient(900px_500px_at_10%_-20%,rgba(65,105,225,.12),transparent)]";
+
+export default function MentorLanding() {
+  return (
+    <div className="min-h-screen text-[15px]" style={{ color: colors.ink, backgroundColor: colors.bg }}>
+      {/* Nav */}
+      <header className={`sticky top-0 z-40 w-full border-b border-black/5 bg-white/70 backdrop-blur supports-[backdrop-filter]:bg-white/60`}>
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="flex h-16 items-center justify-between">
+            <a href="#" className="flex items-center gap-3">
+              <div className="h-8 w-8 rounded-xl" style={{ background: `linear-gradient(145deg, ${colors.accent}, ${colors.accentDark})` }} />
+              <span className="text-lg font-bold tracking-tight">Mentor</span>
+            </a>
+            <nav className="hidden md:flex items-center gap-6 text-sm text-gray-700">
+              <a className="hover:text-black" href="#features">Features</a>
+              <a className="hover:text-black" href="#security">Security</a>
+              <a className="hover:text-black" href="#community">Community</a>
+              <a className="hover:text-black" href="#docs">Docs</a>
+            </nav>
+            <div className="flex items-center gap-3">
+              <Button className="bg-white border border-black/10 hover:border-black/20">Open Web</Button>
+              <Button className="text-white" style={{ backgroundColor: colors.accent }}>Download <Download className="ml-2 inline-block" size={18}/></Button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <section className={`relative overflow-hidden ${gradientBg}`}>
+        <div className="mx-auto max-w-6xl px-4 py-20 md:py-28">
+          <div className="grid items-center gap-10 md:grid-cols-2">
+            <div>
+              <motion.h1 initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-4xl md:text-6xl font-extrabold tracking-tight">
+                Your home for smarter learning
+              </motion.h1>
+              <p className="mt-5 text-lg text-gray-700 leading-relaxed">
+                Mentor lets you create courses, generate quizzes and flashcards with AI, and track your progress — all in one elegant, privacy‑minded app.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Button className="text-white" style={{ backgroundColor: colors.accent }}>
+                  Get Mentor <ArrowRight className="ml-2 inline-block" size={18} />
+                </Button>
+                <Button className="bg-white border border-black/10 hover:border-black/20">
+                  Try in browser
+                </Button>
+                <div className="flex items-center gap-2 text-sm text-gray-600">
+                  <ShieldCheck size={18} /> Audited patterns • No tracking by default
+                </div>
+              </div>
+
+              {/* Trust row */}
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                {["Flashcards", "Quizzes", "AI Tutor", "Progress"].map((t) => (
+                  <span key={t} className="rounded-full border border-black/10 bg-white/80 px-3 py-1 text-xs text-gray-700">{t}</span>
+                ))}
+              </div>
+            </div>
+
+            {/* Mock device stack */}
+            <div className="relative">
+              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}>
+                <Card className="relative mx-auto max-w-md rotate-[-2deg]">
+                  <CardContent>
+                    <div className="aspect-[9/16] w-full rounded-2xl bg-gradient-to-br from-white to-gray-100 border border-black/10 p-4">
+                      <div className="h-full w-full rounded-xl border border-dashed border-black/20 grid place-items-center text-gray-500">
+                        Mobile app preview
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.25 }} className="absolute -bottom-10 -left-6 hidden md:block">
+                <Card className="rotate-2">
+                  <CardContent>
+                    <div className="h-28 w-52 rounded-xl bg-gradient-to-br from-white to-gray-100 border border-black/10 grid place-items-center text-gray-500">
+                      Desktop wallet preview
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Feature grid */}
+      <section id="features" className="mx-auto max-w-6xl px-4 py-16 md:py-24">
+        <div className="mb-10">
+          <h2 className="text-2xl md:text-4xl font-bold tracking-tight">Everything you need to learn, in one place</h2>
+          <p className="mt-3 text-gray-700 max-w-2xl">Pick up micro‑skills, master languages, and build streaks. Mentor keeps your content, progress, and rewards beautifully organized.</p>
+        </div>
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {[
+            { icon: <Sparkles />, title: "AI Content", desc: "Generate summaries, flashcards, quizzes, and examples that adapt to you." },
+            { icon: <Layers />, title: "Courses", desc: "Build or enroll in modular courses with checkpoints and XP." },
+            { icon: <Zap />, title: "Practice", desc: "Daily drills, spaced repetition, and level‑ups that stick." },
+            { icon: <Globe />, title: "Languages", desc: "RTL/LTR support, multilingual UI, and speech features." },
+          ].map((f) => (
+            <Card key={f.title} className="bg-white">
+              <CardContent>
+                <div className="flex items-start gap-4">
+                  <div className="rounded-2xl p-2" style={{ background: `${colors.accent}22`, color: colors.accent }}>
+                    {f.icon}
+                  </div>
+                  <div>
+                    <h3 className="font-semibold">{f.title}</h3>
+                    <p className="mt-1 text-sm text-gray-700">{f.desc}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      {/* Showcase */}
+      <section className={`py-16 md:py-24 ${gradientBg}`}> 
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="grid gap-8 md:grid-cols-2 items-center">
+            <div>
+              <h2 className="text-2xl md:text-4xl font-bold tracking-tight">A beautiful, consistent experience on every device</h2>
+              <p className="mt-3 text-gray-700">Mentor runs on web and mobile. Import content from PDFs, links, or your camera; export notes or share courses with your friends.</p>
+              <div className="mt-6 flex gap-3">
+                <Button className="text-white" style={{ backgroundColor: colors.accent }}>Download app</Button>
+                <Button className="bg-white border border-black/10 hover:border-black/20">View docs</Button>
+              </div>
+              <ul className="mt-6 grid gap-2 text-sm text-gray-700">
+                <li className="flex items-center gap-2"><ShieldCheck size={18}/> Battle‑tested UI patterns</li>
+                <li className="flex items-center gap-2"><Users size={18}/> Community courses & ratings</li>
+                <li className="flex items-center gap-2"><BookOpen size={18}/> Built‑in SRS for retention</li>
+              </ul>
+            </div>
+            <Card className="bg-white">
+              <CardContent>
+                <div className="aspect-[16/10] w-full rounded-2xl bg-gradient-to-br from-white to-gray-100 border border-black/10 p-4">
+                  <div className="h-full w-full rounded-xl border border-dashed border-black/20 grid place-items-center text-gray-500">
+                    App screens / chart / course map
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Strip */}
+      <section className="py-10">
+        <div className="mx-auto max-w-6xl px-4">
+          <Card className="bg-white">
+            <CardContent>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                {[
+                  { k: "2M+", v: "cards generated" },
+                  { k: "120k", v: "courses created" },
+                  { k: "98.9%", v: "uptime" },
+                  { k: "30+", v: "languages" },
+                ].map((s) => (
+                  <div key={s.v}>
+                    <div className="text-2xl font-extrabold tracking-tight">{s.k}</div>
+                    <div className="text-xs text-gray-600">{s.v}</div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      {/* Security */}
+      <section id="security" className="mx-auto max-w-6xl px-4 py-16 md:py-24">
+        <div className="grid gap-8 md:grid-cols-2 items-center">
+          <div>
+            <h2 className="text-2xl md:text-4xl font-bold tracking-tight">Security & privacy by design</h2>
+            <p className="mt-3 text-gray-700">We prioritize safe defaults, local‑first options, and transparent data handling. Your learning data belongs to you.</p>
+            <ul className="mt-6 grid gap-2 text-sm text-gray-700">
+              <li className="flex items-center gap-2"><ShieldCheck size={18}/> Optional end‑to‑end encryption</li>
+              <li className="flex items-center gap-2"><ShieldCheck size={18}/> Export & self‑host friendly</li>
+              <li className="flex items-center gap-2"><ShieldCheck size={18}/> Accessible, WCAG‑friendly UI</li>
+            </ul>
+          </div>
+          <Card className="bg-white">
+            <CardContent>
+              <div className="aspect-[16/10] w-full rounded-2xl bg-gradient-to-br from-white to-gray-100 border border-black/10 grid place-items-center text-gray-500">
+                Security diagram / checklist
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      {/* Community */}
+      <section id="community" className={`py-16 md:py-24 ${gradientBg}`}>
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="text-center">
+            <h2 className="text-2xl md:text-4xl font-bold tracking-tight">Join the Mentor community</h2>
+            <p className="mt-3 text-gray-700 max-w-2xl mx-auto">Learn together, share courses, and help shape the roadmap. Builders and educators welcome.</p>
+          </div>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+            {["Designers", "Teachers", "Students", "Devs", "Polyglots"].map((t) => (
+              <span key={t} className="rounded-full border border-black/10 bg-white/80 px-4 py-2 text-sm text-gray-700">{t}</span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-black/5 bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-12">
+          <div className="grid gap-8 md:grid-cols-5">
+            <div className="md:col-span-2">
+              <div className="flex items-center gap-3">
+                <div className="h-8 w-8 rounded-xl" style={{ background: `linear-gradient(145deg, ${colors.accent}, ${colors.accentDark})` }} />
+                <span className="text-lg font-bold tracking-tight">Mentor</span>
+              </div>
+              <p className="mt-4 text-sm text-gray-700 max-w-sm">An elegant learning companion to create, practice, and master new skills — thoughtfully designed for the everyday learner.</p>
+            </div>
+            <div>
+              <div className="font-semibold">Product</div>
+              <ul className="mt-3 space-y-2 text-sm text-gray-700">
+                <li><a href="#features" className="hover:text-black">Features</a></li>
+                <li><a href="#" className="hover:text-black">Pricing</a></li>
+                <li><a href="#" className="hover:text-black">Download</a></li>
+              </ul>
+            </div>
+            <div>
+              <div className="font-semibold">Developers</div>
+              <ul className="mt-3 space-y-2 text-sm text-gray-700">
+                <li><a id="docs" href="#" className="hover:text-black">Docs</a></li>
+                <li><a href="#" className="hover:text-black">API</a></li>
+                <li><a href="#" className="hover:text-black">Status</a></li>
+              </ul>
+            </div>
+            <div>
+              <div className="font-semibold">Company</div>
+              <ul className="mt-3 space-y-2 text-sm text-gray-700">
+                <li><a href="#" className="hover:text-black">About</a></li>
+                <li><a href="#" className="hover:text-black">Careers</a></li>
+                <li><a href="#" className="hover:text-black">Contact</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-10 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="text-xs text-gray-600">© {new Date().getFullYear()} Mentor. All rights reserved.</div>
+            <div className="flex items-center gap-4 text-gray-700">
+              <a aria-label="GitHub" href="#" className="hover:text-black"><Github size={18}/></a>
+              <a aria-label="Twitter" href="#" className="hover:text-black"><Twitter size={18}/></a>
+              <a aria-label="YouTube" href="#" className="hover:text-black"><Youtube size={18}/></a>
+              <a aria-label="Newsletter" href="#" className="hover:text-black"><Mail size={18}/></a>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      {/* Page padding at bottom */}
+      <div className="h-8" />
+    </div>
+  );
+}
+
+/*
+Implementation notes (so you can wire this into your project quickly):
+
+1) Styling:
+   - This uses Tailwind utility classes. Ensure Tailwind is configured.
+   - Replace Button/Card with shadcn/ui components by uncommenting imports and removing the minimal fallbacks.
+
+2) Brand safety:
+   - This is inspired by the MetaMask layout patterns (hero + feature grid + showcase + stats + security + community + footer),
+     but avoids copying their assets, trademarks, typography or exact copy.
+
+3) Assets:
+   - Swap the placeholder boxes with your app screenshots or Lottie animations.
+   - Consider adding a subtle animated gradient or particles in hero for extra depth.
+
+4) Accessibility:
+   - Buttons have focus rings; ensure color contrast passes WCAG AA with your final brand colors.
+
+5) Performance:
+   - Use next/image (if in Next.js) and preload critical hero font.
+
+6) Navigation:
+   - Wire CTA to your app download or web app routes.
+
+7) Sections to customize:
+   - Text content, stats numbers, and feature list.
+*/
