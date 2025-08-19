@@ -8,7 +8,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import { AuthProvider } from "@/components/AuthProvider";
 import { ThemeProvider } from "@/components/themes/ThemeContext";
 import ErrorBoundary from "@/components/ErrorBoundary";
-import Home from "@/pages/Home";
+import Home from "@/pages/ModernHome";
 import HashtagExplore from "@/pages/HashtagExplore";
 import CourseManagement from "@/pages/CourseManagement";
 import CourseDetail from "@/pages/CourseDetail";

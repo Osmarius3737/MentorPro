@@ -1,19 +1,25 @@
 import { ReactNode } from 'react';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
+import { useLocation } from 'wouter';
+import ModernNavigation from '@/components/ModernNavigation';
+import ModernFooter from '@/components/ModernFooter';
 
 interface LayoutProps {
   children: ReactNode;
 }
 
 const Layout = ({ children }: LayoutProps) => {
+  const [location] = useLocation();
+  
+  // Don't show navigation/footer on certain pages
+  const hideNavigation = location === '/auth' || location.startsWith('/lesson-view') || location.startsWith('/modern-lesson');
+  
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50 text-neutral-800">
-      <Navbar />
-      <main className="flex-grow">
+    <div className="min-h-screen flex flex-col bg-white text-slate-900">
+      {!hideNavigation && <ModernNavigation />}
+      <main className={hideNavigation ? "min-h-screen" : "flex-grow"}>
         {children}
       </main>
-      <Footer />
+      {!hideNavigation && <ModernFooter />}
     </div>
   );
 };
