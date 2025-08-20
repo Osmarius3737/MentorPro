@@ -463,13 +463,6 @@ export default function ModernLessonView() {
                 </div>
               )}
             </div>
-          </div>ounded-lg p-4">
-                  <div className="text-sm text-gray-600">
-                    {typeof shadowingContent === 'string' ? shadowingContent : 'Shadowing practice content generated...'}
-                  </div>
-                </div>
-              )}
-            </div>
           </div>
         );
 
