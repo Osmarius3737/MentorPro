@@ -2528,17 +2528,46 @@ export const LanguageLessonEditor: React.FC<LanguageLessonEditorProps> = ({
                     {/* Shadowing Practice content */}
                     {block.type === 'shadowing-practice' && (
                       <div className="p-3 bg-gray-50 rounded border border-gray-200">
-                        {block.content?.sentences || Array.isArray(block.content) ? (
+                        {block.content ? (
                           <div className="space-y-2">
                             <p className="text-sm font-medium text-gray-700">
-                              Shadowing Practice ({(block.content.sentences || block.content).length} sentences)
+                              Shadowing Practice
                             </p>
                             <div className="space-y-1">
-                              {(block.content.sentences || block.content).slice(0, 2).map((sentence: any, idx: number) => (
-                                <div key={idx} className="bg-white p-2 rounded border text-xs">
-                                  <div>{sentence.text || sentence || `Practice sentence ${idx + 1}`}</div>
+                              {/* Handle different content structures */}
+                              {block.content.sentences && Array.isArray(block.content.sentences) ? (
+                                block.content.sentences.slice(0, 2).map((sentence: any, idx: number) => (
+                                  <div key={idx} className="bg-white p-2 rounded border text-xs">
+                                    <div>{sentence.text || sentence || `Practice sentence ${idx + 1}`}</div>
+                                  </div>
+                                ))
+                              ) : block.content.phrases && Array.isArray(block.content.phrases) ? (
+                                block.content.phrases.slice(0, 2).map((phrase: any, idx: number) => (
+                                  <div key={idx} className="bg-white p-2 rounded border text-xs">
+                                    <div>{phrase.text || phrase || `Practice phrase ${idx + 1}`}</div>
+                                  </div>
+                                ))
+                              ) : Array.isArray(block.content) ? (
+                                block.content.slice(0, 2).map((item: any, idx: number) => (
+                                  <div key={idx} className="bg-white p-2 rounded border text-xs">
+                                    <div>{item.text || item || `Practice item ${idx + 1}`}</div>
+                                  </div>
+                                ))
+                              ) : typeof block.content === 'object' && block.content.targetText ? (
+                                <div className="bg-white p-2 rounded border text-xs">
+                                  <div><strong>Target:</strong> {block.content.targetText}</div>
+                                  {block.content.difficulty && (
+                                    <div><strong>Difficulty:</strong> {block.content.difficulty}</div>
+                                  )}
+                                  {block.content.hints && (
+                                    <div><strong>Hints:</strong> {Array.isArray(block.content.hints) ? block.content.hints.join(', ') : block.content.hints}</div>
+                                  )}
                                 </div>
-                              ))}
+                              ) : (
+                                <div className="bg-white p-2 rounded border text-xs">
+                                  <div>Shadowing practice content generated</div>
+                                </div>
+                              )}
                             </div>
                           </div>
                         ) : typeof block.content === 'string' ? (
