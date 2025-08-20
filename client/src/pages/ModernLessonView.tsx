@@ -337,11 +337,166 @@ export default function ModernLessonView() {
           />
         );
 
+      case 'dictation':
+        // Handle dictation practice content
+        const dictationContent = block.content || {};
+        const exercises = dictationContent.exercises || [];
+        
+        return (
+          <div className="p-6 bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg">
+            <div className="flex items-center mb-6">
+              <div className="bg-purple-100 rounded-full p-2 mr-3">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-semibold text-purple-900">Dictation Practice</h3>
+            </div>
+            
+            <div className="space-y-4">
+              {exercises.length > 0 ? (
+                exercises.map((exercise: any, index: number) => (
+                  <div key={index} className="bg-white/80 rounded-lg p-4">
+                    <div className="space-y-3">
+                      <h4 className="font-medium text-purple-800">Exercise {index + 1}</h4>
+                      {exercise.targetText && (
+                        <div>
+                          <label className="text-sm font-medium text-gray-700">Target Text:</label>
+                          <p className="text-gray-900 mt-1">{exercise.targetText}</p>
+                        </div>
+                      )}
+                      {exercise.difficulty && (
+                        <div>
+                          <label className="text-sm font-medium text-gray-700">Difficulty:</label>
+                          <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                            {exercise.difficulty}
+                          </span>
+                        </div>
+                      )}
+                      {exercise.hints && exercise.hints.length > 0 && (
+                        <div>
+                          <label className="text-sm font-medium text-gray-700">Hints:</label>
+                          <ul className="mt-1 space-y-1">
+                            {exercise.hints.map((hint: string, hintIndex: number) => (
+                              <li key={hintIndex} className="text-sm text-gray-600 ml-4">
+                                • {hint}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {exercise.vocabulary && exercise.vocabulary.length > 0 && (
+                        <div>
+                          <label className="text-sm font-medium text-gray-700">Key Vocabulary:</label>
+                          <div className="mt-1 flex flex-wrap gap-2">
+                            {exercise.vocabulary.map((word: string, wordIndex: number) => (
+                              <span key={wordIndex} className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-blue-100 text-blue-700">
+                                {word}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="bg-white/80 rounded-lg p-4">
+                  <div className="text-sm text-gray-600">
+                    {typeof dictationContent === 'string' ? dictationContent : 'Dictation practice content generated...'}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+
+      case 'shadowing-practice':
+        // Handle shadowing practice content
+        const shadowingContent = block.content || {};
+        const sentences = shadowingContent.sentences || [];
+        
+        return (
+          <div className="p-6 bg-gradient-to-r from-green-50 to-teal-50 border border-green-200 rounded-lg">
+            <div className="flex items-center mb-6">
+              <div className="bg-green-100 rounded-full p-2 mr-3">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-semibold text-green-900">Shadowing Practice</h3>
+            </div>
+            
+            <div className="space-y-4">
+              {sentences.length > 0 ? (
+                sentences.map((sentence: any, index: number) => (
+                  <div key={index} className="bg-white/80 rounded-lg p-4">
+                    <div className="space-y-2">
+                      <h4 className="font-medium text-green-800">Sentence {index + 1}</h4>
+                      <p className="text-gray-900">{sentence.text || sentence}</p>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="bg-white/80 rounded-lg p-4">
+                  <div className="text-sm text-gray-600">
+                    {typeof shadowingContent === 'string' ? shadowingContent : 'Shadowing practice content generated...'}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+
+      case 'rephrase-builder':
+        // Handle rephrase builder content
+        const rephraseContent = block.content || {};
+        const challenges = rephraseContent.challenges || [];
+        
+        return (
+          <div className="p-6 bg-gradient-to-r from-orange-50 to-yellow-50 border border-orange-200 rounded-lg">
+            <div className="flex items-center mb-6">
+              <div className="bg-orange-100 rounded-full p-2 mr-3">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-semibold text-orange-900">Rephrase Builder</h3>
+            </div>
+            
+            <div className="space-y-4">
+              {challenges.length > 0 ? (
+                challenges.map((challenge: any, index: number) => (
+                  <div key={index} className="bg-white/80 rounded-lg p-4">
+                    <div className="space-y-2">
+                      <h4 className="font-medium text-orange-800">Challenge {index + 1}</h4>
+                      <p className="text-gray-900">{challenge.text || challenge}</p>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="bg-white/80 rounded-lg p-4">
+                  <div className="text-sm text-gray-600">
+                    {typeof rephraseContent === 'string' ? rephraseContent : 'Rephrase builder content generated...'}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+
       default:
         return (
           <div className="p-4 bg-gray-100 rounded-lg">
             <p className="text-gray-600">Unsupported content type: {block.type}</p>
-            <pre className="mt-2 text-xs">{JSON.stringify(block.content, null, 2)}</pre>
+            <div className="mt-2 text-xs text-gray-500">
+              <details>
+                <summary className="cursor-pointer">Debug Info</summary>
+                <pre className="mt-2 overflow-auto bg-gray-50 p-2 rounded text-xs">
+                  {JSON.stringify(block.content, null, 2)}
+                </pre>
+              </details>
+            </div>
           </div>
         );
     }
