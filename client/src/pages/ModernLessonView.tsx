@@ -414,7 +414,6 @@ export default function ModernLessonView() {
       case 'shadowing-practice':
         // Handle shadowing practice content
         const shadowingContent = block.content || {};
-        const sentences = shadowingContent.sentences || [];
         
         return (
           <div className="p-6 bg-gradient-to-r from-green-50 to-teal-50 border border-green-200 rounded-lg">
@@ -428,8 +427,8 @@ export default function ModernLessonView() {
             </div>
             
             <div className="space-y-4">
-              {sentences.length > 0 ? (
-                sentences.map((sentence: any, index: number) => (
+              {shadowingContent.sentences && Array.isArray(shadowingContent.sentences) ? (
+                shadowingContent.sentences.map((sentence: any, index: number) => (
                   <div key={index} className="bg-white/80 rounded-lg p-4">
                     <div className="space-y-2">
                       <h4 className="font-medium text-green-800">Sentence {index + 1}</h4>
@@ -437,6 +436,25 @@ export default function ModernLessonView() {
                     </div>
                   </div>
                 ))
+              ) : shadowingContent.phrases && Array.isArray(shadowingContent.phrases) ? (
+                shadowingContent.phrases.map((phrase: any, index: number) => (
+                  <div key={index} className="bg-white/80 rounded-lg p-4">
+                    <div className="space-y-2">
+                      <h4 className="font-medium text-green-800">Phrase {index + 1}</h4>
+                      <p className="text-gray-900">{phrase.text || phrase}</p>
+                    </div>
+                  </div>
+                ))
+              ) : shadowingContent.targetText ? (
+                <div className="bg-white/80 rounded-lg p-4">
+                  <div className="space-y-2">
+                    <h4 className="font-medium text-green-800">Target Text</h4>
+                    <p className="text-gray-900">{shadowingContent.targetText}</p>
+                    {shadowingContent.difficulty && (
+                      <p className="text-sm text-green-700">Difficulty: {shadowingContent.difficulty}</p>
+                    )}
+                  </div>
+                </div>
               ) : (
                 <div className="bg-white/80 rounded-lg p-4">
                   <div className="text-sm text-gray-600">
